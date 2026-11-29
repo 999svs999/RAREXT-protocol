@@ -102,6 +102,159 @@ function skillSelfTest(engine, model) {
 }
 
 // ---------------------------------------------------------------------------
+// CERTIFIED ANSWERS — the future-facing layer.
+//
+// Today's models ship a generator and hope. RAREXT ships a (generator,
+// verifier) pair: an answer is released only with a certificate that an
+// independent code path recomputes from the operands. Two implementations must
+// agree — the tool's answer and the certificate's recomputation — or the
+// system refuses. The certificate is bound to the weights and engine digests,
+// so it cannot be transplanted onto another model.
+//
+// This is the architectural break: capability is a skill WITH a verifier,
+// never a generator alone. A skill that cannot be verified is not a skill the
+// system may ship, however impressive its samples look.
+// ---------------------------------------------------------------------------
+
+/** Resolve a row name the way findRow does, but refuse ambiguity: a
+ * certificate must name exactly one operand or it is not a certificate. */
+function resolveRow(rows, name) {
+  const q = String(name).trim().toLowerCase().replace(/[?.!]+$/, "");
+  const pick = (hits) => (hits.length === 1 ? hits[0] : null);
+  let hit = pick(rows.filter((r) => r.name.toLowerCase() === q));
+  if (hit) return hit;
+  const stripped = q.replace(/^(the|a|an)\s+/, "");
+  hit = pick(rows.filter((r) => r.name.toLowerCase() === stripped));
+  if (hit) return hit;
+  return pick(rows.filter((r) => r.name.toLowerCase().includes(q) || q.includes(r.name.toLowerCase())));
+}
+
+/** The operands a certificate must carry, derived from the prompt alone. */
+function proofParams(prompt) {
+  const rows = parseLedger(prompt);
+  if (!rows.length) return null;
+  const q = String(prompt).split(/\nq:\s*/i).pop()?.split(/\na:/i)[0]?.trim() ?? "";
+  const lower = q.toLowerCase();
+
+  let m = /how much more is (?:the )?(.+?) than (?:the )?(.+?)\?*$/i.exec(q);
+  if (m) {
+    const a = resolveRow(rows, m[1]);
+    const b = resolveRow(rows, m[2]);
+    if (!a || !b || a === b) return null;
+    return { op: "diff", rows, a: a.name, b: b.name };
+  }
+  if (/total of all|sum of all|total for all/i.test(lower)) return { op: "total", rows };
+  m = /after\s+(\d+(?:\.\d+)?)\s*%\s*off/i.exec(q);
+  if (m) {
+    const target = resolveRow(rows, q.replace(/^.*?(?:the|of)\s+/i, "").replace(/\s+after.*$/i, ""))
+      ?? (rows.length === 1 ? rows[0] : null);
+    if (!target) return null;
+    return { op: "pct", rows, target: target.name, percent: Number(m[1]) };
+  }
+  if (/cheapest|lowest price|least expensive/i.test(lower)) return { op: "cheapest", rows };
+  if (/most expensive|priciest|highest price/i.test(lower)) return { op: "priciest", rows };
+  m = /(?:how much is|what is the price of|what does)\s+(?:the\s+)?(.+?)(?:\s+cost)?\?*$/i.exec(q);
+  if (m) {
+    const row = resolveRow(rows, m[1]);
+    if (!row) return null;
+    return { op: "lookup", rows, target: row.name };
+  }
+  if (/^price\?*$/i.test(lower) && rows.length === 1) {
+    return { op: "lookup", rows, target: rows[0].name };
+  }
+  return null;
+}
+
+/** Recompute the answer from the certificate's operands. This function never
+ * reads the prompt and never calls answerExact — that is what makes it a
+ * check rather than a repetition. */
+function recomputeProof(p) {
+  const rows = p.rows;
+  const prices = rows.map((r) => r.price);
+  const one = (name) => {
+    const hits = rows.filter((r) => r.name === name);
+    return hits.length === 1 ? hits[0] : null;
+  };
+  switch (p.op) {
+    case "lookup": {
+      const r = one(p.target);
+      return r ? `The price is ${money(r.price)} delivered.` : null;
+    }
+    case "cheapest":
+      return `The price is ${money(Math.min(...prices))} delivered.`;
+    case "priciest":
+      return `The price is ${money(Math.max(...prices))} delivered.`;
+    case "diff": {
+      const a = one(p.a);
+      const b = one(p.b);
+      if (!a || !b) return null;
+      return `${money(Math.abs(a.price - b.price))} more`;
+    }
+    case "total":
+      return `The total is ${money(prices.reduce((s, x) => s + x, 0))} delivered.`;
+    case "pct": {
+      const r = one(p.target);
+      if (!r || !Number.isFinite(p.percent)) return null;
+      return `The price is ${money(Math.round(r.price * (100 - p.percent)) / 100)} delivered.`;
+    }
+    default:
+      return null;
+  }
+}
+
+/** Verify a certificate on its own terms (arithmetic + digest binding). */
+function verifyProof(proof) {
+  if (!proof || proof.v !== 1) return false;
+  if (!Array.isArray(proof.rows) || proof.rows.length === 0) return false;
+  if (!proof.rows.every((r) => typeof r?.name === "string" && Number.isFinite(r?.price))) return false;
+  if (proof.weights !== ENTANGLED_DIGESTS.weights) return false;
+  if (proof.engine !== ENTANGLED_DIGESTS.engine) return false;
+  const want = recomputeProof(proof);
+  return want !== null && want === proof.answer;
+}
+
+/** Verify a certificate AGAINST the prompt it claims to answer: the operands
+ * must be the ones the prompt yields, and the arithmetic must recompute. */
+function verifyCertificate(prompt, cert) {
+  if (!verifyProof(cert)) return false;
+  const params = proofParams(prompt);
+  if (!params) return false;
+  const sameRows = JSON.stringify(params.rows.map((r) => [r.name, r.price]))
+    === JSON.stringify(cert.rows.map((r) => [r.name, r.price]));
+  return sameRows
+    && params.op === cert.op
+    && (params.target ?? null) === (cert.target ?? null)
+    && (params.a ?? null) === (cert.a ?? null)
+    && (params.b ?? null) === (cert.b ?? null)
+    && (params.percent ?? null) === (cert.percent ?? null);
+}
+
+/** A certified answer, or null when the system cannot prove one. Null is the
+ * named refusal: the caller must not substitute an unverified guess. */
+function certifiedAnswer(prompt) {
+  const params = proofParams(prompt);
+  if (!params) return null;
+  const tool = answerExact(prompt);
+  if (!tool) return null;
+  const proof = {
+    v: 1,
+    op: params.op,
+    rows: params.rows.map((r) => ({ name: r.name, price: r.price })),
+    target: params.target,
+    a: params.a,
+    b: params.b,
+    percent: params.percent,
+    answer: tool.text,
+    weights: ENTANGLED_DIGESTS.weights,
+    engine: ENTANGLED_DIGESTS.engine,
+  };
+  // Two independent paths must agree, or nothing is certified.
+  if (recomputeProof(proof) !== tool.text) return null;
+  if (!verifyCertificate(prompt, proof)) return null;
+  return { text: tool.text, kind: tool.kind, method: "exact", verified: true, proof };
+}
+
+// ---------------------------------------------------------------------------
 // The exact numeric tool — deterministic, provable, and the reason the hybrid
 // system is exact where the neural model alone is not.
 //
@@ -399,6 +552,10 @@ export {
   loadEntangledModel,
   answerWith,
   answerExact,
+  certifiedAnswer,
+  verifyProof,
+  verifyCertificate,
+  proofParams,
   parseLedger,
   skillSelfTest,
   SKILL_PROMPTS,

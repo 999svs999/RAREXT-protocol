@@ -80,7 +80,7 @@ a: </textarea>
 
     <script src="./entangled-engine.js"></script>
     <script type="module">
-      import { loadEntangledModel, answerWith, answerExact, skillSelfTest, hrrSelfTest, hrrDifferenceSelfTest, hrrEncodeDifferences } from "./entangled.js";
+      import { loadEntangledModel, answerWith, answerExact, certifiedAnswer, skillSelfTest, hrrSelfTest, hrrDifferenceSelfTest, hrrEncodeDifferences } from "./entangled.js";
       (async () => {
         const status = document.getElementById("status");
         const controls = document.getElementById("controls");
@@ -110,21 +110,24 @@ a: </textarea>
 
           const ask = () => {
             const prompt = document.getElementById("prompt").value;
-            // Hybrid, exactly as measured: the exact numeric tool answers any
-            // ledger question it recognises (1000/1000 on held-out suites);
-            // the neural model answers everything else.
-            const exact = answerExact(prompt);
-            if (exact) {
+            // CERTIFIED FIRST. A ledger answer ships with a certificate that
+            // an independent code path recomputes from the operands and that
+            // is bound to these weights. If no certificate exists, the system
+            // says so instead of presenting a guess as an answer.
+            const cert = certifiedAnswer(prompt);
+            if (cert) {
               answerBox.textContent =
-                JSON.stringify(exact.text) + "\n" +
-                `exact numeric tool (${exact.kind}) · deterministic · 0 tokens · 0 ms of model compute`;
+                JSON.stringify(cert.text) + "\n" +
+                `✓ certified · ${cert.proof.op} · operands recomputed independently · ` +
+                `weights ${cert.proof.weights.slice(0, 16)}… · 0 model compute`;
               return;
             }
             const run = answerWith(loaded.engine, loaded.model, prompt, 64);
             answerBox.textContent =
               JSON.stringify(run.text) + "\n" +
               `${run.tokens} tokens · ${run.ms.toFixed(0)} ms · ${(run.ms / Math.max(run.tokens, 1)).toFixed(1)} ms/token · ` +
-              `finish=${run.finishReason}` + (run.cached > 0 ? ` · ${run.cached} prompt tokens from the KV cache` : "");
+              `finish=${run.finishReason}` + (run.cached > 0 ? ` · ${run.cached} prompt tokens from the KV cache` : "") +
+              ` · UNVERIFIED — no certificate for this prompt`;
           };
           document.getElementById("ask").addEventListener("click", ask);
 
