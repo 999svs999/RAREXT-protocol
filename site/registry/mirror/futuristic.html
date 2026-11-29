@@ -54,7 +54,7 @@
       <header>
         <div class="mark"><h1>FUTURISTIC</h1></div>
         <p class="tagline">One-line prompts. No edits, no qualifiers. Published forever.</p>
-        <div class="address"><b>rarext:futuristic@</b>58fedd0d729beeaebbd57d9109d668d28b990fc3b0be5bb901b5dd5a25988829</div>
+        <div class="address"><b>rarext:futuristic@</b>60eb34f8f71d96af917b9f1714006b7e359600a0d516b5a7186a930aa21158d4</div>
         <span id="status" class="chip" role="status" aria-live="polite">VERIFYING…</span>
       </header>
 
@@ -62,9 +62,9 @@
       <section id="site">
     <article class="card site">
       <h3><a href="https://futuristiclive.pages.dev/" rel="noopener">FUTURISTIC — we film the tomorrows we want to live in</a></h3>
-      <p class="meta">https://futuristiclive.pages.dev/ · 5 pages · 53510 bytes anchored · rev f2c031bed15f</p>
+      <p class="meta">https://futuristiclive.pages.dev/ · 5 pages · 53574 bytes anchored · rev f2c031bed15f</p>
       <div class="chips">
-        <span>/ · 29592b</span>
+        <span>/ · 29656b</span>
         <span>/styles.css · 16390b</span>
         <span>/app.js · 5462b</span>
         <span>/favicon.svg · 476b</span>
@@ -74,7 +74,7 @@
     </article>
       </section>
 
-      <h2>Published record — 20 runs</h2>
+      <h2>Published record — 21 runs</h2>
       <section id="gallery">
     <article class="card">
       <h3>FUTURISTIC 20260821T133842-3ea13d</h3>
@@ -293,11 +293,22 @@
         <a class="yt" href="https://youtu.be/AACBbFR6lq0" rel="noopener">YouTube ▸</a>
       </div>
     </article>
+    <article class="card">
+      <h3>What would you do if you could time travel — 29 Nov 05:41 #Shorts</h3>
+      <p class="prompt">What would you do if you could time travel</p>
+      <p class="meta">run 20261129T054147-3f70e2 · agnes-video-2.5-flash · 5.04s · 3 platforms</p>
+      <div class="chips">
+        <a class="yt" href="https://youtu.be/lU167KwCcAo" rel="noopener">YouTube ▸</a>
+        <span>instagram: 18020170445970499</span>
+        <span>facebook: 1565255088735868</span>
+        <a href="https://pub-92ddc04234bf4deeaca0423ff9e69bed.r2.dev/archive/20261129T054147-3f70e2.mp4" rel="noopener">R2 ▸</a>
+      </div>
+    </article>
       </section>
 
       <footer>
         Anchored on RAREXT — the record survives the operator. Recompute the root yourself:
-        <a href="./verify.html?root=58fedd0d729beeaebbd57d9109d668d28b990fc3b0be5bb901b5dd5a25988829">run the pinned verifier</a> ·
+        <a href="./verify.html?root=60eb34f8f71d96af917b9f1714006b7e359600a0d516b5a7186a930aa21158d4">run the pinned verifier</a> ·
         <a href="./bundle.json">bundle.json</a> ·
         <a href="https://www.youtube.com/@futuristiclive">@futuristiclive</a>
       </footer>
@@ -311,7 +322,7 @@
           if (!res.ok) throw new Error("bundle fetch " + res.status);
           const verdict = await verifyBundle(await res.json());
           if (verdict.valid) {
-            status.textContent = "ROOT VERIFIED · 58fedd0d729b…";
+            status.textContent = "ROOT VERIFIED · 60eb34f8f71d…";
             status.classList.remove("bad");
           } else if (attempt < 2) {
             // A fresh deploy can serve a stale cached bundle for a moment;
