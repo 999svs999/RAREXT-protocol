@@ -20,6 +20,7 @@
  *
  *   node tools/rank/eval-certified.mjs
  */
+import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
@@ -29,7 +30,7 @@ const REPO = join(HERE, "..", "..");
 const WEB = join(REPO, "apps", "web", "public");
 
 const m = await import(pathToFileURL(join(WEB, "entangled.js")).href);
-const { certifiedAnswer, verifyCertificate, verifyProof } = m;
+const { certifiedAnswer, verifyCertificate, verifyProof, sha256HexSync } = m;
 
 let failures = 0;
 const fail = (msg) => { failures += 1; console.log(`  [FAIL] ${msg}`); };
@@ -121,8 +122,17 @@ function example() {
   };
 }
 
+// ── 0. the commitment function itself ───────────────────────────────────────
+console.log("COMMITMENT — the synchronous SHA-256 must equal Node crypto");
+const nodeSha = (s) => createHash("sha256").update(s).digest("hex");
+const shaCases = ["", "abc", "The price is $692 delivered.", "a".repeat(55), "a".repeat(56), "a".repeat(64), "héllo 世界 🚀"];
+for (let i = 0; i < 64; i += 1) shaCases.push(randomBytes(i).toString("base64"));
+const shaBad = shaCases.filter((s) => sha256HexSync(s) !== nodeSha(s));
+if (shaBad.length) fail(`${shaBad.length}/${shaCases.length} SHA-256 cases disagree with Node crypto`);
+else ok(`${shaCases.length}/${shaCases.length} SHA-256 cases match Node crypto`);
+
 // ── 1. published suite ──────────────────────────────────────────────────────
-console.log("PUBLISHED SUITE — every answer must carry a proof");
+console.log("\nPUBLISHED SUITE — every answer must carry a proof");
 const tasks = JSON.parse(readFileSync(join(REPO, "tools/rank/tasks.json"), "utf8"));
 const list = Array.isArray(tasks) ? tasks : tasks.tasks;
 let certified = 0, verified = 0, wrong = 0;
@@ -167,10 +177,12 @@ for (let i = 0; i < N; i++) {
   const a = structuredClone(c.proof);
   a.answer = a.answer.replace(/\d/, (d) => String((Number(d) + 1) % 10));
   if (verifyCertificate(prompt, a)) missedReject += 1;
-  // mutation B: operand price (including rows that do not participate)
+  // mutation B: operand price. verifyProof (not verifyCertificate) must catch
+  // this even when the row does not participate in the operation, because the
+  // certificate commits to the whole input via inputRoot.
   const b = structuredClone(c.proof);
-  b.rows[0].price += 1;
-  if (verifyCertificate(prompt, b)) missedReject += 1;
+  b.rows[b.rows.length - 1].price += 1;
+  if (verifyProof(b)) missedReject += 1;
   // mutation C: operation
   const ops = ["lookup", "cheapest", "priciest", "diff", "total", "pct"];
   const d = structuredClone(c.proof);
@@ -194,6 +206,21 @@ else ok("ambiguous duplicate name refused");
 const multiPct = "rows: -a|$10\n-b|$20\nq: what is the price after 30% off?\na: ";
 if (certifiedAnswer(multiPct) !== null) fail("multi-row pct with no named item was certified");
 else ok("multi-row pct with no named item refused");
+
+// The certificate commits to the whole input and the exact prompt bytes.
+const commitPrompt = "rows: -a|$10\n-b|$20\n-unused|$30\nq: which is cheapest?\na: ";
+const commitCert = certifiedAnswer(commitPrompt);
+const unusedMut = structuredClone(commitCert.proof);
+unusedMut.rows[2].price = 31;
+if (verifyProof(unusedMut)) fail("a non-participating row mutation still verified");
+else ok("non-participating row mutation rejected by verifyProof (inputRoot)");
+const rootMut = structuredClone(commitCert.proof);
+rootMut.promptRoot = "0".repeat(64);
+if (verifyCertificate(commitPrompt, rootMut)) fail("a tampered promptRoot still verified");
+else ok("promptRoot tamper rejected by verifyCertificate");
+const spacePrompt = `${commitPrompt} `;
+if (verifyCertificate(spacePrompt, commitCert.proof)) fail("a prompt with different bytes still verified");
+else ok("prompt bytes are bound — one extra space rejected");
 
 // ── 3. out-of-class abstention ──────────────────────────────────────────────
 console.log("\nOUT-OF-CLASS ABSTENTION — 1,000 prompts outside the grammar");

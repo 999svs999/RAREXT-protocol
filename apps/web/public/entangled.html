@@ -119,6 +119,8 @@ a: </textarea>
               answerBox.textContent =
                 JSON.stringify(cert.text) + "\n" +
                 `✓ certified · ${cert.proof.op} · operands recomputed independently · ` +
+                `input sha256:${cert.proof.inputRoot.slice(0, 16)}… · ` +
+                `prompt sha256:${cert.proof.promptRoot.slice(0, 16)}… · ` +
                 `weights ${cert.proof.weights.slice(0, 16)}… · 0 model compute`;
               return;
             }

@@ -73,12 +73,14 @@ Measuring against today's models anchors on breadth (context, vision, open-ended
 recall) — axes a 2.1M-parameter artifact cannot win and a future deployment may
 not need. The future constraint is **trust**, and there RAREXT is categorically
 ahead: every answer ships a certificate that an independent code path recomputes
-from the operands, bound to the weights digest; anything unprovable is refused,
-never guessed.
+from the operands, commits to every input row (`inputRoot`) and the exact prompt
+bytes (`promptRoot`), and is bound to the weights digest; anything unprovable is
+refused, never guessed.
 
 ```
+71/71 SHA-256 commitment cases match Node crypto
 200/200 published tasks certified · 10,000/10,000 adversarial certified
-40,000/40,000 mutations rejected · 0 false accepts
+40,000/40,000 mutations rejected (including non-participating rows) · 0 false accepts
 1,000/1,000 out-of-class prompts refused
 ```
 

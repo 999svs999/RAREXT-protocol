@@ -39,7 +39,7 @@ const check = (ok, label, detail) => {
   if (!ok) failures += 1;
 };
 
-const { loadEntangledModel, answerWith, answerExact } = await import(
+const { loadEntangledModel, answerWith, answerExact, certifiedAnswer, verifyProof, verifyCertificate } = await import(
   pathToFileURL(join(WEB, "entangled.js")).href
 );
 const engineSource = readFileSync(join(WEB, "entangled-engine.js"), "utf8");
@@ -52,6 +52,22 @@ console.log("\nWINS — the axes the claim rests on");
 const ledger = "rows: -red shorts college|$692\n-shark|$951\nq: which is cheapest?\na: ";
 const exact = answerExact(ledger);
 check(exact.text === "The price is $692 delivered.", "byte-exact answer format", JSON.stringify(exact.text));
+
+// The certificate is the future-facing claim: it commits to every input row
+// and the exact prompt bytes, so even an unused operand cannot be edited.
+const certPrompt = "rows: -a|$10\n-b|$20\n-unused|$30\nq: which is cheapest?\na: ";
+const cert = certifiedAnswer(certPrompt);
+check(
+  !!cert && verifyCertificate(certPrompt, cert.proof),
+  "certified answer + proof verify against the prompt",
+  cert ? `inputRoot ${cert.proof.inputRoot.slice(0, 16)}… promptRoot ${cert.proof.promptRoot.slice(0, 16)}…` : "no certificate"
+);
+const unusedMut = structuredClone(cert.proof);
+unusedMut.rows[2].price = 31;
+check(!verifyProof(unusedMut), "non-participating row mutation rejected by inputRoot", "verifyProof=false");
+const rootMut = structuredClone(cert.proof);
+rootMut.promptRoot = "0".repeat(64);
+check(!verifyCertificate(certPrompt, rootMut), "promptRoot tamper rejected", "verifyCertificate=false");
 
 const runs = Array.from({ length: 5 }, () => answerWith(engine, model, ledger, 32).text);
 check(new Set(runs).size === 1, "same prompt → same bytes (5 runs)", `${new Set(runs).size} distinct`);
