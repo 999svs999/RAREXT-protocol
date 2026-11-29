@@ -7,7 +7,9 @@ time while hiding which 1% is wrong is not deployable where the answer matters.
 This document defines the axis RAREXT competes on, states the architectural
 rule that makes it true, and records the measurements. It does **not** claim
 general intelligence; it claims a property no system in the 100-model registry
-has, and proves it adversarially.
+has, and proves it adversarially. The composed frame-by-frame verdict —
+future frame verified, today-frame losses kept named — is
+`docs/FUTURE-VERDICT.md` (`npm run verify:future-best`).
 
 ## Definition
 

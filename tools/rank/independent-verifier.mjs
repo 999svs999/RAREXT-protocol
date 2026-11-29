@@ -179,73 +179,82 @@ function independentVerify(prompt, cert) {
   return true;
 }
 
-// ---- the run ----------------------------------------------------------------
+// ---- the run (skipped when imported as a library) ---------------------------
+// Other verifiers (e.g. verify-future-best.mjs) import independentVerify to
+// prove the protocol holds under a second implementation without duplicating
+// the spec. The executable run below only happens when this file is the entry.
 
-let failures = 0;
-const fail = (msg) => { failures += 1; console.log(`  [FAIL] ${msg}`); };
-const ok = (msg) => console.log(`  [ok] ${msg}`);
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 
-// The generator under test produces the certificates; NOTHING from it is used
-// to check them.
-const gen = await import(pathToFileURL(join(WEB, "entangled.js")).href);
+if (isMain) {
+  let failures = 0;
+  const fail = (msg) => { failures += 1; console.log(`  [FAIL] ${msg}`); };
+  const ok = (msg) => console.log(`  [ok] ${msg}`);
 
-const tasks = JSON.parse(readFileSync(join(REPO, "tools/rank/tasks.json"), "utf8"));
-const list = Array.isArray(tasks) ? tasks : tasks.tasks;
+  // The generator under test produces the certificates; NOTHING from it is used
+  // to check them.
+  const gen = await import(pathToFileURL(join(WEB, "entangled.js")).href);
 
-console.log("INDEPENDENT VERIFICATION — a second implementation, Node crypto, no shared code");
-const byFamily = new Map();
-let good = 0, bad = 0;
-const certs = [];
-for (const t of list) {
-  const cert = gen.certifiedAnswer(t.prompt);
-  if (!cert) { bad += 1; fail(`no certificate for ${t.id}`); continue; }
-  if (independentVerify(t.prompt, cert.proof)) {
-    good += 1;
-    const s = byFamily.get(t.family) ?? { n: 0, ok: 0 };
-    s.n += 1; s.ok += 1;
-    byFamily.set(t.family, s);
-  } else {
-    bad += 1;
-    fail(`independent verifier rejected a good certificate: ${t.id}`);
+  const tasks = JSON.parse(readFileSync(join(REPO, "tools/rank/tasks.json"), "utf8"));
+  const list = Array.isArray(tasks) ? tasks : tasks.tasks;
+
+  console.log("INDEPENDENT VERIFICATION — a second implementation, Node crypto, no shared code");
+  const byFamily = new Map();
+  let good = 0, bad = 0;
+  const certs = [];
+  for (const t of list) {
+    const cert = gen.certifiedAnswer(t.prompt);
+    if (!cert) { bad += 1; fail(`no certificate for ${t.id}`); continue; }
+    if (independentVerify(t.prompt, cert.proof)) {
+      good += 1;
+      const s = byFamily.get(t.family) ?? { n: 0, ok: 0 };
+      s.n += 1; s.ok += 1;
+      byFamily.set(t.family, s);
+    } else {
+      bad += 1;
+      fail(`independent verifier rejected a good certificate: ${t.id}`);
+    }
+    certs.push({ prompt: t.prompt, proof: cert.proof, family: t.family });
   }
-  certs.push({ prompt: t.prompt, proof: cert.proof, family: t.family });
-}
-for (const [fam, s] of [...byFamily.entries()].sort()) {
-  console.log(`  ${fam.padEnd(9)} ${s.ok}/${s.n} verified independently`);
-}
-if (bad === 0) ok(`${good}/${list.length} certificates verified by the independent implementation`);
-if (good === list.length && certs.every((c) => c.proof.inputRoot !== c.proof.promptRoot)) {
-  ok("inputRoot and promptRoot are distinct commitments (rows vs prompt bytes)");
+  for (const [fam, s] of [...byFamily.entries()].sort()) {
+    console.log(`  ${fam.padEnd(9)} ${s.ok}/${s.n} verified independently`);
+  }
+  if (bad === 0) ok(`${good}/${list.length} certificates verified by the independent implementation`);
+  if (good === list.length && certs.every((c) => c.proof.inputRoot !== c.proof.promptRoot)) {
+    ok("inputRoot and promptRoot are distinct commitments (rows vs prompt bytes)");
+  }
+
+  console.log("\nINDEPENDENT MUTATION REJECTION — 6 mutations per certificate");
+  let mutations = 0, falseAccepts = 0;
+  const mutate = (cert, kind) => {
+    const c = structuredClone(cert);
+    switch (kind) {
+      case "answer-digit": c.answer = c.answer.replace(/\d/, (d) => String((Number(d) + 1) % 10)); break;
+      case "unused-row": c.rows[c.rows.length - 1].price += 7; break;
+      case "op-swap": c.op = [...OPS].find((o) => o !== c.op); break;
+      case "weights-digest": c.weights = "0".repeat(64); break;
+      case "prompt-root": c.promptRoot = "0".repeat(64); break;
+      case "input-root": c.inputRoot = sha256("tampered"); break;
+    }
+    return c;
+  };
+  for (const { prompt, proof } of certs) {
+    for (const kind of ["answer-digit", "unused-row", "op-swap", "weights-digest", "prompt-root", "input-root"]) {
+      mutations += 1;
+      if (independentVerify(prompt, mutate(proof, kind))) falseAccepts += 1;
+    }
+    if (independentVerify(`${prompt} `, proof)) falseAccepts += 1; // 7th: different prompt bytes
+  }
+  mutations += certs.length;
+  if (falseAccepts !== 0) fail(`${falseAccepts} false accept(s) by the independent verifier`);
+  else ok(`${mutations} mutations rejected — 0 false accepts`);
+
+  console.log(
+    failures === 0
+      ? `\nINDEPENDENT: ${good}/${list.length} verified · ${mutations} mutations rejected · 0 false accepts — the certificate is a protocol, not self-attestation`
+      : `\nFAILED: ${failures} check(s)`
+  );
+  process.exit(failures === 0 ? 0 : 1);
 }
 
-console.log("\nINDEPENDENT MUTATION REJECTION — 6 mutations per certificate");
-let mutations = 0, falseAccepts = 0;
-const mutate = (cert, kind) => {
-  const c = structuredClone(cert);
-  switch (kind) {
-    case "answer-digit": c.answer = c.answer.replace(/\d/, (d) => String((Number(d) + 1) % 10)); break;
-    case "unused-row": c.rows[c.rows.length - 1].price += 7; break;
-    case "op-swap": c.op = [...OPS].find((o) => o !== c.op); break;
-    case "weights-digest": c.weights = "0".repeat(64); break;
-    case "prompt-root": c.promptRoot = "0".repeat(64); break;
-    case "input-root": c.inputRoot = sha256("tampered"); break;
-  }
-  return c;
-};
-for (const { prompt, proof } of certs) {
-  for (const kind of ["answer-digit", "unused-row", "op-swap", "weights-digest", "prompt-root", "input-root"]) {
-    mutations += 1;
-    if (independentVerify(prompt, mutate(proof, kind))) falseAccepts += 1;
-  }
-  if (independentVerify(`${prompt} `, proof)) falseAccepts += 1; // 7th: different prompt bytes
-}
-mutations += certs.length;
-if (falseAccepts !== 0) fail(`${falseAccepts} false accept(s) by the independent verifier`);
-else ok(`${mutations} mutations rejected — 0 false accepts`);
-
-console.log(
-  failures === 0
-    ? `\nINDEPENDENT: ${good}/${list.length} verified · ${mutations} mutations rejected · 0 false accepts — the certificate is a protocol, not self-attestation`
-    : `\nFAILED: ${failures} check(s)`
-);
-process.exit(failures === 0 ? 0 : 1);
+export { independentVerify, expectFromPrompt, recompute, ledgerRows, PINS };

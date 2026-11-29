@@ -94,6 +94,8 @@ certificate are labeled training data with guaranteed-correct targets.
 
 No system in the 100-model registry returns a proof or a weights digest with
 its answer. Full architecture and measurements: `docs/VERIFIED-INTELLIGENCE.md`.
+The composed frame-by-frame verdict — the future frame verified, the
+today-frame losses kept named — is `docs/FUTURE-VERDICT.md`.
 This does not erase the three general losses — it defines the axis on which
 "best" is both meaningful and provable.
 

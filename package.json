@@ -98,6 +98,7 @@
   "verify:deployment": "node contracts/scripts/verify-deployment-record.mjs",
   "verify:packages": "node scripts/verify-packages.mjs",
   "verify:world-best": "node tools/rank/verify-world-best.mjs",
+  "verify:future-best": "node tools/rank/verify-future-best.mjs",
   "verify:independent": "node tools/rank/independent-verifier.mjs",
   "eval:certified": "node tools/rank/eval-certified.mjs",
   "eval:verifier-gate": "node tools/rank/eval-verifier-gate.mjs",
