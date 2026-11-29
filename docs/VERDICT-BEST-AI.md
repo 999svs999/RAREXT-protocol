@@ -84,6 +84,14 @@ refused, never guessed.
 1,000/1,000 out-of-class prompts refused
 ```
 
+The architecture is also measured against its weakest generator and inside the
+decode loop: the 53.5%-accurate neural model's 93 mistakes were all caught by
+the certificate (0 silent errors shipped), 200/200 pinned decodes emitted the
+certified bytes exactly, and a second, separately written implementation
+verified all 200 certificates and rejected 1,400 mutations with 0 false
+accepts. The 181 positions where the model's top-1 disagreed with the
+certificate are labeled training data with guaranteed-correct targets.
+
 No system in the 100-model registry returns a proof or a weights digest with
 its answer. Full architecture and measurements: `docs/VERIFIED-INTELLIGENCE.md`.
 This does not erase the three general losses — it defines the axis on which

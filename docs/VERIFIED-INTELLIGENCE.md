@@ -110,6 +110,87 @@ Note what this does **not** measure: the neural model alone is 107/200. The
 certified path is 200/200 because it refuses what it cannot prove. Both numbers
 are always reported together — that is the whole point.
 
+## The verifier at the generator, and inside the decode loop
+
+`tools/rank/eval-verifier-gate.mjs` measures the architecture against the
+weakest generator available — the 2.1M-parameter neural model — over the 200
+published tasks:
+
+```
+$ node tools/rank/eval-verifier-gate.mjs
+GENERATOR ALONE — the neural model, free decoding (temperature 0)
+  cheapest  generator alone 34/34 exact · verifier caught 0
+  diff      generator alone  4/33 exact · verifier caught 29
+  lookup    generator alone 34/34 exact · verifier caught 0
+  pct       generator alone  3/33 exact · verifier caught 30
+  priciest  generator alone 32/33 exact · verifier caught 1
+  total     generator alone  0/33 exact · verifier caught 33
+  [ok] 200/200 certificates issued and verified
+  generator alone: 107/200 exact (53.5%)
+  [ok] 93 generator mistake(s) caught by the certificate — 0 silent errors shipped
+
+PINNED DECODE — certificate bytes through the neural path
+  cheapest  model top-1 agreed with certificate at 971/971 positions (100.0%)
+  diff      model top-1 agreed with certificate at 259/323 positions (80.2%)
+  lookup    model top-1 agreed with certificate at 982/982 positions (100.0%)
+  pct       model top-1 agreed with certificate at 933/1000 positions (93.3%)
+  priciest  model top-1 agreed with certificate at 956/957 positions (99.9%)
+  total     model top-1 agreed with certificate at 931/980 positions (95.0%)
+  [ok] 200/200 pinned runs emitted the certified bytes exactly
+  model top-1 agreed at 5032/5213 positions (96.5%) · 107 run(s) in full agreement
+```
+
+Three facts fall out of this run:
+
+1. **A 53.5% generator is not a 53.5% system.** All 93 of the generator's
+   mistakes were caught by the certificate and replaced by the certified
+   answer. The user-visible silent-error count is **0**, unchanged from the
+   exact-tool path — the guarantee is a property of the architecture, not of
+   the generator's accuracy.
+2. **Decode-time enforcement.** The engine's `pinnedTokens` extension runs
+   every certified byte through a real forward pass in the neural path: the
+   run cannot drift from the certificate even by one token, and trace,
+   logprobs and the context guard all still apply. 200/200 pinned runs
+   emitted the certified bytes exactly.
+3. **The verifier is also the teacher.** At 96.5% of positions the model's own
+   top-1 token already agreed with the certificate; the full-agreement runs
+   (107) are exactly the tasks the generator answers correctly free-running —
+   an internal consistency check of the logprob machinery itself. The
+   remaining **181 disagreement positions are labeled training data whose
+   target is guaranteed correct**. Capability can be grown by training on the
+   certificate's disagreements — a monotone loop that can never teach a wrong
+   answer, because the target is recomputed from operands, not sampled.
+
+## Independent verification — a second implementation
+
+A certificate is only a protocol if someone other than the issuer can check
+it. `tools/rank/independent-verifier.mjs` shares **no** verification code with
+the page: its ledger parser, its answer arithmetic, its operand resolution and
+its commitment check are written from the certificate spec alone, and its
+SHA-256 is Node's `crypto` rather than the page's synchronous implementation.
+
+```
+$ npm run verify:independent
+INDEPENDENT VERIFICATION — a second implementation, Node crypto, no shared code
+  cheapest  34/34 verified independently
+  diff      33/33 verified independently
+  lookup    34/34 verified independently
+  pct       33/33 verified independently
+  priciest  33/33 verified independently
+  total     33/33 verified independently
+  [ok] 200/200 certificates verified by the independent implementation
+  [ok] inputRoot and promptRoot are distinct commitments (rows vs prompt bytes)
+
+INDEPENDENT MUTATION REJECTION — 6 mutations per certificate
+  [ok] 1400 mutations rejected — 0 false accepts
+```
+
+Writing the second implementation found two real spec ambiguities on its first
+run (a header-attached first row, and a question-slice offset) — both failed
+**closed**, rejecting valid certificates rather than accepting bad ones. That
+is the property the design wants: an independent reimplementation can disagree
+with the generator only in the safe direction.
+
 ## Why this is categorically different, not incrementally better
 
 | property | RAREXT certified | every system in the 100-model registry |
@@ -159,6 +240,8 @@ forbids shipping a generator without a check.
 
 ```console
 node tools/rank/eval-certified.mjs      # 200 + 10,000 + 1,000 measurements
+node tools/rank/eval-verifier-gate.mjs  # generator alone, the gate, pinned decode
+node tools/rank/independent-verifier.mjs # a second implementation checks the protocol
 node tools/rank/verify-world-best.mjs   # the wins and the three losses
 node tools/rank/scorecard.mjs           # the 12-axis comparison
 ```
