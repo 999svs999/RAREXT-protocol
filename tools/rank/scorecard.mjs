@@ -125,7 +125,7 @@ const contextLength = Number(loaded.parsed.kv["qwen2.context_length"] ?? 0);
 // Measure both on the same 800-row ledger: the exact path must stay correct,
 // the neural path must truncate. This is reported on the context row so the
 // loss is scoped to free-form text instead of being read as a system limit.
-const longRows = Array.from({ length: 800 }, (_, i) => `-item ${i} label|$${10 + ((i * 977) % 9000)}`);
+const longRows = Array.from({ length: 10000 }, (_, i) => `-item ${i} label|$${10 + ((i * 977) % 9000)}`);
 const longPrompt = `rows: ${longRows.join("\n")}\nq: which is cheapest?\na: `;
 const longGold = "The price is $10 delivered.";
 const longExact = entangled.answerExact(longPrompt);

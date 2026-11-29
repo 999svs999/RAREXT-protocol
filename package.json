@@ -102,6 +102,8 @@
   "verify:independent": "node tools/rank/independent-verifier.mjs",
   "eval:certified": "node tools/rank/eval-certified.mjs",
   "eval:verifier-gate": "node tools/rank/eval-verifier-gate.mjs",
+  "eval:visual": "node tools/rank/eval-visual.mjs",
+  "eval:multihop": "node tools/rank/eval-multihop.mjs",
   "version:all": "node scripts/sync-version.mjs",
   "ops:all": "node tools/ops/run-projects.mjs",
   "ops:gates": "node tools/ops/claim-gate.mjs",

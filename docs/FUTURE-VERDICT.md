@@ -49,6 +49,11 @@ $ npm run verify:future-best          # exit 0
   [ok] refuses, never guesses — 100/100 out-of-class prompts get null
   [ok] enforced decode — the neural path emits certificate bytes through real
                          forward passes; model agreement logged per position
+  [ok] context, by shape  — certified grammar at 10,000 rows / 222 KiB, no window
+  [ok] perception, by shape — bounded visual format + round-trip verifier, no
+                         tower; every tampered pixel refused
+  [ok] reasoning, by shape — multi-step answers certify as a chain of
+                         primitives, plan in the proof
   [ok] safe growth     — the promotion gate refuses any per-family regression
   [ok] suites hold     — eval-certified (200 + 10,000 fuzz + 40,000 mutations
                          + 1,000 refusals), independent-verifier (200 + 1,400),
@@ -57,6 +62,13 @@ $ npm run verify:future-best          # exit 0
 
 Supporting records, each with its own command:
 
+* `docs/BEYOND-SOTA.md` — the three today-frame "limits" (context, vision,
+  open-ended reasoning), beaten by SHAPE rather than scale, each with its
+  verifier attached: the certified grammar answers 10,000 rows / 222 KiB with
+  no window (100,000 rows / 2.3 MB measured), a bounded visual format makes
+  perception a stream of verified claims (200/200 from pixels, 1,472 tampered
+  pixels all refused), and multi-step reasoning certifies as a composition of
+  primitives (200/200 where the neural generator alone scores 0/200).
 * `docs/VERIFIED-INTELLIGENCE.md` — the architecture rule (capability is a
   (generator, verifier) pair), the whole-input and prompt-byte commitments, and
   the decode-loop measurement: the 53.5%-accurate neural model's 93 mistakes

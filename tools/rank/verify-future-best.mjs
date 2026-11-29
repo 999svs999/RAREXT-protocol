@@ -23,6 +23,10 @@
  *   7. refuses, never guesses — out-of-class prompts get null (100/100)
  *   8. enforced decode — the neural path emits certificate bytes through real
  *                        forward passes (pinnedTokens), model agreement logged
+ *   8b. the three former SOTA limits, beaten by SHAPE and measured live:
+ *        context    — certified grammar at 10,000 rows (no window)
+ *        perception — bounded visual format + round-trip verifier (no tower)
+ *        reasoning  — multi-hop certified composition (no chain-of-thought)
  *   9. safe growth     — the promotion gate refuses any per-family regression
  *  10. suites hold     — the committed adversarial suites exit 0:
  *                        eval-certified (200 + 10,000 fuzz + 40,000 mutations
@@ -48,7 +52,8 @@ const check = (ok, label, detail) => {
   if (!ok) failures += 1;
 };
 
-const { loadEntangledModel, answerWith, answerExact, certifiedAnswer, verifyCertificate, verifyProof } =
+const { loadEntangledModel, answerWith, answerExact, certifiedAnswer, certifiedMultiHop, verifyCertificate,
+  verifyMultiHopCertificate, encodeLedgerCode, certifiedImageAnswer, verifyImageCertificate } =
   await import(pathToFileURL(join(WEB, "entangled.js")).href);
 const { independentVerify } = await import(pathToFileURL(join(HERE, "independent-verifier.mjs")).href);
 
@@ -173,6 +178,44 @@ check(agreed > 0 && positions > 0,
   "enforced decode — model top-1 agreement logged (the verifier is also the teacher)",
   `${agreed}/${positions} positions agreed (${((100 * agreed) / positions).toFixed(1)}%)`);
 
+// ── 8b. the three former SOTA limits, beaten by shape — measured live ────────
+// context: the certified grammar is length-unbounded by construction
+const ctxRows = Array.from({ length: 10000 }, (_, i) => `-item ${i} label|$${10 + ((i * 977) % 9000)}`);
+const ctxPrompt = `rows: ${ctxRows.join("\n")}\nq: which is cheapest?\na: `;
+const ctxCert = certifiedAnswer(ctxPrompt);
+check(!!ctxCert && ctxCert.text === "The price is $10 delivered." && verifyCertificate(ctxPrompt, ctxCert.proof),
+  "context, by shape — certified grammar at 10,000 rows / 222 KiB (no window)",
+  `${(ctxPrompt.length / 1024).toFixed(0)} KiB certified`);
+
+// perception: a modality ships as (decoder, verifier), not a tower
+const visRows = [{ name: "shark", price: 951 }, { name: "red shorts college", price: 692 }, { name: "cap", price: 12 }];
+const visImage = encodeLedgerCode(visRows);
+const visCert = certifiedImageAnswer(visImage.bytes, "which is cheapest?");
+let visTamperRefused = 0;
+for (let i = 0; i < visImage.bytes.length; i += 1) {
+  const flip = new Uint8Array(visImage.bytes);
+  flip[i] = (flip[i] + 1) & 0xff;
+  if (flip[i] !== visImage.bytes[i] && certifiedImageAnswer(flip, "which is cheapest?") === null) visTamperRefused += 1;
+}
+check(
+  !!visCert && visCert.text === "The price is $12 delivered." && verifyImageCertificate(visImage.bytes, "which is cheapest?", visCert)
+    && visTamperRefused === visImage.bytes.length,
+  "perception, by shape — a bounded visual format ships with a byte-exact round-trip verifier (no tower)",
+  `${visTamperRefused}/${visImage.bytes.length} pixel flips refused`
+);
+
+// reasoning: multi-step questions certify as a chain, plan in the proof
+const hopPrompt = "rows: -a|$100\n-b|$200\n-c|$50\nq: what is the cheapest after 30% off?\na: ";
+const hopCert = certifiedMultiHop(hopPrompt);
+const hopTamper = structuredClone(hopCert.proof);
+hopTamper.percent = 15;
+check(
+  !!hopCert && hopCert.text === "The price is $35 delivered." && verifyMultiHopCertificate(hopPrompt, hopCert.proof)
+    && !verifyMultiHopCertificate(hopPrompt, hopTamper),
+  "reasoning, by shape — multi-step answers certify as a chain of primitives (plan in the proof)",
+  `cheapest→pct certified, percent tamper rejected`
+);
+
 // ── 9. safe growth is enforceable, not aspirational ──────────────────────────
 const gateSrc = readFileSync(join(REPO, "scripts", "promote-entangled.mjs"), "utf8");
 check(/per-family floors/.test(gateSrc) && /regressed/.test(gateSrc) && /(restored|revert)/.test(gateSrc),
@@ -181,7 +224,8 @@ check(/per-family floors/.test(gateSrc) && /regressed/.test(gateSrc) && /(restor
 
 // ── 10. the committed suites still exit 0 ────────────────────────────────────
 console.log("\nCOMMITTED SUITES — the adversarial evidence, re-run");
-for (const script of ["tools/rank/eval-certified.mjs", "tools/rank/independent-verifier.mjs"]) {
+for (const script of ["tools/rank/eval-certified.mjs", "tools/rank/independent-verifier.mjs",
+  "tools/rank/eval-visual.mjs", "tools/rank/eval-multihop.mjs"]) {
   const r = spawnSync(process.execPath, [join(REPO, script)], { cwd: REPO, encoding: "utf8" });
   const tail = (r.stdout ?? "").trim().split("\n").filter(Boolean).pop() ?? "";
   check(r.status === 0, `${script} exits 0`, tail.slice(0, 140));

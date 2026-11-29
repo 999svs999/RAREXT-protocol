@@ -128,13 +128,15 @@ check(shortRun === "The price is $12 delivered.", "…and the same question fits
 
 // The loss is scoped to free-form text. The deployed path is a deterministic
 // parser for the supported ledger grammar and has no 192-token ceiling; this
-// is a real capability, not a redefinition of the loss row.
-const longRows = Array.from({ length: 800 }, (_, i) => `-item ${i} label|$${10 + ((i * 977) % 9000)}`);
+// is a real capability, not a redefinition of the loss row. 10,000 rows ≈
+// 222 KiB — far past any hosted context, certified in well under a second.
+const longRows = Array.from({ length: 10000 }, (_, i) => `-item ${i} label|$${10 + ((i * 977) % 9000)}`);
 const longLedger = `rows: ${longRows.join("\n")}\nq: which is cheapest?\na: `;
 const longExact = answerExact(longLedger);
+const longCert = certifiedAnswer(longLedger);
 check(
-  longExact?.text === "The price is $10 delivered.",
-  "deployed path: supported grammar at 800 rows / 17,424 chars",
+  longExact?.text === "The price is $10 delivered." && !!longCert && verifyCertificate(longLedger, longCert.proof),
+  `deployed path: supported grammar certified at ${longRows.length.toLocaleString()} rows / ${(longLedger.length / 1024).toFixed(0)} KiB`,
   JSON.stringify(longExact?.text)
 );
 

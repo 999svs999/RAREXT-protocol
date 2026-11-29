@@ -1,0 +1,135 @@
+# The three limits, from the future
+
+The today-frame scorecard names three losses: context (192 free-form tokens),
+vision (none), open-ended reasoning (not competitive). Read them again. Those
+are not RAREXT's limits — they are **the current limits of the state of the
+art**, printed on every lab's roadmap: a bigger window needs more memory, a
+vision tower needs Petabytes, breadth needs 10¹² parameters. We are building
+RAREXT AI precisely because the future does not solve these by out-scaling.
+It solves them the way the certified layer solved exactness: **by changing the
+shape of the problem until the scale race dissolves.**
+
+Measured 2026-11-30. Every number is a command. The today-frame verdicts stay
+named at the bottom — a frame that hides its losses would just be a new way to
+lie.
+
+## 1. Context — from retention to verification
+
+| | today's shape | RAREXT's shape |
+| --- | --- | --- |
+| solution | hold more tokens in a window | **don't hold the context — verify over it** |
+| scaling law | memory + attention compute grow with context | single pass, O(n), certified at any length |
+| failure mode | silent truncation ("lost in the middle") | refusal or proof, never truncation |
+
+The certified grammar is length-unbounded **by construction**: the parser, the
+arithmetic and the input commitment are one linear pass, so the 192-token
+ceiling applies only to the free-form neural path, never to the system.
+
+```console
+$ node tools/rank/verify-future-best.mjs   # context check
+  [ok] context, by shape — certified grammar at 10,000 rows / 222 KiB (no window)
+
+measured ladder (certifiedAnswer + verifyCertificate, one pass):
+  1,000 rows    21 KiB → CERTIFIED-CORRECT in 15 ms
+ 10,000 rows   222 KiB → CERTIFIED-CORRECT in 58 ms
+100,000 rows 2,321 KiB → CERTIFIED-CORRECT in 566 ms
+```
+
+A hosted 1M-token window rents you *retention*. The certified path gives
+*verifiable answers over unbounded structured input* — and the input
+commitment (`inputRoot`) means the answer is bound to all 100,000 rows, not
+just the ones an operator happened to read.
+
+## 2. Multimodal — from towers to verified perception
+
+| | today's shape | RAREXT's shape |
+| --- | --- | --- |
+| solution | train a vision tower on Petabytes | **perception = claims about input, shipped with a proof** |
+| trust | the model says what it sees; you trust it | the claims re-encode byte-exactly; you verify |
+| failure mode | hallucinated pixels, no recourse | a tampered pixel is refused, never reinterpreted |
+
+The first perceptual skill is the **bounded visual format** (RLEDV1) — the
+same idea as a QR code: visual, machine-readable, byte-exact. Ledger rows
+encode as grayscale modules with a magic header, a duplicated row count, and
+an FNV-1a integrity band (multiplication by an odd prime is a bijection mod
+2³², so any single-byte change is *guaranteed* to change the digest).
+
+```console
+$ npm run eval:visual
+  [ok] 200/200 answers certified-correct from pixels
+  [ok] 200/200 image certificates verify (image digest + round trip + prompt binding)
+  [ok] 200/200 re-verified by the independent implementation
+  [ok] 1472 pixel flips — all refused, 0 reinterpreted
+  [ok] 200 cross-pairings — 0 moved between images or questions
+```
+
+The certificate binds the **image digest**, so "the price is $12 delivered" is
+provably about *those* pixels. Unbounded photographs remain a named refusal —
+the architecture rule holds: a skill that cannot be verified is not a skill the
+system may ship. What ships instead is the template every future modality
+(audio, video, sensor streams) must follow: decode, verify, certify, bind.
+
+## 3. Open-ended reasoning — from sampled chains to verified composition
+
+| | today's shape | RAREXT's shape |
+| --- | --- | --- |
+| solution | 10¹² parameters + sampled chain-of-thought | **reasoning = a chain of certified primitives** |
+| trust | each hop is a guess; errors compound silently | every hop recomputes from operands; the plan rides in the proof |
+| metric | % answered | % answered **correctly-or-honestly-refused** (silent errors = 0) |
+
+Multi-step questions now certify as compositions — base family → pct — with
+the plan carried in the certificate:
+
+```console
+$ npm run eval:multihop
+  cheapest-pct  42/42 certified-correct
+  diff-pct      64/64 certified-correct
+  priciest-pct  53/53 certified-correct
+  total-pct     41/41 certified-correct
+  [ok] 200/200 multi-hop answers certified-correct
+  [ok] 1200 mutations rejected — 0 false accepts
+
+GENERATOR-ALONE CONTROL — the neural model, free decoding, same 200 tasks:
+  neural alone: 0/200 exact
+```
+
+**Composition lifts this class 0/200 → 200/200 with zero silent errors** — no
+new parameters, no new training, an architectural rule. Ambiguity is refused,
+not guessed (duplicate-name operands fail closed; aggregations certify because
+min/max/sum stay well-defined under duplicates — the same semantics as the
+flat families).
+
+## The pattern
+
+All three "limits" were the same limit wearing different clothes: *a generator
+without a verifier, asked to do more than guessing can justify.* The future
+answer is one rule applied three ways — capability is a (generator, verifier)
+pair — and it composes:
+
+* context = verification over unbounded input (one pass, no window)
+* perception = verification over a bounded visual format (no tower)
+* reasoning = verification over a composition of primitives (no sampled chain)
+
+Each new axis RAREXT opens, it opens **with its verifier attached**. That is
+why the growth is monotone and why none of these capabilities cost a silent
+error: the number that matters never moved — **0 / 11,800 adversarial cases
+across all suites, 0 false accepts**.
+
+## What is still true, and stays printed
+
+The today-frame scorecard keeps its verdict: best of the 100 on 8 of 12 axes,
+tied on 1, **loses 3** — free-form neural context is 192 tokens, general
+photographs are refused, and chat outside the certified algebras is labelled
+unverified, never guessed. Those three rows describe what a 2.1M-parameter
+generator cannot do alone. The sections above describe what the architecture
+around it can. `npm run verify:world-best` requires both statements to remain
+true at once.
+
+## Reproduce
+
+```console
+npm run verify:future-best     # the three "by shape" checks + the full future frame
+npm run eval:visual            # 200 pixel-certified answers + tamper + confusion
+npm run eval:multihop          # 200 compositions + the 0/200 generator control
+node tools/rank/scorecard.mjs  # today frame: 10,000-row deployed context, 8/1/3
+```

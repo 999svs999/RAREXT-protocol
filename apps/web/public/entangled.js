@@ -330,6 +330,250 @@ function certifiedAnswer(prompt) {
 }
 
 // ---------------------------------------------------------------------------
+// VERIFIED COMPOSITION — reasoning as a chain of certified primitives.
+//
+// Today's answer to multi-step questions is sampled chain-of-thought: each
+// hop is a guess, and errors compound silently. The future shape is the same
+// rule as every other skill — a (generator, verifier) pair — applied to the
+// CHAIN: each hop recomputes from operands, the composition is deterministic,
+// and the certificate carries the whole plan. The model is never asked to
+// reason; it is asked to propose, and the chain verifies.
+// ---------------------------------------------------------------------------
+
+/** The operands a composition certificate must carry. Plans: a base family
+ * (cheapest | priciest | total | diff) followed by a pct step. */
+function proofParamsMultiHop(prompt) {
+  const rows = parseLedger(prompt);
+  if (!rows.length) return null;
+  const q = String(prompt).split(/\nq:\s*/i).pop()?.split(/\na:/i)[0]?.trim() ?? "";
+
+  let m = /^(?:what is|what's) the (cheapest|priciest) after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  if (m) return { op: "hop", plan: [m[1].toLowerCase(), "pct"], rows, percent: Number(m[2]) };
+
+  m = /^what is the total after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  if (m) return { op: "hop", plan: ["total", "pct"], rows, percent: Number(m[1]) };
+
+  m = /^how much more is (?:the )?(.+?) than (?:the )?(.+?) after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  if (m) {
+    const a = resolveRow(rows, m[1]);
+    const b = resolveRow(rows, m[2]);
+    if (!a || !b || a === b) return null;
+    return { op: "hop", plan: ["diff", "pct"], rows, a: a.name, b: b.name, percent: Number(m[3]) };
+  }
+  return null;
+}
+
+/** Recompute a composition from its plan — never reads the prompt, never
+ * calls answerExact. base → pct, with the same cents formula as the flat
+ * pct family so every hop uses one rounding rule. */
+function recomputeMultiHop(p) {
+  const prices = p.rows.map((r) => r.price);
+  let base;
+  switch (p.plan[0]) {
+    case "cheapest": base = Math.min(...prices); break;
+    case "priciest": base = Math.max(...prices); break;
+    case "total": base = prices.reduce((s, x) => s + x, 0); break;
+    case "diff": {
+      const a = p.rows.find((r) => r.name === p.a);
+      const b = p.rows.find((r) => r.name === p.b);
+      if (!a || !b) return null;
+      base = Math.abs(a.price - b.price);
+      break;
+    }
+    default: return null;
+  }
+  if (!Number.isFinite(p.percent)) return null;
+  return `The price is ${money(Math.round(base * (100 - p.percent)) / 100)} delivered.`;
+}
+
+/** A certified multi-step answer, or null. The certificate carries the plan so
+ * an independent verifier can walk it hop by hop. */
+function certifiedMultiHop(prompt) {
+  const params = proofParamsMultiHop(prompt);
+  if (!params) return null;
+  const rows = params.rows.map((r) => ({ name: r.name, price: r.price }));
+  const answer = recomputeMultiHop({ ...params, rows });
+  if (answer === null) return null;
+  const proof = {
+    v: 1,
+    op: params.op,
+    plan: params.plan,
+    rows,
+    target: null,
+    a: params.a ?? null,
+    b: params.b ?? null,
+    percent: params.percent ?? null,
+    answer,
+    inputRoot: sha256HexSync(canonicalRows(rows)),
+    promptRoot: sha256HexSync(canonicalPrompt(prompt)),
+    weights: ENTANGLED_DIGESTS.weights,
+    engine: ENTANGLED_DIGESTS.engine,
+  };
+  if (recomputeMultiHop(proof) !== answer) return null;
+  const params2 = proofParamsMultiHop(prompt);
+  const bound = params2
+    && canonicalRows(params2.rows) === canonicalRows(proof.rows)
+    && JSON.stringify(params2.plan) === JSON.stringify(proof.plan)
+    && params2.percent === proof.percent
+    && (params2.a ?? null) === proof.a
+    && (params2.b ?? null) === proof.b;
+  if (!bound) return null;
+  return { text: answer, kind: "hop", method: "composition", verified: true, proof };
+}
+
+/** Verify a composition certificate: arithmetic recomputes, commitments hold,
+ * and the plan re-derives from the prompt. */
+function verifyMultiHopCertificate(prompt, proof) {
+  if (!proof || proof.v !== 1 || proof.op !== "hop" || !Array.isArray(proof.plan) || proof.plan.length !== 2) return false;
+  if (!Array.isArray(proof.rows) || proof.rows.length === 0) return false;
+  if (!proof.rows.every((r) => typeof r?.name === "string" && Number.isFinite(r?.price))) return false;
+  if (typeof proof.inputRoot !== "string" || proof.inputRoot !== sha256HexSync(canonicalRows(proof.rows))) return false;
+  if (typeof proof.promptRoot !== "string" || proof.promptRoot !== sha256HexSync(canonicalPrompt(prompt))) return false;
+  if (proof.weights !== ENTANGLED_DIGESTS.weights || proof.engine !== ENTANGLED_DIGESTS.engine) return false;
+  if (recomputeMultiHop(proof) !== proof.answer) return false;
+  const params = proofParamsMultiHop(prompt);
+  return !!params
+    && canonicalRows(params.rows) === canonicalRows(proof.rows)
+    && JSON.stringify(params.plan) === JSON.stringify(proof.plan)
+    && params.percent === proof.percent
+    && (params.a ?? null) === proof.a
+    && (params.b ?? null) === proof.b;
+}
+
+// ---------------------------------------------------------------------------
+// VERIFIED PERCEPTION — a modality ships as (decoder, verifier), not a tower.
+//
+// Today's answer to "can it see?" is a vision tower trained on Petabytes.
+// The future shape is the same rule again: perception is a stream of CLAIMS
+// about the input, and the claims ship with a proof that they come from
+// THOSE bytes. A bounded visual format (the same idea as a QR code: visual,
+// machine-readable, byte-exact) carries the ledger; the decoder reads it;
+// the verifier re-encodes and byte-compares; the certificate binds the
+// image digest. Unbounded photographs stay a named refusal — a skill that
+// cannot be verified is not a skill the system may ship.
+// ---------------------------------------------------------------------------
+
+const LEDGER_CODE_MAGIC = [0x52, 0x4c, 0x45, 0x44, 0x56, 0x31]; // "RLEDV1"
+const LEDGER_CODE_WIDTH = 32;
+
+/** FNV-1a over the payload. Multiplication by an odd prime is a bijection
+ * mod 2^32, so any single-byte change is guaranteed to change the digest —
+ * tampering with even one pixel is detectable, not reinterpretable. */
+function fnv1a32(bytes) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < bytes.length; i += 1) {
+    h = (h ^ bytes[i]) >>> 0;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h >>> 0;
+}
+
+/** Encode ledger rows into the bounded visual format: grayscale modules,
+ * 1 byte = 1 pixel. Header band (magic + duplicated 16-bit row count), then
+ * per row a length byte, the name bytes, and a 16-bit big-endian price, then
+ * a 32-bit FNV-1a integrity band over everything before it. */
+function encodeLedgerCode(rows) {
+  if (!Array.isArray(rows) || rows.length === 0 || rows.length > 0xffff) return null;
+  const body = [];
+  for (const r of rows) {
+    if (typeof r?.name !== "string" || !Number.isFinite(r?.price)) return null;
+    const nameBytes = new TextEncoder().encode(r.name);
+    if (nameBytes.length === 0 || nameBytes.length > 255) return null;
+    if (r.price < 0 || r.price > 0xffff || Math.floor(r.price) !== r.price) return null;
+    body.push(nameBytes.length, ...nameBytes, (r.price >> 8) & 0xff, r.price & 0xff);
+  }
+  const bytes = new Uint8Array(10 + body.length + 4);
+  bytes.set(LEDGER_CODE_MAGIC, 0);
+  bytes[6] = (rows.length >> 8) & 0xff;
+  bytes[7] = rows.length & 0xff;
+  bytes[8] = (rows.length >> 8) & 0xff;
+  bytes[9] = rows.length & 0xff;
+  bytes.set(body, 10);
+  const sum = fnv1a32(bytes.subarray(0, 10 + body.length));
+  bytes[10 + body.length] = (sum >>> 24) & 0xff;
+  bytes[10 + body.length + 1] = (sum >>> 16) & 0xff;
+  bytes[10 + body.length + 2] = (sum >>> 8) & 0xff;
+  bytes[10 + body.length + 3] = sum & 0xff;
+  const height = Math.ceil(bytes.length / LEDGER_CODE_WIDTH);
+  const modules = new Uint8Array(height * LEDGER_CODE_WIDTH);
+  modules.set(bytes);
+  return { width: LEDGER_CODE_WIDTH, height, bytes: modules };
+}
+
+/** Decode the bounded visual format. Refuses anything it cannot parse or
+ * whose integrity band does not match — a decoder that guesses or silently
+ * reinterprets a tampered image is exactly the failure mode this layer
+ * exists to stop. */
+function decodeLedgerCode(image) {
+  const bytes = image instanceof Uint8Array ? image : null;
+  if (!bytes || bytes.length < 14 || bytes.length % LEDGER_CODE_WIDTH !== 0) return null;
+  for (let i = 0; i < LEDGER_CODE_MAGIC.length; i += 1) {
+    if (bytes[i] !== LEDGER_CODE_MAGIC[i]) return null;
+  }
+  const count = (bytes[6] << 8) | bytes[7];
+  if (count !== ((bytes[8] << 8) | bytes[9]) || count === 0) return null;
+  const rows = [];
+  let at = 10;
+  for (let i = 0; i < count; i += 1) {
+    if (at >= bytes.length) return null;
+    const nameLen = bytes[at];
+    at += 1;
+    if (nameLen === 0 || at + nameLen + 2 > bytes.length) return null;
+    const name = new TextDecoder().decode(bytes.subarray(at, at + nameLen));
+    at += nameLen;
+    const price = (bytes[at] << 8) | bytes[at + 1];
+    at += 2;
+    if (!name || !Number.isFinite(price)) return null;
+    rows.push({ name, price });
+  }
+  const payloadEnd = at;
+  const sum = fnv1a32(bytes.subarray(0, payloadEnd));
+  const want = ((bytes[payloadEnd] << 24) | (bytes[payloadEnd + 1] << 16) | (bytes[payloadEnd + 2] << 8) | bytes[payloadEnd + 3]) >>> 0;
+  if (sum !== want) return null;
+  // every module after the integrity band must be padding: a modified pixel
+  // is either a refused code or the same code, never a silent third option
+  for (let i = payloadEnd + 4; i < bytes.length; i += 1) {
+    if (bytes[i] !== 0) return null;
+  }
+  return rows;
+}
+
+/** Byte-exact round trip: the proof that these claims come from THOSE pixels. */
+function verifyLedgerCode(image, rows) {
+  const decoded = decodeLedgerCode(image);
+  if (!decoded || canonicalRows(decoded) !== canonicalRows(rows)) return false;
+  const reencoded = encodeLedgerCode(decoded);
+  if (!reencoded || reencoded.bytes.length !== image.length) return false;
+  for (let i = 0; i < image.length; i += 1) {
+    if (reencoded.bytes[i] !== image[i]) return false;
+  }
+  return true;
+}
+
+/** A certified answer ABOUT AN IMAGE: decode the bounded visual format, then
+ * certify over the decoded rows with the image digest bound into the proof. */
+function certifiedImageAnswer(image, question) {
+  const rows = decodeLedgerCode(image);
+  if (!rows) return null;
+  const prompt = `rows: ${rows.map((r) => `-${r.name}|$${r.price}`).join("\n")}\nq: ${question}\na: `;
+  const cert = certifiedAnswer(prompt);
+  if (!cert) return null;
+  const proof = { ...cert.proof, image: sha256HexSync(image) };
+  return { ...cert, image: proof.image, prompt, proof };
+}
+
+/** Verify an image certificate: the image digest matches, the decoded rows
+ * re-encode byte-exactly, and the underlying certificate verifies. */
+function verifyImageCertificate(image, question, cert) {
+  if (!cert?.proof || typeof cert.proof.image !== "string") return false;
+  if (cert.proof.image !== sha256HexSync(image)) return false;
+  const rows = decodeLedgerCode(image);
+  if (!rows || !verifyLedgerCode(image, rows)) return false;
+  const prompt = `rows: ${rows.map((r) => `-${r.name}|$${r.price}`).join("\n")}\nq: ${question}\na: `;
+  return cert.prompt === prompt && verifyCertificate(prompt, cert.proof);
+}
+
+// ---------------------------------------------------------------------------
 // The exact numeric tool — deterministic, provable, and the reason the hybrid
 // system is exact where the neural model alone is not.
 //
@@ -628,8 +872,15 @@ export {
   answerWith,
   answerExact,
   certifiedAnswer,
+  certifiedMultiHop,
+  certifiedImageAnswer,
   verifyProof,
   verifyCertificate,
+  verifyMultiHopCertificate,
+  verifyImageCertificate,
+  encodeLedgerCode,
+  decodeLedgerCode,
+  verifyLedgerCode,
   proofParams,
   parseLedger,
   skillSelfTest,

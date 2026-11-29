@@ -80,7 +80,7 @@ a: </textarea>
 
     <script src="./entangled-engine.js"></script>
     <script type="module">
-      import { loadEntangledModel, answerWith, answerExact, certifiedAnswer, skillSelfTest, hrrSelfTest, hrrDifferenceSelfTest, hrrEncodeDifferences } from "./entangled.js";
+      import { loadEntangledModel, answerWith, answerExact, certifiedAnswer, certifiedMultiHop, skillSelfTest, hrrSelfTest, hrrDifferenceSelfTest, hrrEncodeDifferences } from "./entangled.js";
       (async () => {
         const status = document.getElementById("status");
         const controls = document.getElementById("controls");
@@ -122,6 +122,17 @@ a: </textarea>
                 `input sha256:${cert.proof.inputRoot.slice(0, 16)}… · ` +
                 `prompt sha256:${cert.proof.promptRoot.slice(0, 16)}… · ` +
                 `weights ${cert.proof.weights.slice(0, 16)}… · 0 model compute`;
+              return;
+            }
+            // VERIFIED COMPOSITION: multi-step questions certify as a chain of
+            // primitives — the plan rides in the proof.
+            const hop = certifiedMultiHop(prompt);
+            if (hop) {
+              answerBox.textContent =
+                JSON.stringify(hop.text) + "\n" +
+                `✓ certified composition · ${hop.proof.plan.join(" → ")} · ` +
+                `every hop recomputed from operands · ` +
+                `input sha256:${hop.proof.inputRoot.slice(0, 16)}… · 0 model compute`;
               return;
             }
             const run = answerWith(loaded.engine, loaded.model, prompt, 64);
