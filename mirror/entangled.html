@@ -80,7 +80,7 @@ a: </textarea>
 
     <script src="./entangled-engine.js"></script>
     <script type="module">
-      import { loadEntangledModel, answerWith, answerExact, certifiedAnswer, certifiedMultiHop, certifiedExtended, skillSelfTest, hrrSelfTest, hrrDifferenceSelfTest, hrrEncodeDifferences } from "./entangled.js";
+      import { loadEntangledModel, answerWith, answerExact, certifiedAnswer, certifiedMultiHop, certifiedExtended, certifiedLogic, certifiedLinear, skillSelfTest, hrrSelfTest, hrrDifferenceSelfTest, hrrEncodeDifferences } from "./entangled.js";
       (async () => {
         const status = document.getElementById("status");
         const controls = document.getElementById("controls");
@@ -143,6 +143,26 @@ a: </textarea>
                 JSON.stringify(ext.text) + "\n" +
                 `✓ certified ${ext.proof.family} · integer-cent arithmetic · ` +
                 `input sha256:${ext.proof.inputRoot.slice(0, 16)}… · 0 model compute`;
+              return;
+            }
+            // VERIFIED FORMAL REASONING: sound and complete inside the
+            // fragment (truth table / interval enumeration), refusal outside.
+            const logic = certifiedLogic(prompt);
+            if (logic) {
+              answerBox.textContent =
+                JSON.stringify(logic.text) + "\n" +
+                `✓ certified ${logic.proof.claim} · ${logic.proof.vars.length} variables · ` +
+                `${logic.proof.table.length} assignments re-enumerated · ` +
+                `formula sha256:${logic.proof.inputRoot.slice(0, 16)}… · 0 model compute`;
+              return;
+            }
+            const linear = certifiedLinear(prompt);
+            if (linear) {
+              answerBox.textContent =
+                JSON.stringify(linear.text) + "\n" +
+                `✓ certified linear · [${linear.proof.lo}, ${linear.proof.hi}] re-enumerated · ` +
+                `${linear.proof.solutions.length} solution(s) · ` +
+                `eq sha256:${linear.proof.inputRoot.slice(0, 16)}… · 0 model compute`;
               return;
             }
             const run = answerWith(loaded.engine, loaded.model, prompt, 64);
