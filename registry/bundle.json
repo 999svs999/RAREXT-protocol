@@ -1,10 +1,10 @@
 {
   "manifest": {
     "version": 1,
-    "root": "3dd087a4c30c542ee0c2d684f647abbaef8c2f29fdccea3681ba6180b4611b38",
+    "root": "8ad7b8648457459823e2c6cfd3217b7f04f9b282152be10518b4b306759eb245",
     "leafVersion": 4,
-    "anchorId": "cf3390e9-0339-4b4a-a606-4cbb50816f0c",
-    "anchorRoot": "3dd087a4c30c542ee0c2d684f647abbaef8c2f29fdccea3681ba6180b4611b38",
+    "anchorId": "00abb6aa-59c3-4baa-a3f9-9b924392a0da",
+    "anchorRoot": "8ad7b8648457459823e2c6cfd3217b7f04f9b282152be10518b4b306759eb245",
     "createdAt": "2026-11-30T01:44:06.471Z",
     "publications": [
       {
@@ -133,7 +133,7 @@
       },
       {
         "id": "pub-federation-commitment",
-        "leaf": "1c9a0626d4cf45ef25d2bbc5d163aec9741cf967f7b269f3937d38158287879c"
+        "leaf": "2b3bd8a501c758028bbd28e962dada8d31cab0445900fb9f2c96558aca5e835c"
       },
       {
         "id": "pub-semantics-commitment",
@@ -2633,7 +2633,7 @@
         "kind": "registry-list-commitment",
         "version": 1,
         "mediaType": "application/json",
-        "body": "{\"listUrl\":\"https://999svs999.github.io/RAREXT-protocol/registry/seed.json\",\"digest\":\"18f843a0b1341de4fafd6b54120303889c8ea0eca702f63af00a5fe86c60dc1a\",\"generatedAt\":\"2026-11-30T01:44:18.598Z\"}"
+        "body": "{\"listUrl\":\"https://999svs999.github.io/RAREXT-protocol/registry/seed.json\",\"digest\":\"18f843a0b1341de4fafd6b54120303889c8ea0eca702f63af00a5fe86c60dc1a\",\"generatedAt\":\"2026-11-30T01:46:09.321Z\"}"
       },
       "taskId": "futuristic-published",
       "visibility": "public",
@@ -2727,8 +2727,8 @@
   ],
   "anchors": [
     {
-      "id": "cf3390e9-0339-4b4a-a606-4cbb50816f0c",
-      "root": "3dd087a4c30c542ee0c2d684f647abbaef8c2f29fdccea3681ba6180b4611b38",
+      "id": "00abb6aa-59c3-4baa-a3f9-9b924392a0da",
+      "root": "8ad7b8648457459823e2c6cfd3217b7f04f9b282152be10518b4b306759eb245",
       "publicationIds": [
         "e9ae3a33-c8a9-481b-a99e-ef3169c6162f",
         "205ee7dc-ef36-46d0-bed8-e2d3687f1151",
@@ -2766,14 +2766,14 @@
       ],
       "leafCount": 33,
       "leafVersion": 4,
-      "createdAt": "2026-11-30T01:44:18.616Z",
+      "createdAt": "2026-11-30T01:46:09.338Z",
       "adapter": "local",
-      "reference": "local:3dd087a4c30c542e",
+      "reference": "local:8ad7b86484574598",
       "receipts": [
         {
           "adapter": "local",
           "status": "ok",
-          "reference": "local:3dd087a4c30c542e"
+          "reference": "local:8ad7b86484574598"
         },
         {
           "adapter": "trac",
@@ -2784,7 +2784,7 @@
         {
           "adapter": "content",
           "status": "ok",
-          "reference": "cid:bafkreiehabmmcppywx3wcstddemqvixjpg42iveb4tda5ngc4g5kgc4xha"
+          "reference": "cid:bafkreidq6qebchor2ixerktqpwmgkvinznr5ft25w3xjukw3pod6k7jkce"
         }
       ]
     }
