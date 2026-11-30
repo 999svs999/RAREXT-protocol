@@ -6,9 +6,16 @@ import { join } from "node:path";
 const repoRoot = join(import.meta.dirname, "..", "..", "..");
 const script = join(repoRoot, "scripts", "become-a-node.mjs");
 
-function runScript(args: string[], timeoutMs = 120_000): Promise<{ code: number; out: string }> {
+function runScript(
+  args: string[],
+  timeoutMs = 120_000,
+  env: Record<string, string> = {},
+): Promise<{ code: number; out: string }> {
   return new Promise((resolve) => {
-    const child = spawn(process.execPath, ["--experimental-strip-types", script, ...args], { stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(process.execPath, ["--experimental-strip-types", script, ...args], {
+      stdio: ["ignore", "pipe", "pipe"],
+      env: { ...process.env, ...env },
+    });
     let out = "";
     child.stdout.on("data", (chunk) => {
       out += String(chunk);
@@ -83,6 +90,39 @@ test("become-a-node: a dead origin fails at health, naming the step", async () =
     /(did not answer|HTTP)/,
     "the health failure names what happened — an answer, or the lack of one",
   );
+});
+
+test("become-a-node: a request that outlives RAREXT_REQUEST_TIMEOUT_MS fails fast, named at the step", async () => {
+  // The whole point of the bound: a healthy-but-slow node is not a dead node, and a loaded
+  // machine (this suite boots many of them at once) is exactly when a 10-second default aborts
+  // a request that would have landed. The bound is a HANG GUARD the operator can tune; a tight
+  // one must still make the failure NAMED at the step it hit, not a silent hang.
+  const { createServer } = await import("node:http");
+  const slow = createServer((_req, res) => {
+    setTimeout(() => {
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({ registry: "slow", publications: 0 }));
+    }, 300);
+  });
+  await new Promise<void>((resolve) => slow.listen(0, "127.0.0.1", () => resolve()));
+  const slowPort = (slow.address() as { port: number }).port;
+  try {
+    const { code, out } = await runScript(["--json", "--origin", `http://127.0.0.1:${slowPort}`], 30_000, {
+      RAREXT_REQUEST_TIMEOUT_MS: "50",
+    });
+    assert.equal(code, 1, `a 50ms bound against a 300ms-slow node must fail: ${out.slice(0, 300)}`);
+    const report = JSON.parse(out.slice(out.indexOf("{"))) as {
+      ok: boolean;
+      events: Array<{ step: string; verdict: string; detail: string }>;
+    };
+    assert.equal(report.ok, false);
+    const healthEvent = report.events.find((event) => event.step === "health");
+    assert.ok(healthEvent, "the report names the health step — the first request that outlived the bound");
+    assert.match(healthEvent?.verdict ?? "", /fail/);
+    assert.match(healthEvent?.detail ?? "", /outlived the 50ms bound \(RAREXT_REQUEST_TIMEOUT_MS\)/, "the failure names the BOUND it hit — not a refusal, not 'unreachable'");
+  } finally {
+    await new Promise<void>((resolve) => slow.close(() => resolve()));
+  }
 });
 
 test("become-a-node --announce files the join request as a live proposal on the federation's rail", async () => {

@@ -33,6 +33,13 @@
  *   both: [--registry <id>] [--operator <name>] [--url <public-url>] [--json]
  *         [--announce <federation-origin>]   # file the join request as a live proposal
  *
+ * Environment: RAREXT_BOOT_TIMEOUT_MS (default 60000) bounds the boot of a node the script
+ * itself started; RAREXT_REQUEST_TIMEOUT_MS (default 30000) bounds EVERY other request it makes
+ * to a node. Both are hang guards, not performance contracts: a HEALTHY node on a loaded
+ * machine — or across a slow link — can take longer than 10 s to verify-and-anchor, and a
+ * request that would have landed must not be aborted on its way there. Tighten either when a
+ * fast failure is wanted; the step that outlives the bound names itself in the report.
+ *
  * --registry names the federation registry whose seed this node wants to JOIN (default
  * "rarext"). --url is the node's PUBLIC origin (what the admission proposes; defaults to
  * the local origin, right for a demo, wrong for a real deployment — the script says so).
@@ -128,8 +135,29 @@ const emit = (step, verdict, detail) => {
   }
 };
 
+// Every request to a node is bounded (a hang guard, see the header's Environment note): the
+// DEFAULT is generous, because a healthy node on a loaded machine can take longer than 10 s to
+// verify-and-anchor, and aborting a request that would have landed is how a loaded test suite
+// turned this journey into a coin flip. The operator tunes the bound from the outside.
+const requestTimeoutMs = Number(process.env.RAREXT_REQUEST_TIMEOUT_MS ?? "30000") || 30_000;
+
+/**
+ * Was this a BOUND we hit, not the node dying? A fetch aborted by its own signal reports
+ * that way on Node 24 as a TimeoutError with no `cause` — the old code read the missing cause
+ * as "unreachable", which is the exact conflation site-binding.ts names as a bug: "my client
+ * refused to look" is not "the node is dead". The operator's remedy is different.
+ */
+function isAborted(error) {
+  return (
+    error instanceof Error &&
+    (error.name === "TimeoutError" ||
+      error.name === "AbortError" ||
+      (error.cause?.name === "TimeoutError" || error.cause?.name === "AbortError" || error.cause?.code === "ABORT_ERR"))
+  );
+}
+
 async function fetchJson(url, init) {
-  const response = await fetch(url, { cache: "no-cache", signal: AbortSignal.timeout(10_000), ...init });
+  const response = await fetch(url, { cache: "no-cache", signal: AbortSignal.timeout(requestTimeoutMs), ...init });
   const text = await response.text();
   let body = null;
   try {
@@ -220,7 +248,9 @@ async function run() {
   try {
     health = await fetchJson(`${origin}/health`);
   } catch (healthError) {
-    const cause = healthError instanceof Error && healthError.cause ? String(healthError.cause.code ?? healthError.cause) : "unreachable";
+    const cause = isAborted(healthError)
+      ? `the request outlived the ${requestTimeoutMs}ms bound (RAREXT_REQUEST_TIMEOUT_MS) — the node may be slow, not dead`
+      : healthError instanceof Error && healthError.cause ? String(healthError.cause.code ?? healthError.cause) : "unreachable";
     emit("health", "fail", `the node did not answer at /health (${cause})`);
     return finish(1);
   }
@@ -454,6 +484,13 @@ function finish(code) {
 }
 
 run().catch((error) => {
-  emit("become-a-node", "fail", error instanceof Error ? error.message : String(error));
+  const message = error instanceof Error ? error.message : String(error);
+  emit(
+    "become-a-node",
+    "fail",
+    isAborted(error)
+      ? `a request after the last-named step outlived the ${requestTimeoutMs}ms bound (RAREXT_REQUEST_TIMEOUT_MS): ${message}`
+      : message,
+  );
   finish(1);
 });
