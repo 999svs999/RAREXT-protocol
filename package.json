@@ -106,6 +106,7 @@
     "eval:multihop": "node tools/rank/eval-multihop.mjs",
     "eval:extended": "node tools/rank/eval-extended.mjs",
     "eval:formal": "node tools/rank/eval-formal.mjs",
+    "eval:lattice": "node tools/lattice/eval-lattice-frontier.mjs",
     "verify:asi-claim": "node tools/rank/verify-asi-claim.mjs",
     "version:all": "node scripts/sync-version.mjs",
     "ops:all": "node tools/ops/run-projects.mjs",
