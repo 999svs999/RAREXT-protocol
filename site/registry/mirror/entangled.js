@@ -1164,6 +1164,14 @@ function hrrCleanup(z, vocabulary) {
   return { name: bestName, sim: bestSim };
 }
 
+/** Confident cleanup: null when the best projection is below minSim. A memory
+ * that refuses below threshold is a memory that does not guess — unlearned
+ * pairs and corrupted cues become refusals, never shipped answers. */
+function hrrCleanupConfident(z, vocabulary, minSim) {
+  const { name, sim } = hrrCleanup(z, vocabulary);
+  return sim >= minSim ? { name, sim } : null;
+}
+
 /** Encode (item, price) pairs holographically; return a queryable memory.
  * The memory is ONE Float32Array of 2D floats — its byte size does not grow
  * with the number of pairs. Items are names (hashed to a phasor); prices are
@@ -1277,8 +1285,19 @@ function hrrEncodeDifferences(d, valueVocabulary) {
 function hrrDifferenceSelfTest(d = HRR_DIM) {
   // 40 pairs with computed differences, encoded, then every pair queried —
   // plus one brand-new pair learned AFTER encoding (instant acquisition).
+  // The RNG is xorshift32: an LCG of the form (s*a+c) mod 2^31 loses exact
+  // integer precision once s*a passes 2^53, and correlated phases measurably
+  // collapse superposition memories (tools/rank/eval-world-model.mjs).
   const rows = [];
-  const rng = (() => { let s = 987654321; return () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; }; })();
+  const rng = (() => {
+    let s = 987654321 >>> 0;
+    return () => {
+      s ^= s << 13; s >>>= 0;
+      s ^= s >>> 17;
+      s ^= s << 5; s >>>= 0;
+      return s / 4294967296;
+    };
+  })();
   const diffValues = Array.from({ length: 200 }, (_, i) => `$${10 + i * 5} more`);
   const mem = hrrEncodeDifferences(d, diffValues);
   const encodePairs = [];
@@ -1337,6 +1356,7 @@ export {
   hrrUnbind,
   hrrSim,
   hrrCleanup,
+  hrrCleanupConfident,
   hrrEncodeTable,
   hrrSelfTest,
   hrrHashVector,

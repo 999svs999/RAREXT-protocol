@@ -29,6 +29,7 @@
  *        reasoning  — multi-hop certified composition (no chain-of-thought)
  *        breadth    — six new families, each additive and verifier-backed
  *        formal     — two decidable fragments, sound AND complete
+ *        memory     — a fixed-size holographic trace, instant acquisition
  *   9. safe growth     — the promotion gate refuses any per-family regression
  *  10. suites hold     — the committed adversarial suites exit 0:
  *                        eval-certified (200 + 10,000 fuzz + 40,000 mutations
@@ -57,7 +58,8 @@ const check = (ok, label, detail) => {
 const { loadEntangledModel, answerWith, answerExact, certifiedAnswer, certifiedMultiHop, certifiedExtended,
   certifiedLogic, certifiedLinear, verifyCertificate, verifyMultiHopCertificate, verifyExtendedCertificate,
   verifyLogicCertificate, verifyLinearCertificate, encodeLedgerCode,
-  certifiedImageAnswer, verifyImageCertificate } =
+  certifiedImageAnswer, verifyImageCertificate,
+  HRR_DIM, hrrEncodeTable, hrrDifferenceSelfTest } =
   await import(pathToFileURL(join(WEB, "entangled.js")).href);
 const { independentVerify } = await import(pathToFileURL(join(HERE, "independent-verifier.mjs")).href);
 
@@ -251,6 +253,20 @@ check(
   "tautology certified · 3x − 4 = 8 → x in {4}"
 );
 
+// memory: a fixed-size holographic trace — storage does not grow with content,
+// relations are acquired by one binding, and the self-test covers both
+const memPairs = Array.from({ length: 32 }, (_, i) => [`ITEM-${i}`, 5 + i * 7]);
+const memRng = (() => { let s = 0x51ee >>> 0; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; })();
+const worldMem = hrrEncodeTable(memPairs, HRR_DIM, memRng);
+let memRecalled = 0;
+for (const [item, price] of memPairs) if (worldMem.query(item).price === price) memRecalled += 1;
+const hrrTest = hrrDifferenceSelfTest();
+check(
+  memRecalled === 32 && worldMem.bytes === 32768 && hrrTest.passed === hrrTest.total && hrrTest.fresh.ok === true,
+  "memory, by shape — a fixed-size holographic trace (32 KB regardless of content) with instant acquisition",
+  `${memRecalled}/32 recalled at ${worldMem.bytes.toLocaleString()} bytes · relations ${hrrTest.passed}/${hrrTest.total} + fresh`
+);
+
 // ── 9. safe growth is enforceable, not aspirational ──────────────────────────
 const gateSrc = readFileSync(join(REPO, "scripts", "promote-entangled.mjs"), "utf8");
 check(/per-family floors/.test(gateSrc) && /regressed/.test(gateSrc) && /(restored|revert)/.test(gateSrc),
@@ -261,7 +277,7 @@ check(/per-family floors/.test(gateSrc) && /regressed/.test(gateSrc) && /(restor
 console.log("\nCOMMITTED SUITES — the adversarial evidence, re-run");
 for (const script of ["tools/rank/eval-certified.mjs", "tools/rank/independent-verifier.mjs",
   "tools/rank/eval-visual.mjs", "tools/rank/eval-multihop.mjs", "tools/rank/eval-extended.mjs",
-  "tools/rank/eval-formal.mjs"]) {
+  "tools/rank/eval-formal.mjs", "tools/rank/eval-world-model.mjs"]) {
   const r = spawnSync(process.execPath, [join(REPO, script)], { cwd: REPO, encoding: "utf8" });
   const tail = (r.stdout ?? "").trim().split("\n").filter(Boolean).pop() ?? "";
   check(r.status === 0, `${script} exits 0`, tail.slice(0, 140));
