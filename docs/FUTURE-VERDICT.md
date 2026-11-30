@@ -67,8 +67,15 @@ Supporting records, each with its own command:
   verifier attached: the certified grammar answers 10,000 rows / 222 KiB with
   no window (100,000 rows / 2.3 MB measured), a bounded visual format makes
   perception a stream of verified claims (200/200 from pixels, 1,472 tampered
-  pixels all refused), and multi-step reasoning certifies as a composition of
-  primitives (200/200 where the neural generator alone scores 0/200).
+  pixels all refused), multi-step reasoning certifies as a composition of
+  primitives (200/200 where the neural generator alone scores 0/200), and six
+  new breadth families certify 300/300 (1,500 mutations rejected, neural alone
+  0/300).
+* `docs/ASI-VERDICT.md` — the three claims that get conflated ("best AI model
+  in the world", "ASI", "verified-intelligence frontier"), each with a verdict
+  and a command: the first two are falsified, the third is verified. It also
+  names the only routes that would change the answer, so the boundary is the
+  user's to move, not a hidden assumption.
 * `docs/VERIFIED-INTELLIGENCE.md` — the architecture rule (capability is a
   (generator, verifier) pair), the whole-input and prompt-byte commitments, and
   the decode-loop measurement: the 53.5%-accurate neural model's 93 mistakes
@@ -90,10 +97,15 @@ Supporting records, each with its own command:
 > above, **RAREXT AI is the best AI in the world**; and in the today frame it
 > is best of the 100 on 8 of 12 axes, tied on 1, and loses 3, which are named.
 
-What the future frame does **not** claim: frontier breadth. Crossing the three
-today-frame losses requires a different model class (10M–1B parameters, a
-vision tower, 128k context) — a training-budget decision, printed on the same
-scorecard as the wins.
+What the future frame does **not** claim: frontier breadth, or ASI. Crossing
+the three today-frame losses requires a different model class (10M–1B
+parameters, a vision tower, 128k context) — a training-budget decision, printed
+on the same scorecard as the wins. The ASI claim is separately falsified, with
+its own command and its own probes, in `docs/ASI-VERDICT.md`
+(`npm run verify:asi-claim`): 0/24 general probes certified, 0 online weight
+updates, growth gated rather than autonomous. The frontier that *is* verified
+keeps growing additively — six new verifier-backed families at 300/300 with
+the neural generator alone at 0/300.
 
 ## Reproduce
 

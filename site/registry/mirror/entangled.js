@@ -574,6 +574,139 @@ function verifyImageCertificate(image, question, cert) {
 }
 
 // ---------------------------------------------------------------------------
+// VERIFIED BREADTH — new question families, each shipped with its verifier.
+//
+// The 200-task benchmark is frozen: adding families there would move a
+// published number. New capability is additive and self-measuring instead.
+// Every family below is a (generator, verifier) pair over integer cents, so a
+// wrong answer cannot be certified and an ambiguous prompt cannot be guessed.
+// ---------------------------------------------------------------------------
+
+const EXT_FAMILIES = ["mean", "median", "range", "topk", "tax", "convert"];
+const toCents = (x) => Math.round(x * 100);
+
+/** Operands for the extended families, derived from the prompt alone. */
+function proofParamsExtended(prompt) {
+  const rows = parseLedger(prompt);
+  if (!rows.length) return null;
+  const q = String(prompt).split(/\nq:\s*/i).pop()?.split(/\na:/i)[0]?.trim() ?? "";
+  const lower = q.toLowerCase();
+
+  // A "% off" question is a composition (base → pct), owned by the composition
+  // layer. Claiming it as a plain aggregation would be a wrong-family answer.
+  if (/after\s+\d+(?:\.\d+)?\s*%\s*off/i.test(q)) return null;
+
+  if (/\b(?:average|mean)\b/i.test(lower)) return { op: "ext", family: "mean", rows };
+  if (/\bmedian\b/i.test(lower)) return { op: "ext", family: "median", rows };
+  if (/\b(?:range|spread)\b/i.test(lower)) return { op: "ext", family: "range", rows };
+
+  let m = /\btop\s+(\d+)\b/i.exec(q);
+  if (m) {
+    const k = Number(m[1]);
+    if (!Number.isInteger(k) || k < 1 || k > rows.length) return null;
+    return { op: "ext", family: "topk", rows, k };
+  }
+  m = /\b(\d+(?:\.\d+)?)\s*%\s*tax\b/i.exec(q);
+  if (m) {
+    const percent = Number(m[1]);
+    if (!Number.isFinite(percent) || percent < 0) return null;
+    return { op: "ext", family: "tax", rows, percent };
+  }
+  m = /\brate(?:\s+of)?\s+(\d+(?:\.\d+)?)/i.exec(q);
+  if (m) {
+    const rate = Number(m[1]);
+    if (!Number.isFinite(rate) || rate <= 0) return null;
+    return { op: "ext", family: "convert", rows, rate };
+  }
+  return null;
+}
+
+/** Recompute an extended answer from its operands, in integer cents. Never
+ * reads the prompt and never calls answerExact. */
+function recomputeExtended(p) {
+  const list = p.rows.map((r) => toCents(r.price));
+  if (!list.length || list.some((c) => !Number.isFinite(c))) return null;
+  const sorted = [...list].sort((a, b) => a - b);
+  const n = list.length;
+  switch (p.family) {
+    case "mean": {
+      const sum = list.reduce((s, x) => s + x, 0);
+      return `The average is ${money(sum / n / 100)} delivered.`;
+    }
+    case "median": {
+      const mid = n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+      return `The median is ${money(mid / 100)} delivered.`;
+    }
+    case "range":
+      return `The range is ${money((sorted[n - 1] - sorted[0]) / 100)} delivered.`;
+    case "topk": {
+      if (!Number.isInteger(p.k) || p.k < 1 || p.k > n) return null;
+      const sum = sorted.slice(n - p.k).reduce((s, x) => s + x, 0);
+      return `The top ${p.k} total is ${money(sum / 100)} delivered.`;
+    }
+    case "tax": {
+      if (!Number.isFinite(p.percent) || p.percent < 0) return null;
+      const total = list.reduce((s, x) => s + x, 0);
+      const withTax = Math.round((total * (100 + p.percent)) / 100);
+      return `The total with ${p.percent}% tax is ${money(withTax / 100)} delivered.`;
+    }
+    case "convert": {
+      if (!Number.isFinite(p.rate) || p.rate <= 0) return null;
+      const total = list.reduce((s, x) => s + x, 0);
+      return `The converted total is ${money(Math.round(total * p.rate) / 100)} delivered.`;
+    }
+    default:
+      return null;
+  }
+}
+
+/** A certified extended answer, or null. */
+function certifiedExtended(prompt) {
+  const params = proofParamsExtended(prompt);
+  if (!params) return null;
+  const rows = params.rows.map((r) => ({ name: r.name, price: r.price }));
+  const answer = recomputeExtended({ ...params, rows });
+  if (answer === null) return null;
+  const proof = {
+    v: 1,
+    op: "ext",
+    family: params.family,
+    rows,
+    k: params.k ?? null,
+    percent: params.percent ?? null,
+    rate: params.rate ?? null,
+    answer,
+    inputRoot: sha256HexSync(canonicalRows(rows)),
+    promptRoot: sha256HexSync(canonicalPrompt(prompt)),
+    weights: ENTANGLED_DIGESTS.weights,
+    engine: ENTANGLED_DIGESTS.engine,
+  };
+  if (recomputeExtended(proof) !== answer) return null;
+  if (!verifyExtendedCertificate(prompt, proof)) return null;
+  return { text: answer, kind: "ext", method: "exact", verified: true, proof };
+}
+
+/** Verify an extended certificate: arithmetic, commitments, digest binding,
+ * and the family/operands re-derived from the prompt. */
+function verifyExtendedCertificate(prompt, proof) {
+  if (!proof || proof.v !== 1 || proof.op !== "ext") return false;
+  if (!EXT_FAMILIES.includes(proof.family)) return false;
+  if (!Array.isArray(proof.rows) || proof.rows.length === 0) return false;
+  if (!proof.rows.every((r) => typeof r?.name === "string" && Number.isFinite(r?.price))) return false;
+  if (typeof proof.inputRoot !== "string" || proof.inputRoot !== sha256HexSync(canonicalRows(proof.rows))) return false;
+  if (typeof proof.promptRoot !== "string" || proof.promptRoot !== sha256HexSync(canonicalPrompt(prompt))) return false;
+  if (proof.weights !== ENTANGLED_DIGESTS.weights || proof.engine !== ENTANGLED_DIGESTS.engine) return false;
+  if (recomputeExtended(proof) !== proof.answer) return false;
+  const params = proofParamsExtended(prompt);
+  return !!params
+    && params.family === proof.family
+    && canonicalRows(params.rows) === canonicalRows(proof.rows)
+    && (params.k ?? null) === proof.k
+    && (params.percent ?? null) === proof.percent
+    && (params.rate ?? null) === proof.rate;
+}
+
+// ---------------------------------------------------------------------------
 // The exact numeric tool — deterministic, provable, and the reason the hybrid
 // system is exact where the neural model alone is not.
 //
@@ -873,10 +1006,12 @@ export {
   answerExact,
   certifiedAnswer,
   certifiedMultiHop,
+  certifiedExtended,
   certifiedImageAnswer,
   verifyProof,
   verifyCertificate,
   verifyMultiHopCertificate,
+  verifyExtendedCertificate,
   verifyImageCertificate,
   encodeLedgerCode,
   decodeLedgerCode,

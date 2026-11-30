@@ -104,6 +104,8 @@
   "eval:verifier-gate": "node tools/rank/eval-verifier-gate.mjs",
   "eval:visual": "node tools/rank/eval-visual.mjs",
   "eval:multihop": "node tools/rank/eval-multihop.mjs",
+  "eval:extended": "node tools/rank/eval-extended.mjs",
+  "verify:asi-claim": "node tools/rank/verify-asi-claim.mjs",
   "version:all": "node scripts/sync-version.mjs",
   "ops:all": "node tools/ops/run-projects.mjs",
   "ops:gates": "node tools/ops/claim-gate.mjs",

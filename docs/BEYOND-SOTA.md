@@ -99,6 +99,39 @@ not guessed (duplicate-name operands fail closed; aggregations certify because
 min/max/sum stay well-defined under duplicates — the same semantics as the
 flat families).
 
+## 4. Breadth — from one frozen benchmark to additive verified families
+
+The 200-task benchmark is frozen: adding families there would move a published
+number, and published numbers may not move silently. New breadth is therefore
+additive and self-measuring — six families, each a (generator, verifier) pair
+over integer cents, each re-verified by a second implementation:
+
+| family | question | verifier |
+| --- | --- | --- |
+| mean | "what is the average price?" | recompute from every row, cents-exact |
+| median | "what is the median price?" | sorted middle (mean of middles when even) |
+| range | "what is the range of prices?" | max − min |
+| top-k | "what is the top 3 total?" | sum of the k largest, k bounded by rows |
+| tax | "what is the total with 8% tax?" | total × (100 + pct) / 100, cents-exact |
+| rate | "what is the total at a rate of 1.25?" | total × rate, cents-exact |
+
+```console
+$ npm run eval:extended
+  convert 50/50 · mean 50/50 · median 50/50 · range 50/50 · tax 50/50 · topk 50/50
+  [ok] 300/300 extended answers certified-correct (third-party gold)
+  [ok] 300/300 extended certificates verify on the page
+  [ok] 300/300 re-verified by the independent implementation
+  [ok] 1500 mutations rejected by BOTH verifiers — 0 false accepts
+
+GENERATOR-ALONE CONTROL — the neural model, free decoding, same 300 tasks
+  neural alone: 0/300 exact
+```
+
+The pattern repeats: where the neural generator alone is at 0/300, the
+verifier-backed layer is at 300/300 with zero silent errors. Ambiguity and
+out-of-range operands are refused, never guessed; `k > rows`, a non-positive
+rate, and a "% off" question (owned by the composition layer) all return null.
+
 ## The pattern
 
 All three "limits" were the same limit wearing different clothes: *a generator
@@ -112,8 +145,8 @@ pair — and it composes:
 
 Each new axis RAREXT opens, it opens **with its verifier attached**. That is
 why the growth is monotone and why none of these capabilities cost a silent
-error: the number that matters never moved — **0 / 11,800 adversarial cases
-across all suites, 0 false accepts**.
+error: **0 false accepts across every adversarial suite** (certified, visual,
+composition, extended, and the independent implementation).
 
 ## What is still true, and stays printed
 

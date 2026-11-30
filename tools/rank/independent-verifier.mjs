@@ -179,6 +179,92 @@ function independentVerify(prompt, cert) {
   return true;
 }
 
+// ---- extended families, also from the spec alone ---------------------------
+// Same rule: derive the expectation from the prompt, recompute the answer from
+// the certificate's own operands, and compare. Written independently of the
+// page's implementation (integer cents, its own formatter, Node crypto).
+
+const EXT = new Set(["mean", "median", "range", "topk", "tax", "convert"]);
+
+function extExpect(prompt) {
+  const rows = ledgerRows(prompt);
+  if (!rows.length) return null;
+  const q = questionOf(prompt).toLowerCase();
+  if (/after\s+\d+(?:\.\d+)?\s*%\s*off/.test(q)) return null;
+  if (/\b(?:average|mean)\b/.test(q)) return { family: "mean", rows };
+  if (/\bmedian\b/.test(q)) return { family: "median", rows };
+  if (/\b(?:range|spread)\b/.test(q)) return { family: "range", rows };
+  let m = /\btop\s+(\d+)\b/.exec(q);
+  if (m) {
+    const k = Number(m[1]);
+    if (!Number.isInteger(k) || k < 1 || k > rows.length) return null;
+    return { family: "topk", rows, k };
+  }
+  m = /\b(\d+(?:\.\d+)?)\s*%\s*tax\b/.exec(q);
+  if (m) {
+    const percent = Number(m[1]);
+    if (!Number.isFinite(percent) || percent < 0) return null;
+    return { family: "tax", rows, percent };
+  }
+  m = /\brate(?:\s+of)?\s+(\d+(?:\.\d+)?)/.exec(q);
+  if (m) {
+    const rate = Number(m[1]);
+    if (!Number.isFinite(rate) || rate <= 0) return null;
+    return { family: "convert", rows, rate };
+  }
+  return null;
+}
+
+function extRecompute(cert) {
+  const cents = cert.rows.map((r) => Math.round(r.price * 100));
+  const n = cents.length;
+  if (!n) return null;
+  const sorted = [...cents].sort((a, b) => a - b);
+  const sum = cents.reduce((s, x) => s + x, 0);
+  switch (cert.family) {
+    case "mean": return `The average is ${money(sum / n / 100)} delivered.`;
+    case "median": {
+      const mid = n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+      return `The median is ${money(mid / 100)} delivered.`;
+    }
+    case "range": return `The range is ${money((sorted[n - 1] - sorted[0]) / 100)} delivered.`;
+    case "topk": {
+      if (!Number.isInteger(cert.k) || cert.k < 1 || cert.k > n) return null;
+      return `The top ${cert.k} total is ${money(sorted.slice(n - cert.k).reduce((s, x) => s + x, 0) / 100)} delivered.`;
+    }
+    case "tax": {
+      if (!Number.isFinite(cert.percent) || cert.percent < 0) return null;
+      const withTax = Math.round((sum * (100 + cert.percent)) / 100);
+      return `The total with ${cert.percent}% tax is ${money(withTax / 100)} delivered.`;
+    }
+    case "convert": {
+      if (!Number.isFinite(cert.rate) || cert.rate <= 0) return null;
+      return `The converted total is ${money(Math.round(sum * cert.rate) / 100)} delivered.`;
+    }
+    default: return null;
+  }
+}
+
+function independentVerifyExtended(prompt, cert) {
+  if (!cert || cert.v !== 1 || cert.op !== "ext") return false;
+  if (!EXT.has(cert.family)) return false;
+  if (!Array.isArray(cert.rows) || cert.rows.length === 0) return false;
+  if (!cert.rows.every((r) => typeof r?.name === "string" && Number.isFinite(r?.price))) return false;
+  if (typeof cert.answer !== "string") return false;
+  if (cert.weights !== PINS.weights || cert.engine !== PINS.engine) return false;
+  if (!hex64(cert.inputRoot) || !hex64(cert.promptRoot)) return false;
+  if (cert.inputRoot !== sha256(JSON.stringify(cert.rows.map((r) => [r.name, r.price])))) return false;
+  if (cert.promptRoot !== sha256(String(prompt))) return false;
+  if (extRecompute(cert) !== cert.answer) return false;
+  const want = extExpect(prompt);
+  return !!want
+    && want.family === cert.family
+    && JSON.stringify(want.rows.map((r) => [r.name, r.price])) === JSON.stringify(cert.rows.map((r) => [r.name, r.price]))
+    && (want.k ?? null) === (cert.k ?? null)
+    && (want.percent ?? null) === (cert.percent ?? null)
+    && (want.rate ?? null) === (cert.rate ?? null);
+}
+
 // ---- the run (skipped when imported as a library) ---------------------------
 // Other verifiers (e.g. verify-future-best.mjs) import independentVerify to
 // prove the protocol holds under a second implementation without duplicating
@@ -257,4 +343,4 @@ if (isMain) {
   process.exit(failures === 0 ? 0 : 1);
 }
 
-export { independentVerify, expectFromPrompt, recompute, ledgerRows, PINS };
+export { independentVerify, independentVerifyExtended, expectFromPrompt, recompute, ledgerRows, PINS };

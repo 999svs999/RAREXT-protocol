@@ -27,6 +27,7 @@
  *        context    — certified grammar at 10,000 rows (no window)
  *        perception — bounded visual format + round-trip verifier (no tower)
  *        reasoning  — multi-hop certified composition (no chain-of-thought)
+ *        breadth    — six new families, each additive and verifier-backed
  *   9. safe growth     — the promotion gate refuses any per-family regression
  *  10. suites hold     — the committed adversarial suites exit 0:
  *                        eval-certified (200 + 10,000 fuzz + 40,000 mutations
@@ -52,8 +53,9 @@ const check = (ok, label, detail) => {
   if (!ok) failures += 1;
 };
 
-const { loadEntangledModel, answerWith, answerExact, certifiedAnswer, certifiedMultiHop, verifyCertificate,
-  verifyMultiHopCertificate, encodeLedgerCode, certifiedImageAnswer, verifyImageCertificate } =
+const { loadEntangledModel, answerWith, answerExact, certifiedAnswer, certifiedMultiHop, certifiedExtended,
+  verifyCertificate, verifyMultiHopCertificate, verifyExtendedCertificate, encodeLedgerCode,
+  certifiedImageAnswer, verifyImageCertificate } =
   await import(pathToFileURL(join(WEB, "entangled.js")).href);
 const { independentVerify } = await import(pathToFileURL(join(HERE, "independent-verifier.mjs")).href);
 
@@ -216,6 +218,25 @@ check(
   `cheapest→pct certified, percent tamper rejected`
 );
 
+// breadth: new families are additive, self-measuring, and each ships with its
+// verifier — the frozen 200-task benchmark is not touched
+const extCases = [
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the average price?\na: ", "The average is $116.67 delivered."],
+  ["rows: -a|$100\n-b|$201\n-c|$50\nq: what is the median price?\na: ", "The median is $100 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the range of prices?\na: ", "The range is $150 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the top 2 total?\na: ", "The top 2 total is $300 delivered."],
+  ["rows: -a|$100\n-b|$200\nq: what is the total with 10% tax?\na: ", "The total with 10% tax is $330 delivered."],
+  ["rows: -a|$100\n-b|$200\nq: what is the total at a rate of 1.25?\na: ", "The converted total is $375 delivered."],
+];
+let extOk = 0;
+for (const [p, gold] of extCases) {
+  const c = certifiedExtended(p);
+  if (c && c.text === gold && verifyExtendedCertificate(p, c.proof)) extOk += 1;
+}
+check(extOk === extCases.length,
+  "breadth, by shape — six new families certify, each with its verifier (additive to the frozen benchmark)",
+  `${extOk}/${extCases.length} certified-correct`);
+
 // ── 9. safe growth is enforceable, not aspirational ──────────────────────────
 const gateSrc = readFileSync(join(REPO, "scripts", "promote-entangled.mjs"), "utf8");
 check(/per-family floors/.test(gateSrc) && /regressed/.test(gateSrc) && /(restored|revert)/.test(gateSrc),
@@ -225,7 +246,7 @@ check(/per-family floors/.test(gateSrc) && /regressed/.test(gateSrc) && /(restor
 // ── 10. the committed suites still exit 0 ────────────────────────────────────
 console.log("\nCOMMITTED SUITES — the adversarial evidence, re-run");
 for (const script of ["tools/rank/eval-certified.mjs", "tools/rank/independent-verifier.mjs",
-  "tools/rank/eval-visual.mjs", "tools/rank/eval-multihop.mjs"]) {
+  "tools/rank/eval-visual.mjs", "tools/rank/eval-multihop.mjs", "tools/rank/eval-extended.mjs"]) {
   const r = spawnSync(process.execPath, [join(REPO, script)], { cwd: REPO, encoding: "utf8" });
   const tail = (r.stdout ?? "").trim().split("\n").filter(Boolean).pop() ?? "";
   check(r.status === 0, `${script} exits 0`, tail.slice(0, 140));
