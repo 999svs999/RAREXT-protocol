@@ -1,0 +1,186 @@
+# Research: can open-ended reasoning be verified soundly?
+
+**Question.** RAREXT's architecture rule says a capability may ship only with a
+verifier. The frontier it cannot cross is open-ended reasoning: there is no
+checker for "is this natural-language answer correct?". This report asks
+whether that is a temporary engineering gap or a structural one, surveys the
+evidence, and then tests the answer by building the only kind of verifier the
+evidence supports.
+
+**Finding.** Every natural-language verifier in the current literature is a
+*heuristic* with a measured false-accept rate. Soundness appears only when the
+claim is reduced to a **decidable formal fragment**. The bottleneck is
+therefore not the checker — Lean's kernel is sound — but the **translation**
+from natural language into the fragment, which is itself currently checked by
+another heuristic. That translation layer is the real ASI gap.
+
+**Constructive result.** Two decidable fragments now ship with certificates and
+are measured: 200/200 propositional formulas (truth table, ≤ 8 variables) and
+100/100 linear integer equations (interval enumeration), 1,800 mutations
+rejected, 0 false accepts, while the neural generator alone scores 0/100. This
+does not close the gap; it makes its edge exact.
+
+---
+
+## 1. The evidence against natural-language verifiers
+
+A verifier is **sound** if it never accepts a wrong answer. The literature
+measures the opposite direction as a false-positive rate (FPR): the share of
+answers a verifier marks correct that are not.
+
+| family | what it is | measured failure | source |
+| --- | --- | --- | --- |
+| Process reward models (PRMs) | a model scores each reasoning step | on PRMBench, 25 models show "significant weaknesses"; ReasonEval-7B is 95.5% accurate on positive steps but **21.2%** on negative steps; some score worse than random | [PRMBench](https://arxiv.org/abs/2501.03124) |
+| PRMs, detection | step-error detection | all other open PRMs have detection accuracy **below 50%**; BoN scores inflate because correct-answer/wrong-process responses are tolerated | [Lessons of Developing PRMs](https://arxiv.org/abs/2501.07301) |
+| Outcome/process scaling | more samples, better selection | false positives persist across models, datasets and decoding; sampling-based inference scaling **does not alleviate** them; pass@N is the most inflated metric | [False Positives under Inference Scaling](https://aclanthology.org/2025.emnlp-main.632.pdf) |
+| Frontier models, false positives | correct final answer, unsound derivation | on a 32-question challenge set: **13.8%** GPT-5, **29.6%** Gemini-2.5-Pro, **42.3%** Claude-4-Sonnet, **48%** o4-mini | [Curing Miracle Steps](https://arxiv.org/html/2510.07774v2) |
+| Self-consistency | majority vote over samples | agreement is not truth: **≥15%** of StrategyQA answers wrong at 90% self-agreement; proved that no procedure reading only the answer distribution can always separate a modal-correct from a modal-wrong question | [Agreement Is Not Truth](https://aclanthology.org/2026.emnlp-main.631/) |
+| Self-consistency, scale | frontier consistency | Spearman ρ(agreement, correctness) only **0.20–0.59**; the most consistent frontier model is the worst-calibrated voter (77% of entries ≥ 0.8 agreement, 48% of those wrong) | [When LLMs Agree](https://arxiv.org/html/2607.08065) |
+| Majority voting | small models, hard science | voting **lowers** per-problem accuracy on **56.6%** (Qwen2.5-7B) and **65.7%** (Llama-3-8B) of GPQA problems | [When Self-Consistency Backfires](https://arxiv.org/html/2608.11403v3) |
+| LLM-as-a-judge | a model grades the answer | judges overrate their own outputs; exact-match agreement overstates ability by **33–41 pp** vs Cohen's κ; test–retest reliability > 0.95 coexists with position bias > 0.10 | [No Free Labels](https://arxiv.org/html/2503.05061v2), [Reliability without Validity](https://arxiv.org/html/2606.19544) |
+| LLM judge, stability | repeated identical runs | pairwise preferences flip **13.6%** on average (max 56%); 11 repeated trials are needed to recover a 95%-stable verdict | [The Coin Flip Judge?](https://arxiv.org/abs/2606.13685) |
+| LLM judge, adversarial | manipulated chain of thought | rewriting only the reasoning text inflates judge FPR by **up to 90%** while actions and observations stay fixed | [Gaming the Judge](https://arxiv.org/html/2601.14691) |
+| Debate | two agents argue, a judge decides | soundness is proved under protocol/equilibrium or stability assumptions, and often only **in expectation**; a correct verdict does not uniquely determine the arguments, so transcripts carry undisclosed objectives | [Prover-Estimator Debate](https://arxiv.org/html/2506.13609), [When Honesty is Not Enough](https://arxiv.org/abs/2609.29189), [Sensitive Debate](https://arxiv.org/abs/2610.02557) |
+
+The pattern is consistent: **agreement, confidence, reward and judgment are
+correlated with correctness, never identical to it.** Every one of these
+verifiers can accept a wrong answer, and the papers measure how often.
+
+## 2. Why formal checking is different — and where it stops
+
+A proof assistant such as Lean checks a proof against a statement with a small,
+sound kernel; the CACM survey states plainly that formal systems "provide
+computational models for manipulating formulas and deriving theorems based on
+symbolic inference rules" and that this is what gives guarantees LLMs lack
+([Formal Reasoning Meets LLMs](https://dl.acm.org/doi/10.1145/3750038)).
+
+But the guarantee is conditional on the **statement being the right one**. The
+autoformalization survey is explicit: type checking of Lean/Coq "does not mean
+that it is completely correct, because the formalized results also need to be
+semantically equivalent to the corresponding natural language version, so it is
+equally important to evaluate the semantic equivalence"
+([Autoformalization survey](https://arxiv.org/html/2505.23486v2)).
+
+And that semantic-equivalence check is, in current systems, another LLM judge:
+
+* ProofBridge verifies syntax with Lean and **semantics with an LLM-based
+  equivalence judge**, inside a repair loop
+  ([ProofBridge](https://arxiv.org/html/2510.15681)).
+* Mechanical verification for autoformalization adds numerical and vacuity
+  checks and reports the lowest accepted-error rate — but states that "no
+  single check establishes faithfulness", treating verification as a stack with
+  distinct failure models ([Beyond LLM Judge](https://arxiv.org/html/2610.20573v2)).
+
+So the chain is: **sound kernel → formal statement → (heuristic) translation
+from natural language**. The first link is sound, the last link is not, and the
+last link is where the answer actually comes from. That is the ASI gap in one
+sentence: *we can check proofs, but not that the proof is about the question.*
+
+## 3. The constructive test: ship the fragments that are decidable
+
+If the finding is right, then a system that restricts itself to decidable
+fragments should achieve **zero false accepts** there, while refusing
+everything outside. That is testable, and it is now shipped.
+
+### 3.1 Propositional logic — truth-table certificate
+
+```
+formula: (p -> q) & p -> q
+q: is it a tautology?
+a:
+```
+
+The generator parses the formula, enumerates all 2ⁿ assignments, and emits the
+full table plus the claim. The verifier re-parses the formula from the
+certificate, re-enumerates every row, and checks that the claim holds. This is
+sound and complete for the fragment: there is no room for a heuristic.
+
+### 3.2 Linear integer equations — interval enumeration
+
+```
+eq: 3x - 4 = 8
+q: solve for integer x in [-50, 50]
+a:
+```
+
+The certificate carries the equation, the declared interval, and the exact
+solution set. The verifier re-enumerates the interval and compares. Sound and
+complete **within the declared bound**, which is part of the certificate — a
+different bound is a different certificate.
+
+### 3.3 Measurement
+
+```console
+$ npm run eval:formal
+PROPOSITIONAL LOGIC — 200 formulas, truth-table certificates, ≤ 8 variables
+  [ok] 0 silent errors on 200 logic formulas
+  [ok] 200/200 logic answers certified-correct (table matches the generating AST)
+
+LINEAR INTEGER EQUATIONS — 100 equations over declared intervals
+  [ok] 0 silent errors on 100 equations
+  [ok] 100/100 linear answers certified-correct (interval re-enumerated)
+
+NEGATIVE CLAIMS — a property the formula does not have must be refused
+  [ok] 5/5 false claims refused (soundness direction)
+  [ok] 5/5 malformed or >8-variable formulas refused
+  [ok] 4/4 malformed or out-of-bound equations refused
+
+MUTATIONS — table row, claim, formula, solutions, equation, roots, prompt byte
+  [ok] 1800 mutations rejected — 0 false accepts
+
+GENERATOR-ALONE CONTROL — the neural model, free decoding, 50 + 50 prompts
+  neural alone: 0/100 exact
+  [ok] formal layer lifts this class 0/100 → 300/300 with 0 silent errors
+```
+
+The negative-claim block is the part that matters most: asking a contingency
+whether it is a tautology, or a tautology whether it is a contradiction, must
+return **null**. A system that guessed would look more capable and be unsound.
+It refuses.
+
+## 4. What this implies for "ASI, or better"
+
+The research does not support the claim that a verifier for open-ended
+reasoning is one engineering sprint away. It supports a sharper statement:
+
+1. **Soundness is a property of the fragment, not of the model.** No amount of
+   parameters, samples, or judge training turns a heuristic into a proof.
+2. **Coverage, not accuracy, is the ASI distance.** Every fragment we formalize
+   moves the verified frontier by a measurable amount; the unformalized
+   remainder is exactly the part that must be refused or labelled unverified.
+3. **The translation layer is the bottleneck.** The next real advance is not a
+   better judge; it is a *decidable* natural-language→formal mapping for a
+   controlled language, where faithfulness is a total function rather than a
+   model's opinion.
+
+## 5. Research agenda — falsifiable milestones
+
+| milestone | what must be true | how it is falsified |
+| --- | --- | --- |
+| **M1. Controlled-language compiler** | for a restricted English subset (quantities, comparisons, sums, conditions), NL→formal is a total deterministic function | any accepted mistranslation on a held-out set; back-translation must be the exact inverse, not an LLM |
+| **M2. Proof-carrying decomposition** | every answer is a DAG of formal subclaims; each edge type-checks | a DAG that compiles but whose dependency edges are wrong (the ProofFlow failure mode) |
+| **M3. Fragment coverage ledger** | each shipped fragment reports (soundness, completeness, coverage) | a fragment that silently accepts outside its declared grammar |
+| **M4. Refusal rate as a first-class metric** | unformalized questions are refused, not answered | any certified answer outside the fragment |
+| **M5. Translation soundness under paraphrase** | the compiler is invariant to meaning-preserving paraphrase | two paraphrases that compile to non-equivalent formulas |
+
+The honest target is not "ASI by scaling". It is **monotone growth of verified
+coverage with a hard refusal boundary** — the same rule the ledger, the visual
+format, the composition layer and now the formal fragments already follow.
+
+## 6. Limits of this report
+
+* The cited FPRs are from different datasets and protocols; they are evidence
+  of the *existence* of unsoundness, not a single comparable benchmark.
+* The two shipped fragments are deliberately small. They prove the method, not
+  general reasoning.
+* The claim "no verifier for open-ended reasoning exists" is a statement about
+  the current literature, not a theorem. A future decidable translation layer
+  would falsify it — which is precisely what M1 is designed to test.
+
+## Reproduce
+
+```console
+npm run eval:formal          # 200 logic + 100 linear + 1,800 mutations + neural control
+npm run verify:future-best   # the formal check inside the future frame
+npm run verify:asi-claim     # why the ASI claim stays falsified
+```

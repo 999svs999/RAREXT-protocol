@@ -76,6 +76,12 @@ Supporting records, each with its own command:
   and a command: the first two are falsified, the third is verified. It also
   names the only routes that would change the answer, so the boundary is the
   user's to move, not a hidden assumption.
+* `docs/RESEARCH-VERIFIERS.md` — the research record behind that boundary:
+  PRMs, LLM judges, self-consistency and debate all have measured false-accept
+  rates, while soundness appears only inside a decidable formal fragment. Two
+  fragments ship with certificates and are measured (200/200 propositional
+  logic, 100/100 linear equations, 1,800 mutations rejected, neural alone
+  0/100), which narrows the ASI gap to a decidable NL→formal translation.
 * `docs/VERIFIED-INTELLIGENCE.md` — the architecture rule (capability is a
   (generator, verifier) pair), the whole-input and prompt-byte commitments, and
   the decode-loop measurement: the 53.5%-accurate neural model's 93 mistakes

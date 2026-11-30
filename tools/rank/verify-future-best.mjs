@@ -28,6 +28,7 @@
  *        perception — bounded visual format + round-trip verifier (no tower)
  *        reasoning  — multi-hop certified composition (no chain-of-thought)
  *        breadth    — six new families, each additive and verifier-backed
+ *        formal     — two decidable fragments, sound AND complete
  *   9. safe growth     — the promotion gate refuses any per-family regression
  *  10. suites hold     — the committed adversarial suites exit 0:
  *                        eval-certified (200 + 10,000 fuzz + 40,000 mutations
@@ -54,7 +55,8 @@ const check = (ok, label, detail) => {
 };
 
 const { loadEntangledModel, answerWith, answerExact, certifiedAnswer, certifiedMultiHop, certifiedExtended,
-  verifyCertificate, verifyMultiHopCertificate, verifyExtendedCertificate, encodeLedgerCode,
+  certifiedLogic, certifiedLinear, verifyCertificate, verifyMultiHopCertificate, verifyExtendedCertificate,
+  verifyLogicCertificate, verifyLinearCertificate, encodeLedgerCode,
   certifiedImageAnswer, verifyImageCertificate } =
   await import(pathToFileURL(join(WEB, "entangled.js")).href);
 const { independentVerify } = await import(pathToFileURL(join(HERE, "independent-verifier.mjs")).href);
@@ -237,6 +239,18 @@ check(extOk === extCases.length,
   "breadth, by shape — six new families certify, each with its verifier (additive to the frozen benchmark)",
   `${extOk}/${extCases.length} certified-correct`);
 
+// formal reasoning: soundness AND completeness inside two decidable fragments
+const logicPrompt = "formula: (p -> q) & p -> q\nq: is it a tautology?\na: ";
+const logicCert = certifiedLogic(logicPrompt);
+const linPrompt = "eq: 3x - 4 = 8\nq: solve for integer x in [-50, 50]\na: ";
+const linCert = certifiedLinear(linPrompt);
+check(
+  !!logicCert && logicCert.text === "The formula is a tautology." && verifyLogicCertificate(logicPrompt, logicCert.proof)
+    && !!linCert && linCert.text === "x in {4}" && verifyLinearCertificate(linPrompt, linCert.proof),
+  "formal, by shape — sound and complete inside two decidable fragments (truth table, interval enumeration)",
+  "tautology certified · 3x − 4 = 8 → x in {4}"
+);
+
 // ── 9. safe growth is enforceable, not aspirational ──────────────────────────
 const gateSrc = readFileSync(join(REPO, "scripts", "promote-entangled.mjs"), "utf8");
 check(/per-family floors/.test(gateSrc) && /regressed/.test(gateSrc) && /(restored|revert)/.test(gateSrc),
@@ -246,7 +260,8 @@ check(/per-family floors/.test(gateSrc) && /regressed/.test(gateSrc) && /(restor
 // ── 10. the committed suites still exit 0 ────────────────────────────────────
 console.log("\nCOMMITTED SUITES — the adversarial evidence, re-run");
 for (const script of ["tools/rank/eval-certified.mjs", "tools/rank/independent-verifier.mjs",
-  "tools/rank/eval-visual.mjs", "tools/rank/eval-multihop.mjs", "tools/rank/eval-extended.mjs"]) {
+  "tools/rank/eval-visual.mjs", "tools/rank/eval-multihop.mjs", "tools/rank/eval-extended.mjs",
+  "tools/rank/eval-formal.mjs"]) {
   const r = spawnSync(process.execPath, [join(REPO, script)], { cwd: REPO, encoding: "utf8" });
   const tail = (r.stdout ?? "").trim().split("\n").filter(Boolean).pop() ?? "";
   check(r.status === 0, `${script} exits 0`, tail.slice(0, 140));

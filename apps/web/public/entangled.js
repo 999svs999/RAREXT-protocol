@@ -707,6 +707,310 @@ function verifyExtendedCertificate(prompt, proof) {
 }
 
 // ---------------------------------------------------------------------------
+// VERIFIED FORMAL REASONING — soundness is only available on formal fragments.
+//
+// The research finding (docs/RESEARCH-VERIFIERS.md) is that natural-language
+// verifiers — reward models, LLM judges, self-consistency — are heuristics with
+// measured false-accept rates, while formal checkers are sound but only over a
+// formal language. This layer is the constructive half of that finding: two
+// fragments with decidable, exhaustive certificates.
+//
+//   1. Propositional logic (≤ 8 variables): a truth-table certificate. The
+//      verifier re-enumerates all 2^n assignments and checks every row, so the
+//      answer is sound AND complete for the fragment.
+//   2. Linear integer equations over a declared finite interval: an
+//      enumeration certificate. The verifier re-enumerates the interval, so
+//      the solution set is exact within the bound.
+//
+// Neither claims general reasoning. Both make the boundary measurable: inside
+// the fragment, 0 false accepts; outside it, refusal.
+// ---------------------------------------------------------------------------
+
+const LOGIC_MAX_VARS = 8;
+
+function tokenizeLogic(src) {
+  const tokens = [];
+  const s = String(src);
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (/\s/.test(c)) { i += 1; continue; }
+    if (s.startsWith("<->", i)) { tokens.push({ t: "iff" }); i += 3; continue; }
+    if (s.startsWith("->", i)) { tokens.push({ t: "imp" }); i += 2; continue; }
+    if (c === "&") { tokens.push({ t: "and" }); i += 1; continue; }
+    if (c === "|") { tokens.push({ t: "or" }); i += 1; continue; }
+    if (c === "!") { tokens.push({ t: "not" }); i += 1; continue; }
+    if (c === "(") { tokens.push({ t: "lp" }); i += 1; continue; }
+    if (c === ")") { tokens.push({ t: "rp" }); i += 1; continue; }
+    const m = /^[a-z][a-z0-9]*/i.exec(s.slice(i));
+    if (m) { tokens.push({ t: "var", name: m[0].toLowerCase() }); i += m[0].length; continue; }
+    return null;
+  }
+  return tokens.length ? tokens : null;
+}
+
+function parseLogic(src) {
+  const tokens = tokenizeLogic(src);
+  if (!tokens) return null;
+  let at = 0;
+  const peek = () => tokens[at];
+  const eat = (t) => (tokens[at]?.t === t ? (at += 1, true) : false);
+
+  function iff() {
+    let left = imp();
+    if (!left) return null;
+    while (peek()?.t === "iff") { at += 1; const right = imp(); if (!right) return null; left = { k: "iff", a: left, b: right }; }
+    return left;
+  }
+  function imp() {
+    const left = or();
+    if (!left) return null;
+    if (peek()?.t === "imp") { at += 1; const right = imp(); if (!right) return null; return { k: "imp", a: left, b: right }; }
+    return left;
+  }
+  function or() {
+    let left = and();
+    if (!left) return null;
+    while (peek()?.t === "or") { at += 1; const right = and(); if (!right) return null; left = { k: "or", a: left, b: right }; }
+    return left;
+  }
+  function and() {
+    let left = unary();
+    if (!left) return null;
+    while (peek()?.t === "and") { at += 1; const right = unary(); if (!right) return null; left = { k: "and", a: left, b: right }; }
+    return left;
+  }
+  function unary() {
+    if (eat("not")) { const inner = unary(); return inner ? { k: "not", a: inner } : null; }
+    if (eat("lp")) { const inner = iff(); if (!inner || !eat("rp")) return null; return inner; }
+    const tok = peek();
+    if (tok?.t === "var") { at += 1; return { k: "var", name: tok.name }; }
+    return null;
+  }
+
+  const ast = iff();
+  return ast && at === tokens.length ? ast : null;
+}
+
+function evalLogic(ast, env) {
+  switch (ast.k) {
+    case "var": return env[ast.name];
+    case "not": return !evalLogic(ast.a, env);
+    case "and": return evalLogic(ast.a, env) && evalLogic(ast.b, env);
+    case "or": return evalLogic(ast.a, env) || evalLogic(ast.b, env);
+    case "imp": return !evalLogic(ast.a, env) || evalLogic(ast.b, env);
+    case "iff": return evalLogic(ast.a, env) === evalLogic(ast.b, env);
+    default: return false;
+  }
+}
+
+function logicVars(ast, set = new Set()) {
+  if (ast.k === "var") set.add(ast.name);
+  else if (ast.k === "not") logicVars(ast.a, set);
+  else { logicVars(ast.a, set); logicVars(ast.b, set); }
+  return set;
+}
+
+/** Every assignment, in lexicographic order (first variable most significant). */
+function logicTable(ast, vars) {
+  const rows = [];
+  const n = vars.length;
+  for (let mask = 0; mask < (1 << n); mask += 1) {
+    const env = {};
+    const values = [];
+    for (let i = 0; i < n; i += 1) {
+      const v = !!((mask >> (n - 1 - i)) & 1);
+      env[vars[i]] = v;
+      values.push(v);
+    }
+    rows.push({ values, result: evalLogic(ast, env) });
+  }
+  return rows;
+}
+
+const LOGIC_ANSWER = {
+  tautology: "The formula is a tautology.",
+  contradiction: "The formula is a contradiction.",
+  satisfiable: "The formula is satisfiable.",
+};
+
+function proofParamsLogic(prompt) {
+  const m = /^\s*formula:\s*(.+)$/im.exec(String(prompt));
+  if (!m) return null;
+  const formula = m[1].trim();
+  const ast = parseLogic(formula);
+  if (!ast) return null;
+  const vars = [...logicVars(ast)].sort();
+  if (!vars.length || vars.length > LOGIC_MAX_VARS) return null;
+  const q = String(prompt).split(/\nq:\s*/i).pop()?.split(/\na:/i)[0]?.trim() ?? "";
+  const lower = q.toLowerCase();
+  let claim = null;
+  if (/tautolog/i.test(lower)) claim = "tautology";
+  else if (/contradiction|unsatisfiable/i.test(lower)) claim = "contradiction";
+  else if (/satisfiable|consistent/i.test(lower)) claim = "satisfiable";
+  if (!claim) return null;
+  return { op: "logic", claim, formula, vars, ast };
+}
+
+function logicClaimHolds(claim, rows) {
+  if (claim === "tautology") return rows.every((r) => r.result);
+  if (claim === "contradiction") return rows.every((r) => !r.result);
+  if (claim === "satisfiable") return rows.some((r) => r.result);
+  return false;
+}
+
+function recomputeLogic(p) {
+  if (!LOGIC_ANSWER[p.claim]) return null;
+  const ast = parseLogic(p.formula);
+  if (!ast) return null;
+  const vars = [...logicVars(ast)].sort();
+  if (!vars.length || vars.length > LOGIC_MAX_VARS) return null;
+  if (JSON.stringify(vars) !== JSON.stringify(p.vars)) return null;
+  const table = logicTable(ast, vars);
+  if (JSON.stringify(table) !== JSON.stringify(p.table)) return null;
+  if (!logicClaimHolds(p.claim, table)) return null;
+  return LOGIC_ANSWER[p.claim];
+}
+
+function certifiedLogic(prompt) {
+  const params = proofParamsLogic(prompt);
+  if (!params) return null;
+  const table = logicTable(params.ast, params.vars);
+  if (!logicClaimHolds(params.claim, table)) return null;
+  const proof = {
+    v: 1,
+    op: "logic",
+    claim: params.claim,
+    formula: params.formula,
+    vars: params.vars,
+    table,
+    answer: LOGIC_ANSWER[params.claim],
+    inputRoot: sha256HexSync(String(params.formula)),
+    promptRoot: sha256HexSync(canonicalPrompt(prompt)),
+    weights: ENTANGLED_DIGESTS.weights,
+    engine: ENTANGLED_DIGESTS.engine,
+  };
+  if (recomputeLogic(proof) !== proof.answer) return null;
+  if (!verifyLogicCertificate(prompt, proof)) return null;
+  return { text: proof.answer, kind: "logic", method: "exact", verified: true, proof };
+}
+
+function verifyLogicCertificate(prompt, proof) {
+  if (!proof || proof.v !== 1 || proof.op !== "logic") return false;
+  if (!LOGIC_ANSWER[proof.claim]) return false;
+  if (typeof proof.formula !== "string" || !proof.formula.trim()) return false;
+  if (!Array.isArray(proof.vars) || proof.vars.length === 0 || proof.vars.length > LOGIC_MAX_VARS) return false;
+  if (!proof.vars.every((v) => typeof v === "string" && /^[a-z][a-z0-9]*$/.test(v))) return false;
+  if (new Set(proof.vars).size !== proof.vars.length) return false;
+  if (!Array.isArray(proof.table) || proof.table.length !== 1 << proof.vars.length) return false;
+  if (!proof.table.every((r) => Array.isArray(r?.values) && r.values.length === proof.vars.length
+    && r.values.every((v) => typeof v === "boolean") && typeof r.result === "boolean")) return false;
+  if (typeof proof.inputRoot !== "string" || proof.inputRoot !== sha256HexSync(String(proof.formula))) return false;
+  if (typeof proof.promptRoot !== "string" || proof.promptRoot !== sha256HexSync(canonicalPrompt(prompt))) return false;
+  if (proof.weights !== ENTANGLED_DIGESTS.weights || proof.engine !== ENTANGLED_DIGESTS.engine) return false;
+  if (recomputeLogic(proof) !== proof.answer) return false;
+  const params = proofParamsLogic(prompt);
+  return !!params
+    && params.formula === proof.formula
+    && params.claim === proof.claim
+    && JSON.stringify(params.vars) === JSON.stringify(proof.vars);
+}
+
+// --- linear integer equations over a declared finite interval --------------
+
+const LINEAR_MAX_SPAN = 20000;
+
+function parseLinear(src) {
+  const s = String(src).replace(/\s+/g, "");
+  const m = /^([+-]?\d*)x(?:([+-]\d+))?=([+-]?\d+)$/.exec(s);
+  if (!m) return null;
+  const a = m[1] === "" || m[1] === "+" ? 1 : m[1] === "-" ? -1 : Number(m[1]);
+  const b = m[2] ? Number(m[2]) : 0;
+  const c = Number(m[3]);
+  if (![a, b, c].every(Number.isFinite)) return null;
+  return { a, b, c };
+}
+
+function linearSolutions({ a, b, c, lo, hi }) {
+  const out = [];
+  for (let x = lo; x <= hi; x += 1) if (a * x + b === c) out.push(x);
+  return out;
+}
+
+const linearAnswer = (solutions, lo, hi) => (
+  solutions.length === 0
+    ? `No integer solutions in [${lo}, ${hi}].`
+    : solutions.length === hi - lo + 1
+      ? `Every integer in [${lo}, ${hi}] is a solution.`
+      : `x in {${solutions.join(", ")}}`
+);
+
+function proofParamsLinear(prompt) {
+  const m = /^\s*eq:\s*(.+)$/im.exec(String(prompt));
+  if (!m) return null;
+  const eq = m[1].trim();
+  const parsed = parseLinear(eq);
+  if (!parsed) return null;
+  const q = String(prompt).split(/\nq:\s*/i).pop()?.split(/\na:/i)[0]?.trim() ?? "";
+  const r = /\[(-?\d+)\s*,\s*(-?\d+)\]/.exec(q);
+  if (!r) return null;
+  const lo = Number(r[1]);
+  const hi = Number(r[2]);
+  if (!Number.isInteger(lo) || !Number.isInteger(hi) || hi < lo || hi - lo > LINEAR_MAX_SPAN) return null;
+  return { op: "linear", eq, ...parsed, lo, hi };
+}
+
+function recomputeLinear(p) {
+  if (!Number.isFinite(p.a) || !Number.isFinite(p.b) || !Number.isFinite(p.c)) return null;
+  if (!Number.isInteger(p.lo) || !Number.isInteger(p.hi) || p.hi < p.lo || p.hi - p.lo > LINEAR_MAX_SPAN) return null;
+  const solutions = linearSolutions(p);
+  if (JSON.stringify(solutions) !== JSON.stringify(p.solutions)) return null;
+  return linearAnswer(solutions, p.lo, p.hi);
+}
+
+function certifiedLinear(prompt) {
+  const params = proofParamsLinear(prompt);
+  if (!params) return null;
+  const solutions = linearSolutions(params);
+  const proof = {
+    v: 1,
+    op: "linear",
+    eq: params.eq,
+    a: params.a,
+    b: params.b,
+    c: params.c,
+    lo: params.lo,
+    hi: params.hi,
+    solutions,
+    answer: linearAnswer(solutions, params.lo, params.hi),
+    inputRoot: sha256HexSync(String(params.eq)),
+    promptRoot: sha256HexSync(canonicalPrompt(prompt)),
+    weights: ENTANGLED_DIGESTS.weights,
+    engine: ENTANGLED_DIGESTS.engine,
+  };
+  if (recomputeLinear(proof) !== proof.answer) return null;
+  if (!verifyLinearCertificate(prompt, proof)) return null;
+  return { text: proof.answer, kind: "linear", method: "exact", verified: true, proof };
+}
+
+function verifyLinearCertificate(prompt, proof) {
+  if (!proof || proof.v !== 1 || proof.op !== "linear") return false;
+  if (typeof proof.eq !== "string") return false;
+  if (![proof.a, proof.b, proof.c, proof.lo, proof.hi].every(Number.isFinite)) return false;
+  if (!Array.isArray(proof.solutions) || !proof.solutions.every(Number.isInteger)) return false;
+  if (JSON.stringify([...proof.solutions].sort((x, y) => x - y)) !== JSON.stringify(proof.solutions)) return false;
+  if (typeof proof.inputRoot !== "string" || proof.inputRoot !== sha256HexSync(String(proof.eq))) return false;
+  if (typeof proof.promptRoot !== "string" || proof.promptRoot !== sha256HexSync(canonicalPrompt(prompt))) return false;
+  if (proof.weights !== ENTANGLED_DIGESTS.weights || proof.engine !== ENTANGLED_DIGESTS.engine) return false;
+  if (recomputeLinear(proof) !== proof.answer) return false;
+  const params = proofParamsLinear(prompt);
+  return !!params
+    && params.eq === proof.eq
+    && params.a === proof.a && params.b === proof.b && params.c === proof.c
+    && params.lo === proof.lo && params.hi === proof.hi;
+}
+
+// ---------------------------------------------------------------------------
 // The exact numeric tool — deterministic, provable, and the reason the hybrid
 // system is exact where the neural model alone is not.
 //
@@ -1007,11 +1311,15 @@ export {
   certifiedAnswer,
   certifiedMultiHop,
   certifiedExtended,
+  certifiedLogic,
+  certifiedLinear,
   certifiedImageAnswer,
   verifyProof,
   verifyCertificate,
   verifyMultiHopCertificate,
   verifyExtendedCertificate,
+  verifyLogicCertificate,
+  verifyLinearCertificate,
   verifyImageCertificate,
   encodeLedgerCode,
   decodeLedgerCode,
