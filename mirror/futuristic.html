@@ -54,18 +54,18 @@
       <header>
         <div class="mark"><h1>FUTURISTIC</h1></div>
         <p class="tagline">One-line prompts. No edits, no qualifiers. Published forever.</p>
-        <div class="address"><b>rarext:futuristic@</b>61221856171f6f16bc9c5fcb41ff9248f1f65ee0ee90342a8283cd509281302e</div>
+        <div class="address"><b>rarext:futuristic@</b>824f9a612070a1b337586d27636eebdc25004967850e8da1077f45a992dfa344</div>
         <span id="status" class="chip" role="status" aria-live="polite">VERIFYING…</span>
       </header>
 
       <h2>Brand site — anchored</h2>
       <section id="site">
     <article class="card site">
-      <h3><a href="https://futuristiclive.pages.dev/" rel="noopener">FUTURISTIC — we film the tomorrows we want to live in</a></h3>
-      <p class="meta">https://futuristiclive.pages.dev/ · 5 pages · 53568 bytes anchored · rev f2c031bed15f</p>
+      <h3><a href="https://futuristiclive.pages.dev/" rel="noopener">FUTURISTIC — we film the tomorrows we want to visit</a></h3>
+      <p class="meta">https://futuristiclive.pages.dev/ · 5 pages · 39526 bytes anchored · rev f2c031bed15f</p>
       <div class="chips">
-        <span>/ · 29650b</span>
-        <span>/styles.css · 16390b</span>
+        <span>/ · 15656b</span>
+        <span>/styles.css · 16342b</span>
         <span>/app.js · 5462b</span>
         <span>/favicon.svg · 476b</span>
         <span>/og.svg · 1590b</span>
@@ -308,7 +308,7 @@
 
       <footer>
         Anchored on RAREXT — the record survives the operator. Recompute the root yourself:
-        <a href="./verify.html?root=61221856171f6f16bc9c5fcb41ff9248f1f65ee0ee90342a8283cd509281302e">run the pinned verifier</a> ·
+        <a href="./verify.html?root=824f9a612070a1b337586d27636eebdc25004967850e8da1077f45a992dfa344">run the pinned verifier</a> ·
         <a href="./bundle.json">bundle.json</a> ·
         <a href="https://www.youtube.com/@futuristiclive">@futuristiclive</a>
       </footer>
@@ -322,7 +322,7 @@
           if (!res.ok) throw new Error("bundle fetch " + res.status);
           const verdict = await verifyBundle(await res.json());
           if (verdict.valid) {
-            status.textContent = "ROOT VERIFIED · 61221856171f…";
+            status.textContent = "ROOT VERIFIED · 824f9a612070…";
             status.classList.remove("bad");
           } else if (attempt < 2) {
             // A fresh deploy can serve a stale cached bundle for a moment;
