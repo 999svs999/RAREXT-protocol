@@ -39,17 +39,45 @@ cycle 3: second-min   → VERIFIED  [fallback — the validator rejected the
 cycle 4: count-below  → VERIFIED  [fallback, same validator path]
 ```
 
+**Sustained campaign, 2026-12-02 — 10/10 cycles verified, menu extended to 10
+primitives:**
+
+```
+cycle 1: count-above         [headless opencode]  cycle 6: two-priciest-sum    [fallback]
+cycle 2: count-below         [headless opencode]  cycle 7: count-between       [headless opencode]
+cycle 3: second-min          [headless opencode]  cycle 8: count-exact         [fallback]
+cycle 4: second-max          [fallback]           cycle 9: three-cheapest-sum  [fallback]
+cycle 5: two-cheapest-sum    [fallback]           cycle 10: first-last-sum     [fallback]
+```
+
+The campaign surfaced the loop's next behavior honestly: the proposer
+repeatedly attempted "what is the sum of the first and last item prices?" —
+rejected twice as off-grammar, then the grammar was **widened with synonyms**
+(`total|sum`, `total cost` — same reducer, same exact verifier; a spec change,
+not a gate loosening), after which the phrase verifies. Three cycles in this
+run were such validator-rejections before fallback; all recorded.
+
 **Promoted into the shipped artifact** (additive, verified three ways — page,
-independent implementation, mutation fuzz):
+independent implementation, mutation fuzz). After the sustained campaign the
+extended layer carries **16 families** and the multi-hop layer gained the
+first **self-evolved compositions** — the promoted second-min/second-max
+primitives composed with the pct step:
 
 ```
 $ npm run eval:extended
-  count-above 50/50 · count-below 50/50 · second-max 50/50 · second-min 50/50
-  [ok] 500/500 extended answers certified-correct (third-party gold)
-  [ok] 500/500 extended certificates verify on the page
-  [ok] 500/500 re-verified by the independent implementation
-  [ok] 2500 mutations rejected by BOTH verifiers — 0 false accepts
-  [ok] extended layer lifts this breadth 0/500 → 500/500 with 0 silent errors
+  16 families × 50 tasks: 800/800 certified-correct (third-party gold)
+  [ok] 800/800 extended certificates verify on the page
+  [ok] 800/800 re-verified by the independent implementation
+  [ok] 4000 mutations rejected by BOTH verifiers — 0 false accepts
+  [ok] extended layer lifts this breadth 0/800 → 800/800 with 0 silent errors
+
+$ npm run eval:multihop
+  second-min-pct and second-max-pct join cheapest/priciest/total/diff → pct
+  [ok] 200/200 compositions certified-correct · 1200 mutations rejected
+  [ok] generator-alone control: 0/200 — composition lifts the class, again
+
+LIVE (deployed bytes): 8/8 probes certified-correct — 6 new families + 2
+self-evolved compositions, every answer carrying its certificate
 ```
 
 The gate also forced one interaction fix before shipping: the flat layer's
