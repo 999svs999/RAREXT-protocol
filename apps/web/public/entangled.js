@@ -206,8 +206,10 @@ function proofParams(prompt) {
     if (!target) return null;
     return { op: "pct", rows, target: target.name, percent: Number(m[1]) };
   }
-  if (/cheapest|lowest price|least expensive/i.test(lower)) return { op: "cheapest", rows };
-  if (/most expensive|priciest|highest price/i.test(lower)) return { op: "priciest", rows };
+  // "second cheapest" / "second most expensive" belong to the extended layer
+  // (promoted by the self-evolution loop) — the flat layer must not claim them
+  if (!/\bsecond\b/i.test(lower) && /cheapest|lowest price|least expensive/i.test(lower)) return { op: "cheapest", rows };
+  if (!/\bsecond\b/i.test(lower) && /most expensive|priciest|highest price/i.test(lower)) return { op: "priciest", rows };
   m = /(?:how much is|what is the price of|what does)\s+(?:the\s+)?(.+?)(?:\s+cost)?\?*$/i.exec(q);
   if (m) {
     const row = resolveRow(rows, m[1]);
@@ -582,7 +584,7 @@ function verifyImageCertificate(image, question, cert) {
 // wrong answer cannot be certified and an ambiguous prompt cannot be guessed.
 // ---------------------------------------------------------------------------
 
-const EXT_FAMILIES = ["mean", "median", "range", "topk", "tax", "convert"];
+const EXT_FAMILIES = ["mean", "median", "range", "topk", "tax", "convert", "second-min", "second-max", "count-above", "count-below"];
 const toCents = (x) => Math.round(x * 100);
 
 /** Operands for the extended families, derived from the prompt alone. */
@@ -595,6 +597,29 @@ function proofParamsExtended(prompt) {
   // A "% off" question is a composition (base → pct), owned by the composition
   // layer. Claiming it as a plain aggregation would be a wrong-family answer.
   if (/after\s+\d+(?:\.\d+)?\s*%\s*off/i.test(q)) return null;
+
+  // VERIFIED-BREADTH FAMILIES PROMOTED BY THE SELF-EVOLUTION LOOP
+  // (scripts/self-evolve.mjs → headless opencode proposer → verified gate)
+  if (/\bsecond\s+(?:cheapest|lowest)\b/i.test(lower)) {
+    if (rows.length < 2) return null;
+    return { op: "ext", family: "second-min", rows };
+  }
+  if (/\bsecond\s+(?:most\s+expensive|priciest|highest)\b/i.test(lower)) {
+    if (rows.length < 2) return null;
+    return { op: "ext", family: "second-max", rows };
+  }
+  let mth = /\bhow\s+many\s+items\s+cost\s+more\s+than\s+\$(\d+(?:\.\d+)?)\b/i.exec(q);
+  if (mth) {
+    const threshold = Number(mth[1]);
+    if (!Number.isFinite(threshold) || threshold < 0) return null;
+    return { op: "ext", family: "count-above", rows, threshold };
+  }
+  mth = /\bhow\s+many\s+items\s+cost\s+less\s+than\s+\$(\d+(?:\.\d+)?)\b/i.exec(q);
+  if (mth) {
+    const threshold = Number(mth[1]);
+    if (!Number.isFinite(threshold) || threshold < 0) return null;
+    return { op: "ext", family: "count-below", rows, threshold };
+  }
 
   if (/\b(?:average|mean)\b/i.test(lower)) return { op: "ext", family: "mean", rows };
   if (/\bmedian\b/i.test(lower)) return { op: "ext", family: "median", rows };
@@ -655,6 +680,22 @@ function recomputeExtended(p) {
       const total = list.reduce((s, x) => s + x, 0);
       return `The converted total is ${money(Math.round(total * p.rate) / 100)} delivered.`;
     }
+    case "second-min":
+      if (n < 2) return null;
+      return `The second cheapest is ${money(sorted[1] / 100)} delivered.`;
+    case "second-max":
+      if (n < 2) return null;
+      return `The second most expensive is ${money(sorted[n - 2] / 100)} delivered.`;
+    case "count-above": {
+      if (!Number.isFinite(p.threshold) || p.threshold < 0) return null;
+      const c = list.filter((x) => x > toCents(p.threshold)).length;
+      return `${c} items cost more than ${money(p.threshold)}.`;
+    }
+    case "count-below": {
+      if (!Number.isFinite(p.threshold) || p.threshold < 0) return null;
+      const c = list.filter((x) => x < toCents(p.threshold)).length;
+      return `${c} items cost less than ${money(p.threshold)}.`;
+    }
     default:
       return null;
   }
@@ -675,6 +716,7 @@ function certifiedExtended(prompt) {
     k: params.k ?? null,
     percent: params.percent ?? null,
     rate: params.rate ?? null,
+    threshold: params.threshold ?? null,
     answer,
     inputRoot: sha256HexSync(canonicalRows(rows)),
     promptRoot: sha256HexSync(canonicalPrompt(prompt)),
@@ -703,7 +745,8 @@ function verifyExtendedCertificate(prompt, proof) {
     && canonicalRows(params.rows) === canonicalRows(proof.rows)
     && (params.k ?? null) === proof.k
     && (params.percent ?? null) === proof.percent
-    && (params.rate ?? null) === proof.rate;
+    && (params.rate ?? null) === proof.rate
+    && (params.threshold ?? null) === (proof.threshold ?? null);
 }
 
 // ---------------------------------------------------------------------------
@@ -1083,12 +1126,12 @@ function answerExact(prompt) {
     return null;
   }
 
-  // cheapest / most expensive
-  if (/cheapest|lowest price|least expensive/i.test(lower)) {
+  // cheapest / most expensive — "second …" belongs to the extended layer
+  if (!/\bsecond\b/i.test(lower) && /cheapest|lowest price|least expensive/i.test(lower)) {
     const min = rows.reduce((a, b) => (b.price < a.price ? b : a));
     return { text: `The price is ${money(min.price)} delivered.`, kind: "cheapest" };
   }
-  if (/most expensive|priciest|highest price/i.test(lower)) {
+  if (!/\bsecond\b/i.test(lower) && /most expensive|priciest|highest price/i.test(lower)) {
     const max = rows.reduce((a, b) => (b.price > a.price ? b : a));
     return { text: `The price is ${money(max.price)} delivered.`, kind: "priciest" };
   }

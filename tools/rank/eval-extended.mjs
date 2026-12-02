@@ -66,7 +66,7 @@ function uniqueNames(n) {
 }
 const fmt = (dollars) => `$${Math.round(dollars * 100) / 100}`;
 
-const FAMILIES = ["mean", "median", "range", "topk", "tax", "convert"];
+const FAMILIES = ["mean", "median", "range", "topk", "tax", "convert", "second-min", "second-max", "count-above", "count-below"];
 const PCTS = [5, 8, 10, 12.5, 15, 20, 25];
 const RATES = [0.5, 0.75, 1.1, 1.25, 1.5, 2];
 
@@ -108,6 +108,26 @@ function example(family) {
       const rate = pick(RATES);
       q = `what is the total at a rate of ${rate}?`;
       gold = `The converted total is ${fmt(Math.round(sum * rate) / 100)} delivered.`;
+      break;
+    }
+    case "second-min":
+      q = "what is the second cheapest price?";
+      gold = `The second cheapest is ${fmt([...prices].sort((a, b) => a - b)[1])} delivered.`;
+      break;
+    case "second-max":
+      q = "what is the second most expensive price?";
+      gold = `The second most expensive is ${fmt([...prices].sort((a, b) => b - a)[1])} delivered.`;
+      break;
+    case "count-above": {
+      const T = pick([10, 25, 50, 100, 250]);
+      q = `how many items cost more than $${T}?`;
+      gold = `${prices.filter((p) => p > T).length} items cost more than ${fmt(T)}.`;
+      break;
+    }
+    case "count-below": {
+      const T = pick([10, 25, 50, 100, 250]);
+      q = `how many items cost less than $${T}?`;
+      gold = `${prices.filter((p) => p < T).length} items cost less than ${fmt(T)}.`;
       break;
     }
     default: throw new Error(`unknown family ${family}`);

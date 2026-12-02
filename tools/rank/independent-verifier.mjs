@@ -184,17 +184,37 @@ function independentVerify(prompt, cert) {
 // the certificate's own operands, and compare. Written independently of the
 // page's implementation (integer cents, its own formatter, Node crypto).
 
-const EXT = new Set(["mean", "median", "range", "topk", "tax", "convert"]);
+const EXT = new Set(["mean", "median", "range", "topk", "tax", "convert", "second-min", "second-max", "count-above", "count-below"]);
 
 function extExpect(prompt) {
   const rows = ledgerRows(prompt);
   if (!rows.length) return null;
   const q = questionOf(prompt).toLowerCase();
   if (/after\s+\d+(?:\.\d+)?\s*%\s*off/.test(q)) return null;
+  if (/\bsecond\s+(?:cheapest|lowest)\b/.test(q)) {
+    if (rows.length < 2) return null;
+    return { family: "second-min", rows };
+  }
+  if (/\bsecond\s+(?:most\s+expensive|priciest|highest)\b/.test(q)) {
+    if (rows.length < 2) return null;
+    return { family: "second-max", rows };
+  }
+  let m = /\bhow\s+many\s+items\s+cost\s+more\s+than\s+\$(\d+(?:\.\d+)?)\b/.exec(q);
+  if (m) {
+    const threshold = Number(m[1]);
+    if (!Number.isFinite(threshold) || threshold < 0) return null;
+    return { family: "count-above", rows, threshold };
+  }
+  m = /\bhow\s+many\s+items\s+cost\s+less\s+than\s+\$(\d+(?:\.\d+)?)\b/.exec(q);
+  if (m) {
+    const threshold = Number(m[1]);
+    if (!Number.isFinite(threshold) || threshold < 0) return null;
+    return { family: "count-below", rows, threshold };
+  }
   if (/\b(?:average|mean)\b/.test(q)) return { family: "mean", rows };
   if (/\bmedian\b/.test(q)) return { family: "median", rows };
   if (/\b(?:range|spread)\b/.test(q)) return { family: "range", rows };
-  let m = /\btop\s+(\d+)\b/.exec(q);
+  m = /\btop\s+(\d+)\b/.exec(q);
   if (m) {
     const k = Number(m[1]);
     if (!Number.isInteger(k) || k < 1 || k > rows.length) return null;
@@ -241,6 +261,22 @@ function extRecompute(cert) {
       if (!Number.isFinite(cert.rate) || cert.rate <= 0) return null;
       return `The converted total is ${money(Math.round(sum * cert.rate) / 100)} delivered.`;
     }
+    case "second-min":
+      if (n < 2) return null;
+      return `The second cheapest is ${money(sorted[1] / 100)} delivered.`;
+    case "second-max":
+      if (n < 2) return null;
+      return `The second most expensive is ${money(sorted[n - 2] / 100)} delivered.`;
+    case "count-above": {
+      if (!Number.isFinite(cert.threshold) || cert.threshold < 0) return null;
+      const c = cents.filter((x) => x > Math.round(cert.threshold * 100)).length;
+      return `${c} items cost more than ${money(cert.threshold)}.`;
+    }
+    case "count-below": {
+      if (!Number.isFinite(cert.threshold) || cert.threshold < 0) return null;
+      const c = cents.filter((x) => x < Math.round(cert.threshold * 100)).length;
+      return `${c} items cost less than ${money(cert.threshold)}.`;
+    }
     default: return null;
   }
 }
@@ -262,7 +298,8 @@ function independentVerifyExtended(prompt, cert) {
     && JSON.stringify(want.rows.map((r) => [r.name, r.price])) === JSON.stringify(cert.rows.map((r) => [r.name, r.price]))
     && (want.k ?? null) === (cert.k ?? null)
     && (want.percent ?? null) === (cert.percent ?? null)
-    && (want.rate ?? null) === (cert.rate ?? null);
+    && (want.rate ?? null) === (cert.rate ?? null)
+    && (want.threshold ?? null) === (cert.threshold ?? null);
 }
 
 // ---- the run (skipped when imported as a library) ---------------------------
