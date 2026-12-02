@@ -184,7 +184,7 @@ function independentVerify(prompt, cert) {
 // the certificate's own operands, and compare. Written independently of the
 // page's implementation (integer cents, its own formatter, Node crypto).
 
-const EXT = new Set(["mean", "median", "range", "topk", "tax", "convert", "second-min", "second-max", "count-above", "count-below"]);
+const EXT = new Set(["mean", "median", "range", "topk", "tax", "convert", "second-min", "second-max", "count-above", "count-below", "count-exact", "three-cheapest-sum", "two-cheapest-sum", "two-priciest-sum", "count-between", "first-last-sum"]);
 
 function extExpect(prompt) {
   const rows = ledgerRows(prompt);
@@ -210,6 +210,35 @@ function extExpect(prompt) {
     const threshold = Number(m[1]);
     if (!Number.isFinite(threshold) || threshold < 0) return null;
     return { family: "count-below", rows, threshold };
+  }
+  m = /\bhow\s+many\s+items\s+cost\s+exactly\s+\$(\d+(?:\.\d+)?)\b/.exec(q);
+  if (m) {
+    const threshold = Number(m[1]);
+    if (!Number.isFinite(threshold) || threshold < 0) return null;
+    return { family: "count-exact", rows, threshold };
+  }
+  m = /\bhow\s+many\s+items\s+cost\s+between\s+\$(\d+(?:\.\d+)?)\s+and\s+\$(\d+(?:\.\d+)?)\b/.exec(q);
+  if (m) {
+    const lo = Number(m[1]);
+    const hi = Number(m[2]);
+    if (!Number.isFinite(lo) || !Number.isFinite(hi) || lo < 0 || hi < 0) return null;
+    return { family: "count-between", rows, lo, hi };
+  }
+  if (/\b(?:total|sum)(?:\s+cost)?\s+of\s+the\s+two\s+cheapest\b/.test(q)) {
+    if (rows.length < 2) return null;
+    return { family: "two-cheapest-sum", rows };
+  }
+  if (/\b(?:total|sum)\s+of\s+the\s+two\s+(?:most\s+expensive|priciest)\b/.test(q)) {
+    if (rows.length < 2) return null;
+    return { family: "two-priciest-sum", rows };
+  }
+  if (/\b(?:total|sum)\s+of\s+the\s+three\s+cheapest\b/.test(q)) {
+    if (rows.length < 3) return null;
+    return { family: "three-cheapest-sum", rows };
+  }
+  if (/\b(?:total|sum)\s+of\s+the\s+first\s+and\s+last\b/.test(q)) {
+    if (rows.length < 2) return null;
+    return { family: "first-last-sum", rows };
   }
   if (/\b(?:average|mean)\b/.test(q)) return { family: "mean", rows };
   if (/\bmedian\b/.test(q)) return { family: "median", rows };
@@ -277,6 +306,28 @@ function extRecompute(cert) {
       const c = cents.filter((x) => x < Math.round(cert.threshold * 100)).length;
       return `${c} items cost less than ${money(cert.threshold)}.`;
     }
+    case "count-exact": {
+      if (!Number.isFinite(cert.threshold) || cert.threshold < 0) return null;
+      const c = cents.filter((x) => x === Math.round(cert.threshold * 100)).length;
+      return `${c} items cost exactly ${money(cert.threshold)}.`;
+    }
+    case "count-between": {
+      if (!Number.isFinite(cert.lo) || !Number.isFinite(cert.hi) || cert.lo < 0 || cert.hi < 0) return null;
+      const c = cents.filter((x) => x >= Math.round(cert.lo * 100) && x <= Math.round(cert.hi * 100)).length;
+      return `${c} items cost between ${money(cert.lo)} and ${money(cert.hi)}.`;
+    }
+    case "two-cheapest-sum":
+      if (n < 2) return null;
+      return `The total of the two cheapest is ${money((sorted[0] + sorted[1]) / 100)} delivered.`;
+    case "two-priciest-sum":
+      if (n < 2) return null;
+      return `The total of the two most expensive is ${money((sorted[n - 1] + sorted[n - 2]) / 100)} delivered.`;
+    case "three-cheapest-sum":
+      if (n < 3) return null;
+      return `The total of the three cheapest is ${money((sorted[0] + sorted[1] + sorted[2]) / 100)} delivered.`;
+    case "first-last-sum":
+      if (n < 2) return null;
+      return `The total of the first and last is ${money((cents[0] + cents[n - 1]) / 100)} delivered.`;
     default: return null;
   }
 }
@@ -299,7 +350,9 @@ function independentVerifyExtended(prompt, cert) {
     && (want.k ?? null) === (cert.k ?? null)
     && (want.percent ?? null) === (cert.percent ?? null)
     && (want.rate ?? null) === (cert.rate ?? null)
-    && (want.threshold ?? null) === (cert.threshold ?? null);
+    && (want.threshold ?? null) === (cert.threshold ?? null)
+    && (want.lo ?? null) === (cert.lo ?? null)
+    && (want.hi ?? null) === (cert.hi ?? null);
 }
 
 // ---- the run (skipped when imported as a library) ---------------------------

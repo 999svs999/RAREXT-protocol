@@ -66,12 +66,12 @@ function uniqueNames(n) {
 }
 const fmt = (dollars) => `$${Math.round(dollars * 100) / 100}`;
 
-const FAMILIES = ["mean", "median", "range", "topk", "tax", "convert", "second-min", "second-max", "count-above", "count-below"];
+const FAMILIES = ["mean", "median", "range", "topk", "tax", "convert", "second-min", "second-max", "count-above", "count-below", "count-exact", "three-cheapest-sum", "two-cheapest-sum", "two-priciest-sum", "count-between", "first-last-sum"];
 const PCTS = [5, 8, 10, 12.5, 15, 20, 25];
 const RATES = [0.5, 0.75, 1.1, 1.25, 1.5, 2];
 
 function example(family) {
-  const n = ri(2, 7);
+  const n = family === "three-cheapest-sum" ? ri(3, 7) : ri(2, 7);
   const names = uniqueNames(n);
   const prices = names.map(() => ri(5, 9999));
   const cents = prices.map((p) => p * 100);
@@ -130,6 +130,35 @@ function example(family) {
       gold = `${prices.filter((p) => p < T).length} items cost less than ${fmt(T)}.`;
       break;
     }
+    case "count-exact": {
+      const T = pick([10, 25, 50, 100, 250]);
+      q = `how many items cost exactly $${T}?`;
+      gold = `${prices.filter((p) => p === T).length} items cost exactly ${fmt(T)}.`;
+      break;
+    }
+    case "count-between": {
+      const lo = pick([20, 50, 100]);
+      const hi = pick([80, 500, 900]);
+      q = `how many items cost between $${lo} and $${hi}?`;
+      gold = `${prices.filter((p) => p >= lo && p <= hi).length} items cost between ${fmt(lo)} and ${fmt(hi)}.`;
+      break;
+    }
+    case "two-cheapest-sum":
+      q = "what is the total of the two cheapest prices?";
+      gold = `The total of the two cheapest is ${fmt([...prices].sort((a, b) => a - b).slice(0, 2).reduce((s, x) => s + x, 0))} delivered.`;
+      break;
+    case "two-priciest-sum":
+      q = "what is the total of the two most expensive prices?";
+      gold = `The total of the two most expensive is ${fmt([...prices].sort((a, b) => b - a).slice(0, 2).reduce((s, x) => s + x, 0))} delivered.`;
+      break;
+    case "three-cheapest-sum":
+      q = "what is the total of the three cheapest prices?";
+      gold = `The total of the three cheapest is ${fmt([...prices].sort((a, b) => a - b).slice(0, 3).reduce((s, x) => s + x, 0))} delivered.`;
+      break;
+    case "first-last-sum":
+      q = "what is the total of the first and last items?";
+      gold = `The total of the first and last is ${fmt(prices[0] + prices[prices.length - 1])} delivered.`;
+      break;
     default: throw new Error(`unknown family ${family}`);
   }
   return { family, prompt: `rows: ${body}\nq: ${q}\na: `, gold };

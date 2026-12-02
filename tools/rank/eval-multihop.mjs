@@ -67,6 +67,8 @@ const PLANS = [
   { key: "priciest-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the priciest after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${afterPct(Math.max(...prices), pct)} delivered.` },
   { key: "total-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the total after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${afterPct(prices.reduce((s, x) => s + x, 0), pct)} delivered.` },
   { key: "diff-pct", rows: () => 2, ask: (names, prices, pct) => `how much more is ${names[0]} than ${names[1]} after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${afterPct(Math.abs(prices[0] - prices[1]), pct)} delivered.` },
+  { key: "second-min-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the second cheapest after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${afterPct([...prices].sort((a, b) => a - b)[1], pct)} delivered.` },
+  { key: "second-max-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the second most expensive after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${afterPct([...prices].sort((a, b) => b - a)[1], pct)} delivered.` },
 ];
 
 function example() {
