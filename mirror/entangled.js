@@ -343,7 +343,9 @@ function certifiedAnswer(prompt) {
 // ---------------------------------------------------------------------------
 
 /** The operands a composition certificate must carry. Plans: a base family
- * (cheapest | priciest | total | diff) followed by a pct step. */
+ * (cheapest | priciest | total | diff | second-min | second-max) followed by a
+ * pct step. The second-* bases are self-evolution compositions: a promoted
+ * primitive composed with the pct step. */
 function proofParamsMultiHop(prompt) {
   const rows = parseLedger(prompt);
   if (!rows.length) return null;
@@ -351,6 +353,17 @@ function proofParamsMultiHop(prompt) {
 
   let m = /^(?:what is|what's) the (cheapest|priciest) after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
   if (m) return { op: "hop", plan: [m[1].toLowerCase(), "pct"], rows, percent: Number(m[2]) };
+
+  m = /^(?:what is|what's) the second (?:cheapest|lowest) after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  if (m) {
+    if (rows.length < 2) return null;
+    return { op: "hop", plan: ["second-min", "pct"], rows, percent: Number(m[1]) };
+  }
+  m = /^(?:what is|what's) the second (?:most expensive|priciest|highest) after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  if (m) {
+    if (rows.length < 2) return null;
+    return { op: "hop", plan: ["second-max", "pct"], rows, percent: Number(m[1]) };
+  }
 
   m = /^what is the total after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
   if (m) return { op: "hop", plan: ["total", "pct"], rows, percent: Number(m[1]) };
@@ -375,6 +388,16 @@ function recomputeMultiHop(p) {
     case "cheapest": base = Math.min(...prices); break;
     case "priciest": base = Math.max(...prices); break;
     case "total": base = prices.reduce((s, x) => s + x, 0); break;
+    case "second-min": {
+      if (prices.length < 2) return null;
+      base = [...prices].sort((a, b) => a - b)[1];
+      break;
+    }
+    case "second-max": {
+      if (prices.length < 2) return null;
+      base = [...prices].sort((a, b) => b - a)[1];
+      break;
+    }
     case "diff": {
       const a = p.rows.find((r) => r.name === p.a);
       const b = p.rows.find((r) => r.name === p.b);
