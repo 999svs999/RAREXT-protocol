@@ -86,7 +86,7 @@ const REDUCERS = {
   "two-cheapest-sum": {
     kind: "money",
     question: "what is the total of the two cheapest prices?",
-    re: /\btotal\s+of\s+the\s+two\s+cheapest\b/i,
+    re: /\b(?:total|sum)(?:\s+cost)?\s+of\s+the\s+two\s+cheapest\b/i,
     minRows: 2,
     gold(prices) { const s = [...prices].sort((a, b) => a - b); return s[0] + s[1]; },
     answer(cents) { return `The total of the two cheapest is ${fmt(cents)} delivered.`; },
@@ -94,10 +94,44 @@ const REDUCERS = {
   "two-priciest-sum": {
     kind: "money",
     question: "what is the total of the two most expensive prices?",
-    re: /\btotal\s+of\s+the\s+two\s+(?:most\s+expensive|priciest)\b/i,
+    re: /\b(?:total|sum)\s+of\s+the\s+two\s+(?:most\s+expensive|priciest)\b/i,
     minRows: 2,
     gold(prices) { const s = [...prices].sort((a, b) => b - a); return s[0] + s[1]; },
     answer(cents) { return `The total of the two most expensive is ${fmt(cents)} delivered.`; },
+  },
+  "count-exact": {
+    kind: "count",
+    question: (T) => `how many items cost exactly $${T}?`,
+    re: /\bhow\s+many\s+items\s+cost\s+exactly\s+\$(\d+(?:\.\d+)?)\b/i,
+    thresholds: [10, 25, 50, 100, 250],
+    minRows: 1,
+    gold(prices, T) { return prices.filter((p) => p === T).length; },
+    answer(count, T) { return `${count} items cost exactly $${T}.`; },
+  },
+  "three-cheapest-sum": {
+    kind: "money",
+    question: "what is the total of the three cheapest prices?",
+    re: /\btotal\s+of\s+the\s+three\s+cheapest\b/i,
+    minRows: 3,
+    gold(prices) { const s = [...prices].sort((a, b) => a - b); return s[0] + s[1] + s[2]; },
+    answer(cents) { return `The total of the three cheapest is ${fmt(cents)} delivered.`; },
+  },
+  "count-between": {
+    kind: "count",
+    question: (lo, hi) => `how many items cost between $${lo} and $${hi}?`,
+    re: /\bhow\s+many\s+items\s+cost\s+between\s+\$(\d+(?:\.\d+)?)\s+and\s+\$(\d+(?:\.\d+)?)\b/i,
+    spans: [[20, 80], [50, 500], [100, 900]],
+    minRows: 1,
+    gold(prices, lo, hi) { return prices.filter((p) => p >= lo && p <= hi).length; },
+    answer(count, lo, hi) { return `${count} items cost between $${lo} and $${hi}.`; },
+  },
+  "first-last-sum": {
+    kind: "money",
+    question: "what is the total of the first and last items?",
+    re: /\b(?:total|sum)\s+of\s+the\s+first\s+and\s+last\b/i,
+    minRows: 2,
+    gold(prices) { return prices[0] + prices[prices.length - 1]; },
+    answer(cents) { return `The total of the first and last is ${fmt(cents)} delivered.`; },
   },
 };
 const MENU = Object.keys(REDUCERS);
@@ -125,7 +159,8 @@ function proposeViaOpencode(shipped) {
     `Already shipped (do NOT choose these): ${shipped.length ? shipped.join(", ") : "none"}`,
     'Reply with ONLY a JSON object, no prose, no code fences:',
     '{"reducer": "<key from the menu>", "question": "<exact question phrasing, lowercase, no trailing period>", "motivation": "<one sentence>"}',
-    'For count-above / count-below, the question must include a dollar threshold from: 10, 25, 50, 100, 250 (e.g. "how many items cost more than $50?").',
+    'For count-above / count-below / count-exact, the question must include a dollar threshold from: 10, 25, 50, 100, 250 (e.g. "how many items cost more than $50?").',
+    'For count-between, use "how many items cost between $A and $B?" with A from 20/50/100 and B from 80/500/900 (B > A).',
   ].join("\n");
   const r = spawnSync("opencode", ["run", "--model", MODEL, prompt], { encoding: "utf8", timeout: 300000 });
   if (r.status !== 0 && !r.stdout) return { ok: false, why: `opencode exited ${r.status}: ${(r.stderr || "").slice(0, 120)}` };
@@ -171,22 +206,28 @@ function gate(spec) {
   for (let t = 0; t < N; t += 1) {
     const nRows = ri(rd.minRows, rd.minRows + 4);
     const prices = Array.from({ length: nRows }, () => ri(5, 9999));
-    const T = rd.thresholds ? rd.thresholds[ri(0, rd.thresholds.length - 1)] : null;
-    const question = typeof rd.question === "function" ? rd.question(T) : rd.question;
+    let params = [];
+    if (rd.thresholds) params = [rd.thresholds[ri(0, rd.thresholds.length - 1)]];
+    else if (rd.spans) params = rd.spans[ri(0, rd.spans.length - 1)].slice();
+    const question = typeof rd.question === "function" ? rd.question(...params) : rd.question;
     if (!rd.re.test(question)) { notes.push(`task ${t}: question fails the reducer grammar`); continue; }
-    const goldRaw = rd.gold(prices, T);
+    const goldRaw = rd.gold(prices, ...params);
     const goldCents = rd.kind === "count" ? goldRaw : Math.round(goldRaw * 100);
     // the candidate's compute, in integer cents (independent path from gold)
     const cents = prices.map((p) => Math.round(p * 100));
     let got;
     if (spec.reducer === "second-min") got = [...cents].sort((a, b) => a - b)[1];
     else if (spec.reducer === "second-max") got = [...cents].sort((a, b) => a - b)[cents.length - 2];
-    else if (spec.reducer === "count-above") got = cents.filter((c) => c > Math.round(T * 100)).length;
-    else if (spec.reducer === "count-below") got = cents.filter((c) => c < Math.round(T * 100)).length;
+    else if (spec.reducer === "count-above") got = cents.filter((c) => c > Math.round(params[0] * 100)).length;
+    else if (spec.reducer === "count-below") got = cents.filter((c) => c < Math.round(params[0] * 100)).length;
+    else if (spec.reducer === "count-exact") got = cents.filter((c) => c === Math.round(params[0] * 100)).length;
+    else if (spec.reducer === "count-between") got = cents.filter((c) => c >= Math.round(params[0] * 100) && c <= Math.round(params[1] * 100)).length;
     else if (spec.reducer === "two-cheapest-sum") { const s = [...cents].sort((a, b) => a - b); got = s[0] + s[1]; }
     else if (spec.reducer === "two-priciest-sum") { const s = [...cents].sort((a, b) => a - b); got = s[s.length - 1] + s[s.length - 2]; }
-    const answerText = typeof rd.answer === "function" && rd.answer.length >= 2 ? rd.answer(got, T) : rd.answer(got);
-    const goldText = typeof rd.answer === "function" && rd.answer.length >= 2 ? rd.answer(goldCents, T) : rd.answer(goldCents);
+    else if (spec.reducer === "three-cheapest-sum") { const s = [...cents].sort((a, b) => a - b); got = s[0] + s[1] + s[2]; }
+    else if (spec.reducer === "first-last-sum") got = cents[0] + cents[cents.length - 1];
+    const answerText = rd.answer(got, ...params);
+    const goldText = rd.answer(goldCents, ...params);
     if (got === goldCents && answerText === goldText) good += 1;
     else notes.push(`task ${t}: got ${JSON.stringify(answerText)} want ${JSON.stringify(goldText)}`);
   }

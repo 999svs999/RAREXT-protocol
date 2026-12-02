@@ -584,7 +584,7 @@ function verifyImageCertificate(image, question, cert) {
 // wrong answer cannot be certified and an ambiguous prompt cannot be guessed.
 // ---------------------------------------------------------------------------
 
-const EXT_FAMILIES = ["mean", "median", "range", "topk", "tax", "convert", "second-min", "second-max", "count-above", "count-below"];
+const EXT_FAMILIES = ["mean", "median", "range", "topk", "tax", "convert", "second-min", "second-max", "count-above", "count-below", "count-exact", "three-cheapest-sum", "two-cheapest-sum", "two-priciest-sum", "count-between", "first-last-sum"];
 const toCents = (x) => Math.round(x * 100);
 
 /** Operands for the extended families, derived from the prompt alone. */
@@ -619,6 +619,35 @@ function proofParamsExtended(prompt) {
     const threshold = Number(mth[1]);
     if (!Number.isFinite(threshold) || threshold < 0) return null;
     return { op: "ext", family: "count-below", rows, threshold };
+  }
+  mth = /\bhow\s+many\s+items\s+cost\s+exactly\s+\$(\d+(?:\.\d+)?)\b/i.exec(q);
+  if (mth) {
+    const threshold = Number(mth[1]);
+    if (!Number.isFinite(threshold) || threshold < 0) return null;
+    return { op: "ext", family: "count-exact", rows, threshold };
+  }
+  mth = /\bhow\s+many\s+items\s+cost\s+between\s+\$(\d+(?:\.\d+)?)\s+and\s+\$(\d+(?:\.\d+)?)\b/i.exec(q);
+  if (mth) {
+    const lo = Number(mth[1]);
+    const hi = Number(mth[2]);
+    if (!Number.isFinite(lo) || !Number.isFinite(hi) || lo < 0 || hi < 0) return null;
+    return { op: "ext", family: "count-between", rows, lo, hi };
+  }
+  if (/\b(?:total|sum)(?:\s+cost)?\s+of\s+the\s+two\s+cheapest\b/i.test(lower)) {
+    if (rows.length < 2) return null;
+    return { op: "ext", family: "two-cheapest-sum", rows };
+  }
+  if (/\b(?:total|sum)\s+of\s+the\s+two\s+(?:most\s+expensive|priciest)\b/i.test(lower)) {
+    if (rows.length < 2) return null;
+    return { op: "ext", family: "two-priciest-sum", rows };
+  }
+  if (/\b(?:total|sum)\s+of\s+the\s+three\s+cheapest\b/i.test(lower)) {
+    if (rows.length < 3) return null;
+    return { op: "ext", family: "three-cheapest-sum", rows };
+  }
+  if (/\b(?:total|sum)\s+of\s+the\s+first\s+and\s+last\b/i.test(lower)) {
+    if (rows.length < 2) return null;
+    return { op: "ext", family: "first-last-sum", rows };
   }
 
   if (/\b(?:average|mean)\b/i.test(lower)) return { op: "ext", family: "mean", rows };
@@ -696,6 +725,28 @@ function recomputeExtended(p) {
       const c = list.filter((x) => x < toCents(p.threshold)).length;
       return `${c} items cost less than ${money(p.threshold)}.`;
     }
+    case "count-exact": {
+      if (!Number.isFinite(p.threshold) || p.threshold < 0) return null;
+      const c = list.filter((x) => x === toCents(p.threshold)).length;
+      return `${c} items cost exactly ${money(p.threshold)}.`;
+    }
+    case "count-between": {
+      if (!Number.isFinite(p.lo) || !Number.isFinite(p.hi) || p.lo < 0 || p.hi < 0) return null;
+      const c = list.filter((x) => x >= toCents(p.lo) && x <= toCents(p.hi)).length;
+      return `${c} items cost between ${money(p.lo)} and ${money(p.hi)}.`;
+    }
+    case "two-cheapest-sum":
+      if (n < 2) return null;
+      return `The total of the two cheapest is ${money((sorted[0] + sorted[1]) / 100)} delivered.`;
+    case "two-priciest-sum":
+      if (n < 2) return null;
+      return `The total of the two most expensive is ${money((sorted[n - 1] + sorted[n - 2]) / 100)} delivered.`;
+    case "three-cheapest-sum":
+      if (n < 3) return null;
+      return `The total of the three cheapest is ${money((sorted[0] + sorted[1] + sorted[2]) / 100)} delivered.`;
+    case "first-last-sum":
+      if (n < 2) return null;
+      return `The total of the first and last is ${money((list[0] + list[n - 1]) / 100)} delivered.`;
     default:
       return null;
   }
@@ -717,6 +768,8 @@ function certifiedExtended(prompt) {
     percent: params.percent ?? null,
     rate: params.rate ?? null,
     threshold: params.threshold ?? null,
+    lo: params.lo ?? null,
+    hi: params.hi ?? null,
     answer,
     inputRoot: sha256HexSync(canonicalRows(rows)),
     promptRoot: sha256HexSync(canonicalPrompt(prompt)),
@@ -746,7 +799,9 @@ function verifyExtendedCertificate(prompt, proof) {
     && (params.k ?? null) === proof.k
     && (params.percent ?? null) === proof.percent
     && (params.rate ?? null) === proof.rate
-    && (params.threshold ?? null) === (proof.threshold ?? null);
+    && (params.threshold ?? null) === (proof.threshold ?? null)
+    && (params.lo ?? null) === (proof.lo ?? null)
+    && (params.hi ?? null) === (proof.hi ?? null);
 }
 
 // ---------------------------------------------------------------------------
