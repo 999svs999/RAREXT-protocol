@@ -78,15 +78,37 @@ installed).
   disagree on borderline items (this is how the stale 80/80 was found). Every
   number above is engine-side.
 
+## Promotion: attempted and refused by the floors (2026-12-03)
+
+The promotion was run for real, and the repo's floors refused it — which is
+the quality contract working, recorded here as the decision trail:
+
+- page loader: accepted, 56 pairs at ctx 512, skill self-test **14/14**
+- neural held-out suite (200 items, seed 20261123): candidate **94/200** vs
+  published baseline **107/200** → `REFUSED: the candidate scores 13 item(s)
+  WORSE`, every touched file restored (shipped digest unchanged, verified)
+
+Per family: lookup held at 34/34; cheapest 34→31, priciest 32→29, diff 4→0,
+pct 3→0. The extension taught depth generalization by selling the arithmetic
+families — the ctx-512 curriculum's replay did not cover the 1–4-digit
+diff/total/pct distributions the published suite scores. The per-family
+floors exist precisely to reject that trade, and they did.
+
+What a promotable version needs: the same curriculum with the arithmetic
+families replayed at their published depth (a future trainer run), or an
+artifact that gains depth without touching the arithmetic circuits. Until
+then the deployed artifact stays `6e449058…` at ctx 192, and this document's
+engine-side harness is how any successor is judged.
+
 ## Promotion procedure (operator)
 
 1. `scripts/promote-entangled.mjs` expects the shipped artifact's identity
-   (56 pairs, ctx 192). Update the expected context to 512 in the same commit
+   (56 pairs, ctx 192). Update the expected context in the same commit
    as the promotion, then run it with
    `--candidate tools/entangle/entangled-ctx512.gguf` — it repins every digest
    that names the shipped weights, re-runs the page self-test, and re-scores
    the neural held-out suite with per-family floors, reverting everything on
-   any regression.
+   any regression. (This exact flow was executed 2026-12-03; see above.)
 2. Re-publish and re-anchor the registry (`scripts/ship-registry.mjs`) so the
    mirror's blob pins match the new weights, then `node scripts/deploy-site.mjs`.
 3. `node tools/rank/scorecard.mjs` regenerates the context row from the served
