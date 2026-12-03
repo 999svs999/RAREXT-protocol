@@ -1,0 +1,106 @@
+# AI context extension — 192 → 512 tokens, measured
+
+The scorecard's worst loss row is context: 192 tokens model-alone against
+128k–1M on the top hosted models. That number is not a law of nature — it is
+the RoPE table size and the `qwen2.context_length` kv the deployed artifact
+was exported with, on a model whose rebuild only ever saw ~3-row ledgers. This
+document records the first extension of the deployed architecture's window,
+with every number measured through the engine that actually ships the answers.
+
+## What was run
+
+`tools/entangle/gpu_train_ctx.py` — the repo's own context-extension trainer —
+from the deployed artifact's trainable weights
+(`tools/entangle/refined-chi48.pt`), at ctx 512, 6000 steps, seed 4242,
+χ=48 projection maintained every 25 steps, the deployed page skills anchored
+in every batch. Full receipt: `tools/entangle/ctx512-train.json`.
+
+Two defects were found and fixed on the way; both are load-bearing.
+
+1. **The trainer's progress gate could never report progress.** `score_long`
+   generated answers with `max_new=24`, but every answer in the deployed
+   grammar is 26–29 bytes, so the exact-match row was pinned at 0% forever —
+   including for the shipped baseline. A gate that cannot see progress is
+   decorative; fixed to 48 and `--depths` added so a run at a smaller window
+   scores in-window depths (`ca02f35`).
+2. **The recorded engine-side skill evidence was stale.**
+   `tools/entangle/engine-skills-4242.json` recorded S0 price-copy at 80/80
+   for the deployed artifact; the current engine measures **69/80** on the
+   identical bytes with the identical prompt set. The MPO fast path and the
+   prompt-prefix cache were both isolated and exonerated (cache cleared per
+   prompt: still 69/80; dense vs factored export of the same state: identical
+   scores). Seven of the eight rows match the current engine exactly; the file
+   now records the current engine's numbers.
+
+## Result, measured through RAREXT's own engine
+
+Exact match on held-out ledgers, 12 per depth, seed 4242, identical prompts
+for both artifacts (`tools/entangle/ctx512-depth-engine.json`):
+
+| ledger rows | deployed (ctx 192) | candidate (ctx 512) |
+| --- | --- | --- |
+| 4  | 58.3% | 41.7% |
+| 8  | 0%    | 16.7% |
+| 12 | 0%    | 41.7% |
+| 16 | 0%    | 41.7% |
+| 22 | 0%    | 0% |
+| total | 7/60 | 17/60 |
+
+The candidate answers 12- and 16-row ledgers the deployed model cannot answer
+at all, and pays 2 items at depth 4. Depth 22 stays unsolved — the curriculum
+only reached it in the last steps, and that is reported rather than smoothed
+over.
+
+Deployed-skill sets, same engine, same seed: S0 price-copy 69/80 → **75/80**,
+S2 priciest 32/32 → 31/32, every other set unchanged at 100%, S3 refusal at
+the recorded 0/40 baseline. Net +5 items on the deployed skills, +10 items on
+depth generalization, −2 at depth 4.
+
+The candidate (`tools/entangle/entangled-ctx512.gguf`,
+sha256 `c284518b91f3f8da…`) is the same architecture — 56 MPO factor pairs,
+4,673,760 bytes, byte-count identical to the deployed artifact — exported by
+the repo's own `export_factored` with `qwen2.context_length = 512`. The page
+loader accepts it and its skill self-test passes **14/14**
+(`promote-entangled.mjs --check`, which restores everything; nothing was
+installed).
+
+## What is NOT claimed
+
+- **Not promoted.** Promotion rewrites the served mirror weights, which
+  invalidates the registry's blob pins until a full re-publish, re-anchor, and
+  redeploy. That is an operator decision by this repo's own convention, and
+  the procedure is below.
+- **The scorecard verdict does not move.** 512 tokens still loses to hosted
+  128k–1M free-form context; the honest outcome is a 2.67× window with
+  in-window accuracy receipts, not a won axis.
+- **Torch-side scores are not the shipped truth.** The trainer's gates run in
+  torch; the engine decodes the same weights differently enough that the two
+  disagree on borderline items (this is how the stale 80/80 was found). Every
+  number above is engine-side.
+
+## Promotion procedure (operator)
+
+1. `scripts/promote-entangled.mjs` expects the shipped artifact's identity
+   (56 pairs, ctx 192). Update the expected context to 512 in the same commit
+   as the promotion, then run it with
+   `--candidate tools/entangle/entangled-ctx512.gguf` — it repins every digest
+   that names the shipped weights, re-runs the page self-test, and re-scores
+   the neural held-out suite with per-family floors, reverting everything on
+   any regression.
+2. Re-publish and re-anchor the registry (`scripts/ship-registry.mjs`) so the
+   mirror's blob pins match the new weights, then `node scripts/deploy-site.mjs`.
+3. `node tools/rank/scorecard.mjs` regenerates the context row from the served
+   artifact; `npm run claim:check` reconciles every doc that names the old
+   window.
+
+## What winning the axis would actually take
+
+512 tokens does not win the row. Free-form context at hosted scale needs a
+different memory law: a fixed `d²` state cannot hold 10k exact associations
+(retrieval noise grows as √(n/d)), and exact min/max over unbounded rows needs
+an explicit register, not a linear sum. The honest architecture direction is a
+model whose state carries (a) a key-value store whose capacity scales beyond
+d² and (b) exact aggregation registers — the MPO rebuild plus that state
+design is the "new kind" worth building next. This document's trainer, gates,
+and engine-side measurement harness are the receipts infrastructure that work
+will be judged by.

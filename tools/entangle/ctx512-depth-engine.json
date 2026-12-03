@@ -1,0 +1,118 @@
+{
+ "kind": "rarext.ctx512-depth-engine.v1",
+ "note": "Exact-match accuracy per ledger row depth through RAREXT's own GGUF engine (engine_check.mjs), 12 held-out ledgers per depth, seed 4242, identical prompts for both artifacts. The baseline is the deployed rarext-entangled-chi48.gguf (ctx 192); the candidate is the context-extended rebuild (ctx 512).",
+ "deployed_ctx192": {
+  "4": {
+   "header": "arch qwen2 · vocab 257 · 8 layers · d=128 · ctx 192 · 4673760 bytes",
+   "exact": 7,
+   "n": 12,
+   "pct": 58.3,
+   "sampleMisses": [
+    "\"rows: -BOX MEGA|$8599\\n-BOX CAP|$2009\\n-HEAD LOW|$6423\\n-CLASSIC QUILTED|$1074\\nq: how much is the BOX MEGA?\\na: \"",
+    "\"rows: -SHORTS NAVY CLASSIC|$6604\\n-MINI COLLEGE HIGH|$4182\\n-BLACK BAPE|$1649\\n-HIGH HOODIE|$6967\\nq: how much is the SHORTS NAVY CLASSIC?\\na: \"",
+    "\"rows: -STA JACKET|$1590\\n-LOW SHORTS QUILTED|$8846\\n-MINI MILO VEST|$1242\\n-TIGER MILO|$2006\\nq: how much is the MINI MILO VEST?\\na: \""
+   ]
+  },
+  "8": {
+   "header": "arch qwen2 · vocab 257 · 8 layers · d=128 · ctx 192 · 4673760 bytes",
+   "exact": 0,
+   "n": 12,
+   "pct": 0,
+   "sampleMisses": [
+    "\"rows: -STA BIG VEST|$4272\\n-VEST DOWN|$3958\\n-BIG GIFT|$1634\\n-BIG SOCKS|$2206\\n-HOODIE GREY|$3554\\n-CAMO TEE|$6786\\n-BIG JACKET|$3784\\n-SOCKS BOX|$1573\\nq: how much is the BIG JACKET?\\na: \"",
+    "\"rows: -SHARK BOX|$9289\\n-DOWN STA|$1480\\n-COLLEGE MINI|$230\\n-MILO JACKET|$9242\\n-STORE JACKET GREY|$4329\\n-MEGA BAPE|$7195\\n-WHITE STORE APE|$8939\\n-CREW HEAD|$447\\nq: how much is the CREW HEAD?\\na: \"",
+    "\"rows: -SHARK BOX|$8005\\n-MEGA DOWN|$7279\\n-QUILTED QUILTED|$4741\\n-CAMO BOX|$9869\\n-TIGER MEGA|$5506\\n-SOCKS GREY|$1976\\n-CAP LOW|$1111\\n-APE HOODIE|$7164\\nq: how much is the APE HOODIE?\\na: \""
+   ]
+  },
+  "12": {
+   "header": "arch qwen2 · vocab 257 · 8 layers · d=128 · ctx 192 · 4673760 bytes",
+   "exact": 0,
+   "n": 12,
+   "pct": 0,
+   "sampleMisses": [
+    "\"rows: -STA BLACK|$5006\\n-NAVY SHARK|$6358\\n-BIG CLASSIC|$6925\\n-HOODIE CLASSIC SHORTS|$9591\\n-STA LOW COLLEGE|$6336\\n-APE BLACK|$2030\\n-MILO BAPE|$3661\\n-BABY TEE|$9158\\n-SHORTS BIG|$8737\\n-PANTS RED|$2729\\n-MINI VEST|$5520\\n-PANTS NAVY|$7612\\nq: which is cheapest?\\na: \"",
+    "\"rows: -LOW HIGH|$1670\\n-RED CLASSIC|$4554\\n-GIFT MILO|$6794\\n-TEE PANTS|$8128\\n-APE BIG|$7983\\n-WHITE RED GREY|$8819\\n-PANTS VEST|$5069\\n-TIGER NAVY|$5765\\n-CAMO CLASSIC TEE|$8631\\n-CREW JACKET|$695\\n-TEE MEGA|$4904\\n-QUILTED TIGER|$92\\nq: which is most expensive?\\na: \"",
+    "\"rows: -NAVY BABY|$4331\\n-APE CAP|$9992\\n-COLLEGE CAMO|$9779\\n-JACKET RED MINI|$9887\\n-JACKET JACKET|$9366\\n-STORE BOX HEAD|$4934\\n-BIG CAMO|$1398\\n-MEGA HEAD|$4217\\n-HEAD DOWN APE|$4893\\n-BOX COLLEGE|$1564\\n-SHARK TEE MINI|$2348\\n-HIGH TEE|$6865\\nq: how much is the HIGH TEE?\\na: \""
+   ]
+  },
+  "16": {
+   "header": "arch qwen2 · vocab 257 · 8 layers · d=128 · ctx 192 · 4673760 bytes",
+   "exact": 0,
+   "n": 12,
+   "pct": 0,
+   "sampleMisses": [
+    "\"rows: -WHITE MEGA GREY|$5900\\n-HIGH MILO|$666\\n-BAPE TEE|$6635\\n-GIFT TEE|$4063\\n-GREY BOX|$1357\\n-CREW LOW|$1561\\n-SHARK WHITE|$9936\\n-RED SHORTS|$2359\\n-JACKET DOWN|$3702\\n-CITY LOW|$2615\\n-BIG VEST|$1202\\n-CAP NAVY|$7020\\n-VEST MILO|$3114\\n-QUILTED BIG|$2436\\n-APE HEAD|$9621\\n-CITY VEST|$6777\\nq: which is most expensive?\\na: \"",
+    "\"rows: -SHARK WHITE|$6073\\n-HOODIE HOODIE|$55\\n-STA CAMO|$976\\n-BOX SHORTS|$1091\\n-VEST MEGA|$8746\\n-CLASSIC VEST|$856\\n-BLACK BOX HOODIE|$3760\\n-CLASSIC RED HOODIE|$2805\\n-RED GREY|$5576\\n-QUILTED DOWN|$2884\\n-HEAD QUILTED|$7892\\n-CREW TIGER|$5661\\n-MILO SOCKS|$7043\\n-VEST STA|$7220\\n-TEE SHARK|$9841\\n-WHITE PANTS|$7944\\nq: how much is the MILO SOCKS?\\na: \"",
+    "\"rows: -NAVY MEGA|$2734\\n-MILO CLASSIC SHARK|$2645\\n-BOX SOCKS|$5490\\n-VEST QUILTED BIG|$6328\\n-MINI CITY GREY|$3634\\n-CITY RED|$4485\\n-QUILTED MINI|$9285\\n-VEST CITY|$9853\\n-GREY APE|$2362\\n-CREW COLLEGE HIGH|$6916\\n-CAMO DOWN|$4493\\n-APE BIG|$8342\\n-MEGA BIG|$5982\\n-NAVY NAVY|$8917\\n-SHORTS CLASSIC|$7772\\n-CLASSIC CAMO|$3639\\nq: how much is the CREW COLLEGE HIGH?\\na: \""
+   ]
+  },
+  "22": {
+   "header": "arch qwen2 · vocab 257 · 8 layers · d=128 · ctx 192 · 4673760 bytes",
+   "exact": 0,
+   "n": 12,
+   "pct": 0,
+   "sampleMisses": [
+    "\"rows: -WHITE HEAD|$7177\\n-SHARK STORE CREW|$4080\\n-RED STA|$9988\\n-CAP STORE|$9167\\n-BLACK JACKET TEE|$6070\\n-HOODIE BABY|$1823\\n-CITY CAMO GIFT|$1895\\n-MEGA PANTS|$2940\\n-LOW BOX|$8300\\n-TIGER RED|$1017\\n-GREY GIFT MILO|$3443\\n-TEE CREW|$192\\n-DOWN JACKET CREW|$5471\\n-CREW QUILTED|$9921\\n-CREW GIFT|$6671\\n-HEAD GREY|$5535\\n-STORE HIGH|$6691\\n-CAP MINI|$8054\\n-NAVY MILO|$7373\\n-DOWN BABY PANTS|$9326\\n-PANTS MINI RED|$5193\\n-BAPE CREW|$3885\\nq: how much is the HEAD GREY?\\na: \"",
+    "\"rows: -CITY HOODIE|$4930\\n-DOWN GREY|$9018\\n-CREW VEST|$5263\\n-BABY BAPE GIFT|$2425\\n-MINI CAP|$8017\\n-APE CREW MILO|$4612\\n-MEGA SHORTS|$6783\\n-GIFT TIGER NAVY|$2201\\n-WHITE BOX|$4227\\n-HIGH CLASSIC|$229\\n-DOWN SHORTS DOWN|$619\\n-TEE MEGA|$8122\\n-QUILTED MEGA|$7773\\n-BAPE HEAD|$2620\\n-SHARK BABY CITY|$2388\\n-COLLEGE SHORTS|$1486\\n-SOCKS HOODIE|$6832\\n-SHORTS JACKET BAPE|$7844\\n-HOODIE HOODIE|$1908\\n-SOCKS COLLEGE HEAD|$8468\\n-BABY GIFT LOW|$5015\\n-GREY STORE|$8166\\nq: how much is the HIGH CLASSIC?\\na: \"",
+    "\"rows: -STORE COLLEGE CLASSIC|$9718\\n-MEGA SHORTS|$3164\\n-SHARK CLASSIC|$1215\\n-JACKET LOW CITY|$3209\\n-CLASSIC SHARK|$4879\\n-NAVY GREY|$1668\\n-WHITE SHORTS|$7386\\n-TIGER DOWN MILO|$6766\\n-TEE BOX|$5169\\n-SHORTS MILO|$1444\\n-CAMO STORE|$388\\n-CLASSIC GREY|$1045\\n-APE CLASSIC|$8774\\n-CREW SHARK|$3018\\n-MINI MEGA|$8998\\n-MEGA STA|$1056\\n-DOWN HOODIE|$7643\\n-SHARK GIFT|$6157\\n-PANTS MINI|$935\\n-MEGA BLACK|$3586\\n-BAPE HIGH|$1391\\n-JACKET BLACK|$6425\\nq: which is cheapest?\\na: \""
+   ]
+  }
+ },
+ "candidate_ctx512": {
+  "4": {
+   "header": "arch qwen2 · vocab 257 · 8 layers · d=128 · ctx 512 · 4673760 bytes",
+   "exact": 5,
+   "n": 12,
+   "pct": 41.7,
+   "sampleMisses": [
+    "\"rows: -BOX MEGA|$8599\\n-BOX CAP|$2009\\n-HEAD LOW|$6423\\n-CLASSIC QUILTED|$1074\\nq: how much is the BOX MEGA?\\na: \"",
+    "\"rows: -SHORTS NAVY CLASSIC|$6604\\n-MINI COLLEGE HIGH|$4182\\n-BLACK BAPE|$1649\\n-HIGH HOODIE|$6967\\nq: how much is the SHORTS NAVY CLASSIC?\\na: \"",
+    "\"rows: -STA JACKET|$1590\\n-LOW SHORTS QUILTED|$8846\\n-MINI MILO VEST|$1242\\n-TIGER MILO|$2006\\nq: how much is the MINI MILO VEST?\\na: \""
+   ]
+  },
+  "8": {
+   "header": "arch qwen2 · vocab 257 · 8 layers · d=128 · ctx 512 · 4673760 bytes",
+   "exact": 2,
+   "n": 12,
+   "pct": 16.7,
+   "sampleMisses": [
+    "\"rows: -STA BIG VEST|$4272\\n-VEST DOWN|$3958\\n-BIG GIFT|$1634\\n-BIG SOCKS|$2206\\n-HOODIE GREY|$3554\\n-CAMO TEE|$6786\\n-BIG JACKET|$3784\\n-SOCKS BOX|$1573\\nq: how much is the BIG JACKET?\\na: \"",
+    "\"rows: -SHARK BOX|$9289\\n-DOWN STA|$1480\\n-COLLEGE MINI|$230\\n-MILO JACKET|$9242\\n-STORE JACKET GREY|$4329\\n-MEGA BAPE|$7195\\n-WHITE STORE APE|$8939\\n-CREW HEAD|$447\\nq: how much is the CREW HEAD?\\na: \"",
+    "\"rows: -SHARK BOX|$8005\\n-MEGA DOWN|$7279\\n-QUILTED QUILTED|$4741\\n-CAMO BOX|$9869\\n-TIGER MEGA|$5506\\n-SOCKS GREY|$1976\\n-CAP LOW|$1111\\n-APE HOODIE|$7164\\nq: how much is the APE HOODIE?\\na: \""
+   ]
+  },
+  "12": {
+   "header": "arch qwen2 · vocab 257 · 8 layers · d=128 · ctx 512 · 4673760 bytes",
+   "exact": 5,
+   "n": 12,
+   "pct": 41.7,
+   "sampleMisses": [
+    "\"rows: -NAVY BABY|$4331\\n-APE CAP|$9992\\n-COLLEGE CAMO|$9779\\n-JACKET RED MINI|$9887\\n-JACKET JACKET|$9366\\n-STORE BOX HEAD|$4934\\n-BIG CAMO|$1398\\n-MEGA HEAD|$4217\\n-HEAD DOWN APE|$4893\\n-BOX COLLEGE|$1564\\n-SHARK TEE MINI|$2348\\n-HIGH TEE|$6865\\nq: how much is the HIGH TEE?\\na: \"",
+    "\"rows: -SHORTS TEE HIGH|$1789\\n-DOWN HIGH|$3078\\n-HOODIE MILO|$7576\\n-NAVY TEE|$1956\\n-DOWN DOWN|$1998\\n-CREW CLASSIC|$7174\\n-BIG SOCKS|$5336\\n-CITY SOCKS CITY|$8555\\n-MINI HEAD|$5646\\n-SOCKS HEAD|$4598\\n-RED CAP PANTS|$3702\\n-APE WHITE|$4359\\nq: which is cheapest?\\na: \"",
+    "\"rows: -HOODIE CAP SHORTS|$2578\\n-BIG TIGER QUILTED|$4228\\n-SHARK VEST|$9995\\n-CLASSIC TEE|$2285\\n-CAMO BABY CAMO|$6470\\n-VEST MILO|$3700\\n-RED LOW|$3399\\n-TEE VEST|$4912\\n-BAPE CLASSIC|$826\\n-BABY MINI TEE|$4567\\n-STORE BLACK|$7340\\n-HOODIE COLLEGE|$2387\\nq: how much is the BAPE CLASSIC?\\na: \""
+   ]
+  },
+  "16": {
+   "header": "arch qwen2 · vocab 257 · 8 layers · d=128 · ctx 512 · 4673760 bytes",
+   "exact": 5,
+   "n": 12,
+   "pct": 41.7,
+   "sampleMisses": [
+    "\"rows: -SHARK WHITE|$6073\\n-HOODIE HOODIE|$55\\n-STA CAMO|$976\\n-BOX SHORTS|$1091\\n-VEST MEGA|$8746\\n-CLASSIC VEST|$856\\n-BLACK BOX HOODIE|$3760\\n-CLASSIC RED HOODIE|$2805\\n-RED GREY|$5576\\n-QUILTED DOWN|$2884\\n-HEAD QUILTED|$7892\\n-CREW TIGER|$5661\\n-MILO SOCKS|$7043\\n-VEST STA|$7220\\n-TEE SHARK|$9841\\n-WHITE PANTS|$7944\\nq: how much is the MILO SOCKS?\\na: \"",
+    "\"rows: -NAVY MEGA|$2734\\n-MILO CLASSIC SHARK|$2645\\n-BOX SOCKS|$5490\\n-VEST QUILTED BIG|$6328\\n-MINI CITY GREY|$3634\\n-CITY RED|$4485\\n-QUILTED MINI|$9285\\n-VEST CITY|$9853\\n-GREY APE|$2362\\n-CREW COLLEGE HIGH|$6916\\n-CAMO DOWN|$4493\\n-APE BIG|$8342\\n-MEGA BIG|$5982\\n-NAVY NAVY|$8917\\n-SHORTS CLASSIC|$7772\\n-CLASSIC CAMO|$3639\\nq: how much is the CREW COLLEGE HIGH?\\na: \"",
+    "\"rows: -TIGER TIGER BLACK|$7265\\n-CAMO RED|$4730\\n-CLASSIC PANTS|$2007\\n-SOCKS HIGH|$3181\\n-BLACK CAMO|$4176\\n-QUILTED MINI|$2243\\n-BIG MILO|$4082\\n-NAVY BOX|$4014\\n-CITY BIG|$3264\\n-CAMO SHARK|$3594\\n-MEGA TIGER|$686\\n-TEE STORE|$8801\\n-STA BABY|$5447\\n-JACKET APE|$8919\\n-DOWN BAPE|$17\\n-CAP STORE|$6373\\nq: which is cheapest?\\na: \""
+   ]
+  },
+  "22": {
+   "header": "arch qwen2 · vocab 257 · 8 layers · d=128 · ctx 512 · 4673760 bytes",
+   "exact": 0,
+   "n": 12,
+   "pct": 0,
+   "sampleMisses": [
+    "\"rows: -WHITE HEAD|$7177\\n-SHARK STORE CREW|$4080\\n-RED STA|$9988\\n-CAP STORE|$9167\\n-BLACK JACKET TEE|$6070\\n-HOODIE BABY|$1823\\n-CITY CAMO GIFT|$1895\\n-MEGA PANTS|$2940\\n-LOW BOX|$8300\\n-TIGER RED|$1017\\n-GREY GIFT MILO|$3443\\n-TEE CREW|$192\\n-DOWN JACKET CREW|$5471\\n-CREW QUILTED|$9921\\n-CREW GIFT|$6671\\n-HEAD GREY|$5535\\n-STORE HIGH|$6691\\n-CAP MINI|$8054\\n-NAVY MILO|$7373\\n-DOWN BABY PANTS|$9326\\n-PANTS MINI RED|$5193\\n-BAPE CREW|$3885\\nq: how much is the HEAD GREY?\\na: \"",
+    "\"rows: -CITY HOODIE|$4930\\n-DOWN GREY|$9018\\n-CREW VEST|$5263\\n-BABY BAPE GIFT|$2425\\n-MINI CAP|$8017\\n-APE CREW MILO|$4612\\n-MEGA SHORTS|$6783\\n-GIFT TIGER NAVY|$2201\\n-WHITE BOX|$4227\\n-HIGH CLASSIC|$229\\n-DOWN SHORTS DOWN|$619\\n-TEE MEGA|$8122\\n-QUILTED MEGA|$7773\\n-BAPE HEAD|$2620\\n-SHARK BABY CITY|$2388\\n-COLLEGE SHORTS|$1486\\n-SOCKS HOODIE|$6832\\n-SHORTS JACKET BAPE|$7844\\n-HOODIE HOODIE|$1908\\n-SOCKS COLLEGE HEAD|$8468\\n-BABY GIFT LOW|$5015\\n-GREY STORE|$8166\\nq: how much is the HIGH CLASSIC?\\na: \"",
+    "\"rows: -STORE COLLEGE CLASSIC|$9718\\n-MEGA SHORTS|$3164\\n-SHARK CLASSIC|$1215\\n-JACKET LOW CITY|$3209\\n-CLASSIC SHARK|$4879\\n-NAVY GREY|$1668\\n-WHITE SHORTS|$7386\\n-TIGER DOWN MILO|$6766\\n-TEE BOX|$5169\\n-SHORTS MILO|$1444\\n-CAMO STORE|$388\\n-CLASSIC GREY|$1045\\n-APE CLASSIC|$8774\\n-CREW SHARK|$3018\\n-MINI MEGA|$8998\\n-MEGA STA|$1056\\n-DOWN HOODIE|$7643\\n-SHARK GIFT|$6157\\n-PANTS MINI|$935\\n-MEGA BLACK|$3586\\n-BAPE HIGH|$1391\\n-JACKET BLACK|$6425\\nq: which is cheapest?\\na: \""
+   ]
+  }
+ }
+}
