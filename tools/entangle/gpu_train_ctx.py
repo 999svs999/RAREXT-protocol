@@ -128,6 +128,10 @@ def main():
     ap.add_argument("--project-every", type=int, default=25)
     ap.add_argument("--eval-every", type=int, default=1000)
     ap.add_argument("--rows-hi", type=int, default=96, help="max training rows")
+    ap.add_argument("--depths", default="8,32,64,96",
+                    help="held-out row depths to score; the defaults are GPU-scale "
+                         "(a 32-row ledger is ~640 tokens), so a smaller --ctx needs "
+                         "depths that fit its window")
     ap.add_argument("--diff-frac", type=float, default=0.25,
                     help="fraction of the batch that is 4-digit diff work")
     ap.add_argument("--seed", type=int, default=4242)
@@ -150,7 +154,7 @@ def main():
     replay_sets = task.eval_sets(args.seed)
     rng = random.Random(args.seed + 1)
 
-    depths = (8, 32, 64, 96)
+    depths = tuple(int(d) for d in args.depths.split(","))
     held_long = {r: long_held(700 + r, r, 12) for r in depths}
 
     model.eval()
@@ -169,7 +173,11 @@ def main():
     def score_long(model, cap=12):
         out = {}
         for r, bucket in held_long.items():
-            got = [gen(model, p, 24) for p, _ in bucket[:cap]]
+            # 48, not less: every answer in this grammar is 26–29 bytes
+            # ("The price is $9999 delivered." = 29), so a cap of 24 can never
+            # produce an exact match and this row would read 0% forever — the
+            # extension gate would be decorative, unable to see real progress.
+            got = [gen(model, p, 48) for p, _ in bucket[:cap]]
             out[r] = sum(1 for (_, w), g in zip(bucket[:cap], got) if g == w) / cap
         return out
 
