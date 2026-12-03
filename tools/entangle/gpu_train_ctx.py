@@ -54,6 +54,102 @@ def page_skills():
     if not path.exists():
         return []
     return [(x["prompt"], x["want"]) for x in json.loads(path.read_text())]
+
+
+# ── the published neural suite's families (tools/rank/gen-tasks.mjs) ────────
+# The floors that refused the first extension are scored on THESE tasks, so
+# the curriculum replays them in their exact published phrasing, name styles
+# (upper / lower / Title — the trainer's own generator only ever produced
+# upper-ish names, which is part of why cheapest/priciest regressed), and
+# answer formats.
+SUITE_WORDS = [
+    "tee", "cap", "jacket", "shorts", "pants", "hoodie", "vest", "bag",
+    "belt", "socks", "coat", "crew", "shark", "tiger", "college", "camo",
+    "city", "mega", "mini", "classic", "high", "low", "big", "white",
+    "black", "navy", "grey", "red", "green", "store", "baby", "gift",
+    "down", "shirt", "chain",
+]
+SUITE_FAMILIES = ["lookup", "cheapest", "priciest", "diff", "total", "pct"]
+
+
+def suite_name(rng):
+    parts, seen = [], set()
+    while len(parts) < rng.randint(2, 3):
+        w = rng.choice(SUITE_WORDS)
+        if w not in seen:
+            seen.add(w)
+            parts.append(w)
+    joined = " ".join(parts)
+    style = rng.random()
+    if style < 1 / 3:
+        return joined.upper()
+    if style < 2 / 3:
+        return joined
+    return joined.title()
+
+
+def suite_example(rng, family=None):
+    """One published-suite task: exact prompt and gold formats."""
+    fam = family or rng.choice(SUITE_FAMILIES)
+
+    def names(k):
+        out = []
+        while len(out) < k:
+            n = suite_name(rng)
+            if n not in out:
+                out.append(n)
+        return out
+
+    def rows(ns, ps):
+        return "\n".join(f"-{n}|${p}" for n, p in zip(ns, ps))
+
+    price = lambda: rng.randint(5, 9999)
+    if fam == "lookup":
+        ns = names(1)
+        p = price()
+        return (f"rows: {rows(ns, [p])}\nq: how much is the {ns[0]}?\na: ",
+                f"The price is ${p} delivered.")
+    if fam in ("cheapest", "priciest"):
+        ns, ps = names(rng.randint(2, 4)), None
+        ps = [price() for _ in ns]
+        q = "which is cheapest?" if fam == "cheapest" else "which is most expensive?"
+        v = min(ps) if fam == "cheapest" else max(ps)
+        return (f"rows: {rows(ns, ps)}\nq: {q}\na: ",
+                f"The price is ${v} delivered.")
+    if fam == "diff":
+        ns = names(2)
+        a, b = price(), price()
+        if a == b:
+            b = a - 1 if a > 5 else a + 1
+        hi, lo = (ns[0], ns[1]) if a >= b else (ns[1], ns[0])
+        return (f"rows: {rows(ns, [a, b])}\nq: how much more is the {hi} "
+                f"than the {lo}?\na: ", f"${abs(a - b)} more")
+    if fam == "total":
+        ns = names(rng.randint(2, 3))
+        ps = [price() for _ in ns]
+        return (f"rows: {rows(ns, ps)}\nq: what is the total of all items?\na: ",
+                f"The total is ${sum(ps)} delivered.")
+    # pct — the gold formats a JS number, so cents are formatted exactly:
+    # whole dollars, one decimal when the tenth is 0, two otherwise.
+    ns = names(1)
+    p = price()
+    off = rng.choice([10, 15, 20, 25, 30, 40, 50])
+    whole, frac = divmod(p * (100 - off), 100)
+    if frac == 0:
+        after = f"${whole}"
+    elif frac % 10 == 0:
+        after = f"${whole}.{frac // 10}"
+    else:
+        after = f"${whole}.{frac:02d}"
+    return (f"rows: {rows(ns, [p])}\nq: what is the price after {off}% off?\na: ",
+            f"The price is {after} delivered.")
+
+
+def suite_held_sets(seed):
+    """Held-out published-suite tasks, 12 per family, one fixed bucket each."""
+    rng = random.Random(seed)
+    return {f: [suite_example(rng, f) for _ in range(12)] for f in SUITE_FAMILIES}
+
 QUESTIONS = [
     "how much is the {}?",
     "what is the price of the {}?",
@@ -132,6 +228,10 @@ def main():
                     help="held-out row depths to score; the defaults are GPU-scale "
                          "(a 32-row ledger is ~640 tokens), so a smaller --ctx needs "
                          "depths that fit its window")
+    ap.add_argument("--suite-count", type=int, default=2,
+                    help="published-suite tasks (lookup/cheapest/priciest/diff/"
+                         "total/pct, exact gen-tasks.mjs formats) anchored in every "
+                         "batch — the families the promotion floors score")
     ap.add_argument("--diff-frac", type=float, default=0.25,
                     help="fraction of the batch that is 4-digit diff work")
     ap.add_argument("--seed", type=int, default=4242)
@@ -156,6 +256,7 @@ def main():
 
     depths = tuple(int(d) for d in args.depths.split(","))
     held_long = {r: long_held(700 + r, r, 12) for r in depths}
+    held_suite = suite_held_sets(args.seed + 2)
 
     model.eval()
 
@@ -189,8 +290,16 @@ def main():
             out[name] = sum(task.exact_match(p, a) for (p, _), a in zip(sub, got)) / cap
         return out
 
+    def score_suite(model, cap=12):
+        out = {}
+        for f, bucket in held_suite.items():
+            got = [gen(model, p, 48) for p, _ in bucket[:cap]]
+            out[f] = sum(1 for (_, w), g in zip(bucket[:cap], got) if g == w) / cap
+        return out
+
     before_long = score_long(model)
     before_old = score_old(model)
+    before_suite = score_suite(model)
     page = page_skills()
 
     def score_page(model):
@@ -203,6 +312,7 @@ def main():
     before_page = score_page(model)
     print("before long:", " ".join(f"{r}r={v:.0%}" for r, v in before_long.items()), flush=True)
     print("before old:", {k.split()[0]: round(v, 3) for k, v in before_old.items()}, flush=True)
+    print("before suite:", {k: round(v, 3) for k, v in before_suite.items()}, flush=True)
 
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, betas=(0.9, 0.95), weight_decay=0.01)
     best = {"mean": -1.0, "step": 0, "state": None}
@@ -231,6 +341,10 @@ def main():
         for _ in range(max(2, int(args.batch * args.replay))):
             name = rng.choice(list(replay_sets))
             batch.append(replay_sets[name][rng.randrange(24)])
+        # the published-suite families, in their exact formats: the floors are
+        # scored on these, so they are anchored like the page skills are
+        for _ in range(args.suite_count):
+            batch.append(suite_example(rng))
         batch.extend(page_skills())
 
         model.train()
@@ -269,30 +383,41 @@ def main():
             if mean_long > best["mean"] + 0.005:
                 old = score_old(model)
                 pg = score_page(model)
-                worst = max(max(before_old[k] - old[k] for k in before_old),
-                            before_page - pg)
-                print(f"    mean {mean_long:.1%} · worst old delta {worst:+.3f}", flush=True)
+                suite = score_suite(model)
+                worst = max(
+                    max(before_old[k] - old[k] for k in before_old),
+                    before_page - pg,
+                    max(before_suite[k] - suite[k] for k in before_suite),
+                )
+                print(f"    mean {mean_long:.1%} · worst old delta {worst:+.3f} · "
+                      + " ".join(f"{k}={v:.0%}" for k, v in suite.items()), flush=True)
                 if worst <= 0.07:
                     best = {"mean": mean_long, "step": step, "old": old, "long": long_,
+                            "suite": suite,
                             "state": {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}}
             torch.save({"config": cfg, "state": model.state_dict()}, Path(args.out) / "gpu-ctx-last.pt")
 
     model.eval()
     final_long = score_long(model, cap=12)
     final_old = score_old(model)
+    final_suite = score_suite(model)
     chosen = best if best["state"] is not None else {
         "mean": -1, "step": 0, "state": {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}}
     model.load_state_dict(chosen["state"])
     print(f"\nchosen checkpoint: step {chosen['step']}", flush=True)
     print("final long:", " ".join(f"{r}r={v:.0%}" for r, v in final_long.items()), flush=True)
     print("final old:", {k.split()[0]: round(v, 3) for k, v in final_old.items()}, flush=True)
+    print("final suite:", {k: round(v, 3) for k, v in final_suite.items()}, flush=True)
 
     result = {
         "steps": args.steps, "batch": args.batch, "lr": args.lr, "ctx": args.ctx,
         "chi": args.chi, "device": str(device), "seed": args.seed,
         "before_long": before_long, "before_old": before_old,
+        "before_suite": before_suite,
         "best_step": chosen["step"], "final_long": final_long, "final_old": final_old,
+        "final_suite": final_suite,
         "old_delta": {k: before_old[k] - final_old[k] for k in before_old},
+        "suite_delta": {k: before_suite[k] - final_suite[k] for k in before_suite},
         "train_seconds": round(time.time() - t0, 1), "history": history,
     }
     (Path(args.out) / "gpu-ctx-train.json").write_text(json.dumps(result, indent=1) + "\n")

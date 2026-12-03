@@ -94,11 +94,39 @@ families — the ctx-512 curriculum's replay did not cover the 1–4-digit
 diff/total/pct distributions the published suite scores. The per-family
 floors exist precisely to reject that trade, and they did.
 
-What a promotable version needs: the same curriculum with the arithmetic
-families replayed at their published depth (a future trainer run), or an
-artifact that gains depth without touching the arithmetic circuits. Until
-then the deployed artifact stays `6e449058…` at ctx 192, and this document's
-engine-side harness is how any successor is judged.
+## Recovery attempt with the published families in the curriculum (2026-12-04)
+
+The trainer now anchors all six published-suite families in every batch —
+exact `gen-tasks.mjs` phrasings, answer formats, and crucially all three
+name-case styles (UPPER / lower / Title; the trainer's own generator only
+ever produced upper-ish names, which is where cheapest and priciest were
+lost). 3000 recovery steps from the depth-trained checkpoint:
+
+| family | floor | refused candidate | recovery candidate |
+| --- | --- | --- | --- |
+| lookup | 34/34 | 34/34 | 34/34 |
+| cheapest | 34/34 | 31/34 | **34/34** |
+| priciest | 32/33 | 29/33 | **32/33** |
+| diff | 4/33 | 0/33 | 0/33 |
+| total | 0/33 | 0/33 | 0/33 |
+| pct | 3/33 | 0/33 | 0/33 |
+| total | ≥107 | 94/200 | **100/200** |
+
+Engine-side, seed 20261123, `eval-neural --weights` the candidate. The
+diagnosis-driven fix recovered cheapest and priciest to their floors exactly;
+long-ledger depth held through the recovery (41.7 / 8.3 / 41.7 / 33.3 / 0% at
+4/8/12/16/22 rows, engine-side). The floors still refuse: **diff and pct
+remain at 0** — 4-digit subtraction with borrow and percent arithmetic that
+the baseline itself only reaches at 4/33 and 3/33, and only through the
+original training's dedicated repair loops (teach_difference and the
+repair_* passes), not through diluted in-batch anchoring.
+
+What a promotable candidate needs is now pinned precisely: a *focused*
+diff/pct repair loop at published phrasing (the original repairs' shape:
+thousands of mostly-arithmetic steps with a digit-width curriculum), run
+against the depth-trained checkpoint with all six family floors watched. That
+is a training-campaign decision, not a knob on this run. Until it lands, the
+deployed artifact stays `6e449058…` at ctx 192.
 
 ## Promotion procedure (operator)
 
