@@ -28,7 +28,11 @@ try {
   out = String(error.stdout ?? "") + String(error.stderr ?? "");
 }
 const match = /(\d+) mismatch\(es\)/.exec(out);
-const count = match ? Number(match[1]) : -1;
+// claim:check prints "N mismatch(es)" when there are any, and the clean
+// sentence "all published claims match the implementation" when there are
+// none. Treating the clean output as unparseable (-1) made the gate report a
+// regression at the best possible state.
+const count = match ? Number(match[1]) : /all published claims match/.test(out) ? 0 : -1;
 const ok = count >= 0 && count <= baseline;
 console.log(`claim:check ${count} mismatch(es) vs recorded baseline ${baseline} → ${ok ? "PASS (no regression)" : "FAIL (regression)"}`);
 if (!ok) {

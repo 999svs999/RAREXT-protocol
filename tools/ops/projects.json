@@ -134,7 +134,7 @@
   }
  ],
  "claimBaseline": {
-  "mismatches": 9,
+  "mismatches": 0,
   "note": "the standing set of known claim drifts; the gate refuses regression, fixing one lowers this"
  }
 }
