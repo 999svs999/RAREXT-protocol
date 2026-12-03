@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T07:47:26.638Z",
+  "generatedAt": "2026-12-03T11:53:27.753Z",
   "blobs": [
     {
       "hash": "28afc922d062acc0660650cadd407234b57ebd4562b7d3d72f0beb8a0339a253",
@@ -11,7 +11,7 @@
       "ai": {
         "app": "ai-generative",
         "representation": "generative",
-        "publicationId": "d9179e65-77c9-4e58-8089-1da3cc8f67b5",
+        "publicationId": "e74427e0-47b4-4a75-9964-1940ca9f343f",
         "challengeId": "gen-starter",
         "title": "Replay of the committed starter model (32 steps)",
         "raster": "cb9a5c2defbe4d7c720aa181e911f0d723a6e28c25d63f8583a3d8ba4242688c",
@@ -27,7 +27,7 @@
       "ai": {
         "app": "ai-bounded",
         "representation": "bounded",
-        "publicationId": "af3a3036-286e-4234-b3c7-8f60bfb197c6",
+        "publicationId": "e4b9d721-cd94-4548-aa00-25f1e5c58cae",
         "challengeId": "bounded-starter",
         "title": "Bounded reconstruction of the committed reference (maxAbsError 2)",
         "raster": "f332682247d1fcf783264b6cc8830b84ed656bd9dff8be4cc0767645cbbb2767",
@@ -89,6 +89,13 @@
       "size": 88,
       "tier": "public",
       "content": "AGFzbQEAAAABCQFgBH9/f38BfwMCAQAFAwEAAQcQAgZtZW1vcnkCAANydW4AAAoGAQQAQRALCyABAEEQCxpyYXJleHQgbm9kZSBlbmdpbmUgb25saW5lAA=="
+    },
+    {
+      "hash": "06ac86328a9532fe9af9c88c1a6a0ae94ab2cfd939fa09793a8386de745057e1",
+      "mediaType": "application/vnd.rarext.engine-bundle+json",
+      "size": 584,
+      "tier": "public",
+      "content": "eyJhcnRpZmFjdERpZ2VzdCI6InNoYTI1Njo4M2I2NjZjZmUzY2Y3MmYzMmQ3NTNjMDMwZjI1OGVlYWQ3MmYxMzlhODc2MDliMDdiNjcwOGY0ZDA3OTMzYjE1IiwiY3JlYXRlZEF0IjoiMjAyNi0xMi0wM1QwODowOTozNC42NjFaIiwiZGlnZXN0IjoiN2I5MjZjNjg2NDIyZjBkOWE2ZWVlMjhlNTFmOTc3M2E0MThjMjExY2M0NjNjZGQyOGQ0ZGJiMzM0ZDE0YTU4MyIsImVuZ2luZVZlcnNpb24iOiIxIiwiaWQiOiJyYXJleHQtZ2d1Zi1lbmdpbmUtMSIsImtpbmQiOiJyYXJleHQuZW5naW5lLWJ1bmRsZS52MSIsIm5hbWUiOiJyYXJleHQtZ2d1Zi1lbmdpbmUiLCJydW50aW1lIjoicmFyZXh0Lndvcmtlci1lbmdpbmUubm9kZS1janMudjEiLCJzaGFyZHMiOlt7Imhhc2giOiI4M2I2NjZjZmUzY2Y3MmYzMmQ3NTNjMDMwZjI1OGVlYWQ3MmYxMzlhODc2MDliMDdiNjcwOGY0ZDA3OTMzYjE1IiwiaW5kZXgiOjAsInNpemUiOjIxMzQ1M31dLCJzaGFyZHNSb290IjoiYjIzMjY4NmI5MzhkYjIxMDQ0NTYzNzg1MjQwMTE1NjY3Mzk4OTI0ZTg1MGMwZDNlMDIwYjk2MmI5NWY0MjEwNyIsInRvdGFsQnl0ZXMiOjIxMzQ1MywidmVyc2lvbiI6MX0="
     },
     {
       "hash": "07366763ba30aabf65ced76d681cbddb0c4c1c6ceaf738715dc235d410f58786",
@@ -1132,13 +1139,6 @@
       "size": 1030,
       "tier": "public",
       "content": "eyJjcmVhdGVkQXQiOiIyMDI2LTExLTEzVDIwOjI0OjE0LjIxMloiLCJkaWdlc3QiOiIwMThhYmE1ZmI0MjY5YTg4NzQ2Yjk1NWQ1ZmM2N2M4OGU2MmIwODliYmI2NDFjOTY2OWMzZGNjNjg1ZWUyMzEzIiwiZXhlY3V0aW9uIjp7ImFydGlmYWN0Ijp7ImFydGlmYWN0RGlnZXN0Ijoic2hhMjU2OjA3OTliMmEzMzc0N2RjMDA2ODk4YzI3NTBlNzdlNTViZjkwYzI2NTQ4NDZkZWQ5Yzk1OTZmNDUyMmQ2NTk1ZGYiLCJlbmdpbmVWZXJzaW9uIjoiMSIsImlkIjoicmFyZXh0LWdndWYtZW5naW5lQDE6c2hhMjU2OjA3OTliMmEzMzc0IiwibWFuaWZlc3RIYXNoIjoiZTg2MjczNTVkNWI5YjU0ZmExNjlkYjc0YWI2YWQ4NjRhZGUxZWVhNmZlZGQ1OTA4NmYxZDY3ODkxNjQyZDAxNSIsIm5hbWUiOiJyYXJleHQtZ2d1Zi1lbmdpbmUiLCJydW50aW1lIjoicmFyZXh0Lndvcmtlci1lbmdpbmUubm9kZS1janMudjEifSwiZW5naW5lIjoicmFyZXh0IiwiZW5naW5lTW9kZWwiOiJhaS1vbi1yYXJleHQiLCJraW5kIjoiZW5naW5lIn0sImlkIjoiYWktb24tcmFyZXh0Iiwia2luZCI6InJhcmV4dC5tb2RlbC1idW5kbGUudjEiLCJtb2RlbCI6eyJjb250ZXh0TGVuZ3RoIjpudWxsLCJmYW1pbHkiOm51bGwsImZvcm1hdCI6InJhcmV4dC1oZiIsImlkIjoiYWktb24tcmFyZXh0IiwicGFyYW1ldGVycyI6bnVsbCwicXVhbnRpemF0aW9uIjpudWxsLCJzaXplQnl0ZXMiOjQ3MDg0NDgsIndlaWdodHNEaWdlc3QiOiJzaGEyNTY6M2VlMGYyZjRhM2RiOGUxZmM2NjJkZjI2MTJiY2E1MjMyMjVlOGIxMmQxZGNiODI2YzAxNDA2Mjc2MzY5ODFjMyJ9LCJzaGFyZHMiOlt7Imhhc2giOiIzZWUwZjJmNGEzZGI4ZTFmYzY2MmRmMjYxMmJjYTUyMzIyNWU4YjEyZDFkY2I4MjZjMDE0MDYyNzYzNjk4MWMzIiwiaW5kZXgiOjAsInNpemUiOjQ3MDg0NDh9XSwic2hhcmRzUm9vdCI6ImIyZTVkOGZmYjhmOGIyNGRhMTYwNzg0MTQ0ODVlMzZjNDg5ZWRkN2UxNjgyMDlhMDNhN2JkZjg0MDlkMzRhZTMiLCJ0b3RhbEJ5dGVzIjo0NzA4NDQ4LCJ2ZXJzaW9uIjoxfQ=="
-    },
-    {
-      "hash": "8e7b4b4a19f5e2d1b59e5387cc7091d8577275d1a4235f1f64115f5c003ea6a0",
-      "mediaType": "application/vnd.rarext.engine-bundle+json",
-      "size": 584,
-      "tier": "public",
-      "content": "eyJhcnRpZmFjdERpZ2VzdCI6InNoYTI1Njo3MDIxNThmOWY5OTFhYzVhOGY3YWQ4ZWE3MjFhZTE5NTZlNGRjZjQzMTNiOTg4ZDNjZGYyN2RlZWQwYWVmNjE3IiwiY3JlYXRlZEF0IjoiMjAyNi0xMS0xM1QxNTozODoxOS43NzRaIiwiZGlnZXN0IjoiNzBkNTk5YmEwM2IwZmZlZTExYWYxMWZmZDU5NGYyZTA4ZDJmNjc5YTY4N2I0NjA5YmU4NTY1YzZjYzQ4MDg4MSIsImVuZ2luZVZlcnNpb24iOiIxIiwiaWQiOiJyYXJleHQtZ2d1Zi1lbmdpbmUtMSIsImtpbmQiOiJyYXJleHQuZW5naW5lLWJ1bmRsZS52MSIsIm5hbWUiOiJyYXJleHQtZ2d1Zi1lbmdpbmUiLCJydW50aW1lIjoicmFyZXh0Lndvcmtlci1lbmdpbmUubm9kZS1janMudjEiLCJzaGFyZHMiOlt7Imhhc2giOiI3MDIxNThmOWY5OTFhYzVhOGY3YWQ4ZWE3MjFhZTE5NTZlNGRjZjQzMTNiOTg4ZDNjZGYyN2RlZWQwYWVmNjE3IiwiaW5kZXgiOjAsInNpemUiOjE2NzQ4MX1dLCJzaGFyZHNSb290IjoiMmM0YTczMWMwNzdhYmU0YTYyMmMyMzkwMzY4ODczZWI3MTQ1NTllYWM4ZWZlODM2NGE0NWU3OTk4NGM1YzQyNCIsInRvdGFsQnl0ZXMiOjE2NzQ4MSwidmVyc2lvbiI6MX0="
     },
     {
       "hash": "90d743736adeea38c3c85a1ad8698805f013218b80d20f0c8eebe447702bc956",
