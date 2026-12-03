@@ -1,0 +1,117 @@
+{
+ "kind": "rarext.next-arch-register.v1",
+ "seed": 4242,
+ "capacityWall": [
+  {
+   "d": 128,
+   "store": 32,
+   "stateFloats": 4096,
+   "exact": 32,
+   "n": 32,
+   "pct": 100.0
+  },
+  {
+   "d": 128,
+   "store": 128,
+   "stateFloats": 4096,
+   "exact": 126,
+   "n": 128,
+   "pct": 98.44
+  },
+  {
+   "d": 128,
+   "store": 512,
+   "stateFloats": 4096,
+   "exact": 165,
+   "n": 512,
+   "pct": 32.23
+  },
+  {
+   "d": 128,
+   "store": 2048,
+   "stateFloats": 4096,
+   "exact": 46,
+   "n": 2048,
+   "pct": 2.25
+  },
+  {
+   "d": 128,
+   "store": 8192,
+   "stateFloats": 4096,
+   "exact": 13,
+   "n": 8192,
+   "pct": 0.16
+  },
+  {
+   "d": 512,
+   "store": 32,
+   "stateFloats": 16384,
+   "exact": 32,
+   "n": 32,
+   "pct": 100.0
+  },
+  {
+   "d": 512,
+   "store": 128,
+   "stateFloats": 16384,
+   "exact": 128,
+   "n": 128,
+   "pct": 100.0
+  },
+  {
+   "d": 512,
+   "store": 512,
+   "stateFloats": 16384,
+   "exact": 493,
+   "n": 512,
+   "pct": 96.29
+  },
+  {
+   "d": 512,
+   "store": 2048,
+   "stateFloats": 16384,
+   "exact": 413,
+   "n": 2048,
+   "pct": 20.17
+  },
+  {
+   "d": 512,
+   "store": 8192,
+   "stateFloats": 16384,
+   "exact": 56,
+   "n": 8192,
+   "pct": 0.68
+  }
+ ],
+ "registers": {
+  "trainSeconds": 10.4,
+  "streams": 16064,
+  "hidden": 128,
+  "depths": [
+   {
+    "rows": 10,
+    "exactRuns": 0,
+    "trials": 5,
+    "pct": 0.0
+   },
+   {
+    "rows": 100,
+    "exactRuns": 0,
+    "trials": 5,
+    "pct": 0.0
+   },
+   {
+    "rows": 1000,
+    "exactRuns": 0,
+    "trials": 5,
+    "pct": 0.0
+   },
+   {
+    "rows": 10000,
+    "exactRuns": 0,
+    "trials": 5,
+    "pct": 0.0
+   }
+  ]
+ }
+}
