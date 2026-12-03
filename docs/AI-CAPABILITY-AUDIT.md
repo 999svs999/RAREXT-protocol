@@ -334,7 +334,7 @@ node scripts/convert-hf-safetensors.mjs /path/to/Qwen2.5-0.5B-Instruct \
   /tmp/qwen05-q8.rarext Q8_0
 
 npx tsc --noEmit                                   # exit 0
-npm run test:runtime                               # 181/181
+npm run test:runtime                               # 197/197
 npm run audit:ai                                   # 14/15 probes, 0 critical
 RAREXT_BENCH_MODEL=/tmp/qwen05-q8.rarext npm run bench:engine
 npm run demo:web4-model                            # 34/34 phases
