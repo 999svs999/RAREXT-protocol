@@ -1,0 +1,52 @@
+{
+ "kind": "rarext.next-arch-verifier.v1",
+ "seed": 4242,
+ "trainSeconds": 12.5,
+ "errorClasses": {
+  "false_take": 156,
+  "false_keep": 25,
+  "decisions": 55530
+ },
+ "depths": [
+  {
+   "rows": 10,
+   "trials": 5,
+   "plainExact": 5,
+   "verifiedExact": 5,
+   "fullCheckExact": 5,
+   "plainPct": 100.0,
+   "verifiedPct": 100.0,
+   "fullCheckPct": 100.0
+  },
+  {
+   "rows": 100,
+   "trials": 5,
+   "plainExact": 3,
+   "verifiedExact": 3,
+   "fullCheckExact": 5,
+   "plainPct": 60.0,
+   "verifiedPct": 60.0,
+   "fullCheckPct": 100.0
+  },
+  {
+   "rows": 1000,
+   "trials": 5,
+   "plainExact": 0,
+   "verifiedExact": 1,
+   "fullCheckExact": 5,
+   "plainPct": 0.0,
+   "verifiedPct": 20.0,
+   "fullCheckPct": 100.0
+  },
+  {
+   "rows": 10000,
+   "trials": 5,
+   "plainExact": 0,
+   "verifiedExact": 0,
+   "fullCheckExact": 5,
+   "plainPct": 0.0,
+   "verifiedPct": 0.0,
+   "fullCheckPct": 100.0
+  }
+ ]
+}

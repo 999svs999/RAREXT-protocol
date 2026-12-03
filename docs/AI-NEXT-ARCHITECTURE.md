@@ -78,11 +78,37 @@ context axis stops being a window-size comparison and becomes a correctness-at-
 depth comparison, where this design wins at any D and a hosted transformer
 must quote its window.
 
+## Step 1, executed: verifier-in-the-loop registers (2026-12-03)
+
+`tools/next-arch/verifier_register.py` (receipts in
+`verifier-receipt.json`) runs the same decision network three ways over
+held-out streams (5 trials per depth):
+
+| depth | plain | invariant-only verifier | full-check verifier |
+| --- | --- | --- | --- |
+| 10 | 5/5 | 5/5 | 5/5 |
+| 100 | 3/5 | 3/5 | **5/5** |
+| 1,000 | 0/5 | 1/5 | **5/5** |
+| 10,000 | 0/5 | 0/5 | **5/5** |
+
+The prediction held: with the verifier at the mutation boundary the registers
+compose to the scorecard's 10,000-row probe depth exactly, at any depth, with
+a decision network that is only 99.67% accurate. The table also measures the
+boundary of the weaker design:
+
+- the **invariant-only** check (monotonicity — the comparison is not
+  recomputed) catches the dominant error class, 156 false-takes vs 25
+  false-keeps in 55,530 min-decisions (86%), and extends composition to
+  ~1,000 rows — but a wrong KEEP is information-theoretically invisible to
+  the register alone (the price is gone), so 10k stays out of reach;
+- the **full check** recomputes the O(1) comparison that is in hand at
+  mutation time anyway, and is exact at every depth — for these primitives
+  the verified primitive subsumes the learned decision, which is precisely
+  the point: the learned layer belongs where it adds capability (parsing,
+  routing, generalization), not where it must be perfect.
+
 ## What is next (in order)
 
-1. Verifier-in-the-loop registers in this harness: same decisions, mutation
-   accepted only when the O(1) check passes — predicted to compose to 10k
-   exactly, because the check is the same one the exact tool passes.
 2. Structured-key lookup memory sized by the table above (counter keys for
    the `-item N` grammar; hash keys for open vocabularies), with the d² wall
    as the sizing rule.
