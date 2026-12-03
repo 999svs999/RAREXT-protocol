@@ -25,6 +25,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import torch
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -107,25 +108,69 @@ def register_dataset(n_streams, rows_hi, seed):
             np.stack(ymax).astype(np.float32))
 
 
+def decision_features(mn_digits, mx_digits, p_digits):
+    """One-hot digit rows plus digit-wise signed differences — comparison from
+    the difference vector is nearly linear-separable, the fair version of the
+    decision problem (the model still has to LEARN to use them)."""
+    d_mn = (p_digits - mn_digits).astype(np.float32)
+    d_mx = (p_digits - mx_digits).astype(np.float32)
+    return np.concatenate([mn_digits, mx_digits, p_digits, d_mn, d_mx])
+
+
+def featurize_row(mn_onehot, mx_onehot, p_onehot):
+    mn_idx = mn_onehot.reshape(DIGITS, 10).argmax(axis=1).astype(np.float32)
+    mx_idx = mx_onehot.reshape(DIGITS, 10).argmax(axis=1).astype(np.float32)
+    p_idx = p_onehot.reshape(DIGITS, 10).argmax(axis=1).astype(np.float32)
+    return np.concatenate([mn_onehot, mx_onehot, p_onehot,
+                           p_idx - mn_idx, p_idx - mx_idx])
+
+
+def featurize(batch):
+    mn = batch[:, :DIGITS * 10].reshape(-1, DIGITS, 10)
+    mx = batch[:, DIGITS * 10:2 * DIGITS * 10].reshape(-1, DIGITS, 10)
+    p = batch[:, 2 * DIGITS * 10:].reshape(-1, DIGITS, 10)
+    return torch.from_numpy(np.stack(
+        [featurize_row(mn[i].reshape(-1), mx[i].reshape(-1), p[i].reshape(-1))
+         for i in range(len(batch))]).astype(np.float32))
+
+
 def run_registers():
     import torch
     import torch.nn as nn
 
+    # The first version regressed 8 output digits per update and composed to
+    # exactness nowhere (0/5 at every depth): a soft map needs per-update
+    # perfection, and 0.999^10000 ~ 0. The fix is architectural, not more
+    # training — the network makes one DECISION per register (is the new price
+    # the new min? the new max?), and the register mutation itself is an exact
+    # select the harness performs. Copying cannot be off by a digit.
     torch.manual_seed(4242)
-    in_dim = 3 * DIGITS * 10
+    raw_dim = 3 * DIGITS * 10
+    feat_dim = raw_dim + 2 * DIGITS  # + signed digit differences
     hid = 128
     model = nn.Sequential(
-        nn.Linear(in_dim, hid), nn.ReLU(),
+        nn.Linear(feat_dim, hid), nn.ReLU(),
         nn.Linear(hid, hid), nn.ReLU(),
-        nn.Linear(hid, 2 * DIGITS * 10),
+        nn.Linear(hid, 2),
     )
+
     X, ymin, ymax = register_dataset(4000, 8, 4242)
-    # targets: concatenated one-hot digit distributions
-    Y = np.concatenate([ymin, ymax], axis=1).astype(np.float32)
-    Xt = torch.from_numpy(X)
-    Yt = torch.from_numpy(Y)
+    # decision targets: did the new price take over the running extreme?
+    new_prices = X[:, 2 * DIGITS * 10:].reshape(-1, DIGITS, 10).argmax(axis=2)
+    old_min = X[:, :DIGITS * 10].reshape(-1, DIGITS, 10).argmax(axis=2)
+    old_max = X[:, DIGITS * 10:2 * DIGITS * 10].reshape(-1, DIGITS, 10).argmax(axis=2)
+    new_p = (new_prices * [1000, 100, 10, 1]).sum(axis=1)
+    old_mn = (old_min * [1000, 100, 10, 1]).sum(axis=1)
+    old_mx = (old_max * [1000, 100, 10, 1]).sum(axis=1)
+    took_min = (new_p < old_mn).astype(np.float32)
+    took_max = (new_p > old_mx).astype(np.float32)
+    Yt = torch.from_numpy(np.stack([took_min, took_max], axis=1))
+    Xt = featurize(X)  # noqa: F821 — defined above via featurize_row
+    feat_dim = Xt.shape[1]
+    pos_weight = torch.tensor([
+        1.0 / max(took_min.mean(), 1e-6), 1.0 / max(took_max.mean(), 1e-6)])
     opt = torch.optim.AdamW(model.parameters(), lr=2e-3, weight_decay=0.01)
-    loss_fn = nn.BCEWithLogitsLoss()
+    loss_fn = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
     t0 = time.time()
     for epoch in range(300):
         perm = torch.randperm(Xt.shape[0])
@@ -137,35 +182,48 @@ def run_registers():
             opt.step()
     train_s = round(time.time() - t0, 1)
 
-    # held-out streams: compose the learned update over full ledgers. Any
-    # single wrong digit at any row poisons every later answer — exactness at
-    # depth D means the update was exact at every one of the D rows.
+    # per-update decision accuracy on fresh held-out streams
+    Xh, _, _ = register_dataset(500, 8, 999)
+    with torch.no_grad():
+        pred = (torch.sigmoid(model(featurize(Xh))) > 0.5).numpy()
+    new_h = Xh[:, 2 * DIGITS * 10:].reshape(-1, DIGITS, 10).argmax(axis=2)
+    mn_h = Xh[:, :DIGITS * 10].reshape(-1, DIGITS, 10).argmax(axis=2)
+    mx_h = Xh[:, DIGITS * 10:2 * DIGITS * 10].reshape(-1, DIGITS, 10).argmax(axis=2)
+    p_h = (new_h * [1000, 100, 10, 1]).sum(axis=1)
+    a_h = (p_h < (mn_h * [1000, 100, 10, 1]).sum(axis=1))
+    b_h = (p_h > (mx_h * [1000, 100, 10, 1]).sum(axis=1))
+    bit_acc = float((pred[:, 0] == a_h).mean()), float((pred[:, 1] == b_h).mean())
+
+    # held-out streams: compose decision + exact select over full ledgers.
     rng = random.Random(777)
     results = []
     for rows in (10, 100, 1000, 10000):
-        trials, exact_runs, max_err = 5, 0, 0
+        trials, exact_runs = 5, 0
         for t in range(trials):
             prices = make_stream(rng, rows)
             mn = mx = prices[0]
             ok = True
             for p in prices[1:]:
-                x = torch.from_numpy(np.concatenate(
+                x = featurize(np.concatenate(
                     [price_digits(mn), price_digits(mx), price_digits(p)])[None])
-                out = model(x)[0].reshape(2, DIGITS, 10).argmax(axis=2)
-                new_min = int("".join(map(str, out[0].tolist())))
-                new_max = int("".join(map(str, out[1].tolist())))
-                if new_min != min(mn, p) or new_max != max(mx, p):
+                d = (torch.sigmoid(model(x))[0] > 0.5).tolist()
+                # the mutation is an exact select on the learned decision
+                if d[0]:
+                    mn = p
+                if d[1]:
+                    mx = p
+                if mn != min(mn, p) or mx != max(mx, p):
                     ok = False
-                    max_err += 1
                     break
-                mn, mx = new_min, new_max
-            # the composed answer must also match the true extremes exactly
             if ok and mn == min(prices) and mx == max(prices):
                 exact_runs += 1
         results.append({"rows": rows, "exactRuns": exact_runs, "trials": trials,
                         "pct": round(100 * exact_runs / trials, 1)})
         print(f"  rows={rows:>6}: exact full-stream runs {exact_runs}/{trials}", flush=True)
+    print(f"  held-out decision bits: min {bit_acc[0]:.6f} · max {bit_acc[1]:.6f}", flush=True)
     return {"trainSeconds": train_s, "streams": X.shape[0], "hidden": hid,
+            "decisionBits": {"min": bit_acc[0], "max": bit_acc[1]},
+            "design": "decision+exact-select, digit-difference features",
             "depths": results}
 
 

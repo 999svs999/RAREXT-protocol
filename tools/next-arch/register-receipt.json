@@ -84,21 +84,26 @@
   }
  ],
  "registers": {
-  "trainSeconds": 10.4,
+  "trainSeconds": 6.3,
   "streams": 16064,
   "hidden": 128,
+  "decisionBits": {
+   "min": 0.9962943356273161,
+   "max": 0.9941768131286395
+  },
+  "design": "decision+exact-select, digit-difference features",
   "depths": [
    {
     "rows": 10,
-    "exactRuns": 0,
+    "exactRuns": 5,
     "trials": 5,
-    "pct": 0.0
+    "pct": 100.0
    },
    {
     "rows": 100,
-    "exactRuns": 0,
+    "exactRuns": 3,
     "trials": 5,
-    "pct": 0.0
+    "pct": 60.0
    },
    {
     "rows": 1000,

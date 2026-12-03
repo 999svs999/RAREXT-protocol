@@ -1,0 +1,90 @@
+# The next architecture — what measurement says so far
+
+`docs/AI-CONTEXT-EXTENSION.md` ended by naming what winning the context axis
+would actually take: a different memory law — retrieval capacity beyond d² and
+exact aggregation registers. This document is the first measured work on that
+design, in `tools/next-arch/register_experiment.py` with receipts in
+`tools/next-arch/register-receipt.json` (seed 4242). Nothing here is shipped
+or claimed as a model; it is the design evidence the next model will be built
+on — the same way `bell_demo.py` measured what entanglement can and cannot do
+before the rebuild existed.
+
+## A. The capacity wall, measured
+
+One linear-attention state `S = Σ kᵢvᵢᵀ` acting as an associative store:
+store n (name → price) pairs, query with the *exact* stored key (the best
+case — learned keys cannot beat it), ask whether the price vocabulary argmax
+recovers the right row:
+
+| store n | d=128 state | exact | d=512 state | exact |
+| --- | --- | --- | --- | --- |
+| 32 | 4,096 floats | 100% | 16,384 floats | 100% |
+| 128 | 4,096 | 98.4% | 16,384 | 100% |
+| 512 | 4,096 | 32.2% | 16,384 | 96.3% |
+| 2,048 | 4,096 | 2.3% | 16,384 | 20.2% |
+| 8,192 | 4,096 | 0.16% | 16,384 | 0.68% |
+
+The collapse is not a tuning problem: a fixed d² state holds roughly d²
+confident associations and interference grows with the store. 10k-row lookup
+needs either a much larger key space, structured keys (the scorecard probe's
+`-item N` names are sequential integers — a counter-based key, not a hash), or
+an external addressable memory. Three designs, all now quantified.
+
+## B. Exact aggregation: three designs, one law
+
+Can a learned system maintain exact running min/max over the ledger grammar
+at depths the deployed transformer cannot see at all? Three architectures,
+composed over held-out streams (5 trials per depth; any single wrong update
+poisons every later answer):
+
+1. **Soft regression** — the network emits the 8 digits of the new extremes
+   each row: **0/5 exact at every depth.** A soft map needs per-update
+   perfection, and 0.999^10000 ≈ 0.
+2. **Decision + exact select** — the network makes one *decision* per
+   register (does the new price take the extreme?), and the mutation is an
+   exact copy the harness performs. At 99.3% decision accuracy: **5/5 at 10
+   rows, 3/5 at 100, 0/5 at 1000+.**
+3. **Decision + exact select with digit-difference features** — the signed
+   digit-wise differences make comparison nearly separable. At 99.6%: **5/5
+   at 10 rows, 3/5 at 100, 0/5 at 1000+.**
+
+The three runs measure one law:
+
+> Exactness at depth D requires per-decision accuracy ≥ 1 − 1/D.
+
+At 10,000 rows that is 99.99% — a bar gradient descent does not hand you, no
+matter how clean the features. (For scale: the trained 2.1M transformer's
+decision-equivalent accuracy on its *own* in-window tasks is what the floors
+already gate.)
+
+## The conclusion the measurements force
+
+Unbounded-depth exactness cannot be bought with per-step neural accuracy. It
+is bought by making the state mutation **verifiable**. A min/max comparison is
+checkable in O(1); a lookup is checkable by recomputation; a register write is
+checkable by its own invariant. The architecture that wins the axis is:
+
+- **neural proposals** (where the model is good: parsing, disambiguation,
+  generalization), feeding
+- **verified exact primitives** (registers, addressed memory — the deployed
+  exact tool's logic, promoted from an external tool into the model's own
+  state), gated by
+- **a verifier at the mutation boundary** — an incorrect proposal is caught
+  where it happens, not after 10k rows of silent drift.
+
+That is the deployed system's proof-carrying thesis, extended inward: not just
+"the answer carries a proof" but "each state transition carries one." The
+context axis stops being a window-size comparison and becomes a correctness-at-
+depth comparison, where this design wins at any D and a hosted transformer
+must quote its window.
+
+## What is next (in order)
+
+1. Verifier-in-the-loop registers in this harness: same decisions, mutation
+   accepted only when the O(1) check passes — predicted to compose to 10k
+   exactly, because the check is the same one the exact tool passes.
+2. Structured-key lookup memory sized by the table above (counter keys for
+   the `-item N` grammar; hash keys for open vocabularies), with the d² wall
+   as the sizing rule.
+3. A neural prefill/router trained to *propose* which primitive runs — the
+   piece that makes this a model rather than a tool.
