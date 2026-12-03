@@ -103,6 +103,24 @@ for a name. Structured output guarantees shape, not truth. That is a property of
 constrained decoding everywhere, not a RAREXT defect, and the audit reports the
 value rather than calling it a pass on semantics.
 
+### Re-measurement on the current artifacts (2026-12-03)
+
+The transcript above is an earlier run; its container and engine fingerprints
+no longer match the tree. Rebuilt with the documented command from
+Qwen2.5-0.5B-Instruct, the converter is deterministic (two runs produced the
+same bytes) and writes `/tmp/qwen05-q8.rarext`: **528,810,080 bytes**, 290
+tensors, `Q8_0` weights (types `Q8_0, BF16`), declared context **32,768**,
+weights
+`sha256:f6c3e3f337b546c6b8318f0056d6b188699922ae78182bdbf52ba791906086a6`.
+The engine that serves it is
+`sha256:83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15`.
+Against that pair `npm run audit:ai` passes **14/15 probes with 0 critical
+failures**; the one gap is the optional llama.cpp comparison (`ollama` not
+running). `bench/ai-capability.json` records this run. Probe details differ from
+the older snapshot — the current build embeds the checkpoint's chat template and
+answered the tool-call probe correctly — but the headline is the same: the
+OpenAI-compatible surface is real and measured, not asserted.
+
 ## Capability matrix
 
 | Capability | RAREXT AI today | Evidence |
@@ -322,7 +340,7 @@ RAREXT_BENCH_MODEL=/tmp/qwen05-q8.rarext npm run bench:engine
 npm run demo:web4-model                            # 34/34 phases
 RAREXT_WEB4_GGUF=/tmp/qwen05-q8.rarext \
   RAREXT_WEB4_PROMPT="The capital of France is" npm run demo:ai-on-rarext
-npm run claim:check                                # 9 (documented pre-existing drift)
+npm run claim:check                                # 0 — every published claim matches
 ```
 
 `bench/ai-capability.json` records the probe results, digests, and host. The
