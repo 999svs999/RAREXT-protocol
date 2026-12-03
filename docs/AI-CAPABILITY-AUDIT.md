@@ -290,13 +290,13 @@ And two-node inference over the real 0.5B container:
 ```console
 $ RAREXT_WEB4_GGUF=/tmp/qwen05-q8.rarext RAREXT_WEB4_PROMPT="The capital of France is" \
     npm run demo:ai-on-rarext
-  [OK] commit — weights sha256:829e6e32346… and engine sha256:1846522dd07… are RAREXT shards
+  [OK] commit — weights sha256:f6c3e3f337b… and engine sha256:83b666cfe3c… are RAREXT shards
   [OK] nodes — 2 node(s) fetched and verified the shards from RAREXT and serve ai-on-rarext
   [OK] infer — both nodes answered " Paris. It is the largest city in" from the committed weights
   [OK] agree — the same canonical trace 6ea29f5d699d794d7f… on every node
   [OK] replay — a re-run on node A reproduced trace 6ea29f5d699d794d7f…
-  [OK] weights — perturbing 32543195 committed weight bytes changed the run
-                  (6ea29f5d699d… -> 202b22a6c587…)
+  [OK] weights — perturbing 32552093 committed weight bytes changed the run
+                  (6ea29f5d699d… -> 792ce30104f0…)
 ```
 
 The answer changes when the weights change. That is the property a hosted model
