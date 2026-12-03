@@ -34,7 +34,14 @@ async function main() {
     required("ANCHOR_EXPECTED_CHAIN_ID", ANCHOR_EXPECTED_CHAIN_ID),
   );
 
-  const provider = new JsonRpcProvider(rpcUrl, undefined, { staticNetwork: true });
+  // cacheTimeout: -1 — ethers shares identical RPC responses for 250ms, and
+  // on a fast chain (local EVM, a quick testnet) the second deployment
+  // transaction's nonce query lands inside that window and reuses the first
+  // transaction's count, signing a reused nonce that the chain rejects.
+  const provider = new JsonRpcProvider(rpcUrl, undefined, {
+    staticNetwork: true,
+    cacheTimeout: -1,
+  });
 
   try {
     const wallet = new Wallet(privateKey, provider);

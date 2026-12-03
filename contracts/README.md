@@ -69,6 +69,31 @@ npm run test:contracts
 The tests run against an in-process `@ethereumjs/vm` node. They do not need an
 RPC endpoint, a funded key, or a network. `npm test` includes them.
 
+### Deploying offline (local testnet, chain 31337)
+
+The deployment itself is executable without any external chain:
+`contracts/scripts/local-evm-rpc.mjs` serves the same in-process EVM behind a
+JSON-RPC endpoint, so `deploy-anchor-testnet.mjs` runs against it and produces
+a record that `verify-deployment-record.mjs` accepts:
+
+```bash
+node contracts/scripts/local-evm-rpc.mjs --port 31337 &
+ANCHOR_RPC_URL=http://127.0.0.1:31337 \
+ANCHOR_DEPLOYER_KEY=<the key the shim prints> \
+ANCHOR_EXPECTED_CHAIN_ID=31337 \
+ANCHOR_TESTNET_CONFIRM=deploy-testnet \
+ANCHOR_DEPLOYMENT_RECORD=/tmp/deployment.json \
+node contracts/scripts/deploy-anchor-testnet.mjs
+npm run verify:deployment -- /tmp/deployment.json
+```
+
+This is mechanism evidence, not a public deployment: chain 31337 exists only
+inside the shim process, the record's own fields say `networkClass: testnet`
+with the not-audited / live-blocked flags, and `test:contracts` re-proves the
+whole flow (deploy → record → validate) on every run. A public testnet record
+still needs a funded key and RPC, and the external audit gate still blocks
+mainnet.
+
 ## Audit package
 
 Build and verify the auditor package:
