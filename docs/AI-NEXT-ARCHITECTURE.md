@@ -107,10 +107,35 @@ boundary of the weaker design:
   the point: the learned layer belongs where it adds capability (parsing,
   routing, generalization), not where it must be perfect.
 
+## Step 2, executed: the lookup memory, sized (2026-12-04)
+
+`tools/next-arch/lookup_memory.py` (receipts in `lookup-receipt.json`)
+measures exact retrieval of n (name → price) associations from one d×v state
+for three key families, including the counter keys the scorecard probe's
+`-item N` grammar suggests:
+
+| d | n | random | binary ±1 | decimal one-hot |
+| --- | --- | --- | --- | --- |
+| 64 | 100 | 91.0% | 11.0% | 3.0% |
+| 256 | 1,000 | 26.6% | 0.3% | 0.2% |
+| 1,024 | 10,000 | 1.7% | 0.03% | 0.04% |
+| 4,096 | 10,000 | 26.4% | 0.02% | 0.0% |
+| **16,384** | **10,000** | **98.6%** | 0.01% | 0.05% |
+
+The measured rule is the orthogonality bound, and it is not escapable by key
+structure: **exact retrieval needs n near-orthogonal keys, so n ≤ d.** The
+surprise is that structured keys are strictly *worse* — a counter's hamming-1
+neighbors are themselves stored (`item 4230` sits next to `item 4231`), so
+binary keys collide by construction; decimal digits collide worse.
+
+The sizing rule for the new architecture follows: 10k-row lookup does not fit
+any compressed state at practical d — the lookup memory **is an addressable
+key-value table** (capacity = memory size, O(1) exact addressing), not a
+compressed state. Combined with step 1: the grammar's two needs split into
+(a) verified exact registers and (b) an addressable memory, both exact by
+construction, with the neural layer doing what it is good at.
+
 ## What is next (in order)
 
-2. Structured-key lookup memory sized by the table above (counter keys for
-   the `-item N` grammar; hash keys for open vocabularies), with the d² wall
-   as the sizing rule.
 3. A neural prefill/router trained to *propose* which primitive runs — the
    piece that makes this a model rather than a tool.

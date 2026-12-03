@@ -1,0 +1,72 @@
+{
+ "kind": "rarext.next-arch-lookup.v1",
+ "seed": 4242,
+ "valueDim": 32,
+ "grid": [
+  {
+   "d": 64,
+   "store": 100,
+   "stateFloats": 2048,
+   "random": 91.0,
+   "binary": 11.0,
+   "decimal": 3.0
+  },
+  {
+   "d": 64,
+   "store": 1000,
+   "stateFloats": 2048,
+   "random": 3.5,
+   "binary": 0.4,
+   "decimal": 0.2
+  },
+  {
+   "d": 256,
+   "store": 1000,
+   "stateFloats": 8192,
+   "random": 26.6,
+   "binary": 0.3,
+   "decimal": 0.2
+  },
+  {
+   "d": 256,
+   "store": 5000,
+   "stateFloats": 8192,
+   "random": 0.8,
+   "binary": 0.04,
+   "decimal": 0.08
+  },
+  {
+   "d": 1024,
+   "store": 5000,
+   "stateFloats": 32768,
+   "random": 9.46,
+   "binary": 0.12,
+   "decimal": 0.04
+  },
+  {
+   "d": 1024,
+   "store": 10000,
+   "stateFloats": 32768,
+   "random": 1.72,
+   "binary": 0.03,
+   "decimal": 0.04
+  },
+  {
+   "d": 4096,
+   "store": 10000,
+   "stateFloats": 131072,
+   "random": 26.43,
+   "binary": 0.02,
+   "decimal": 0.0
+  },
+  {
+   "d": 16384,
+   "store": 10000,
+   "stateFloats": 524288,
+   "random": 98.62,
+   "binary": 0.01,
+   "decimal": 0.05
+  }
+ ],
+ "orthogonalityBound": "exact linear retrieval of n items needs n mutually-near-orthogonal keys: n <= d is the sizing rule; no key structure escapes it"
+}
