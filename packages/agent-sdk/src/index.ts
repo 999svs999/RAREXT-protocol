@@ -826,11 +826,34 @@ export interface BundleAiClaimReplay {
   evidence?: BundleAiClaimEvidence;
 }
 
+/**
+ * A representation carrier whose verdict belongs to its own verifier, not to
+ * this SDK's local AI replay. The protocol's exact records (a brand's site, a
+ * name binding) are structural: `structural-*-record-check` attests them, and
+ * the SDK cannot re-run that rule without importing the registry. Reporting the
+ * record and the verifier it names is honest; replaying it as if the SDK had
+ * checked the structure would not be.
+ */
+export interface BundleAiExternalClaim {
+  publicationId: string;
+  title: string;
+  representation: "exact";
+  /** The verifier the attestation names, or an empty string if it names none. */
+  verifier: string;
+}
+
 export interface BundleAiReplay {
   /** `bundle.manifest.root`, so verdicts tie to the exact copy they came from. */
   root: string;
-  /** One entry per publication that declares a representation; empty if none do. */
+  /** One entry per locally replayable AI claim (generative or bounded). */
   claims: BundleAiClaimReplay[];
+  /**
+   * One entry per representation carrier attested by its own verifier. Together
+   * with `claims`, this covers every publication that declares a representation:
+   * nothing is silently dropped, and a `generative` or `bounded` label over an
+   * artifact the SDK cannot replay is a failed claim, never an external pass.
+   */
+  external: BundleAiExternalClaim[];
 }
 
 /**
@@ -843,12 +866,14 @@ export interface BundleAiReplay {
  * attestation says can raise `correct` — the attestation is only ever compared
  * against what the resident recomputed, and a disagreement fails the claim.
  *
- * Every publication that declares a representation yields exactly one entry:
+ * Every publication that declares a representation appears exactly once, in
+ * `claims` when the SDK can replay it and in `external` when its own verifier
+ * attests it:
  * a publication whose challenge the bundle does not carry is an entry whose
  * error reads `challenge <id> not in bundle` rather than a silent skip (an
  * unplayable claim is a verdict, not an omission), a pair core cannot verify
  * reports core's own error, and a bundle that claims nothing AI comes back
- * with an empty list.
+ * with two empty lists.
  */
 
 /**
@@ -1307,6 +1332,7 @@ export function replayBundleAi(bundle: Bundle): BundleAiReplay {
     (bundle.challenges ?? []).map((challenge) => [challenge.id, challenge] as const),
   );
   const claims: BundleAiClaimReplay[] = [];
+  const external: BundleAiExternalClaim[] = [];
 
   for (const publication of bundle.publications ?? []) {
     const representation = publication.attestation?.representation;
@@ -1317,6 +1343,19 @@ export function replayBundleAi(bundle: Bundle): BundleAiReplay {
       title: publication.title,
       representation,
     };
+
+    // Exact records are structural: their attestation names the verifier that
+    // produced the verdict. Report both rather than silently dropping the
+    // publication, and never let a generative/bounded label take this path.
+    if (representation === "exact") {
+      external.push({
+        publicationId: publication.id,
+        title: publication.title,
+        representation,
+        verifier: publication.attestation?.verifier ?? "",
+      });
+      continue;
+    }
 
     const challenge = challenges.get(publication.challengeId);
     if (!challenge) {
@@ -1330,11 +1369,8 @@ export function replayBundleAi(bundle: Bundle): BundleAiReplay {
 
     const verdict = verifyAiArtifact(publication.artifact, challenge);
     if ("error" in verdict) {
-      // "not a locally verifiable AI claim" is core's answer for artifacts that
-      // are not AI-model outputs at all (e.g. a brand's structural-exact
-      // record) — they are attested by their own verifier, not replayed here.
-      // A malformed genuine AI claim errors differently and stays a loud false.
-      if (verdict.error.includes("not a locally verifiable AI claim")) continue;
+      // With `exact` handled above, a record that declares generative/bounded
+      // but does not replay as one is a mislabeled claim, not an honest skip.
       claims.push({ ...claim, correct: false, error: verdict.error });
       continue;
     }
@@ -1394,7 +1430,7 @@ export function replayBundleAi(bundle: Bundle): BundleAiReplay {
     });
   }
 
-  return { root: bundle.manifest.root, claims };
+  return { root: bundle.manifest.root, claims, external };
 }
 
 export interface RarextClientOptions {

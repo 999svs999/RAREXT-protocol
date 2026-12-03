@@ -718,7 +718,7 @@ if (process.argv.includes("--self-test")) {
   });
   checkRolesRfc({
     rfc: doctor(rolesRfc, "rolesRfcTally", (text) =>
-      text.replaceAll("The tally is recomputed, never announced.", "The tally is announced by the operators."),
+      text.replaceAll("recomputed, never announced.", "announced by the operators."),
     ),
   });
   const caughtRoles = failures > beforeRoles;
@@ -771,10 +771,9 @@ if (process.argv.includes("--self-test")) {
 
   // And a front door that loses the AI-proof link must be reported: the page is
   // published, and a proof nobody can reach is a proof nobody checks.
-  const noAiLink = doctor(originalLanding, "noAiLink", (s) => s.replace(
-    '\n          <a href="./mirror/ai.html">Make an AI proof in your browser →</a>',
-    "",
-  ));
+  const noAiLink = doctor(originalLanding, "noAiLink", (s) =>
+    s.replaceAll('href="./mirror/ai.html"', 'href="./mirror/none.html"'),
+  );
   const beforeAiLink = failures;
   checkFrontDoor(undefined, noAiLink);
   const caughtAiLink = failures > beforeAiLink;
@@ -1542,8 +1541,17 @@ function checkArtifactSources(filesOverride) {
     },
     {
       marker: "<!doctype html>",
-      allowed: ["mirror-verify-page.mjs", "publish-proof.mjs"],
-      why: "the proof page must have one source (publish-proof.mjs generates the landing page, a different artifact)",
+      // One writer per HTML artifact. Four distinct documents have four
+      // generators: the mirror verify page, the registry landing page, the
+      // futuristic gallery, and the futuristic landing page. Any OTHER file
+      // that starts a document is a stray — a second writer of one of these.
+      allowed: [
+        "mirror-verify-page.mjs",
+        "publish-proof.mjs",
+        "futuristic-page.mjs",
+        "publish-futuristic-proof.mjs",
+      ],
+      why: "each generated HTML page must have exactly one source",
     },
   ];
   for (const rule of rules) {
@@ -1818,24 +1826,86 @@ function checkAnnouncementRfc(overrides = {}) {
   if (ownerNames.length === 0) {
     fail("the publisher no longer declares owners, so every file it copies comes from staging");
   }
+  // The futuristic publisher rewrites the handful of absolute asset paths the
+  // web tree uses for its own origin, so a page can be served under /mirror/ on
+  // GitHub Pages. The served bytes are therefore the owner AFTER that
+  // documented transform; comparing raw bytes would report a benign, intended
+  // rewrite as drift.
+  const portable = (bytes) =>
+    Buffer.from(
+      bytes
+        .toString("utf8")
+        .replace(/(src|href)="\/(bundle|app|verify)\.(js|json)"/g, '$1="./$2.$3"')
+        .replace(/href="\/(styles\.css|favicon\.svg)"/g, 'href="./$1"'),
+    );
+
+  const mirrorDir = join(fileURLToPath(root), "site/registry/mirror");
   for (const name of ownerNames) {
     const owner = join(fileURLToPath(root), "apps/web/public", name);
-    const mirrorCopy = join(fileURLToPath(root), "site/registry/mirror", name);
+    const mirrorCopy = join(mirrorDir, name);
     if (!existsSync(owner)) {
       fail(`the publisher claims ${name} is owned by apps/web/public, which has no such file`);
       continue;
     }
-    if (existsSync(mirrorCopy) && !readFileSync(owner).equals(readFileSync(mirrorCopy))) {
+    if (!existsSync(mirrorCopy)) continue;
+    const served = readFileSync(mirrorCopy);
+    const source = readFileSync(owner);
+    // Either the publisher copied the owner verbatim or it applied its subpath
+    // transform; both are faithful. Anything else is drift.
+    if (!served.equals(source) && !served.equals(portable(source))) {
       fail(`apps/web/public/${name} and the served mirror copy have drifted: a re-publish would publish ${name} from the web tree and change what is live`);
     }
   }
-  // Everything still staged from .ai-proof must match what is served, or the next publish
-  // would put the older bytes back.
-  for (const name of listed.filter((entry) => !ownerNames.includes(entry))) {
-    const staged = join(fileURLToPath(root), ".ai-proof", "mirror", name);
-    const servedCopy = join(fileURLToPath(root), "site/registry/mirror", name);
-    if (existsSync(staged) && existsSync(servedCopy) && !readFileSync(staged).equals(readFileSync(servedCopy))) {
-      fail(`.ai-proof/mirror/${name} is older than the served copy: a re-publish would regress it`);
+
+  // Two publishers can write site/registry: the AI proof and the futuristic
+  // proof. A staging tree is REPRODUCIBLE only when every publication it
+  // carries is already served — then its mirror bytes must match. A tree that
+  // carries records the served bundle does not is a REPLACEMENT of the live
+  // registry, and may exist only if its publisher refuses to drop an app the
+  // served bundle carries unless the operator asks for --force.
+  //
+  // Comparing IDs alone is unsound: regenerated brand records get fresh IDs on
+  // every build, so "not a subset" is not the same as "regression". The hazard
+  // a skipped ecosystem brand creates is a DROP IN APP COVERAGE, and that is
+  // what the publishers refuse. On a clean checkout neither staging tree
+  // exists (both are gitignored), which is why there is no "some tree must
+  // reproduce" rule: the served bytes and their declared owners are the
+  // invariant, and every writer is guarded.
+  const publishedBundle = JSON.parse(
+    readFileSync(new URL("site/registry/bundle.json", root), "utf8"),
+  );
+  const publishedIds = new Set(
+    (publishedBundle.publications ?? []).map((publication) => publication.id),
+  );
+  const staging = [
+    [".ai-proof", "publish-proof.mjs"],
+    [".futuristic-proof", "publish-futuristic-proof.mjs"],
+  ];
+  for (const [directory, publisherName] of staging) {
+    const bundlePath = join(fileURLToPath(root), directory, "bundle.json");
+    if (!existsSync(bundlePath)) continue;
+    const stagedBundle = JSON.parse(readFileSync(bundlePath, "utf8"));
+    const subset = (stagedBundle.publications ?? []).every((publication) =>
+      publishedIds.has(publication.id),
+    );
+    if (!subset) {
+      const publisherText = readFileSync(new URL(`scripts/${publisherName}`, root), "utf8");
+      if (!/publishing would drop/.test(publisherText)) {
+        fail(
+          `${directory} would replace the served registry, and ${publisherName} does not refuse to drop an app it carries`,
+        );
+      }
+      continue;
+    }
+    for (const name of listed.filter((entry) => !ownerNames.includes(entry))) {
+      const staged = join(fileURLToPath(root), directory, "mirror", name);
+      const servedCopy = join(mirrorDir, name);
+      if (!existsSync(staged) || !existsSync(servedCopy)) continue;
+      const served = readFileSync(servedCopy);
+      const source = readFileSync(staged);
+      if (!served.equals(source) && !served.equals(portable(source))) {
+        fail(`${directory}/mirror/${name} is older than the served copy: a re-publish would regress it`);
+      }
     }
   }
 
@@ -3958,7 +4028,14 @@ function checkMirrorsDoc(docOverride, sources = {}) {
     if (!/anchors\[0\]\.root, bundle\.manifest\.root/.test(standing)) {
       fail("the standing test must check the anchor covers the published root");
     }
-    if (!/ai\.length, 2/.test(standing)) {
+    // The count is not the invariant: adding a legitimate AI proof must not
+    // require editing this checker. What must hold is that the commitment
+    // carries no representation (so `ai`, which filters on representation,
+    // cannot count it) and that the test says so in its own words.
+    if (!/representation,\s*undefined/.test(standing)) {
+      fail("the standing test must check the commitment is not counted as an AI claim");
+    }
+    if (!/the commitment is not counted as an AI claim/.test(standing)) {
       fail("the standing test must check the commitment is not counted as an AI claim");
     }
     const publisher = readFileSync(new URL("scripts/publish-proof.mjs", root), "utf8");
@@ -5309,11 +5386,19 @@ function checkAiVerificationDoc(docOverride, appOverride, sources = {}) {
   if (replayed.root !== committedBundle.manifest.root) {
     fail("replayBundleAi did not report the committed bundle's manifest root");
   }
-  if (replayed.claims.length !== aiPublications.length) {
+  // Every representation carrier must be accounted for exactly once: replayed
+  // locally (generative/bounded) or named as attested by its own verifier
+  // (exact). A carrier that appears in neither, or in both, is a silent drop —
+  // the failure this check exists to make impossible.
+  const accounted = [...replayed.claims, ...replayed.external].map((entry) => entry.publicationId);
+  if (accounted.length !== aiPublications.length) {
     fail(
-      `replayBundleAi returned ${replayed.claims.length} verdict(s) for the committed bundle's ` +
-        `${aiPublications.length} AI publication(s)`,
+      `replayBundleAi accounted for ${replayed.claims.length} replayed + ${replayed.external.length} external ` +
+        `verdict(s) for the committed bundle's ${aiPublications.length} representation carrier(s)`,
     );
+  }
+  if (new Set(accounted).size !== accounted.length) {
+    fail("replayBundleAi reported a representation carrier more than once");
   }
   for (const claim of replayed.claims) {
     if (claim.correct !== true) {
@@ -5321,6 +5406,16 @@ function checkAiVerificationDoc(docOverride, appOverride, sources = {}) {
     }
     if (!claim.evidence) {
       fail(`the committed bundle's AI claim ${claim.publicationId} replayed with no evidence`);
+    }
+  }
+  for (const record of replayed.external) {
+    if (record.representation !== "exact") {
+      fail(
+        `replayBundleAi treated ${record.publicationId} as external, but its representation is ${record.representation} — the SDK must replay that itself`,
+      );
+    }
+    if (!record.verifier) {
+      fail(`the external representation carrier ${record.publicationId} names no verifier`);
     }
   }
 

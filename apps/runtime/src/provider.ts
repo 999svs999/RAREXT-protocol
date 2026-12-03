@@ -1814,6 +1814,8 @@ export async function startProvider(options: ProviderOptions): Promise<Provider>
     logprobs?: RunLogprob[];
     /** One text delta per generated token, when the request streams. */
     deltas?: string[];
+    /** Prompt tokens served from the prefix cache instead of being re-evaluated. */
+    cachedPromptTokens?: number;
   }> {
     const tools = parseTools(body.tools);
     const toolChoice = parseToolChoice(body.tool_choice);

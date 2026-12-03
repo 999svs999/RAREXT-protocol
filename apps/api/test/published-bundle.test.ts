@@ -173,4 +173,15 @@ test("the published bundle commits to the published seed list, anchored at its o
     ),
     "no other representation kind sneaks in",
   );
+  // The two lists are disjoint by construction (the commitment declares no
+  // representation, so the `ai` filter cannot pick it up). Assert the
+  // consequence directly, independent of how many AI proofs the bundle carries:
+  // a commitment that ever gains a representation must fail here, not merely
+  // raise a total that someone later "fixes" by updating a constant.
+  const aiIds = new Set(ai.map((publication) => publication.id));
+  assert.equal(
+    commitmentPublications.some((publication) => aiIds.has(publication.id)),
+    false,
+    "the commitment is not counted as an AI claim",
+  );
 });

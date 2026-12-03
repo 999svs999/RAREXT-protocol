@@ -192,6 +192,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
+ * Node's duplicated-header representation is `string | string[] | undefined`;
+ * fetch's `HeadersInit` wants a single string. A repeated content-type is
+ * joined the way Node documents it (comma-separated) rather than dropped.
+ */
+function headerString(value: string | string[] | undefined, fallback: string): string {
+  if (Array.isArray(value)) return value.join(", ");
+  return value ?? fallback;
+}
+
+/**
  * The comparable completion lives in `completion.ts`, shared with the provider so
  * a provider's signed receipt digests the very answer the gateway records.
  */
@@ -1553,11 +1563,13 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
       upstream = await fetchImpl(`${deployment.engine.endpoint}${url.pathname}`, {
         method: "POST",
         headers: {
-          "content-type": request.headers["content-type"] ?? "application/json",
+          "content-type": headerString(request.headers["content-type"], "application/json"),
           accept: "application/json",
           ...upstreamHeaders,
         },
-        body,
+        // Node's Buffer is a Uint8Array, but its type is not in the DOM's
+        // BodyInit union; a view over the same bytes is (and copies nothing).
+        body: new Uint8Array(body),
         signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (error) {
@@ -1593,11 +1605,13 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
       upstream = await fetchImpl(`${deployment.engine.endpoint}${url.pathname}`, {
         method: request.method,
         headers: {
-          ...(body === undefined ? {} : { "content-type": request.headers["content-type"] ?? "application/json" }),
+          ...(body === undefined ? {} : { "content-type": headerString(request.headers["content-type"], "application/json") }),
           accept: "application/json, application/jsonl, text/plain",
           ...upstreamHeaders,
         },
-        ...(body === undefined ? {} : { body }),
+        ...(body === undefined
+          ? {}
+          : { body: new Uint8Array(body) }),
         signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (error) {

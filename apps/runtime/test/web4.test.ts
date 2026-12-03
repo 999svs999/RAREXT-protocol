@@ -7056,7 +7056,13 @@ test("the provider runs an OpenAI-shaped batch: files, status, output JSONL", as
         method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ input_file_id: file.id, endpoint: "/v1/chat/completions", completion_window: "24h" }),
       })
-    ).json()) as { id: string; status: string; object: string; request_counts: { total: number } };
+    ).json()) as {
+      id: string;
+      status: string;
+      object: string;
+      request_counts: { total: number; completed?: number; failed?: number };
+      output_file_id?: string;
+    };
     assert.equal(created.object, "batch");
     assert.equal(created.request_counts.total, 4);
 
@@ -7787,7 +7793,7 @@ test("the GGUF engine serves a factored (MPO) weight as the same model", () => {
   const dense = tinyGgufModel({ arch: "qwen2", tokenizer: "gpt2" });
   const factored = tinyGgufModel({ arch: "qwen2", tokenizer: "gpt2", factors: true });
 
-  const parsed = engine.parseGguf(new Uint8Array(factored));
+  const parsed = engine.parseGguf!(new Uint8Array(factored));
   // The dense weight is replaced by a shape-only placeholder, backed by a pair.
   for (const name of ["blk.0.attn_q", "blk.0.attn_k", "blk.0.attn_v",
     "blk.0.attn_output", "blk.0.ffn_gate", "blk.0.ffn_up", "blk.0.ffn_down"]) {

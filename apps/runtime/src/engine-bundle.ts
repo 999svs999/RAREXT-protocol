@@ -344,6 +344,8 @@ export interface NativeEngine {
     contextLength?: number;
     /** Prompt tokens actually evaluated after any context truncation. */
     promptTokens?: number;
+    /** Prompt tokens served from the prefix cache instead of being re-evaluated. */
+    cachedPromptTokens?: number;
     /** True when the prompt had to be shortened to fit the context. */
     promptTruncated?: boolean;
     /** The prompt token ids evaluated after truncation. */
@@ -412,8 +414,19 @@ export interface NativeEngine {
     dataStart: number;
     tensors: Record<
       string,
-      { name: string; type: number; cols: number; rows: number; rowBytes: number; offset: number }
+      {
+        name: string;
+        type: number;
+        cols: number;
+        rows: number;
+        rowBytes: number;
+        offset: number;
+        /** True when this tensor is a shape-only placeholder backed by `factors`. */
+        factored?: boolean;
+      }
     >;
+    /** Factored (MPO) weights, keyed by the dense tensor name they replace. */
+    factors: Record<string, unknown>;
   };
   /** Present on the GGUF runtime: the rotary-position primitive, for tests. */
   rope?(

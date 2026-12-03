@@ -56,6 +56,38 @@ if (aiRecords.length !== 2) {
   throw new Error(`expected the two AI seed representations beside the brand record, got ${aiRecords.length}`);
 }
 
+// A publisher may ADD to the served registry; it may never silently DROP an
+// app the live tree already carries. Comparing IDs is the wrong model: brand
+// records are re-issued with fresh IDs on every build, so a republish would
+// look like a wholesale drop. What must survive is app/brand coverage — a
+// skipped ecosystem brand is exactly that loss (it happened: bapeclub was
+// skipped for one pass and a blind republish would have deleted its record).
+// Commitments are derived, not apps, so they are excluded. `--force` is the
+// explicit override.
+const servedBundlePath = join(site, "bundle.json");
+if (existsSync(servedBundlePath) && !process.argv.includes("--force")) {
+  const servedBundle = JSON.parse(readFileSync(servedBundlePath, "utf8"));
+  const isCommitment = (publication) =>
+    publication.artifact?.kind === "registry-list-commitment" ||
+    publication.artifact?.kind === "semantics-commitment";
+  const incomingApps = new Set(
+    (bundle.publications ?? []).map((publication) => publication.artifact?.app).filter(Boolean),
+  );
+  const droppedApps = [
+    ...new Set(
+      (servedBundle.publications ?? [])
+        .filter((publication) => !isCommitment(publication))
+        .map((publication) => publication.artifact?.app)
+        .filter((app) => app && !incomingApps.has(app)),
+    ),
+  ];
+  if (droppedApps.length > 0) {
+    throw new Error(
+      `publishing would drop ${droppedApps.length} app(s) the served bundle carries (${droppedApps.join(", ")}); re-run with --force to overwrite the richer tree`,
+    );
+  }
+}
+
 // RFC 0020: the published bundle COMMITS to the federation seed list — an
 // ordinary publication, a Merkle leaf, not a bundle field.
 const {
