@@ -133,7 +133,7 @@ export function renderMarkdown(article, sources, receipt) {
   for (const correction of article.corrections) {
     const quote = correction.originalQuote.replace(/\|/g, "\\|");
     const fix = correction.correction.replace(/\|/g, "\\|");
-    lines.push(`| “${quote}” | ${correction.verdict} | ${fix} | ${mdCites(correction.sources)} |`);
+    lines.push(`| “${quote}” [S0](#source-S0) | ${correction.verdict} | ${fix} | ${mdCites(correction.sources)} |`);
   }
   lines.push("");
 
@@ -219,7 +219,7 @@ export function renderHtml(article, sources, receipt) {
   const corrections = article.corrections
     .map(
       (correction) => `<article class="correction">
-  <p class="original">“${esc(correction.originalQuote)}”</p>
+  <p class="original">“${esc(correction.originalQuote)}” ${htmlCites([["S0", "original"]])}</p>
   <p class="verdict">${esc(correction.verdict)}</p>
   <p class="fix">${esc(correction.correction)} ${htmlCites(correction.sources)}</p>
 </article>`,
