@@ -109,6 +109,8 @@
     "eval:lattice": "node tools/lattice/eval-lattice-frontier.mjs",
     "eval:ideals": "node tools/lattice/eval-ideal-module-structure.mjs",
     "verify:asi-claim": "node tools/rank/verify-asi-claim.mjs",
+    "verify:article-upgrade": "node tools/article/verify-upgrade.mjs --self-test",
+    "build:article-upgrade": "node tools/article/build-upgrade.mjs",
     "version:all": "node scripts/sync-version.mjs",
     "ops:all": "node tools/ops/run-projects.mjs",
     "ops:gates": "node tools/ops/claim-gate.mjs",

@@ -1,0 +1,28 @@
+SOURCE: https://www.digitaltrends.com/computing/nsa-calls-for-quantum-resistant-encryption/
+PUBLISHER: Digital Trends
+PUBLISHED: 2026-12-02T21:19:02+00:00
+KIND: excerpt (article body)
+---
+Adversaries are already collecting encrypted information to decrypt once the capabilities become available.
+
+By Sudhanshu Kumar Mangalam Published December 2, 2026 1:19 PM
+
+Save
+
+NSA / Digital Trends
+
+Merely a few days ago, Anthropic released its research findings, claiming that its AI models had discovered mathematical weaknesses in lattice-based cryptography, the foundation of the post-quantum encryption standards that are meant to protect everything from our private messages to banking infrastructure against future quantum computers. The findings set the industry abuzz, even though experts and the company itself clarified that they do not pose any immediate, real-world threat to today’s security systems.
+
+But it seems that government agencies are already preparing for a future where frontier AI technology can be weaponized to target critical infrastructure. On Wednesday, the National Security Agency released a statement advising owners, operators, and vendors of national security systems to speed up the transition to post-quantum cryptography. The agency notes that if the shift does not go ahead, it risks leakage of sensitive information and disruption of critical mission systems. In its official press statement, the NSA says frontier companies recently reported discoveries to the US government that affect the security of some cryptographic systems currently in use.
+
+The NSA is worried about what happens to encrypted data next
+
+“This threat, alongside the existing concerns about quantum computing, presents a significant threat to cryptographic systems protecting sensitive information. NSS, critical infrastructure, and nearly every other facet of modern technology depend on cryptography for secure communications and trusted systems. Adversaries are already collecting encrypted information to decrypt once the capabilities become available,” the NSA said in a statement.
+
+Amazon
+
+In a detailed cybersecurity advisory, the NSA has urged all stakeholders to identify systems where cryptography is used, suggesting a shift to the latest Transport Layer Security 1.3, or TLS 1.3, protocol, reconfiguring certificates, and upgrading firmware to support post-quantum cryptography. The UK’s National Cyber Security Centre echoed the advice, urging organizations with high-value data and critical systems to stick to its migration deadlines.
+
+AI’s growing cybersecurity capabilities are raising more alarms
+
+The NSA’s advisory might sound a tad alarming, but the recent set of events has been concerning, especially in the wake of recent cyberattacks and outages that have been disrupting services across the globe. On Wednesday, the UK’s AI Minister Kanishka Narayan suggested that Britons might consider keeping two bank accounts to add a bit of resilience in case services are disrupted by AI-powered cyberattacks. Separately, OpenAI’s GPT-6.2 Astra model cracked the most difficult cybersecurity challenge developed by the UK’s AI Security Institute in just over five hours. Notably, it took the institute five months to design and build the test. Similar alarms have been raised in other countries as well. But when it comes to cryptographic systems, the cybersecurity community is divided, and many experts have called these concerns alarmist.

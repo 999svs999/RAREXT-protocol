@@ -1,0 +1,17 @@
+{
+  "schema": "rarext.article.receipt/1",
+  "slug": "nsa-pqc",
+  "generatedAt": "3 December 2026",
+  "articleSha256": "86a324d2ad59ec7630f4b305a85c4d6607846aed6b228cebf8fdbce2a1f93ccf",
+  "sourcesSha256": "f5540aa01c2cbe04af9fa517ae5b97dca40b28e538137e0372da4e78b382c370",
+  "cacheRoot": "e10aa5e979281e8d2bd9c7b519850e99d695cc796aab88384b3df614c76aeea3",
+  "counts": {
+    "sources": 18,
+    "quotes": 68,
+    "sections": 10,
+    "factualBlocks": 50,
+    "citedFactualBlocks": 50,
+    "corrections": 10,
+    "correctionSources": 25
+  }
+}

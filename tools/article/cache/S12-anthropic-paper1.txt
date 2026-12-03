@@ -1,0 +1,284 @@
+SOURCE: https://github.com/anthropics/formal-math/blob/main/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf
+PUBLISHER: Anthropic
+PUBLISHED: 2026-11-30
+KIND: excerpt (abstract + limitations)
+---
+Abstract 
+
+We give quasi-polynomial-time quantum algorithms for several lattice problems. The main tool samples discrete Gaussians, at widths down to O(√m), on the dual of any integral lattice of rank m. With this sampler and the method behind it we find an orthonormal basis of any rotation of Zm, decompose lattices into indecomposable orthogonal summands, and approximate shortest vectors in ideals of cyclotomic fields within polynomial factors. For module lattices of polylogarithmic rank over power-of-two cyclotomic rings, we approximate SVP, SIVP and CVP within a factor linear in the dimension. In this setting we also solve random instances of search Module-LWE with short secret and error, for suitable moduli of polynomial size, and for NTRU lattices modulo q with a key of norm below √q we find the densest rank-one submodule, which contains the key. The algorithms are galactic: the bounds on their running times are asymptotic, and the algorithms are not practical for the parameter sets of ML-KEM and ML-DSA. 
+
+1Contents 
+
+Overview . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+
+Part 1. Rotations of Zm and Gaussian sampling on duals of integral lattices 14 
+
+1 Introduction to Part 1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14 2 Isometries that act trivially on J♯/2J . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22 3 Class states . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 25 4 Computation of the hidden subgroup . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 28 5 Unimodular summands . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32 6 Decoding up to distance 12 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 34 7 Gaussian sampling . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 36 8 The number of copies of the class state . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 39 
+
+Part 2. Canonical filtrations and algorithms for module lattices over power-of-two cyclotomic rings 41 
+
+9 Introduction to Part 2 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 41 10 Slopes and the canonical filtration . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 53 11 Decoding in module lattices . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 60 12 Module-LWE . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 69 13 Gaussian sampling, approximate SIVP and CVP, Module-SIS and module lattices of rank two . 80 
+
+Part 3. Computation of the canonical filtration; slopes of Weyl modules 91 
+
+14 Introduction to Part 3 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 91 15 Totally positive definite integral forms as certificates . . . . . . . . . . . . . . . . . . . . . . . . 96 16 A bootstrap argument for functions on shapes . . . . . . . . . . . . . . . . . . . . . . . . . . . . 101 17 Majorized forms and the algorithm Approx . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 106 18 The case of rank two over Z . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 113 19 Randomized rounding; integral forms from tensor squares . . . . . . . . . . . . . . . . . . . . . 116 20 Tensor products of Weyl modules . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 120 21 Filtrations of tensor squares . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 128 22 Improvement of the bound on Lm,g . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 137 23 Induction along the tower of rings . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 148 24 Exact computation and verification of the canonical filtration . . . . . . . . . . . . . . . . . . . 154 25 Maximal slopes of Weyl modules . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 159 
+
+Part 4. List decoding up to absolute distance one in integral lattices; short vectors in ideals 171 
+
+26 Introduction to Part 4 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 171 27 List decoding up to absolute distance one . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 176 28 Gaussian sampling with a list decoder up to absolute distance one . . . . . . . . . . . . . . . . 178 29 Sums of Hermitian scaled trace forms . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 181 30 Short vectors in ideals . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 185 
+
+Part 5. Orthogonal decompositions and isometries 192 
+
+31 Introduction to Part 5 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 192 32 Stabilizers in finite 2-groups . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 201 33 Pairs of nested lattices and class states . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 208 34 Preparation of class states . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 210 35 Adjoint groups of nilpotent rings and their normal series . . . . . . . . . . . . . . . . . . . . . . 214 36 Generators of the groups O( L; q) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 216 37 Conversion along normal sections of exponent four . . . . . . . . . . . . . . . . . . . . . . . . . 219 38 Bounds for integral lattices and for ideals . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 228 39 Orthogonal summands and isometries from an arbitrary basis . . . . . . . . . . . . . . . . . . . 233 40 Isometries that are linear over a power-of-two cyclotomic ring . . . . . . . . . . . . . . . . . . . 237 41 The groups P(L, X ) and Barnes–Wall lattices . . . . . . . . . . . . . . . . . . . . . . . . . . . . 240 42 Applications of the orthogonal decomposition . . . . . . . . . . . . . . . . . . . . . . . . . . . . 243 
+
+Appendices 247 
+
+A Lattices, Gaussian masses and quantum circuits . . . . . . . . . . . . . . . . . . . . . . . . . . . 247 B The quantum step of Regev’s reduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 253 C Encodings and exact comparisons . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 255 D Bounds for numbers of steps and bit lengths . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 260 E Gaussian states of arbitrary precision . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 267 
+
+Index of notation 269 References 272 
+
+2Overview 
+
+Summary of results 
+
+The algorithms in the following list are quantum algorithms whose expected running time is quasi-polynomial in the rank over Z and polynomial in the input length. Terms and notation are as in the subsection Results in detail below; C denotes an absolute constant. • Lattices over Z. The algorithms solve the search version of the lattice isomorphism problem (LIP) for Zm (Theorem 1.1) and for Barnes–Wall lattices of rank 4 j over Z
+
+(Theorem 31.7), decompose lattices with rational Gram matrices into indecomposable orthogonal summands (Theorem 31.1), and approximately sample discrete Gaussians of width at least C√m on duals of integral lattices of rank m (Corollary 1.5). • Module lattices. For module lattices of rank k ≤ log O(1) n over Z[x]/(xn + 1), n apower of two, the algorithms compute the canonical filtration (Corollary 9.9) and solve the shortest vector, shortest independent vectors and closest vector problems (SVP, SIVP, CVP) with approximation factors O(kn ) (Theorem B). On these lattices, for all sufficiently large n, they solve the worst-case problem that Langlois and Stehlé [LS15] reduce to the search version of module learning with errors (Module-LWE), with the approximation factor that corresponds to any noise rate at which polynomially many samples can determine the secret (Proposition 13.5). In rank two they compute the densest rank-one submodule if it is denser than the lattice, as in module unique-SVP (Theorem D(b)); for an NTRU lattice over this ring modulo q (Definition 13.7) with a key of norm below √q, this submodule contains the key (Corollary 13.8). • Module-LWE, Module-SIS and module-LIP. Over the same ring the algorithms solve random instances of search Module-LWE of rank d ≤ log O(1) n with d samples and independent secret and error coefficients in [ −σ, σ ], σ ≥ 1, modulo primes q
+
+with Cdσ 2n ≤ q ≤ 2n, for all sufficiently large n (Theorem 9.1 and the remark after it). They solve the module short integer solution problem (Module-SIS) with 
+
+k ≤ log O(1) n columns and sufficiently large moduli within a factor O(√kn ) of the bound in Minkowski’s first theorem (Theorem D(a)). For integral lattices of rank 
+
+m over Z that are modules of rank at most log 2 m over this ring, they compute isometries that are linear over the ring, as in the module lattice isomorphism problem (module-LIP; Theorem 31.5). • Ideals. For ideals of degree-n number fields that are Galois over a totally real subfield, the algorithms approximate SVP and SIVP in the canonical embedding within factors 
+
+nO(1) times the root discriminant (Theorem 26.3(b)); the root discriminant of a cyclotomic field is at most its degree (Section 26.3). Limitations are listed at the end of this overview. 
+
+Organization 
+
+• Part 1 gives algorithms that compute an orthonormal basis of a lattice isometric to Zm (Theorem 1.1) and, for an integral lattice of rank m, compute m linearly independent dual vectors of norm O(m), compute the lattice point at distance less than 12 from a target if there is one, and sample from discrete Gaussians on the dual lattice (Theorem 1.4 and Corollary 1.5). 3• Part 2 states Theorem A, on the computation of the canonical filtration of a module lattice over a power-of-two cyclotomic ring, and applies it to decoding, approximate SVP, SIVP and CVP, discrete Gaussian sampling, search Module-LWE, Module-SIS, NTRU lattices and the worst-case problem in the reduction of [LS15]. Theorems A to D are stated in Sections 9.4, 11.2, 12.4 and 13.5, respectively. • Part 3 proves Theorem A, the existence of certificates (Corollary 24.8) and bounds for the maximal slopes of Weyl modules (Theorem 25.1). • Part 4 gives algorithms that compute all points of an integral lattice within distance 1 of a target (Theorem 26.1) and short vectors in fractional ideals of the rings of integers of number fields that are Galois over a totally real subfield (Theorem 26.3). • Part 5 gives algorithms for orthogonal decompositions and isometries, and, for the problems of Parts 1 and 4, bounds for the numbers of steps that are asymptotically smaller than those of these parts on inputs of polynomial bit length (Table 31.1). Sections 2 to 5 treat the pair J ⊆ J♯ of an integral lattice and its dual, and Sections 32 to 37 treat arbitrary pairs N ⊆ L of lattices of the same rank; the corresponding statements are listed in Table 31.2. The introduction to each of these parts contains a statement or summary of its main results, an informal outline of the proofs and a discussion of related work. An index of notation begins on page 269. 
+
+Results in detail 
+
+Tables 1 and 2 list the main results with their hypotheses and bounds; the following paragraphs fix the terms and notation. 
+
+Conventions. The inputs have at most β bits, where β ≥ 2; C denotes a positive absolute constant, which may be different at each occurrence, log = log 2, ln is the natural logarithm, and the algorithms in the tables are quantum algorithms, whose steps are their bit operations, quantum gates and measurements (Definition A.8). A bound is quasi-polynomial in m if it is at most 2 log O(1) m. Apart from ideals, the lattices in the inputs of these algorithms have rational inner products and are given by Gram matrices of bases (Definition 1.2 and Appendix A.1); a Euclidean lattice , that is, a discrete subgroup of a Euclidean space that spans this space, may have arbitrary real inner products (Appendix A.2). The norm of a vector is its Euclidean length. A lattice is integral if all its inner products are integers; it need not be given as a sublattice of Zm, nor be isometric to one. An integral form on a lattice is a positive definite symmetric bilinear form that takes integer values on the lattice (Definition 1.2). For a power of two N let ON be the ring of integers of the maximal real subfield of the 4 N -th cyclotomic field (Definition 15.1); an integral form on a lattice over 
+
+ON (Definition 10.3) is a symmetric bilinear form with values in ON that is totally positive definite, that is, positive definite at every real place (Definition 15.8). The width of a discrete Gaussian is the number s in exp( −π∥y∥2/s 2) (Appendix A.2). A full-rank set in a lattice of rank m consists of m linearly independent vectors of the lattice, and its norm is the largest norm of these vectors (Definition 1.2); rd K is the root discriminant of a number field K.The bounds in Parts 1 and 4 are stated in terms of T (m, β ) = m4 log m+4 log log 4 mβCT , where 
+
+CT is a fixed absolute constant; see (1.1). Some letters, such as J, N , h, k, m, n, s, σ and 
+
+η, have different meanings in different parts; each is used here as in the part concerned (see the index of notation). 4Module lattices. In the literature, module lattices are lattices that correspond to finitely generated modules over the ring of integers of a number field [LS15, Section 1]. Here, except in references to the literature and in the name of the module lattice isomorphism problem, the term is restricted to the power-of-two cyclotomic rings Z[x]/(xn + 1). For a power of two n, a module lattice of ring degree n and rank k is a Euclidean lattice of rank kn 
+
+over Z, with rational inner products, that is a module over Z[x]/(xn + 1) on which x acts as an isometry (Definition 9.3); the finitely generated submodules over this ring of the spaces ( Q[x]/(xn + 1)) ℓ, with n−1/2 times the norm induced by the canonical embedding, are module lattices in this sense (Section 9.2). A sublattice W of a lattice X is primitive 
+
+if it is the intersection of X with a subspace; then the quotient X/W is the orthogonal projection of X along the span of W . A primitive sublattice that is a submodule is called a 
+
+saturated submodule ; a submodule of rank one of a module lattice has rank n over Z.
+
+Canonical filtrations. For a lattice X of rank r ≥ 1 over Z let nd( X) = (det X)1/r be its normalized determinant , nd min (X) its minimum normalized determinant , that is, the minimum of nd over the nonzero sublattices of X (both as in [Dad19, Definition 2.2]), and 
+
+ηdet (X) the maximum of nd over the nonzero quotients of X by primitive sublattices; the lattice X is semistable if nd min (X) = nd( X). The canonical filtration of a Euclidean lattice 
+
+X, due to Stuhler and Grayson (Theorem 10.1 and Section 9.8), is the analogue of the Harder–Narasimhan filtration of a vector bundle. Its first nonzero term is the destabilizing sublattice (the universal destabilizing subobject of [And09, Definition 3.3.1]), the largest of the nonzero sublattices at which nd attains its minimum, and is equal to X if and only if 
+
+X is semistable; for consecutive terms Xi−1 ⊊ Xi the quotient Xi/X i−1 is the destabilizing sublattice of X/X i−1 (Definition 9.3). Semistability and the canonical filtration of a module lattice are those of the underlying Euclidean lattice; the terms are saturated submodules (Theorem 10.1). For module lattices of bounded rank the canonical filtration has a certificate of polynomial bit length, that is, a string with which a deterministic algorithm verifies the filtration in polynomial time (Theorem A and Corollary 24.8). The existence of certificates is proved in two ways, by the analysis of the algorithm of Theorem A (Section 24.4) and by Theorem 25.1 (Section 25.6). 
+
+Decoding radii. In bounded distance decoding the radius is usually given as a multiple 
+
+αλ 1 of the first minimum λ1 of the lattice [LM09, Definition 2]. Here the radii 12 and 1 for integral lattices are absolute, and correspond to α = 1 /(2 λ1) and α = 1 /λ 1; the bounds 
+
+O(m) for the norms of dual vectors and C√m for the width are absolute as well, and not relative to the successive minima or the smoothing parameter (Remark 1.6). The radii for a module lattice Λ are multiples of nd min (Λ), where nd min (Λ) ≤ λ1(Λ) ≤ √kn nd min (Λ) (Corollary 11.4(c)). List decoding up to distance ϱ is the computation of all lattice points within distance ϱ of a target (compare [GP17]); there is at most one such point if ϱ < 12 λ1.
+
+Module-LWE. Module-LWE is considered over Z[x]/(xn + 1), in its search version, with a given number of samples and with a short secret: given a matrix A and the vector 
+
+As + e modulo q, compute the secret s and the error e, which have small integer coefficients (Definition 12.1; compare [LS15, Definition 4.6]); for arbitrary secrets see Theorem C(b). The distributions of the coefficients of s and of e may differ. In Theorem C the condition (Small ratio) is on the ratio σ/q , where σ is a weighted geometric mean of upper bounds σs
+
+and σe, with σs ≤ σe, for the root mean squares of the coefficients of s and of e, respectively (Definition 12.8). For Gaussian errors and equal bounds this ratio is, up to the rounding of 5problem number of steps statement orthonormal basis of a lattice isometric to Zm (search 
+
+ZLIP, Section 1.1) 
+
+m4 log mβC Theorem 31.1 (Theorem 1.1) discrete Gaussian sampling at widths at least C√m on the dual of an integral lattice of rank mm2 log mβC Corollary 38.4 (Corollary 1.5) all lattice points within distance 1 of a target, for an integral lattice of rank m whose Gram matrix has rank 
+
+k − 1 over F2, given a full-rank set of norm at most 12 m in the dual (km )2 log mβC Theorem 38.3(b) (Theorem 26.1(a)) all indecomposable orthogonal summands of a lattice of rank m with a rational Gram matrix 
+
+m4 log mβC Theorem 31.1 SVP and SIVP with approximation factor 
+
+Cn (|C| + ln 2 n)1/2 rd K on fractional ideals of the ring of integers OK of a number field K of degree n that is Galois over a totally real subfield, in the canonical embedding; a basis of OK and the set C of the complex conjugations of K, that is, of the automorphisms cσ of 
+
+K with σ(cσ (x)) = σ(x) for all x ∈ K, where σ runs through the embeddings of K into C, are part of the input (Definition 26.2) 
+
+|C|log n n2 log nβC Theorem 38.5(b) (Theorem 26.3(b)) 
+
+Z[ζ]-linear isometries between integral lattices of rank 
+
+m = ue that are modules over Z[ζ], where e is a power of two and ζ is a root of unity of order 2 e, which need not act as an isometry (compare the module lattice isomorphism problem [DPPvW22, Definition 6]) 
+
+m2 log mβC +2u(u+1) /2 · u3 log m
+
+· m(5 /2) log mβC
+
+Theorem 31.5 an A-linear isometry onto the orthogonal sum Au of u
+
+copies of the standard A-lattice, for a connected CM-order A (Section 39.4) and an A-lattice of rank m
+
+over Z that is A-linearly isometric to Au; for the ring of integers A of a CM field this is the module lattice isomorphism problem for Au, except that the lattice is given by the Gram matrix over Z of its trace form and the action of A (Remark 39.9) (um )2 log mβC Corollary 39.8 isometries of a Barnes–Wall lattice of rank m = 4 j ≥ 4over Z, scaled as in Theorem 31.7(c), onto a given lattice 
+
+m4 log mβC Theorem 31.7 
+
+Table 1: Lattices, ideals and isometries. In the statements in parentheses, from Parts 1 and 4, the bound for the number of steps is T (m, β ), or |C|log n T (n, β ) for ideals. 
+
+the coefficients to integers, ( n/ (2 π)) 1/2 times the noise rate α of [LS15], which refers to the canonical embedding (Remark 12.12). 
+
+Success probabilities. The algorithms have the following properties; the number ε,where it occurs, is part of the input. • The algorithm of Theorem 1.1, the algorithms for short vectors in ideals and the algorithms A0 of Corollaries 1.5 and 38.4 are Las Vegas algorithms (Definition A.8); for these algorithms the bounds hold for the expected number of steps. 6problem k∗ statement canonical filtration of Λ, with a certificate k Theorem A and Corollary 9.9 list decoding on Λ up to distance nd min (Λ) /γ , for rational γ > 1max {k + 1 , 2J − 1} Theorem B(a) SVP, SIVP and CVP on Λ with approximation factors 
+
+O(kn ); discrete Gaussian sampling at widths at least 
+
+ςε(kn ) ηdet (Λ) (Definition 11.7) 
+
+k + 1 Theorem B(b)–(d) search Module-LWE with short secret, of rank d with 
+
+m samples modulo a prime q, for a uniformly distributed matrix and independent coefficients of the secret and of the error with root mean squares at most 
+
+σ and absolute values at most Bσ , where B ≥ 1, if 
+
+qdm/k ≥ 2 (10 (ln n + 2)) k and 3 σ√kn ≤ qm/k for 
+
+k = d + md + m Theorem 9.1 search Module-LWE with short secret, of rank d with 
+
+m samples modulo an integer q ≥ 2, for a uniformly distributed matrix and independent coefficients with root mean squares at most σs for the secret and 
+
+σe ≥ σs for the error, under (Large modulus) and (Small ratio), where the rational number γ0 > 1 in (Small ratio) takes the place of γ in the definition of J:a list of at most (1 + 2 /v J )J−1 pairs that contains (s, e ), and consists of ( s, e ) alone if γ0 > 2max {d + m + 1 ,
+
+2J − 1}
+
+Theorem C Module-SIS for arbitrary d × k matrices modulo q,
+
+d < k : a nonzero solution whose vector of coefficients has norm at most Φ kn qd/k ; this bound is less than the norm q of the trivial solutions only if q1−d/k > Φkn 
+
+(Section 13.5) 
+
+k Theorem D(a) for k = 2, the saturated rank-one submodule L with nd( L) < nd(Λ) (the densest submodule of rank one, as in the version uSVP mod of module unique-SVP [FPMS22, Definition 2.14], which asks for this submodule and not for a short vector), or a certificate that there is none 2 Theorem D(b) the canonical filtration of Λ has a certificate of at most (2 kn )Ck 2
+
+βC bits Corollary 24.8 for every k0 the set of semistable module lattices of rank at most k0 over power-of-two cyclotomic rings is in NP ∩ coNP Corollary 24.9 bounds for the maximal slope (Definition 10.4) of a Weyl module (Definition 15.10) and, over the rings ON , N a power of two (Definition 15.1), for the least operator norm of a totally positive definite integral form on it (Definition 15.8) Theorem 25.1 
+
+Table 2: Module lattices Λ of rank k over Z[x]/(xn + 1), where n is a power of two. The number of steps is at most 2 C log 2 m∗ βC , where m∗ = ⌈(2 n)Ck 2 
+
+> ∗
+
+2Ck 4 
+
+> ∗
+
+⌉; J is the least integer j ≥ 1 with vj < γ ,where the numbers vj decrease from v1 = 2 to the limit 1, so that J depends only on γ and tends to infinity as γ tends to 1; the numbers ςε(r) and Φ r, for r = kn , are O(√r + log 1/2(1 /ε )) and O(r), respectively (Definition 11.7). 
+
+7• For decoding in integral lattices, for orthogonal decompositions, for isometries, and for the orthonormal bases of Theorem 31.1 the output is correct with probability at least 1 − ε.• The distribution of the output of a sampling algorithm is within statistical distance ε
+
+of the discrete Gaussian; in the second row of Table 1 the lower bound for the width, with its dependence on ε, is O(√m + log 1/2(1 /ε )), and the hypothesis on the width is (Width for radius 1 /√2) in Corollary 38.4 and (Width) in Corollary 1.5. • Except for the algorithm for discrete Gaussian sampling, the algorithms in Table 2 have zero error, that is, in every execution they terminate within the stated number of steps and return a correct output or, with probability at most 12 , ‘failure’ (Definition 9.8); for Module-LWE this holds outside a set of instances whose probability is bounded in Theorem 9.1 and Theorem C. The bound in Theorem 9.1 is less than 1 if and only if 
+
+n > 10 B4 ln (13 (3 /2) k ln(2 q)), where k = d + m; the bound in Theorem C(a) depends on a number B0 ≥ 1 and exceeds exp( −kn/B 40 ) + p0, where p0 is the probability that the absolute value of some coefficient of the secret exceeds B0σs or that of some coefficient of the error exceeds B0σe (Definition 12.8). A filtration is returned with a certificate that the algorithm Verify of Theorem A accepts, whereas the algorithm of Theorem B(d) returns no certificate (Section 13.2). 
+
+Informal outline of the methods 
+
+Class states. Parts 1 and 5 use a quantum state that is a superposition over the bases of a lattice L; each basis is represented by its Gram matrix and its class modulo 2 κN , where N
+
+is a sublattice of finite index and κ ≥ 2 is an integer (Definitions 3.4 and 33.5). This class state hides, in the sense of Definition 3.1, the group of the automorphisms of L/ 2κN that are induced by the isometries of L that map N onto itself (Theorem 33.7). The intersection of this group with a suitable 2-group of automorphisms of L/ 2κN is the hidden subgroup; an example is the subgroup induced by the isometries h with ( h − 1) L ⊆ 2N . Generators of the hidden subgroup are computed from copies of the class state by means of the subgroup state conversion of Imran and Ivanyos [II24, Lemma 2], applied to states that hide a subgroup in place of purifications of subgroup states; this conversion is an analogue of the combination of states in Kuperberg’s sieve [Kup05]. In Part 1, where L = J♯ and N = J for an integral lattice J of rank r, the input of the circuit that prepares the class state contains a full-rank set in J♯; if its squared norm is at most R, where R ≥ 2, then κ is chosen with 2 κ of the order of R log 2(rR ), and the generators are computed from 2 O(log 2(rR )) copies of the class state (Proposition 3.8 and Theorem 4.11 with the parameters of Table 5.1; for Part 5 see Theorem 31.2(a) and Theorem 34.3). For an integral lattice Λ, a vector of norm less than 1 in a coset of Λ in its dual lattice Λ♯ corresponds to a vector of norm one in an integral lattice J of rank rk Λ + 1, hence to a reflection h of J with ( h − 1) J♯ ⊆ 2J, which induces an element of the hidden subgroup for 
+
+L = J♯ and N = J. Given a full-rank set in Λ ♯ of norm at most 12 m, where m = rk Λ, this yields a decoder , that is, an algorithm for bounded distance decoding or for list decoding; the quantum step of Regev’s reduction (Appendix B) is applied with this decoder in place of the one that uses an oracle for LWE. The resulting analogue of Regev’s iterative step replaces a full-rank set in Λ ♯ of norm ℓ > 12 m by one of norm at most ℓ/ √2; it uses the decoder for a multiple ab , with a positive integer a, of the integral form b on Λ, with respect to which the given set, divided by a, has norm at most 12 m (Proposition 7.4, applied to 
+
+ab ). Repeated application, starting from the basis dual to the given basis of Λ, yields a 8full-rank set in Λ ♯ of norm at most 12 m (Proposition 7.5), and a further quantum step yields discrete Gaussian samples (Sections 1.2 and 26.2). 
+
+Integral forms. In Part 3 module lattices over Z[x]/(xn + 1) are regarded as lattices over Z[x + x−1], the ring of integers of the maximal real subfield of Q[x]/(xn + 1) (the ring 
+
+ON with N = ⌈n/ 2⌉, Definition 15.6), that is, as finitely generated projective modules over this ring with a metric , a family of positive definite forms at the real places (Hermitian vector bundles, Definition 10.3); the canonical filtration is the same (Lemma 15.7). If a totally positive definite integral form ϕ on such a lattice, with metric h, satisfies ϕ ≤ eΩh
+
+(Definition 15.8), then the slopes of all nonzero saturated submodules are at most 12 Ω(Lemma 15.9); for Euclidean lattices the slope is − ln nd. For such a lattice U , of rank δ
+
+over this ring, and a partition ν with at most δ parts, the Weyl module Lν (U ) of shape ν is a saturated submodule of a tensor product of exterior powers of U , with the induced metric (Definition 15.10); for U = Zδ it is the usual Weyl module of highest weight ν over Z, that is, the value at Zδ of the coSchur functor Kν of [ABW82, Definition II.1.3] (in that paper the letter L denotes the Schur functors). For every η with 0 < η ≤ 1 a suitable family of integral forms on Weyl modules yields an upper bound for the canonical polygon pU that exceeds pU by at most η; the family is a certificate of this bound (Definition 15.13). Here pU is the least concave function with 
+
+pU (rk W ) ≥ deg W for all saturated submodules W of U , where deg is the normalized Arakelov degree (Definitions 10.4 and 10.9); for a Euclidean lattice U the convex canonical polygon of [Gra84, Discussion 1.16] is the graph of −pU .The forms are computed from samples from discrete Gaussians on the duals of the integral lattices that are defined by integral forms computed earlier in the algorithm. The 
+
+flag vectors of a given shape are the points of the cone over the highest weight orbit, that is, the multiples of the vectors in the orbit of a highest weight vector under the general linear group, and the unit flag vectors are those of norm one (Definition 15.10). A majorized form on a Weyl module is a triple ( ϕ, G, s ) that consists of an integral form ϕ, a metric G
+
+with Tr( G−1ϕ) ≤ 1 and an upper bound s for the values of G at the unit flag vectors; the number s is its bound (Definition 17.1). For the shapes with at most D columns, where 
+
+D is defined in Section 16.2, the existence of majorized forms with small bounds follows from inequalities between the infima of the natural logarithms of these bounds for different shapes (Proposition 16.6, (16.7) and Section 14.2). These inequalities follow from properties of majorized forms, three of which are assertions on the outputs of algorithms (Proposition 17.9 and Remark 17.10); the algorithm Approx of Theorem 14.1, which for given U and η returns a chain of terms of the canonical filtration of 
+
+U and a certificate of an upper bound for pU that exceeds pU by at most η, is composed of these algorithms. It starts from the forms that a positive integral multiple of the metric of 
+
+U that is ON -valued on U induces on the Weyl modules (Construction 17.15). A square-root step yields a majorized form on Lν (U ) from majorized forms on lattices Lλ(U ) with λ ≤ 2ν
+
+in the dominance order (Proposition 21.14); as λ = 2 ν occurs, products of forms and square-root steps alone do not yield smaller bounds. For the shape with m columns of length g, the improvement procedure (Construction 22.16 and Theorem 22.4) decreases the bound of a majorized form, or it returns a saturated submodule of rank g of U , which in Approx is a term of the canonical filtration (Proposition 17.14). The improvement procedure uses ON -valued forms that vanish at all flag vectors and a rank-two algorithm over ON
+
+(Definition 17.7), which for N ≥ 2 executes Approx over ON/ 2 on a lattice of rank four, and for N = 1 is given by Gauss reduction (Construction 23.4). Applied to the lattices between pU and U , where p is the prime ideal of ON above 2, Approx yields all terms of the canonical filtration of U (Theorem 24.5). 9The maximal slope of Lν (U ) is at most the number pU (ν) of Definition 15.10 plus a term that, for fixed δ, is logarithmic in the number of columns of ν (Theorem 25.1(a)); the proof of Theorem 14.1 does not use this theorem. 
+
+Decoding and Module-LWE. If a point v of a module lattice Λ of rank k and a target t
+
+satisfy ∥t − v∥ < 12 nd min (Λ), then the saturated rank-one submodule that contains ( t − v, 1) is the first nonzero term of the canonical filtration of the embedding lattice of rank k + 1 over Z[x]/(xn + 1) (the analogue over this ring of Kannan’s embedding) with the embedding factor 12 nd min (Λ) (Definition 11.9 and Proposition 11.11). The solutions of small norm of a Module-LWE instance of rank d with m samples modulo q and with matrix A correspond to those points of the q-ary module lattice Λ A of all pairs ( y, y ′) with y′ ≡ Ay modulo 
+
+q, of rank k = d + m, that are close to a target (Section 9.5). If q satisfies the lower bound in Proposition 12.7 for the scaling factor ω = 1 (Definition 12.1), and η > 0, then nd min (Λ A) > e−η nd(Λ A) for a uniformly distributed A, except with probability at most 12 (3 /2) k ln(2 q) e −ηn .
+
+Ideals. Let m be a fractional ideal of a number field K of degree n as in Table 1, and ∥x∥
+
+the norm induced by the canonical embedding. The algorithm of Theorem 26.3(a) computes a number a ≤ Cn (|C| + ln 2 n) Nm( m)−2/n , where Nm is the absolute norm, and an integral form b on m with 13 a∥x∥2 ≤ b(x, x ) ≤ a∥x∥2; the form is a sum of Hermitian scaled trace forms Tr K/ Q
+
+> (
+
+θc x c (y)), c ∈ C. The coefficients θc are discrete Gaussian samples, which are obtained from integral forms that are computed recursively, in the same way, for the ideals 
+
+m c(m) in place of m; in the base case the forms are obtained from LLL-reduced bases. If m
+
+is the dual of an ideal I with respect to the trace form, further discrete Gaussian samples yield short vectors of I (Section 26.2). 
+
+Two algorithms for ideals. For the fractional ideals of Q[x]/(xn + 1), where n is a power of two, approximate SVP and SIVP are solved by two algorithms, neither of which is a special case of the other; both use the algorithms of Part 1. • The algorithm of Theorem 26.3(b) applies to all number fields that are Galois over a totally real subfield. It executes the algorithm of Proposition 7.5 and the circuit of Proposition 7.3 on lattices of rank at most n; for the field Q[x]/(xn + 1), whose root discriminant is n, its approximation factor is Cn 2(ln 2 n)1/2.• The algorithm of Theorem B(b), applied to module lattices of rank k = 1, has the approximation factor (1 + o(1)) n/ (2 π). A module lattice Λ of rank one is semistable (Lemma 11.5(b)), so that its canonical filtration is 0 ⊊ Λ; the algorithm uses the canonical filtrations of embedding lattices of rank two, for the dual of Λ, which are computed by the algorithm of Corollary 9.9, and for n ≥ 2 the Gaussian sampler is applied to lattices of rank greater than n52 ·22
+
+= n208 (Remark 23.9). The proof of neither theorem uses the other theorem. On the fractional ideals of Q[x]/(xn+1), discrete Gaussians are sampled by the algorithms of Proposition 30.6 and of Theorem B(d); when both widths are measured in the norm of the canonical embedding, the lower bound for the width in the latter is smaller by a factor of order n (ln 2 n)1/2 (Section 30.3). The passage from an ideal m to the ideals m c(m) and back is analogous to the proof of Proposition 19.7: there an integral form on the tensor power L⊗N of a lattice L of rank one over ON is obtained by the LLL algorithm, and an integral form on L by log N applications of Corollary 19.6. The corresponding step for Weyl modules is Proposition 21.14; for lattices of rank at least two over ON it is combined with the improvement procedure (see the paragraph on integral 10 forms). For n ≥ 2 a fractional ideal of Q[x]/(xn + 1) is a lattice of rank two over On/ 2, not of rank one (Lemma 15.7). 
+
+Summands and isometries. For a pair N ⊆ L of lattices of the same rank, the isometries 
+
+h of L with ( h − 1) L ⊆ 2N are the maps that are −1 on an orthogonal summand P ⊆ N
+
+of L and 1 on its orthogonal complement (Theorem 33.2); the indecomposable orthogonal summands of L that lie in N are obtained from generators of the group of these isometries. After a scaling of the form, the computation of these summands for an arbitrary pair 
+
+N ⊆ L is reduced to the case of a pair J ⊆ J♯ of an integral lattice and its dual, with an endomorphism structure (Definition 31.3 and Lemmas 39.2 and 39.4); repeated application of an analogue of Regev’s iterative step yields short vectors in J♯ (Propositions 7.5 and 39.3). An isometry Λ → Λ′ corresponds to an involution of Λ ⊥ Λ′ that interchanges Λ and Λ ′; for a Z[ζ]-linear isometry of modules over Z[ζ] this involution lies in a 2-group of isometries that is defined by complete flags in Λ /(1 − ζ)Λ and Λ ′/(1 − ζ)Λ ′, the second of which is the image of the first (Lemma 40.2); the algorithm fixes the first flag and runs through all choices of the second (Theorem 40.3(b)). For a Barnes–Wall lattice X of rank 4 j ≥ 4 over 
+
+Z, scaled as in Theorem 31.7, the group P(X♯, X ) of the isometries h with ( h − 1) X♯ ⊆ X
+
+and ( h − 1) X ⊆ 2X♯ is isomorphic to the extraspecial 2-group of [NRS01, Section 2] (Corollary 41.6); the isometries φ : X → X′ satisfy φ P(X♯, X ) φ−1 = P(X′♯, X ′), and are computed from generators of these groups (Definition 31.6, Theorem 41.3, and Section 31.3). 
+
+Logical dependence of the parts 
+
+Appendix A is used in all parts. Apart from this, the parts depend on each other as follows. • Part 1 uses Appendix B, in Section 7, and is independent of the other parts. • Part 2 assumes the hypothesis (Sampler) on Gaussian sampling, which follows from Corollary 1.5 (Lemma 9.6), and uses Theorem A, which is proved in Part 3; see Section 9.7 for the assertions that depend on these results. It uses Appendix C.1, in the proof of Corollary 9.9 also Lemma D.5, and, in Section 13, Appendix B. • Part 3 uses Appendices C and D and, from Part 2, Section 10, the definitions in Sections 9.2 and 9.3 and the inequality (Wald) of Section 9.3; it does not assume (Sampler). Section 25 uses Sections 10, 15 and 20, Lemma 16.2 and, for the second proof of Corollary 24.8 in Section 25.6, Construction 24.6, Proposition 24.1, Theorem 24.5 and the bound for the bit length of π in Step 2 of the proof of Theorem A. • Part 4 uses Part 1 and, in Section 28, Appendix B; Sections 29 and 30 do not use Sections 27 and 28. • Part 5 uses Part 1, in Section 34 also Appendix E, and, from Section 38 on, Part 4 and Appendix B. The dependence of the main statements of Parts 2, 3 and 5 on each other is described in Section 9.5, in Section 14.2 and at the end of Section 31.1, respectively. Figure 1 shows how the main statements of Parts 1 to 4 depend on each other. The input of the algorithm of Proposition 7.5 contains no full-rank set in the dual lattice; the forms and full-rank sets to which it applies the algorithm of Proposition 7.4 are described at the end of the paragraph on class states above (see also Section 1.1). 11 Theorem 5.2 ∗
+
+unimodular summands; vectors of norm one Proposition 6.3 ∗
+
+decoding up to distance 12
+
+Proposition 7.3 ∗
+
+Gaussian sampling Proposition 7.4 ∗
+
+dual vectors of norm at most 6 m
+
+Proposition 7.5 dual vectors of norm at most 12 m
+
+Theorems 1.1 and 1.4, Corollary 1.5 Theorem 26.1 ∗
+
+list decoding up to distance 1; Gaussian sampling Theorem 26.3 integral forms on ideals; short vectors in ideals Theorems B, C, D and 9.1 module lattices; Module-LWE Corollary 9.9 canonical filtration, quantum algorithm Theorem A canonical filtration, algorithm with a sampling oracle 
+
+Figure 1: Dependence of the main statements of Part 4 (left), Part 1 (middle) and Parts 2 and 3 (right). An arrow means that the proof of the statement at its head uses the statement at its tail; of the arrows that are compositions of other arrows, only the one from Proposition 7.3 to Theorem 26.3 is drawn. In the statements marked with an asterisk, in parts (b) to (d) of Theorem 1.4 and in Corollary 1.5(b), the input contains a full-rank set in the dual lattice, of squared norm at most R in Theorem 5.2 and of norm at most 12 m in the others, where m is the rank. The arrow from Corollary 1.5 into Corollary 9.9 stands for the hypothesis (Sampler), which the statements on the right other than Theorem A assume. Proposition B.2, on the quantum step of Regev’s reduction, whose proof uses none of these statements, is used in the proofs of Proposition 7.3, of Theorem 26.1(b), of Theorem B(b) to (d) and of Theorem D(a). 
+
+Apart from definitions and cited results, the proofs of the following results use only the sections and statements indicated. • Rotations of Zm and the Gaussian sampler (Theorem 1.1 and Corollary 1.5): Sections 1 to 7, with Appendices A and B. • Short vectors in ideals (Theorem 26.3): Sections 1 to 7, Sections 26.1, 29, 30.1 and 30.2, with Appendices A and B. • Module-LWE, given (Sampler) , Theorem A and Lemma D.5 (Theorem 9.1 and Theo-rem C): Sections 9 to 12, with Appendices A.2, A.3 and C.1. • Correctness of a filtration that Verify accepts (Theorem A(b)): Sections 9.2, 10 and 15, Sections 24.1 to 24.3 and Appendix C, with Facts 20.2 and 20.8 and Lemma 20.10 and the definitions that these use. • Orthogonal decomposition (Theorem 31.1): Sections 2 to 7, Section 27, Sections 32 to 37, Propositions 38.1 and 38.2 and Sections 39.1 and 39.2, with Appendices A, B and E. 12 Limitations 
+
+• The bounds for the numbers of steps are asymptotic. For rank m = 1024 and the bound 12 m for the norm of the given full-rank set in the dual lattice, one execution of the circuit of Theorem 5.2 in the decoder of Part 1 up to distance 12 prepares about 2840 copies of the class state (Section 8); in the list decoder of Part 5 up to distance  
+
+> 12
+
+, for a form 2 b with b integral, the circuit of Theorem 37.13 prepares about 2 551 
+
+copies (Section 31.5). The constants in the exponents of m∗ are not made explicit; for module lattices of ring degree n ≥ 2 and rank k the Gaussian sampler is applied to lattices of rank greater than n52 k2
+
+(Remark 23.9). The algorithms are galactic, that is, asymptotically fast but too slow for inputs of realistic size; in particular, they are not practical for the parameter sets of cryptographic standards. For asymptotic families of parameters that extend the parameter sets of ML-KEM and ML-DSA to growing n,which are defined in Section 12.5 and are not part of the standards, see Sections 9.6 and 12.5. • Decoding and sampling in general lattices, LWE, SIS and the lattice isomorphism problem for general lattices are not treated. Every lattice with a rational Gram matrix becomes integral after a scaling of the form, but the bounds for decoding and sampling in integral lattices depend on the scaling; for a lattice of rank m that is given as a sublattice of Zm′
+
+with the standard inner product, for some m′ ≥ m, such as the q-ary lattices of LWE and SIS, a point at distance less than 12 from a target is obtained by rounding coordinates, and classical polynomial-time algorithms solve list decoding up to distance 1 and sample from discrete Gaussians of width at least C√m on the dual lattice (Remark 1.6 and Section 26.3). • The theorems on Module-LWE are stated for the search version; for rank d, m samples and k = d + m the hypotheses of Theorem 9.1 and Theorem C exclude the ratios 
+
+σ/q ≥ q−d/k (kn )−1/2, in particular all ratios σ/q ≥ n−1/2 (Sections 9.6 and 12.5). The approximation factor for ideals is bounded by a polynomial in the degree only if the root discriminant is (Section 26.3). • For modules of rank at least two over rings other than Z[x]/(xn + 1), with n a power of two, algorithms are given only for canonical filtrations and integral forms over the rings ON (Part 3, Remark 24.10) and for isometries and orthogonal summands (Theorems 31.4 and 40.3 and Corollaries 36.5 and 39.8). • In Theorems 1.1, 1.4 and 26.1 and Corollaries 1.5 and 38.4 and for the algorithms in Table 2 the number of qubits is bounded only by the number of steps. For the other statements in Table 1 the quantum space (Definition 32.1) is at most βC in Theo-rem 38.3(b), at most m2 log mβC in Theorems 31.1, 31.5 and 31.7 and Corollary 39.8 and at most n2 log nβC in Theorem 38.5, and the number of qubits in Theorem 26.3 is at most T (n, β ). A number of qubits equal to the quantum space suffices if qubits that are no longer in use are reset and used again; classical memory is not counted. Further limitations are listed in Sections 1.3, 9.6, 26.3 and 31.5. 13 Part 1 

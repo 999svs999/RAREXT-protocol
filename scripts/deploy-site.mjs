@@ -150,6 +150,8 @@ function collectFiles() {
     ["registry/bundle.json", "registry/bundle.json"],
     ["registry/seed.json", "registry/seed.json"],
     ["registry/index.html", "registry/index.html"],
+    ["upgrade/index.html", "upgrade/index.html"],
+    ["upgrade/nsa-pqc.html", "upgrade/nsa-pqc.html"],
     ["schema/resolve-outcome.schema.json", "schema/resolve-outcome.schema.json"],
     ["schema/routes.json", "schema/routes.json"],
     [".well-known/rarext.json", ".well-known/rarext.json"],

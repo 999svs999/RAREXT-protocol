@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the NSA’s post-quantum warning actually says — and what Anthropic’s “encryption break” actually is</title>
+<meta name="description" content="The NSA wants national-security systems off quantum-vulnerable cryptography, now. Anthropic’s lattice result is a real theoretical advance, but its own paper calls the algorithm “galactic.” Here is the sourced version of the story.">
+<style>
+  :root { color-scheme: light; --ink:#16181d; --muted:#5b6270; --line:#dfe3ea; --accent:#0b5fff; --wash:#f5f7fb; --ok:#0a7a44; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--wash); color:var(--ink); font:17px/1.65 ui-serif, Georgia, "Times New Roman", serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 22px 96px; background:#fff; }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); line-height:1.08; letter-spacing:-.02em; margin:0 0 18px; }
+  .dek { font-size:1.18rem; color:var(--muted); margin:0 0 18px; }
+  .byline, .original { font:14px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif; color:var(--muted); }
+  .receipt { margin:26px 0 34px; padding:16px 18px; border:1px solid var(--line); border-left:4px solid var(--ok); background:#f8fbf9; font:13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap:anywhere; }
+  .receipt strong { color:var(--ok); }
+  h2 { font:700 1.35rem/1.25 ui-sans-serif, system-ui, -apple-system, sans-serif; margin:38px 0 12px; letter-spacing:-.01em; }
+  p { margin:0 0 14px; }
+  .analysis { color:#333a46; }
+  blockquote { margin:20px 0; padding:14px 20px; border-left:3px solid var(--accent); background:#f7f9ff; }
+  blockquote p { margin:0 0 6px; font-style:italic; }
+  blockquote footer { font:13px ui-sans-serif, system-ui, sans-serif; color:var(--muted); }
+  .cite { display:inline-block; margin-left:3px; padding:0 5px; border-radius:4px; background:#e8efff; color:#0b4bd1; font:11px/1.5 ui-sans-serif, system-ui, sans-serif; text-decoration:none; vertical-align:super; }
+  .cite:hover { background:#0b5fff; color:#fff; }
+  .correction { border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; background:#fcfcfd; }
+  .correction p { margin:0 0 8px; }
+  .original { font-style:italic; }
+  .verdict { display:inline-block; font:600 12px/1.4 ui-sans-serif, system-ui, sans-serif; text-transform:uppercase; letter-spacing:.04em; color:#9a3412; }
+  .fix { font-size:.98rem; }
+  table { width:100%; border-collapse:collapse; margin:14px 0 24px; font:13px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  th, td { text-align:left; vertical-align:top; padding:8px 9px; border-bottom:1px solid var(--line); }
+  th { background:#f2f5fa; font-weight:650; }
+  code { font:12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  q { quotes: "“" "”"; }
+  .anchor { color:var(--muted); font-size:11px; }
+  .note { font:13px/1.6 ui-sans-serif, system-ui, sans-serif; color:var(--muted); }
+  @media (max-width:640px){ body{font-size:16px} main{padding:28px 16px 64px} table{display:block; overflow-x:auto} }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="original">Upgrade of <a href="https://www.digitaltrends.com/computing/nsa-calls-for-quantum-resistant-encryption/">Digital Trends</a>, Sudhanshu Kumar Mangalam, 2026-12-02</p>
+  <h1>What the NSA’s post-quantum warning actually says — and what Anthropic’s “encryption break” actually is</h1>
+  <p class="dek">The NSA wants national-security systems off quantum-vulnerable cryptography, now. Anthropic’s lattice result is a real theoretical advance, but its own paper calls the algorithm “galactic.” Here is the sourced version of the story.</p>
+  <p class="byline">Upgraded from the Digital Trends report by Sudhanshu Kumar Mangalam, published 2 December 2026. Re-reported against primary sources; every factual sentence is bound to a verbatim excerpt in the claim ledger.</p>
+  <div class="receipt"><strong>ARTICLE UPGRADE: VERIFIED</strong><br>
+  article <code>86a324d2ad59ec76</code> · sources <code>f5540aa01c2cbe04</code> · cache root <code>e10aa5e979281e8d</code><br>
+  18 sources · 68 verbatim quotes · 50/50 factual blocks cited · 10 corrections<br>
+  Recompute: <code>npm run verify:article-upgrade</code></div>
+</header>
+<section><h2>The short version</h2>
+<p class="fact">On 2 December 2026, the NSA told owners, operators, and vendors of National Security Systems to “immediately accelerate” the transition to post-quantum cryptography. <a class="cite" href="#source-S1" title="S1.accelerate">S1</a></p>
+<p class="fact">The same day it published a seven-page cybersecurity advisory, “Immediate Actions to Push Toward Post-Quantum” (PP-26-4956), which names CNSA 2.0 and the specific algorithms to use. <a class="cite" href="#source-S2" title="S2.title">S2</a></p>
+<p class="fact">Anthropic’s four papers, released on 30 November 2026, describe a quantum, quasi-polynomial-time algorithm against certain structured module-lattice problems. <a class="cite" href="#source-S11" title="S11.four">S11</a><a class="cite" href="#source-S13" title="S13.claim">S13</a></p>
+<p class="fact">The paper itself calls the algorithms “galactic” and says they are “not practical” for the parameter sets of ML-KEM and ML-DSA. <a class="cite" href="#source-S12" title="S12.galactic_abs">S12</a></p>
+<p class="analysis">The accurate framing is therefore narrower than “AI broke encryption.” A theoretical result lowered long-term confidence in one family of post-quantum cryptography. The operational reason to migrate now is older: adversaries are already storing ciphertext for later decryption.</p>
+</section>
+<section><h2>What the NSA actually published</h2>
+<p class="fact">The press release is titled “NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security.” <a class="cite" href="#source-S1" title="S1.title">S1</a></p>
+<p class="fact">Its operative sentence is direct: NSS owners, operators, and vendors should “immediately accelerate” the transition. <a class="cite" href="#source-S1" title="S1.accelerate">S1</a></p>
+<p class="fact">The advisory is “Immediate Actions to Push Toward Post-Quantum,” PP-26-4956, version 1.0, dated December 2026. <a class="cite" href="#source-S2" title="S2.title">S2</a></p>
+<p class="fact">The NSA attributes the new concern to “Frontier SI companies” that “have engaged with the U.S. government to responsibly disclose recent discoveries that impact the security of some cryptographic systems currently in use.” <a class="cite" href="#source-S1" title="S1.frontier">S1</a></p>
+<p class="analysis">That is not the same as saying a named AI model broke a deployed standard. The sentence attributes a disclosure, not a practical break.</p>
+<p class="fact">“SI” is the government’s shorthand for superintelligence; the CISA joint statement uses the phrase “Super Intelligence (SI).” <a class="cite" href="#source-S6" title="S6.si">S6</a></p>
+<p class="fact">The release repeats the older warning: “Adversaries are already collecting encrypted information to decrypt once the capabilities become available.” <a class="cite" href="#source-S1" title="S1.harvest">S1</a></p>
+<p class="fact">Its first recommended action is to inventory where cryptography is used. <a class="cite" href="#source-S2" title="S2.inventory">S2</a></p>
+</section>
+<section><h2>CNSA 2.0 is the part the original left out</h2>
+<p class="fact">The NSA tells NSS owners and operators to prioritize implementation of CNSA 2.0. <a class="cite" href="#source-S1" title="S1.cnsa">S1</a></p>
+<p class="fact">The advisory’s appendix specifies ML-KEM-1024 for key establishment and ML-DSA-87 for digital signatures at all classification levels. <a class="cite" href="#source-S2" title="S2.mlkem">S2</a><a class="cite" href="#source-S2" title="S2.mldsa">S2</a></p>
+<p class="fact">For TLS, it says to “Move TLS services to TLS 1.3 with approved crypto profiles.” <a class="cite" href="#source-S2" title="S2.tls">S2</a></p>
+<p class="fact">It then adds the detail that matters: “TLS 1.3 selects algorithms differently than TLS 1.2. In particular, the key establishment mechanism must be separately configured.” <a class="cite" href="#source-S2" title="S2.tlsnote">S2</a></p>
+<p class="fact">For hybrid key exchange it points implementers to IETF RFC 10024. <a class="cite" href="#source-S2" title="S2.rfc10024">S2</a></p>
+<p class="analysis">TLS 1.3 is the transport version. The post-quantum property comes from the configured key-exchange and signature profiles, not from the version number alone. <a class="cite" href="#source-S2" title="S2.tls">S2</a></p>
+</section>
+<section><h2>What Anthropic actually published</h2>
+<p class="fact">Anthropic published four papers on lattice problems, plus a Lean 4 formalization of their results. <a class="cite" href="#source-S11" title="S11.four">S11</a></p>
+<p class="fact">The results were discovered by an internal research Claude model; the formalization was written by AI models. <a class="cite" href="#source-S11" title="S11.discovered">S11</a></p>
+<p class="fact">The headline claim is a quantum, quasi-polynomial-time algorithm for certain module-lattice problems, including some versions of Ring- and Module-LWE. <a class="cite" href="#source-S13" title="S13.claim">S13</a></p>
+<blockquote><p>“The algorithms are galactic: the bounds on their running times are asymptotic, and the algorithms are not practical for the parameter sets of ML-KEM and ML-DSA.”</p><footer>— Anthropic <a class="cite" href="#source-S12" title="S12.galactic_abs">S12</a></footer></blockquote>
+<p class="fact">The limitations section repeats the point: the algorithms are “asymptotically fast but too slow for inputs of realistic size.” <a class="cite" href="#source-S12" title="S12.galactic_lim">S12</a></p>
+<p class="fact">The paper says general lattices, LWE, SIS, and the lattice isomorphism problem for general lattices “are not treated.” <a class="cite" href="#source-S12" title="S12.nottreated">S12</a></p>
+<p class="fact">The independent Cryptography Incident Review Group describes the scale as “galactic” and estimates that even 2¹⁰⁰⁰ quantum operations would be far below the attack’s cost for the smallest parameter sets. <a class="cite" href="#source-S13" title="S13.galactic">S13</a><a class="cite" href="#source-S13" title="S13.twothousand">S13</a></p>
+<p class="fact">CIRG’s recommendation is to continue the transition to post-quantum cryptography. <a class="cite" href="#source-S13" title="S13.continue">S13</a></p>
+<p class="analysis">This is a real result about a long-term assumption. It is not a practical break of the standards as deployed.</p>
+</section>
+<section><h2>Which standards are in scope</h2>
+<p class="fact">ML-KEM is the module-lattice key-encapsulation mechanism in FIPS 203, published on 13 August 2024. <a class="cite" href="#source-S7" title="S7.mlkem">S7</a><a class="cite" href="#source-S7" title="S7.date">S7</a></p>
+<p class="fact">ML-DSA is the module-lattice signature standard in FIPS 204, published the same day. <a class="cite" href="#source-S8" title="S8.mldsa">S8</a><a class="cite" href="#source-S8" title="S8.date">S8</a></p>
+<p class="fact">SLH-DSA is the hash-based signature standard in FIPS 205; NIST describes it as a backup in case ML-DSA proves vulnerable. <a class="cite" href="#source-S9" title="S9.slhdsa">S9</a><a class="cite" href="#source-S10" title="S10.backup">S10</a></p>
+<p class="analysis">So the original’s phrase “the foundation of the post-quantum encryption standards” is too broad. The affected assumption sits under ML-KEM and ML-DSA, not under the hash-based SLH-DSA.</p>
+</section>
+<section><h2>“Harvest now, decrypt later” is the older reason to move</h2>
+<p class="fact">NIST defines the attack as “harvest now, decrypt later”: an adversary captures encrypted data now in the hope of decrypting it once a quantum computer is available. <a class="cite" href="#source-S17" title="S17.hndl">S17</a></p>
+<p class="fact">NIST’s explanation is explicit: even an adversary who cannot crack the encryption today may benefit from holding the ciphertext. <a class="cite" href="#source-S17" title="S17.capture">S17</a></p>
+<p class="fact">That is why NIST says organizations should start encrypting with post-quantum techniques as soon as possible. <a class="cite" href="#source-S17" title="S17.hndl">S17</a></p>
+<p class="analysis">This risk does not depend on Anthropic’s papers. It is the reason the migration clock was already running before the AI news.</p>
+</section>
+<section><h2>The UK’s deadlines are concrete</h2>
+<p class="fact">The NCSC’s response calls the NSA advisory “Today’s advisory” and endorses its direction. <a class="cite" href="#source-S4" title="S4.today">S4</a></p>
+<p class="fact">NCSC CEO Richard Horne says organizations with high-value data should work toward the NCSC’s timelines, “with a particular focus on completing the highest priority actions by 1st January 2031.” <a class="cite" href="#source-S4" title="S4.horne">S4</a><a class="cite" href="#source-S4" title="S4.deadline">S4</a></p>
+<p class="fact">The timeline has three checkpoints: by 2028, complete discovery and assessment; by 2031, complete the highest-priority migration; by 2035, complete migration. <a class="cite" href="#source-S5" title="S5.y2028">S5</a><a class="cite" href="#source-S5" title="S5.y2031">S5</a><a class="cite" href="#source-S5" title="S5.y2035">S5</a></p>
+<p class="fact">The NCSC also recommends PQC profiles for TLS. <a class="cite" href="#source-S4" title="S4.tlsprofiles">S4</a></p>
+<p class="analysis">The original’s “stick to its migration deadlines” was directionally right but hid the dates that make the advice actionable.</p>
+</section>
+<section><h2>The AI-cyberattack data point is real but narrower than it looks</h2>
+<p class="fact">OpenAI’s GPT-6.2 Astra solved the AI Security Institute’s hardest cyber challenge in 5 hours and 18 minutes, at a cost of about $50 in tokens. <a class="cite" href="#source-S16" title="S16.fivehours">S16</a></p>
+<p class="fact">The test took a team of human experts five months to set. <a class="cite" href="#source-S16" title="S16.fivemonths">S16</a></p>
+<p class="fact">The model found “original and experimental hacking tactics.” <a class="cite" href="#source-S16" title="S16.tactics">S16</a></p>
+<p class="fact">But the NCSC said the OpenAI models it tested “did not have the guardrails against cyber-attacks that public models have in place.” <a class="cite" href="#source-S16" title="S16.guardrails">S16</a></p>
+<p class="analysis">That caveat matters. A pre-deployment model with cyber guardrails removed is a capability demonstration, not a description of the model the public can use.</p>
+<p class="fact">Separately, UK AI minister Kanishka Narayan said he personally has two bank accounts and that people “might consider doing that as well.” <a class="cite" href="#source-S15" title="S15.narayan">S15</a></p>
+<p class="fact">He said it on BBC Radio 4’s Today programme, while also describing UK banks as “some of the best protected institutions globally.” <a class="cite" href="#source-S15" title="S15.bbc">S15</a><a class="cite" href="#source-S15" title="S15.protected">S15</a></p>
+</section>
+<section><h2>What to do now, in the NSA’s order</h2>
+<p class="fact">Inventory cryptographic dependencies, including public-key algorithms, digital signatures, and firmware validation. <a class="cite" href="#source-S2" title="S2.inventory">S2</a></p>
+<p class="fact">Move TLS services to TLS 1.3 with approved profiles, and configure hybrid key exchange per RFC 10024 where needed. <a class="cite" href="#source-S2" title="S2.tls">S2</a><a class="cite" href="#source-S2" title="S2.rfc10024">S2</a></p>
+<p class="fact">Stand up PQC certificate authorities and roots of trust. <a class="cite" href="#source-S2" title="S2.ca">S2</a></p>
+<p class="fact">Replace or reconfigure certificates, PKI, and code signing. <a class="cite" href="#source-S2" title="S2.certs">S2</a></p>
+<p class="fact">Update software and firmware to enable PQC. <a class="cite" href="#source-S2" title="S2.update">S2</a></p>
+<p class="fact">Treat firmware signatures and hardware roots of trust as urgent, because they may be difficult to update over a device’s lifetime. <a class="cite" href="#source-S1" title="S1.firmware">S1</a></p>
+<p class="fact">The joint industry statement from Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle supports the government’s guidance. <a class="cite" href="#source-S14" title="S14.signers">S14</a><a class="cite" href="#source-S14" title="S14.support">S14</a></p>
+<p class="fact">The NSA’s resource hub says all new commercial NSS must support quantum-resistant algorithms by 2027, with legacy systems phased out by 2030. <a class="cite" href="#source-S3" title="S3.dates">S3</a></p>
+<p class="fact">The policy basis is Executive Order 14412. <a class="cite" href="#source-S3" title="S3.eo">S3</a></p>
+</section>
+<section><h2>The bottom line</h2>
+<p class="analysis">The upgraded story is more precise than “AI is the big scare.” A theoretical AI-assisted cryptanalysis result has reduced long-term confidence in structured lattices. The practical reason to migrate now is the quantum harvest threat that predates it.</p>
+<p class="fact">The independent reviewers’ advice is to continue the transition, prefer the highest security level an application can support, use hybrids, and keep systems agile. <a class="cite" href="#source-S13" title="S13.continue">S13</a><a class="cite" href="#source-S13" title="S13.hybrids">S13</a></p>
+<p class="analysis">That advice is unchanged by the AI papers. If anything, the papers make the case for cryptographic agility stronger.</p>
+</section>
+<section>
+<h2>What this upgrade changes</h2>
+<p class="note">Each row records what the original said, how it holds up, and the sourced correction. Nothing is deleted silently.</p>
+<article class="correction">
+  <p class="original">“Merely a few days ago”</p>
+  <p class="verdict">imprecise</p>
+  <p class="fix">Anthropic announced the four papers on 30 November 2026, two days before the Digital Trends piece. The upgrade gives the date and links the primary artifact. <a class="cite" href="#source-S11" title="S11.four">S11</a><a class="cite" href="#source-S13" title="S13.claim">S13</a></p>
+</article>
+<article class="correction">
+  <p class="original">“claiming that its AI models had discovered mathematical weaknesses in lattice-based cryptography, the foundation of the post-quantum encryption standards”</p>
+  <p class="verdict">overbroad</p>
+  <p class="fix">The result is a quantum, quasi-polynomial-time algorithm against certain structured module-lattice problems. It does not improve classical attacks, and the paper says the algorithms are not practical for ML-KEM or ML-DSA. SLH-DSA is hash-based and out of scope. <a class="cite" href="#source-S13" title="S13.claim">S13</a><a class="cite" href="#source-S12" title="S12.galactic_abs">S12</a><a class="cite" href="#source-S9" title="S9.slhdsa">S9</a></p>
+</article>
+<article class="correction">
+  <p class="original">“experts and the company itself clarified that they do not pose any immediate, real-world threat to today’s security systems.”</p>
+  <p class="verdict">supported, but the original gave no link or quote</p>
+  <p class="fix">Anthropic’s own paper calls the algorithms “galactic” and “not practical” for the standards. CIRG, an independent group, reached the same conclusion and recommended continuing the PQC transition. <a class="cite" href="#source-S12" title="S12.galactic_abs">S12</a><a class="cite" href="#source-S13" title="S13.galactic">S13</a><a class="cite" href="#source-S13" title="S13.continue">S13</a></p>
+</article>
+<article class="correction">
+  <p class="original">“On Wednesday, the National Security Agency released a statement”</p>
+  <p class="verdict">supported, but vague</p>
+  <p class="fix">The artifact is a press release plus a seven-page advisory, “Immediate Actions to Push Toward Post-Quantum” (PP-26-4956). The upgrade names both and links them. <a class="cite" href="#source-S1" title="S1.accelerate">S1</a><a class="cite" href="#source-S2" title="S2.title">S2</a></p>
+</article>
+<article class="correction">
+  <p class="original">“In its official press statement, the NSA says frontier companies recently reported discoveries to the US government”</p>
+  <p class="verdict">imprecise</p>
+  <p class="fix">The NSA’s wording is “Frontier SI companies,” not “frontier companies.” The distinction matters because “SI” is the government’s term for superintelligence, and the sentence describes a disclosure, not a demonstrated break. <a class="cite" href="#source-S1" title="S1.frontier">S1</a><a class="cite" href="#source-S6" title="S6.si">S6</a></p>
+</article>
+<article class="correction">
+  <p class="original">“suggesting a shift to the latest Transport Layer Security 1.3, or TLS 1.3, protocol”</p>
+  <p class="verdict">incomplete</p>
+  <p class="fix">The advisory does say to move to TLS 1.3, but it adds that TLS 1.3 selects algorithms differently and the key-establishment mechanism must be configured separately. For hybrid key exchange it points to RFC 10024. <a class="cite" href="#source-S2" title="S2.tls">S2</a><a class="cite" href="#source-S2" title="S2.tlsnote">S2</a><a class="cite" href="#source-S2" title="S2.rfc10024">S2</a></p>
+</article>
+<article class="correction">
+  <p class="original">“urging organizations with high-value data and critical systems to stick to its migration deadlines”</p>
+  <p class="verdict">vague</p>
+  <p class="fix">The NCSC timeline is 2028 for discovery and assessment, 2031 for highest-priority migration, and 2035 for full migration. Horne specifically highlights 1 January 2031. <a class="cite" href="#source-S5" title="S5.y2028">S5</a><a class="cite" href="#source-S5" title="S5.y2031">S5</a><a class="cite" href="#source-S5" title="S5.y2035">S5</a><a class="cite" href="#source-S4" title="S4.deadline">S4</a></p>
+</article>
+<article class="correction">
+  <p class="original">“cracked the most difficult cybersecurity challenge developed by the UK’s AI Security Institute in just over five hours. Notably, it took the institute five months to design and build the test.”</p>
+  <p class="verdict">supported, but materially incomplete</p>
+  <p class="fix">The run took 5 hours and 18 minutes at about $50 in tokens, and the tested model was a pre-deployment version without the cyber guardrails public models have. <a class="cite" href="#source-S16" title="S16.fivehours">S16</a><a class="cite" href="#source-S16" title="S16.guardrails">S16</a></p>
+</article>
+<article class="correction">
+  <p class="original">“the cybersecurity community is divided, and many experts have called these concerns alarmist.”</p>
+  <p class="verdict">unsupported</p>
+  <p class="fix">The original linked no source for this generalization. The upgrade removes it and substitutes the sourced positions: CIRG recommends continuing the transition while flagging the result as a reason to keep assessing structured lattices. <a class="cite" href="#source-S13" title="S13.continue">S13</a><a class="cite" href="#source-S13" title="S13.galactic">S13</a></p>
+</article>
+<article class="correction">
+  <p class="original">“But it seems that government agencies are already preparing for a future where frontier AI technology can be weaponized to target critical infrastructure.”</p>
+  <p class="verdict">interpretation presented as fact</p>
+  <p class="fix">The NSA release cites both “Frontier SI companies” disclosures and existing quantum concerns. CISA’s joint statement says the recent SI advances “do not present an immediate and widespread threat” to cryptography. The upgrade keeps that distinction. <a class="cite" href="#source-S1" title="S1.frontier">S1</a><a class="cite" href="#source-S6" title="S6.assessment">S6</a></p>
+</article>
+</section>
+<section>
+<h2>Claim ledger</h2>
+<p class="note">Every factual block is bound to a verbatim excerpt from a cached primary source. The cache SHA-256 is pinned in the source table; the verifier recomputes it.</p>
+<table><thead><tr><th>#</th><th>Claim</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>1</td><td>On 2 December 2026, the NSA told owners, operators, and vendors of National Security Systems to “immediately accelerate” the transition to post-quantum cryptography. <a class="cite" href="#source-S1" title="S1.accelerate">S1</a></td><td><q>NSA advises National Security Systems (NSS) owners, operators, and vendors to immediately accelerate the transition to post-quantum cryptography (PQC)</q> <span class="anchor">S1.accelerate</span></td></tr>
+<tr><td>2</td><td>The same day it published a seven-page cybersecurity advisory, “Immediate Actions to Push Toward Post-Quantum” (PP-26-4956), which names CNSA 2.0 and the specific algorithms to use. <a class="cite" href="#source-S2" title="S2.title">S2</a></td><td><q>Immediate Actions to Push Toward Post-Quantum</q> <span class="anchor">S2.title</span></td></tr>
+<tr><td>3</td><td>Anthropic’s four papers, released on 30 November 2026, describe a quantum, quasi-polynomial-time algorithm against certain structured module-lattice problems. <a class="cite" href="#source-S11" title="S11.four">S11</a><a class="cite" href="#source-S13" title="S13.claim">S13</a></td><td><q>Four papers on lattices: a Lean 4 formalization</q> <span class="anchor">S11.four</span><br><q>Anthropic’s most prominent claim is a quantum, quasi-polynomial-time algorithm for attacking certain module-lattice problems</q> <span class="anchor">S13.claim</span></td></tr>
+<tr><td>4</td><td>The paper itself calls the algorithms “galactic” and says they are “not practical” for the parameter sets of ML-KEM and ML-DSA. <a class="cite" href="#source-S12" title="S12.galactic_abs">S12</a></td><td><q>The algorithms are galactic: the bounds on their running times are asymptotic, and the algorithms are not practical for the parameter sets of ML-KEM and ML-DSA.</q> <span class="anchor">S12.galactic_abs</span></td></tr>
+<tr><td>5</td><td>The press release is titled “NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security.” <a class="cite" href="#source-S1" title="S1.title">S1</a></td><td><q>NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security</q> <span class="anchor">S1.title</span></td></tr>
+<tr><td>6</td><td>Its operative sentence is direct: NSS owners, operators, and vendors should “immediately accelerate” the transition. <a class="cite" href="#source-S1" title="S1.accelerate">S1</a></td><td><q>NSA advises National Security Systems (NSS) owners, operators, and vendors to immediately accelerate the transition to post-quantum cryptography (PQC)</q> <span class="anchor">S1.accelerate</span></td></tr>
+<tr><td>7</td><td>The advisory is “Immediate Actions to Push Toward Post-Quantum,” PP-26-4956, version 1.0, dated December 2026. <a class="cite" href="#source-S2" title="S2.title">S2</a></td><td><q>Immediate Actions to Push Toward Post-Quantum</q> <span class="anchor">S2.title</span></td></tr>
+<tr><td>8</td><td>The NSA attributes the new concern to “Frontier SI companies” that “have engaged with the U.S. government to responsibly disclose recent discoveries that impact the security of some cryptographic systems currently in use.” <a class="cite" href="#source-S1" title="S1.frontier">S1</a></td><td><q>Frontier SI companies have engaged with the U.S. government to responsibly disclose recent discoveries that impact the security of some cryptographic systems currently in use.</q> <span class="anchor">S1.frontier</span></td></tr>
+<tr><td>9</td><td>“SI” is the government’s shorthand for superintelligence; the CISA joint statement uses the phrase “Super Intelligence (SI).” <a class="cite" href="#source-S6" title="S6.si">S6</a></td><td><q>Recent advancements in Super Intelligence (SI)</q> <span class="anchor">S6.si</span></td></tr>
+<tr><td>10</td><td>The release repeats the older warning: “Adversaries are already collecting encrypted information to decrypt once the capabilities become available.” <a class="cite" href="#source-S1" title="S1.harvest">S1</a></td><td><q>Adversaries are already collecting encrypted information to decrypt once the capabilities become available.</q> <span class="anchor">S1.harvest</span></td></tr>
+<tr><td>11</td><td>Its first recommended action is to inventory where cryptography is used. <a class="cite" href="#source-S2" title="S2.inventory">S2</a></td><td><q>Inventory where cryptography is currently used</q> <span class="anchor">S2.inventory</span></td></tr>
+<tr><td>12</td><td>The NSA tells NSS owners and operators to prioritize implementation of CNSA 2.0. <a class="cite" href="#source-S1" title="S1.cnsa">S1</a></td><td><q>NSS owners and operators must prioritize implementation of Commercial National Security Algorithm Suite 2.0 (CNSA 2.0)</q> <span class="anchor">S1.cnsa</span></td></tr>
+<tr><td>13</td><td>The advisory’s appendix specifies ML-KEM-1024 for key establishment and ML-DSA-87 for digital signatures at all classification levels. <a class="cite" href="#source-S2" title="S2.mlkem">S2</a><a class="cite" href="#source-S2" title="S2.mldsa">S2</a></td><td><q>ML-KEM-1024 for all classification levels.</q> <span class="anchor">S2.mlkem</span><br><q>ML-DSA-87 for all classification levels.</q> <span class="anchor">S2.mldsa</span></td></tr>
+<tr><td>14</td><td>For TLS, it says to “Move TLS services to TLS 1.3 with approved crypto profiles.” <a class="cite" href="#source-S2" title="S2.tls">S2</a></td><td><q>Move TLS services to TLS 1.3 with approved crypto profiles</q> <span class="anchor">S2.tls</span></td></tr>
+<tr><td>15</td><td>It then adds the detail that matters: “TLS 1.3 selects algorithms differently than TLS 1.2. In particular, the key establishment mechanism must be separately configured.” <a class="cite" href="#source-S2" title="S2.tlsnote">S2</a></td><td><q>Note that TLS 1.3 selects algorithms differently than TLS 1.2. In particular, the key establishment mechanism must be separately configured.</q> <span class="anchor">S2.tlsnote</span></td></tr>
+<tr><td>16</td><td>For hybrid key exchange it points implementers to IETF RFC 10024. <a class="cite" href="#source-S2" title="S2.rfc10024">S2</a></td><td><q>If needing a hybrid key exchange, configure according to IETF RFC 10024 specifications.</q> <span class="anchor">S2.rfc10024</span></td></tr>
+<tr><td>17</td><td>Anthropic published four papers on lattice problems, plus a Lean 4 formalization of their results. <a class="cite" href="#source-S11" title="S11.four">S11</a></td><td><q>Four papers on lattices: a Lean 4 formalization</q> <span class="anchor">S11.four</span></td></tr>
+<tr><td>18</td><td>The results were discovered by an internal research Claude model; the formalization was written by AI models. <a class="cite" href="#source-S11" title="S11.discovered">S11</a></td><td><q>The results were discovered by an internal research Claude model. The formalization was written by AI models.</q> <span class="anchor">S11.discovered</span></td></tr>
+<tr><td>19</td><td>The headline claim is a quantum, quasi-polynomial-time algorithm for certain module-lattice problems, including some versions of Ring- and Module-LWE. <a class="cite" href="#source-S13" title="S13.claim">S13</a></td><td><q>Anthropic’s most prominent claim is a quantum, quasi-polynomial-time algorithm for attacking certain module-lattice problems</q> <span class="anchor">S13.claim</span></td></tr>
+<tr><td>20</td><td>The algorithms are galactic: the bounds on their running times are asymptotic, and the algorithms are not practical for the parameter sets of ML-KEM and ML-DSA. <a class="cite" href="#source-S12" title="S12.galactic_abs">S12</a></td><td><q>The algorithms are galactic: the bounds on their running times are asymptotic, and the algorithms are not practical for the parameter sets of ML-KEM and ML-DSA.</q> <span class="anchor">S12.galactic_abs</span></td></tr>
+<tr><td>21</td><td>The limitations section repeats the point: the algorithms are “asymptotically fast but too slow for inputs of realistic size.” <a class="cite" href="#source-S12" title="S12.galactic_lim">S12</a></td><td><q>The algorithms are galactic, that is, asymptotically fast but too slow for inputs of realistic size; in particular, they are not practical for the parameter sets of cryptographic standards.</q> <span class="anchor">S12.galactic_lim</span></td></tr>
+<tr><td>22</td><td>The paper says general lattices, LWE, SIS, and the lattice isomorphism problem for general lattices “are not treated.” <a class="cite" href="#source-S12" title="S12.nottreated">S12</a></td><td><q>Decoding and sampling in general lattices, LWE, SIS and the lattice isomorphism problem for general lattices are not treated.</q> <span class="anchor">S12.nottreated</span></td></tr>
+<tr><td>23</td><td>The independent Cryptography Incident Review Group describes the scale as “galactic” and estimates that even 2¹⁰⁰⁰ quantum operations would be far below the attack’s cost for the smallest parameter sets. <a class="cite" href="#source-S13" title="S13.galactic">S13</a><a class="cite" href="#source-S13" title="S13.twothousand">S13</a></td><td><q>Those earlier attacks are already far beyond practical reach, and the scale of the new attack is galactic.</q> <span class="anchor">S13.galactic</span><br><q>even (say) 2 1000 quantum operations would be far below its cost for the smallest parameter sets</q> <span class="anchor">S13.twothousand</span></td></tr>
+<tr><td>24</td><td>CIRG’s recommendation is to continue the transition to post-quantum cryptography. <a class="cite" href="#source-S13" title="S13.continue">S13</a></td><td><q>We recommend continuing the transition to post-quantum cryptography.</q> <span class="anchor">S13.continue</span></td></tr>
+<tr><td>25</td><td>ML-KEM is the module-lattice key-encapsulation mechanism in FIPS 203, published on 13 August 2024. <a class="cite" href="#source-S7" title="S7.mlkem">S7</a><a class="cite" href="#source-S7" title="S7.date">S7</a></td><td><q>This standard specifies a key-encapsulation mechanism called ML-KEM.</q> <span class="anchor">S7.mlkem</span><br><q>August 13, 2024</q> <span class="anchor">S7.date</span></td></tr>
+<tr><td>26</td><td>ML-DSA is the module-lattice signature standard in FIPS 204, published the same day. <a class="cite" href="#source-S8" title="S8.mldsa">S8</a><a class="cite" href="#source-S8" title="S8.date">S8</a></td><td><q>This standard specifies ML-DSA</q> <span class="anchor">S8.mldsa</span><br><q>August 13, 2024</q> <span class="anchor">S8.date</span></td></tr>
+<tr><td>27</td><td>SLH-DSA is the hash-based signature standard in FIPS 205; NIST describes it as a backup in case ML-DSA proves vulnerable. <a class="cite" href="#source-S9" title="S9.slhdsa">S9</a><a class="cite" href="#source-S10" title="S10.backup">S10</a></td><td><q>This standard specifies the stateless hash-based digital signature algorithm (SLH-DSA).</q> <span class="anchor">S9.slhdsa</span><br><q>The standard is based on a different math approach than ML-DSA, and it is intended as a backup method in case ML-DSA proves vulnerable.</q> <span class="anchor">S10.backup</span></td></tr>
+<tr><td>28</td><td>NIST defines the attack as “harvest now, decrypt later”: an adversary captures encrypted data now in the hope of decrypting it once a quantum computer is available. <a class="cite" href="#source-S17" title="S17.hndl">S17</a></td><td><q>This idea is sometimes expressed as “harvest now, decrypt later” — and it’s one of the reasons computers need to start encrypting data with post-quantum techniques as soon as possible.</q> <span class="anchor">S17.hndl</span></td></tr>
+<tr><td>29</td><td>NIST’s explanation is explicit: even an adversary who cannot crack the encryption today may benefit from holding the ciphertext. <a class="cite" href="#source-S17" title="S17.capture">S17</a></td><td><q>Even if an adversary can’t crack the encryption that protects our secrets at the moment, it could still be beneficial to capture encrypted data and hold onto it</q> <span class="anchor">S17.capture</span></td></tr>
+<tr><td>30</td><td>That is why NIST says organizations should start encrypting with post-quantum techniques as soon as possible. <a class="cite" href="#source-S17" title="S17.hndl">S17</a></td><td><q>This idea is sometimes expressed as “harvest now, decrypt later” — and it’s one of the reasons computers need to start encrypting data with post-quantum techniques as soon as possible.</q> <span class="anchor">S17.hndl</span></td></tr>
+<tr><td>31</td><td>The NCSC’s response calls the NSA advisory “Today’s advisory” and endorses its direction. <a class="cite" href="#source-S4" title="S4.today">S4</a></td><td><q>Today's advisory</q> <span class="anchor">S4.today</span></td></tr>
+<tr><td>32</td><td>NCSC CEO Richard Horne says organizations with high-value data should work toward the NCSC’s timelines, “with a particular focus on completing the highest priority actions by 1st January 2031.” <a class="cite" href="#source-S4" title="S4.horne">S4</a><a class="cite" href="#source-S4" title="S4.deadline">S4</a></td><td><q>Richard Horne, NCSC CEO, said:</q> <span class="anchor">S4.horne</span><br><q>with a particular focus on completing the highest priority actions by 1st January 2031.</q> <span class="anchor">S4.deadline</span></td></tr>
+<tr><td>33</td><td>The timeline has three checkpoints: by 2028, complete discovery and assessment; by 2031, complete the highest-priority migration; by 2035, complete migration. <a class="cite" href="#source-S5" title="S5.y2028">S5</a><a class="cite" href="#source-S5" title="S5.y2031">S5</a><a class="cite" href="#source-S5" title="S5.y2035">S5</a></td><td><q>Complete the discovery and assessment phase.</q> <span class="anchor">S5.y2028</span><br><q>Complete your highest priority migration activities to protect your most critical assets.</q> <span class="anchor">S5.y2031</span><br><q>Complete your migration to PQC</q> <span class="anchor">S5.y2035</span></td></tr>
+<tr><td>34</td><td>The NCSC also recommends PQC profiles for TLS. <a class="cite" href="#source-S4" title="S4.tlsprofiles">S4</a></td><td><q>adopting the NCSC’s recommendation PQC profiles for Transport Layer Security (TLS)</q> <span class="anchor">S4.tlsprofiles</span></td></tr>
+<tr><td>35</td><td>OpenAI’s GPT-6.2 Astra solved the AI Security Institute’s hardest cyber challenge in 5 hours and 18 minutes, at a cost of about $50 in tokens. <a class="cite" href="#source-S16" title="S16.fivehours">S16</a></td><td><q>cracked it in 5 hours and 18 minutes at a cost of just $50 (£38) in AI tokens</q> <span class="anchor">S16.fivehours</span></td></tr>
+<tr><td>36</td><td>The test took a team of human experts five months to set. <a class="cite" href="#source-S16" title="S16.fivemonths">S16</a></td><td><q>took a team of human experts five months to set</q> <span class="anchor">S16.fivemonths</span></td></tr>
+<tr><td>37</td><td>The model found “original and experimental hacking tactics.” <a class="cite" href="#source-S16" title="S16.tactics">S16</a></td><td><q>GPT-6.2 Astra solved the problem by coming up with original and experimental hacking tactics</q> <span class="anchor">S16.tactics</span></td></tr>
+<tr><td>38</td><td>But the NCSC said the OpenAI models it tested “did not have the guardrails against cyber-attacks that public models have in place.” <a class="cite" href="#source-S16" title="S16.guardrails">S16</a></td><td><q>the OpenAI models it tested did not have the guardrails against cyber-attacks that public models have in place</q> <span class="anchor">S16.guardrails</span></td></tr>
+<tr><td>39</td><td>Separately, UK AI minister Kanishka Narayan said he personally has two bank accounts and that people “might consider doing that as well.” <a class="cite" href="#source-S15" title="S15.narayan">S15</a></td><td><q>Kanishka Narayan, the UK AI minister, said: “I personally do have two bank accounts, and to add a bit of resilience I think people might consider doing that as well.”</q> <span class="anchor">S15.narayan</span></td></tr>
+<tr><td>40</td><td>He said it on BBC Radio 4’s Today programme, while also describing UK banks as “some of the best protected institutions globally.” <a class="cite" href="#source-S15" title="S15.bbc">S15</a><a class="cite" href="#source-S15" title="S15.protected">S15</a></td><td><q>He told BBC Radio 4’s Today programme</q> <span class="anchor">S15.bbc</span><br><q>banks in this country are some of the best protected institutions globally</q> <span class="anchor">S15.protected</span></td></tr>
+<tr><td>41</td><td>Inventory cryptographic dependencies, including public-key algorithms, digital signatures, and firmware validation. <a class="cite" href="#source-S2" title="S2.inventory">S2</a></td><td><q>Inventory where cryptography is currently used</q> <span class="anchor">S2.inventory</span></td></tr>
+<tr><td>42</td><td>Move TLS services to TLS 1.3 with approved profiles, and configure hybrid key exchange per RFC 10024 where needed. <a class="cite" href="#source-S2" title="S2.tls">S2</a><a class="cite" href="#source-S2" title="S2.rfc10024">S2</a></td><td><q>Move TLS services to TLS 1.3 with approved crypto profiles</q> <span class="anchor">S2.tls</span><br><q>If needing a hybrid key exchange, configure according to IETF RFC 10024 specifications.</q> <span class="anchor">S2.rfc10024</span></td></tr>
+<tr><td>43</td><td>Stand up PQC certificate authorities and roots of trust. <a class="cite" href="#source-S2" title="S2.ca">S2</a></td><td><q>Stand up PQC Certificate Authorities and roots of trust</q> <span class="anchor">S2.ca</span></td></tr>
+<tr><td>44</td><td>Replace or reconfigure certificates, PKI, and code signing. <a class="cite" href="#source-S2" title="S2.certs">S2</a></td><td><q>Replace or reconfigure certificates, PKI, and code signing</q> <span class="anchor">S2.certs</span></td></tr>
+<tr><td>45</td><td>Update software and firmware to enable PQC. <a class="cite" href="#source-S2" title="S2.update">S2</a></td><td><q>Update and upgrade software and firmware to enable PQC</q> <span class="anchor">S2.update</span></td></tr>
+<tr><td>46</td><td>Treat firmware signatures and hardware roots of trust as urgent, because they may be difficult to update over a device’s lifetime. <a class="cite" href="#source-S1" title="S1.firmware">S1</a></td><td><q>Firmware signatures and hardware roots of trust present additional challenges because their cryptographic algorithms may be difficult to update throughout a device’s operational lifetime.</q> <span class="anchor">S1.firmware</span></td></tr>
+<tr><td>47</td><td>The joint industry statement from Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle supports the government’s guidance. <a class="cite" href="#source-S14" title="S14.signers">S14</a><a class="cite" href="#source-S14" title="S14.support">S14</a></td><td><q>A joint statement from Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle</q> <span class="anchor">S14.signers</span><br><q>We strongly support the guidance issued by the U.S. government</q> <span class="anchor">S14.support</span></td></tr>
+<tr><td>48</td><td>The NSA’s resource hub says all new commercial NSS must support quantum-resistant algorithms by 2027, with legacy systems phased out by 2030. <a class="cite" href="#source-S3" title="S3.dates">S3</a></td><td><q>NSA requires that all new commercial NSS support quantum-resistant algorithms by 2027, with legacy systems to be phased out by 2030.</q> <span class="anchor">S3.dates</span></td></tr>
+<tr><td>49</td><td>The policy basis is Executive Order 14412. <a class="cite" href="#source-S3" title="S3.eo">S3</a></td><td><q>Executive Order 14412</q> <span class="anchor">S3.eo</span></td></tr>
+<tr><td>50</td><td>The independent reviewers’ advice is to continue the transition, prefer the highest security level an application can support, use hybrids, and keep systems agile. <a class="cite" href="#source-S13" title="S13.continue">S13</a><a class="cite" href="#source-S13" title="S13.hybrids">S13</a></td><td><q>We recommend continuing the transition to post-quantum cryptography.</q> <span class="anchor">S13.continue</span><br><q>We recommend that those adopting the current NIST standards choose the highest security level each application can support. We also encourage hybrids that combine schemes based on different mathematical foundations, and we recommend designing agile systems so that individual schemes can be replaced quickly if the need arises.</q> <span class="anchor">S13.hybrids</span></td></tr>
+</tbody></table>
+</section>
+<section>
+<h2>Sources</h2>
+<p class="note">Caches are offline snapshots or clearly labelled excerpts of the fetched page, stored under <code>tools/article/cache/</code>. The pinned hash is over the cache file, not the live page, so a server-side rewrite cannot silently change what the article is checked against.</p>
+<table><thead><tr><th>ID</th><th>Publisher</th><th>Title</th><th>Published</th><th>Cache SHA-256</th><th>Quotes</th></tr></thead><tbody>
+<tr id="source-S0">
+  <td><code>S0</code></td>
+  <td>Digital Trends</td>
+  <td><a href="https://www.digitaltrends.com/computing/nsa-calls-for-quantum-resistant-encryption/">NSA wants an urgent move to post-quantum encryption, and it seems AI is the big scare</a></td>
+  <td>2026-12-02</td>
+  <td><code>2e72c5cd265802fc</code></td>
+  <td>8</td>
+</tr>
+<tr id="source-S1">
+  <td><code>S1</code></td>
+  <td>National Security Agency</td>
+  <td><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security</a></td>
+  <td>2026-12-02</td>
+  <td><code>05d8a89576459652</code></td>
+  <td>6</td>
+</tr>
+<tr id="source-S2">
+  <td><code>S2</code></td>
+  <td>National Security Agency</td>
+  <td><a href="https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF">Immediate Actions to Push Toward Post-Quantum (PP-26-4956)</a></td>
+  <td>2026-12-02</td>
+  <td><code>84ac6259d19ae6a8</code></td>
+  <td>10</td>
+</tr>
+<tr id="source-S3">
+  <td><code>S3</code></td>
+  <td>National Security Agency</td>
+  <td><a href="https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/">Post-Quantum Cryptography Resource Hub</a></td>
+  <td>2026-10-13</td>
+  <td><code>5364fc0b0c10f12a</code></td>
+  <td>2</td>
+</tr>
+<tr id="source-S4">
+  <td><code>S4</code></td>
+  <td>National Cyber Security Centre</td>
+  <td><a href="https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography">NCSC advises urgent action on migration to post-quantum cryptography</a></td>
+  <td>2026-12-02</td>
+  <td><code>63400d0e77a3cf4e</code></td>
+  <td>4</td>
+</tr>
+<tr id="source-S5">
+  <td><code>S5</code></td>
+  <td>National Cyber Security Centre</td>
+  <td><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">Timelines for migration to post-quantum cryptography</a></td>
+  <td>2025-03-20</td>
+  <td><code>f5b25aa08d9a974c</code></td>
+  <td>4</td>
+</tr>
+<tr id="source-S6">
+  <td><code>S6</code></td>
+  <td>CISA</td>
+  <td><a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities">Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities</a></td>
+  <td>2026-12-02</td>
+  <td><code>66b8dc13eaa9b1c4</code></td>
+  <td>3</td>
+</tr>
+<tr id="source-S7">
+  <td><code>S7</code></td>
+  <td>NIST</td>
+  <td><a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard</a></td>
+  <td>2024-08-13</td>
+  <td><code>fbf830e8029230ba</code></td>
+  <td>2</td>
+</tr>
+<tr id="source-S8">
+  <td><code>S8</code></td>
+  <td>NIST</td>
+  <td><a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204: Module-Lattice-Based Digital Signature Standard</a></td>
+  <td>2024-08-13</td>
+  <td><code>aa4537e06436ee54</code></td>
+  <td>2</td>
+</tr>
+<tr id="source-S9">
+  <td><code>S9</code></td>
+  <td>NIST</td>
+  <td><a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205: Stateless Hash-Based Digital Signature Standard</a></td>
+  <td>2024-08-13</td>
+  <td><code>f46caa802f210030</code></td>
+  <td>2</td>
+</tr>
+<tr id="source-S10">
+  <td><code>S10</code></td>
+  <td>NIST</td>
+  <td><a href="https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards">NIST releases first 3 finalized post-quantum encryption standards</a></td>
+  <td>2024-08-13</td>
+  <td><code>377e8a2ac378bee7</code></td>
+  <td>2</td>
+</tr>
+<tr id="source-S11">
+  <td><code>S11</code></td>
+  <td>Anthropic</td>
+  <td><a href="https://github.com/anthropics/formal-math/tree/main/lattices">Four papers on lattices: a Lean 4 formalization</a></td>
+  <td>2026-11-30</td>
+  <td><code>a29a41a7a4c9a6ef</code></td>
+  <td>3</td>
+</tr>
+<tr id="source-S12">
+  <td><code>S12</code></td>
+  <td>Anthropic</td>
+  <td><a href="https://github.com/anthropics/formal-math/blob/main/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf">Galactic quasi-polynomial quantum algorithms for integral and module lattices</a></td>
+  <td>2026-11-30</td>
+  <td><code>d41168d992769ce8</code></td>
+  <td>3</td>
+</tr>
+<tr id="source-S13">
+  <td><code>S13</code></td>
+  <td>Cryptography Incident Review Group</td>
+  <td><a href="https://cirg.org/statements/1/">Initial Assessment of Anthropic’s Findings on Lattice Cryptography</a></td>
+  <td>2026-11-30</td>
+  <td><code>ec9d7d14d2ee6156</code></td>
+  <td>5</td>
+</tr>
+<tr id="source-S14">
+  <td><code>S14</code></td>
+  <td>Anthropic, Amazon, Apple, Cloudflare, Google, Microsoft, OpenAI, Oracle</td>
+  <td><a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography">Joint statement on transition to post-quantum cryptography</a></td>
+  <td>2026-12-02</td>
+  <td><code>6f01aaab997d903b</code></td>
+  <td>2</td>
+</tr>
+<tr id="source-S15">
+  <td><code>S15</code></td>
+  <td>The Guardian</td>
+  <td><a href="https://www.theguardian.com/money/2026/dec/02/britons-open-two-bank-accounts-ai-cyber-attacks">Britons should open two bank accounts in case of AI cyber-attacks, says minister</a></td>
+  <td>2026-12-02</td>
+  <td><code>2d0028d46b3f36dd</code></td>
+  <td>3</td>
+</tr>
+<tr id="source-S16">
+  <td><code>S16</code></td>
+  <td>The Guardian</td>
+  <td><a href="https://www.theguardian.com/technology/2026/dec/01/openai-frontier-model-cracks-uk-most-sophisticated-cyber-test-five-hours">OpenAI frontier model cracks UK’s most sophisticated cyber-test in five hours</a></td>
+  <td>2026-12-01</td>
+  <td><code>7e039a0d040e901e</code></td>
+  <td>4</td>
+</tr>
+<tr id="source-S17">
+  <td><code>S17</code></td>
+  <td>NIST</td>
+  <td><a href="https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography">What Is Post-Quantum Cryptography?</a></td>
+  <td>2026</td>
+  <td><code>28555b25cd02f51e</code></td>
+  <td>3</td>
+</tr>
+</tbody></table>
+</section>
+</main>
+</body>
+</html>

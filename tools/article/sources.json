@@ -1,0 +1,394 @@
+{
+  "schema": "rarext.article.sources/1",
+  "generatedAt": "2026-12-03",
+  "sources": [
+    {
+      "id": "S0",
+      "publisher": "Digital Trends",
+      "title": "NSA wants an urgent move to post-quantum encryption, and it seems AI is the big scare",
+      "url": "https://www.digitaltrends.com/computing/nsa-calls-for-quantum-resistant-encryption/",
+      "published": "2026-12-02",
+      "kind": "original",
+      "cache": "S0-digitaltrends.txt",
+      "cacheSha256": "2e72c5cd265802fcdbce601172e5c8eca15110cd9e2e02dea7bcc70fd795c6ae",
+      "quotes": [
+        "Merely a few days ago, Anthropic released its research findings, claiming that its AI models had discovered mathematical weaknesses in lattice-based cryptography, the foundation of the post-quantum encryption standards",
+        "On Wednesday, the National Security Agency released a statement advising owners, operators, and vendors of national security systems to speed up the transition to post-quantum cryptography.",
+        "In its official press statement, the NSA says frontier companies recently reported discoveries to the US government that affect the security of some cryptographic systems currently in use.",
+        "suggesting a shift to the latest Transport Layer Security 1.3, or TLS 1.3, protocol, reconfiguring certificates, and upgrading firmware to support post-quantum cryptography",
+        "urging organizations with high-value data and critical systems to stick to its migration deadlines",
+        "cracked the most difficult cybersecurity challenge developed by the UK’s AI Security Institute in just over five hours. Notably, it took the institute five months to design and build the test.",
+        "the cybersecurity community is divided, and many experts have called these concerns alarmist.",
+        "But it seems that government agencies are already preparing for a future where frontier AI technology can be weaponized to target critical infrastructure."
+      ],
+      "anchors": {
+        "anthro": 0,
+        "nsa": 1,
+        "frontier": 2,
+        "tls": 3,
+        "deadlines": 4,
+        "astra": 5,
+        "divided": 6,
+        "prep": 7
+      }
+    },
+    {
+      "id": "S1",
+      "publisher": "National Security Agency",
+      "title": "NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security",
+      "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/",
+      "published": "2026-12-02",
+      "kind": "snapshot",
+      "cache": "S1-nsa-press.txt",
+      "cacheSha256": "05d8a89576459652bab2da2ffca23f772469e0742ad039c868f5419cd9266c05",
+      "quotes": [
+        "NSA advises National Security Systems (NSS) owners, operators, and vendors to immediately accelerate the transition to post-quantum cryptography (PQC)",
+        "Frontier SI companies have engaged with the U.S. government to responsibly disclose recent discoveries that impact the security of some cryptographic systems currently in use.",
+        "Adversaries are already collecting encrypted information to decrypt once the capabilities become available.",
+        "NSS owners and operators must prioritize implementation of Commercial National Security Algorithm Suite 2.0 (CNSA 2.0)",
+        "Firmware signatures and hardware roots of trust present additional challenges because their cryptographic algorithms may be difficult to update throughout a device’s operational lifetime.",
+        "NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security"
+      ],
+      "anchors": {
+        "accelerate": 0,
+        "frontier": 1,
+        "harvest": 2,
+        "cnsa": 3,
+        "firmware": 4,
+        "title": 5
+      }
+    },
+    {
+      "id": "S2",
+      "publisher": "National Security Agency",
+      "title": "Immediate Actions to Push Toward Post-Quantum (PP-26-4956)",
+      "url": "https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF",
+      "published": "2026-12-02",
+      "kind": "snapshot",
+      "cache": "S2-nsa-csa.txt",
+      "cacheSha256": "84ac6259d19ae6a851ecbf3c838606d5f993b11cb96221e58fc12a0cf72e47f5",
+      "quotes": [
+        "Immediate Actions to Push Toward Post-Quantum",
+        "Move TLS services to TLS 1.3 with approved crypto profiles",
+        "If needing a hybrid key exchange, configure according to IETF RFC 10024 specifications.",
+        "Note that TLS 1.3 selects algorithms differently than TLS 1.2. In particular, the key establishment mechanism must be separately configured.",
+        "ML-KEM-1024 for all classification levels.",
+        "ML-DSA-87 for all classification levels.",
+        "Inventory where cryptography is currently used",
+        "Stand up PQC Certificate Authorities and roots of trust",
+        "Replace or reconfigure certificates, PKI, and code signing",
+        "Update and upgrade software and firmware to enable PQC"
+      ],
+      "anchors": {
+        "title": 0,
+        "tls": 1,
+        "rfc10024": 2,
+        "tlsnote": 3,
+        "mlkem": 4,
+        "mldsa": 5,
+        "inventory": 6,
+        "ca": 7,
+        "certs": 8,
+        "update": 9
+      }
+    },
+    {
+      "id": "S3",
+      "publisher": "National Security Agency",
+      "title": "Post-Quantum Cryptography Resource Hub",
+      "url": "https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/",
+      "published": "2026-10-13",
+      "kind": "snapshot",
+      "cache": "S3-nsa-hub.txt",
+      "cacheSha256": "5364fc0b0c10f12a8ce7fad8397a0d8b326f198e1f29cf76b5b85feb822d474e",
+      "quotes": [
+        "NSA requires that all new commercial NSS support quantum-resistant algorithms by 2027, with legacy systems to be phased out by 2030.",
+        "Executive Order 14412"
+      ],
+      "anchors": {
+        "dates": 0,
+        "eo": 1
+      }
+    },
+    {
+      "id": "S4",
+      "publisher": "National Cyber Security Centre",
+      "title": "NCSC advises urgent action on migration to post-quantum cryptography",
+      "url": "https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography",
+      "published": "2026-12-02",
+      "kind": "excerpt",
+      "cache": "S4-ncsc-news.txt",
+      "cacheSha256": "63400d0e77a3cf4eca8d407425f0287b125a9b00b6cedc211775d4c59d296c38",
+      "quotes": [
+        "with a particular focus on completing the highest priority actions by 1st January 2031.",
+        "Today's advisory",
+        "Richard Horne, NCSC CEO, said:",
+        "adopting the NCSC’s recommendation PQC profiles for Transport Layer Security (TLS)"
+      ],
+      "anchors": {
+        "deadline": 0,
+        "today": 1,
+        "horne": 2,
+        "tlsprofiles": 3
+      }
+    },
+    {
+      "id": "S5",
+      "publisher": "National Cyber Security Centre",
+      "title": "Timelines for migration to post-quantum cryptography",
+      "url": "https://www.ncsc.gov.uk/guidance/pqc-migration-timelines",
+      "published": "2025-03-20",
+      "kind": "snapshot",
+      "cache": "S5-ncsc-timelines.txt",
+      "cacheSha256": "f5b25aa08d9a974c14d2edb240b953d45908468527be70e46f1907f0f8a6d407",
+      "quotes": [
+        "Complete the discovery and assessment phase.",
+        "Complete your highest priority migration activities to protect your most critical assets.",
+        "Complete your migration to PQC",
+        "target date of 2035 for completing migration to post-quantum cryptography"
+      ],
+      "anchors": {
+        "y2028": 0,
+        "y2031": 1,
+        "y2035": 2,
+        "target2035": 3
+      }
+    },
+    {
+      "id": "S6",
+      "publisher": "CISA",
+      "title": "Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities",
+      "url": "https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities",
+      "published": "2026-12-02",
+      "kind": "snapshot",
+      "cache": "S6-cisa-joint.txt",
+      "cacheSha256": "66b8dc13eaa9b1c4483bb7b516a08a18fae56a1f4420b933949ef632fc16d487",
+      "quotes": [
+        "Recent advancements in Super Intelligence (SI)",
+        "Our current assessment, in consultation with these technology companies, is that recent SI advances do not present an immediate and widespread threat to that cryptography.",
+        "American SI companies have disclosed discoveries that impact the security of some cryptography currently in use."
+      ],
+      "anchors": {
+        "si": 0,
+        "assessment": 1,
+        "disclosed": 2
+      }
+    },
+    {
+      "id": "S7",
+      "publisher": "NIST",
+      "title": "FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard",
+      "url": "https://csrc.nist.gov/pubs/fips/203/final",
+      "published": "2024-08-13",
+      "kind": "snapshot",
+      "cache": "S7-nist-203.txt",
+      "cacheSha256": "fbf830e8029230ba0133dd0f8f3b9d36a47c31e8c42ed588fd4c686ed7e81c31",
+      "quotes": [
+        "This standard specifies a key-encapsulation mechanism called ML-KEM.",
+        "August 13, 2024"
+      ],
+      "anchors": {
+        "mlkem": 0,
+        "date": 1
+      }
+    },
+    {
+      "id": "S8",
+      "publisher": "NIST",
+      "title": "FIPS 204: Module-Lattice-Based Digital Signature Standard",
+      "url": "https://csrc.nist.gov/pubs/fips/204/final",
+      "published": "2024-08-13",
+      "kind": "snapshot",
+      "cache": "S8-nist-204.txt",
+      "cacheSha256": "aa4537e06436ee546ee74061182648b5f45286a0de55a83fe33dfd72c9aeb7a5",
+      "quotes": [
+        "This standard specifies ML-DSA",
+        "August 13, 2024"
+      ],
+      "anchors": {
+        "mldsa": 0,
+        "date": 1
+      }
+    },
+    {
+      "id": "S9",
+      "publisher": "NIST",
+      "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+      "url": "https://csrc.nist.gov/pubs/fips/205/final",
+      "published": "2024-08-13",
+      "kind": "snapshot",
+      "cache": "S9-nist-205.txt",
+      "cacheSha256": "f46caa802f210030149c9fc844240a20da3bebc7b2a60666b3b745278279661e",
+      "quotes": [
+        "This standard specifies the stateless hash-based digital signature algorithm (SLH-DSA).",
+        "August 13, 2024"
+      ],
+      "anchors": {
+        "slhdsa": 0,
+        "date": 1
+      }
+    },
+    {
+      "id": "S10",
+      "publisher": "NIST",
+      "title": "NIST releases first 3 finalized post-quantum encryption standards",
+      "url": "https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards",
+      "published": "2024-08-13",
+      "kind": "snapshot",
+      "cache": "S10-nist-news.txt",
+      "cacheSha256": "377e8a2ac378bee76397dca91e0873db8cf2b047a9972346f0a601c4b99465c3",
+      "quotes": [
+        "The standard is based on a different math approach than ML-DSA, and it is intended as a backup method in case ML-DSA proves vulnerable.",
+        "FIPS 205"
+      ],
+      "anchors": {
+        "backup": 0,
+        "fips205": 1
+      }
+    },
+    {
+      "id": "S11",
+      "publisher": "Anthropic",
+      "title": "Four papers on lattices: a Lean 4 formalization",
+      "url": "https://github.com/anthropics/formal-math/tree/main/lattices",
+      "published": "2026-11-30",
+      "kind": "snapshot",
+      "cache": "S11-anthropic-repo.txt",
+      "cacheSha256": "a29a41a7a4c9a6ef7d35cee7a6af0c2fd5ec1193a7e1b34e9199dd0557be8c24",
+      "quotes": [
+        "Four papers on lattices: a Lean 4 formalization",
+        "The results were discovered by an internal research Claude model. The formalization was written by AI models.",
+        "The results are asymptotic, and the algorithms are not practical for the parameter sets of ML-KEM and ML-DSA."
+      ],
+      "anchors": {
+        "four": 0,
+        "discovered": 1,
+        "notpractical": 2
+      }
+    },
+    {
+      "id": "S12",
+      "publisher": "Anthropic",
+      "title": "Galactic quasi-polynomial quantum algorithms for integral and module lattices",
+      "url": "https://github.com/anthropics/formal-math/blob/main/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf",
+      "published": "2026-11-30",
+      "kind": "excerpt",
+      "cache": "S12-anthropic-paper1.txt",
+      "cacheSha256": "d41168d992769ce8bfeb6d4e36bc1ce806d5d090a132bfaebf66f4ce7fff8361",
+      "quotes": [
+        "The algorithms are galactic: the bounds on their running times are asymptotic, and the algorithms are not practical for the parameter sets of ML-KEM and ML-DSA.",
+        "The algorithms are galactic, that is, asymptotically fast but too slow for inputs of realistic size; in particular, they are not practical for the parameter sets of cryptographic standards.",
+        "Decoding and sampling in general lattices, LWE, SIS and the lattice isomorphism problem for general lattices are not treated."
+      ],
+      "anchors": {
+        "galactic_abs": 0,
+        "galactic_lim": 1,
+        "nottreated": 2
+      }
+    },
+    {
+      "id": "S13",
+      "publisher": "Cryptography Incident Review Group",
+      "title": "Initial Assessment of Anthropic’s Findings on Lattice Cryptography",
+      "url": "https://cirg.org/statements/1/",
+      "published": "2026-11-30",
+      "kind": "snapshot",
+      "cache": "S13-cirg.txt",
+      "cacheSha256": "ec9d7d14d2ee615697ffe36ee3919c1e960c76cdd1d0c59f546c4b198aa63814",
+      "quotes": [
+        "Anthropic’s most prominent claim is a quantum, quasi-polynomial-time algorithm for attacking certain module-lattice problems",
+        "Those earlier attacks are already far beyond practical reach, and the scale of the new attack is galactic.",
+        "We recommend continuing the transition to post-quantum cryptography.",
+        "even (say) 2 1000 quantum operations would be far below its cost for the smallest parameter sets",
+        "We recommend that those adopting the current NIST standards choose the highest security level each application can support. We also encourage hybrids that combine schemes based on different mathematical foundations, and we recommend designing agile systems so that individual schemes can be replaced quickly if the need arises."
+      ],
+      "anchors": {
+        "claim": 0,
+        "galactic": 1,
+        "continue": 2,
+        "twothousand": 3,
+        "hybrids": 4
+      }
+    },
+    {
+      "id": "S14",
+      "publisher": "Anthropic, Amazon, Apple, Cloudflare, Google, Microsoft, OpenAI, Oracle",
+      "title": "Joint statement on transition to post-quantum cryptography",
+      "url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography",
+      "published": "2026-12-02",
+      "kind": "snapshot",
+      "cache": "S14-anthropic-joint.txt",
+      "cacheSha256": "6f01aaab997d903b766c468bc3e29dec456eda8cc56da377188916d9c3a36925",
+      "quotes": [
+        "A joint statement from Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle",
+        "We strongly support the guidance issued by the U.S. government"
+      ],
+      "anchors": {
+        "signers": 0,
+        "support": 1
+      }
+    },
+    {
+      "id": "S15",
+      "publisher": "The Guardian",
+      "title": "Britons should open two bank accounts in case of AI cyber-attacks, says minister",
+      "url": "https://www.theguardian.com/money/2026/dec/02/britons-open-two-bank-accounts-ai-cyber-attacks",
+      "published": "2026-12-02",
+      "kind": "snapshot",
+      "cache": "S15-guardian-banks.txt",
+      "cacheSha256": "2d0028d46b3f36dddfc4fafe1f66cee826d5614ba23744ea8b7aae3adac6ffcc",
+      "quotes": [
+        "Kanishka Narayan, the UK AI minister, said: “I personally do have two bank accounts, and to add a bit of resilience I think people might consider doing that as well.”",
+        "He told BBC Radio 4’s Today programme",
+        "banks in this country are some of the best protected institutions globally"
+      ],
+      "anchors": {
+        "narayan": 0,
+        "bbc": 1,
+        "protected": 2
+      }
+    },
+    {
+      "id": "S16",
+      "publisher": "The Guardian",
+      "title": "OpenAI frontier model cracks UK’s most sophisticated cyber-test in five hours",
+      "url": "https://www.theguardian.com/technology/2026/dec/01/openai-frontier-model-cracks-uk-most-sophisticated-cyber-test-five-hours",
+      "published": "2026-12-01",
+      "kind": "snapshot",
+      "cache": "S16-guardian-astra.txt",
+      "cacheSha256": "7e039a0d040e901eed56317790a4bdc4b0ccc79164807ec9f661259d42ee5769",
+      "quotes": [
+        "GPT-6.2 Astra solved the problem by coming up with original and experimental hacking tactics",
+        "cracked it in 5 hours and 18 minutes at a cost of just $50 (£38) in AI tokens",
+        "the OpenAI models it tested did not have the guardrails against cyber-attacks that public models have in place",
+        "took a team of human experts five months to set"
+      ],
+      "anchors": {
+        "tactics": 0,
+        "fivehours": 1,
+        "guardrails": 2,
+        "fivemonths": 3
+      }
+    },
+    {
+      "id": "S17",
+      "publisher": "NIST",
+      "title": "What Is Post-Quantum Cryptography?",
+      "url": "https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography",
+      "published": "2026",
+      "kind": "snapshot",
+      "cache": "S17-nist-whatis.txt",
+      "cacheSha256": "28555b25cd02f51e4a35357b9256ae38058ea4cf98ae89c014801e769c263d55",
+      "quotes": [
+        "This idea is sometimes expressed as “harvest now, decrypt later” — and it’s one of the reasons computers need to start encrypting data with post-quantum techniques as soon as possible.",
+        "Even if an adversary can’t crack the encryption that protects our secrets at the moment, it could still be beneficial to capture encrypted data and hold onto it",
+        "The algorithms are designed for two main tasks for which encryption is typically used"
+      ],
+      "anchors": {
+        "hndl": 0,
+        "capture": 1,
+        "tasks": 2
+      }
+    }
+  ]
+}
