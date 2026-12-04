@@ -322,6 +322,7 @@ word single map.
 | word uni+bigrams | 71.5% | 85/92 | 49/108 | 62/117 | 82/106 | 69/84 | 82/93 |
 | word + contrastive poles (added) | 62.5% | **92/92** | **108/108** | 18/117 | 97/106 | 45/84 | 15/93 |
 | word + contrastive poles (balanced) | **78.8%** | 91/92 | 105/108 | 20/117 | 103/106 | 66/84 | 88/93 |
+| union word+trigram (balanced) | **88.0%** | 92/92 | 96/108 | 67/117 | 105/106 | 83/84 | 85/93 |
 
 The poles go to **100%** — both of them, on unseen templates. That settles
 the question the earlier runs left open: the pole gap was **missing direction
@@ -351,11 +352,42 @@ shows the earlier "trade" was mostly a sampling artifact, not an information
 limit. Any final router must be assembled per family and measured against
 these numbers.
 
+### The union map recovers both strengths (2026-12-04)
+
+The per-family strengths cannot be selected at inference time without already
+knowing the family, so `tools/next-arch/router_union.py`
+(`router-union-receipt.json`) concatenates the two feature maps — hashed word
+unigrams+bigrams with the direction indicators (4096) and hashed character
+trigrams (4096) — into one 8192-dim vector, and trains the same MLP on the
+same balanced pole set and holdout.
+
+| router | holdout | cheapest | priciest | lookup | diff | total | pct |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| char trigrams | 65.2% | 38/92 | 20/108 | 87/117 | 95/106 | 77/84 | 74/93 |
+| word uni+bigrams | 71.5% | 85/92 | 49/108 | 62/117 | 82/106 | 69/84 | 82/93 |
+| balanced word map | 78.8% | 91/92 | 105/108 | 20/117 | 103/106 | 66/84 | 88/93 |
+| **union word+trigram** | **88.0%** | **92/92** | 96/108 | 67/117 | 105/106 | **83/84** | 85/93 |
+
+The union beats every single map on the holdout and recovers `lookup` from
+20/117 to 67/117 while holding the poles at 92/92 and 96/108 and `total` at
+83/84. That resolves the per-family question measured in the previous section:
+the trade was a **feature-map limitation, not an information limit** — one
+classifier over the concatenated map gets most of each map's strength at once,
+without knowing the family in advance. (`priciest` is the one small give-back,
+96/108 vs 105/108 for the balanced word map, and `lookup` at 67% is still
+below the trigram map's 87%, so a gate or a lookup-specific primitive remains
+the right tool for exact lookups.)
+
+The measured progression across step 5 is now: prefix-router 65.2% → word
+71.5% → balanced contrastive 78.8% → union 88.0%, each change isolated and
+re-measured on the same 600-item unseen-template holdout. The union map is the
+best measured router and the natural base for the composed inference path.
+
 ## What is next (in order)
 
-4. Assemble the per-family router (poles/pct/diff → balanced word map,
-   lookup → trigrams, total → best of the two) and measure the composed
-   holdout against the 78.8% balanced map and the 65.2% trigram baseline.
+4. Take the union map forward: add class-balanced weights or a lookup-specific
+   cue so `lookup` closes the remaining gap to 87/117, re-measured on the same
+   holdout.
 5. Compose the router, exact registers, and addressable lookup into one
    inference path, and score it on the scorecard probes the deployed 2.1M
    model cannot reach (10k-row min/max, 10k-key lookup).

@@ -1,0 +1,160 @@
+{
+ "kind": "rarext.next-arch-router-union.v1",
+ "seed": 4242,
+ "trainSeconds": 17.89,
+ "feature": "concat(hashed word unigrams+bigrams + keywords, hashed char trigrams) = 8192 dims",
+ "router": "MLP 8192-64-64-6, AdamW 800 steps, lr 2e-3",
+ "train": {
+  "rows": 900,
+  "basePoleRows": 306,
+  "swappedPoleRows": 306
+ },
+ "testId": {
+  "n": 600,
+  "accuracy": 0.9983,
+  "byFamily": {
+   "lookup": [
+    86,
+    87
+   ],
+   "cheapest": [
+    105,
+    105
+   ],
+   "priciest": [
+    93,
+    93
+   ],
+   "diff": [
+    107,
+    107
+   ],
+   "total": [
+    101,
+    101
+   ],
+   "pct": [
+    107,
+    107
+   ]
+  }
+ },
+ "testTemplateHoldout": {
+  "n": 600,
+  "accuracy": 0.88,
+  "byFamily": {
+   "lookup": [
+    67,
+    117
+   ],
+   "cheapest": [
+    92,
+    92
+   ],
+   "priciest": [
+    96,
+    108
+   ],
+   "diff": [
+    105,
+    106
+   ],
+   "total": [
+    83,
+    84
+   ],
+   "pct": [
+    85,
+    93
+   ]
+  }
+ },
+ "balancedWordMap": {
+  "accuracy": 0.7883,
+  "byFamily": {
+   "lookup": [
+    20,
+    117
+   ],
+   "cheapest": [
+    91,
+    92
+   ],
+   "priciest": [
+    105,
+    108
+   ],
+   "diff": [
+    103,
+    106
+   ],
+   "total": [
+    66,
+    84
+   ],
+   "pct": [
+    88,
+    93
+   ]
+  }
+ },
+ "wordSingleMap": {
+  "accuracy": 0.715,
+  "byFamily": {
+   "lookup": [
+    62,
+    117
+   ],
+   "cheapest": [
+    85,
+    92
+   ],
+   "priciest": [
+    49,
+    108
+   ],
+   "diff": [
+    82,
+    106
+   ],
+   "total": [
+    69,
+    84
+   ],
+   "pct": [
+    82,
+    93
+   ]
+  }
+ },
+ "trigramSingleMap": {
+  "accuracy": 0.6517,
+  "byFamily": {
+   "lookup": [
+    87,
+    117
+   ],
+   "cheapest": [
+    38,
+    92
+   ],
+   "priciest": [
+    20,
+    108
+   ],
+   "diff": [
+    95,
+    106
+   ],
+   "total": [
+    77,
+    84
+   ],
+   "pct": [
+    74,
+    93
+   ]
+  }
+ },
+ "reading": "Concatenation is the only way to use both maps without knowing the family first. If the union lifts lookup toward the trigram map while holding the poles near the balanced word map, the per-family trade is a feature-map limit that concatenation recovers; if lookup stays low, the maps are not additive and the composition belongs at the gate."
+}
