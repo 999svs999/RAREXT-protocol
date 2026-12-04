@@ -320,7 +320,8 @@ word single map.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | char trigrams | 65.2% | 38/92 | 20/108 | 87/117 | 95/106 | 77/84 | 74/93 |
 | word uni+bigrams | 71.5% | 85/92 | 49/108 | 62/117 | 82/106 | 69/84 | 82/93 |
-| word + contrastive poles | 62.5% | **92/92** | **108/108** | 18/117 | 97/106 | 45/84 | 15/93 |
+| word + contrastive poles (added) | 62.5% | **92/92** | **108/108** | 18/117 | 97/106 | 45/84 | 15/93 |
+| word + contrastive poles (balanced) | **78.8%** | 91/92 | 105/108 | 20/117 | 103/106 | 66/84 | 88/93 |
 
 The poles go to **100%** — both of them, on unseen templates. That settles
 the question the earlier runs left open: the pole gap was **missing direction
@@ -328,19 +329,33 @@ data, not classifier capacity**. But adding 900 pole rows to a 900-row base
 doubles the pole share of every batch, and the other four families collapse
 (lookup 62→18, total 69→45, pct 82→15). The overall holdout drops to 62.5%.
 
-So the measured lever is real but must not be spent as raw extra mass on one
-monolithic classifier. The honest composition is the one already measured to
-work: **the grammar gate routes the poles (100% coverage, 0 false accepts,
-`grammar_gate_v2.py`), and the word map handles the content families** — or a
-balanced/per-family sampler that does not let the pole pairs dominate. Any
-such composition still has to be measured against these two baselines; the
-poles being solvable is not the same as a single better router.
+So the lever is real but must not be spent as raw extra mass. The balanced
+variant (`router_contrastive_balanced.py`,
+`router-contrastive-balanced-receipt.json`) keeps the training set at 900 rows
+and the pole share constant, and only **swaps** the base pole rows for
+contrastive pairs, so the poles see direction diversity without extra batch
+mass. That is the best measured router so far: **78.8%** on the unseen-template
+holdout (was 71.5%), poles at 91/92 and 105/108, and diff/pct fully recovered
+(103/106, 88/93). The one remaining casualty is `lookup` (20/117): that family
+wants row content, which word features discard, and it is exactly the family
+where char trigrams win (87/117).
+
+The measured composition is therefore per-family, and it is not hypothetical:
+- **poles** → balanced contrastive word map (or the grammar gate, 100%/0 FA);
+- **lookup** → char trigrams (87/117) or the exact addressable lookup;
+- **diff/pct** → balanced contrastive word map (103/106, 88/93);
+- **total** → either map is comparable (66–77/84).
+
+A single map still does not win every family, but the balanced pole result
+shows the earlier "trade" was mostly a sampling artifact, not an information
+limit. Any final router must be assembled per family and measured against
+these numbers.
 
 ## What is next (in order)
 
-4. Balance the contrastive pole data (or route poles through the grammar
-   gate and content through the word map) so the pole gain does not trade
-   away lookup/total/pct; re-measure on the same holdout.
+4. Assemble the per-family router (poles/pct/diff → balanced word map,
+   lookup → trigrams, total → best of the two) and measure the composed
+   holdout against the 78.8% balanced map and the 65.2% trigram baseline.
 5. Compose the router, exact registers, and addressable lookup into one
    inference path, and score it on the scorecard probes the deployed 2.1M
    model cannot reach (10k-row min/max, 10k-key lookup).
