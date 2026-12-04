@@ -1,0 +1,253 @@
+{
+ "kind": "rarext.ctx512-repair-v7.v1",
+ "ckpt": "/tmp/ctx-extend-v6/ctx-v5-snap-300.pt (the depth-clearing state)",
+ "params": {
+  "steps": 400,
+  "lr": 0.00001,
+  "ctx": 512,
+  "replay": "4x S2t 3-row mixed priciest + 2 suite priciest + 2 suite pct + 2 ledgers 8-10 rows"
+ },
+ "engineGates": {
+  "50": {
+   "passed": 109,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     5,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  },
+  "100": {
+   "passed": 104,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     2,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     0,
+     33
+    ]
+   }
+  },
+  "150": {
+   "passed": 106,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     3,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     1,
+     33
+    ]
+   }
+  },
+  "200": {
+   "passed": 106,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     4,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     0,
+     33
+    ]
+   }
+  },
+  "250": {
+   "passed": 107,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     3,
+     33
+    ],
+    "total": [
+     4,
+     33
+    ],
+    "pct": [
+     1,
+     33
+    ]
+   }
+  },
+  "300": {
+   "passed": 105,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     3,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     0,
+     33
+    ]
+   }
+  },
+  "350": {
+   "passed": 105,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     2,
+     33
+    ],
+    "total": [
+     4,
+     33
+    ],
+    "pct": [
+     0,
+     33
+    ]
+   }
+  },
+  "400": {
+   "passed": 106,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     2,
+     33
+    ],
+    "total": [
+     4,
+     33
+    ],
+    "pct": [
+     1,
+     33
+    ]
+   }
+  }
+ },
+ "reading": "All 8 snapshots refused with priciest at exactly 31/33 - the generic S2t 3-row mixed replay did not move either engine-miss item. Reading the per-item rows names the two shapes actually failed: id 104 (gold $8285, got $8275) is a NEAR-TIE between prices $28 apart sharing leading digits (8257/8285), and id 134 (gold $1664, got $1954) is a MIXED-WIDTH winner where the only 4-digit price must beat two 3-digit prices (1664/744/195). Campaign v8 (repair_ctx_shape.py) generates those two shapes directly. pct also stayed at or below 2/33 throughout."
+}

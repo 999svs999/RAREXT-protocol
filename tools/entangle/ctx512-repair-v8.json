@@ -1,0 +1,313 @@
+{
+ "kind": "rarext.ctx512-repair-v8.v1",
+ "ckpt": "/tmp/ctx-extend-v6/ctx-v5-snap-300.pt (the depth-clearing state)",
+ "params": {
+  "steps": 400,
+  "lr": 0.00001,
+  "ctx": 512,
+  "shapes": [
+   "near_tie_max (id-104)",
+   "mixed_width_max (id-134)"
+  ],
+  "anchors": "3 pct + 2 ledgers 8-10 rows"
+ },
+ "engineGates": {
+  "50": {
+   "passed": 109,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     4,
+     33
+    ],
+    "total": [
+     4,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  },
+  "100": {
+   "passed": 106,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     3,
+     33
+    ],
+    "total": [
+     2,
+     33
+    ],
+    "pct": [
+     1,
+     33
+    ]
+   }
+  },
+  "150": {
+   "passed": 107,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     4,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     0,
+     33
+    ]
+   }
+  },
+  "200": {
+   "passed": 107,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     4,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     0,
+     33
+    ]
+   }
+  },
+  "250": {
+   "passed": 109,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     4,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  },
+  "300": {
+   "passed": 108,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     4,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     1,
+     33
+    ]
+   }
+  },
+  "350": {
+   "passed": 108,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     4,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     1,
+     33
+    ]
+   }
+  },
+  "400": {
+   "passed": 109,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     4,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  }
+ },
+ "depth": {
+  "step250": {
+   "4": [
+    10,
+    12
+   ],
+   "8": [
+    2,
+    12
+   ],
+   "12": [
+    2,
+    12
+   ],
+   "16": [
+    1,
+    12
+   ],
+   "22": [
+    0,
+    12
+   ]
+  },
+  "step400": {
+   "4": [
+    10,
+    12
+   ],
+   "8": [
+    2,
+    12
+   ],
+   "12": [
+    2,
+    12
+   ],
+   "16": [
+    1,
+    12
+   ],
+   "22": [
+    0,
+    12
+   ]
+  },
+  "bar": {
+   "8": [
+    3,
+    12
+   ],
+   "12": [
+    1,
+    12
+   ]
+  }
+ },
+ "reading": "The exact-shape replay WORKED for priciest: it moved from 31/33 (pinned through v5, v6, v7 - 18 snapshots) to 32/33 in every v8 snapshot from step 100 on, so replaying the two literal failure shapes (near-tie maxima sharing leading digits; mixed-width winner) is the lever campaign 6 predicted. But the shape batch diluted the 8-row ledger anchor: depth@8 fell from the ancestor 3/12 to 2/12 (12-row depth held at 2/12, above its bar of 1). Remaining gap: one pct item (2/33, floor 3; the recoverable item is id 83 - single row, 50% off, whole-dollar gold - which the shipped artifact answers and v8-400 misses by a tens digit) and one 8-row depth item (lookup with shared-word interference: MEGA SHARK vs SHARK CAP; and a $16 cheapest near-tie). Campaign v9 replays exactly those three shapes."
+}

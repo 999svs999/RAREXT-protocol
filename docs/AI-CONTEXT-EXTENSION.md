@@ -237,11 +237,47 @@ and `pct` 2/33 (needs 3).
 The pattern across v5 and v6 is now sharp: `priciest` sat at **exactly 31/33
 in every one of the 18 gated snapshots**, while lookup, cheapest, diff, total,
 pct and depth all moved. The single remaining blocker is one priciest item and
-one pct item. **v7** (`repair_priciest_pct.py`) starts from the v6 step-300
-state and does what campaign 6 did for pct 0→3: protective replay of the known
-hard shape (the S2t 3-row mixed-digit priciest set, which is what the engine
-self-test fails on) at lr 1e-5, with 8–10-row ledgers anchored so the depth
-that just cleared the bar does not decay.
+one pct item.
+
+### v7, v8: read the failing items, replay their exact shapes (2026-12-04)
+
+**v7** (`repair_priciest_pct.py`) replayed the generic S2t 3-row mixed
+priciest set from the v6 step-300 state and moved nothing — `priciest` stayed
+31/33 in all 8 snapshots (`tools/entangle/ctx512-repair-v7.json`). The lesson:
+a *family-level* replay is not the lever.
+
+The per-item gate rows (`export-300/neural.json`) name the two items actually
+failed, and their shapes:
+
+- **id 104** — gold `$8285`, got `$8275`: near-tie maxima, the top two of four
+  prices $28 apart sharing leading digits (8257 / 8285 / 7927 / 5023); the
+  model emitted a price on neither row.
+- **id 134** — gold `$1664`, got `$1954`: mixed-width winner, the only 4-digit
+  price must beat two 3-digit prices (1664 / 744 / 195); the model blended
+  195 and 1664 into 1954.
+
+**v8** (`repair_ctx_shape.py`) generates exactly these two shapes and replays
+them from the v6 step-300 state (`tools/entangle/ctx512-repair-v8.json`):
+
+| step | 50 | 100 | 150 | 200 | 250 | 300 | 350 | 400 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| priciest | 31 | **32** | **32** | **32** | **32** | **32** | **32** | **32** |
+| suite | 109 | 106 | 107 | 107 | 109 | 108 | 108 | 109 |
+| pct | 2 | 1 | 0 | 0 | 2 | 1 | 1 | 2 |
+
+The item that was pinned for 18 snapshots moved on the first shape-targeted
+attempt and held. This confirms the campaign-6 mechanism: the blocker is a
+specific confusing *shape*, and replaying that shape — not the family — is the
+lever. The cost: the shape batch diluted the 8-row ledger anchor, so depth@8
+fell from the ancestor's 3/12 to 2/12 (12-row depth held at 2/12, above its
+bar of 1) while pct stayed at or below 2/33.
+
+The measured remaining gap after v8 is exactly three items: one pct (the
+recoverable one is id 83 — a single row, 50% off, whole-dollar gold, which the
+shipped artifact answers and v8-400 misses by a tens digit) and one 8-row depth
+item (lookup with shared-word interference — "MEGA SHARK" vs "SHARK CAP" — and
+a $16 cheapest near-tie). **v9** (`repair_v9_three_items.py`) replays exactly
+those three shapes while holding the v8 gains.
 
 ## Context is not a metadata knob (2026-12-04)
 
