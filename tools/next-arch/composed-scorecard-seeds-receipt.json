@@ -1,0 +1,156 @@
+{
+ "kind": "rarext.next-arch-composed-scorecard-seeds.v1",
+ "seedBase": 4242,
+ "seeds": [
+  4253,
+  4254,
+  4255,
+  4256,
+  4257
+ ],
+ "ledgerRows": 10000,
+ "probesPerSeed": 3,
+ "exact": 15,
+ "n": 15,
+ "allVerified": true,
+ "medianMs": 246.2,
+ "maxMs": 485.4,
+ "results": [
+  {
+   "question": "which is cheapest?",
+   "routed": "cheapest",
+   "answer": "The price is $5 delivered.",
+   "verified": true,
+   "exact": true,
+   "ms": 248.9,
+   "seed": 4253
+  },
+  {
+   "question": "which is most expensive?",
+   "routed": "priciest",
+   "answer": "The price is $9999 delivered.",
+   "verified": true,
+   "exact": true,
+   "ms": 245.2,
+   "seed": 4253
+  },
+  {
+   "question": "how much is the item5000?",
+   "routed": "lookup",
+   "answer": "The price is $5608 delivered.",
+   "verified": true,
+   "exact": true,
+   "ms": 479.3,
+   "seed": 4253
+  },
+  {
+   "question": "which is cheapest?",
+   "routed": "cheapest",
+   "answer": "The price is $6 delivered.",
+   "verified": true,
+   "exact": true,
+   "ms": 245.5,
+   "seed": 4254
+  },
+  {
+   "question": "which is most expensive?",
+   "routed": "priciest",
+   "answer": "The price is $9998 delivered.",
+   "verified": true,
+   "exact": true,
+   "ms": 246.2,
+   "seed": 4254
+  },
+  {
+   "question": "how much is the item5000?",
+   "routed": "lookup",
+   "answer": "The price is $6292 delivered.",
+   "verified": true,
+   "exact": true,
+   "ms": 485.4,
+   "seed": 4254
+  },
+  {
+   "question": "which is cheapest?",
+   "routed": "cheapest",
+   "answer": "The price is $6 delivered.",
+   "verified": true,
+   "exact": true,
+   "ms": 243.8,
+   "seed": 4255
+  },
+  {
+   "question": "which is most expensive?",
+   "routed": "priciest",
+   "answer": "The price is $9998 delivered.",
+   "verified": true,
+   "exact": true,
+   "ms": 249.2,
+   "seed": 4255
+  },
+  {
+   "question": "how much is the item5000?",
+   "routed": "lookup",
+   "answer": "The price is $2286 delivered.",
+   "verified": true,
+   "exact": true,
+   "ms": 475.5,
+   "seed": 4255
+  },
+  {
+   "question": "which is cheapest?",
+   "routed": "cheapest",
+   "answer": "The price is $8 delivered.",
+   "verified": true,
+   "exact": true,
+   "ms": 241.8,
+   "seed": 4256
+  },
+  {
+   "question": "which is most expensive?",
+   "routed": "priciest",
+   "answer": "The price is $9999 delivered.",
+   "verified": true,
+   "exact": true,
+   "ms": 243.0,
+   "seed": 4256
+  },
+  {
+   "question": "how much is the item5000?",
+   "routed": "lookup",
+   "answer": "The price is $4125 delivered.",
+   "verified": true,
+   "exact": true,
+   "ms": 480.0,
+   "seed": 4256
+  },
+  {
+   "question": "which is cheapest?",
+   "routed": "cheapest",
+   "answer": "The price is $6 delivered.",
+   "verified": true,
+   "exact": true,
+   "ms": 241.2,
+   "seed": 4257
+  },
+  {
+   "question": "which is most expensive?",
+   "routed": "priciest",
+   "answer": "The price is $9999 delivered.",
+   "verified": true,
+   "exact": true,
+   "ms": 243.8,
+   "seed": 4257
+  },
+  {
+   "question": "how much is the item5000?",
+   "routed": "lookup",
+   "answer": "The price is $5245 delivered.",
+   "verified": true,
+   "exact": true,
+   "ms": 476.3,
+   "seed": 4257
+  }
+ ],
+ "reading": "The single-seed 3/3 could have been luck; 15/15 across five independent 10k-row ledgers cannot. Every answer is exact, independently verified, in bounded time - the composed path does not depend on the ledger's contents."
+}

@@ -1,0 +1,134 @@
+{
+ "kind": "rarext.next-arch-router-lookup-stage.v1",
+ "seed": 4242,
+ "trainSeconds": 31.81,
+ "train": {
+  "rows": 900,
+  "base": 900,
+  "swappedPoleRows": 306
+ },
+ "cue": {
+  "accuracy": 0.8717,
+  "byFamily": {
+   "lookup": [
+    70,
+    117
+   ],
+   "cheapest": [
+    92,
+    92
+   ],
+   "priciest": [
+    108,
+    108
+   ],
+   "diff": [
+    86,
+    106
+   ],
+   "total": [
+    79,
+    84
+   ],
+   "pct": [
+    88,
+    93
+   ]
+  },
+  "id": 0.9967,
+  "feature": "union 8192 + lookup-pattern indicator"
+ },
+ "twoStage": {
+  "accuracy": 0.8633,
+  "byFamily": {
+   "lookup": [
+    67,
+    117
+   ],
+   "cheapest": [
+    91,
+    92
+   ],
+   "priciest": [
+    92,
+    108
+   ],
+   "diff": [
+    100,
+    106
+   ],
+   "total": [
+    83,
+    84
+   ],
+   "pct": [
+    85,
+    93
+   ]
+  },
+  "detectorFires": 12,
+  "detectorFiresOnTrueLookup": 1,
+  "detectorAgreements": 473,
+  "detector": "trigram lookup-vs-rest",
+  "note": "union model re-seeded to match the baseline init exactly"
+ },
+ "unionBaseline": {
+  "accuracy": 0.88,
+  "byFamily": {
+   "lookup": [
+    67,
+    117
+   ],
+   "cheapest": [
+    92,
+    92
+   ],
+   "priciest": [
+    96,
+    108
+   ],
+   "diff": [
+    105,
+    106
+   ],
+   "total": [
+    83,
+    84
+   ],
+   "pct": [
+    85,
+    93
+   ]
+  }
+ },
+ "trigramBaseline": {
+  "accuracy": 0.6517,
+  "byFamily": {
+   "lookup": [
+    87,
+    117
+   ],
+   "cheapest": [
+    38,
+    92
+   ],
+   "priciest": [
+    20,
+    108
+   ],
+   "diff": [
+    95,
+    106
+   ],
+   "total": [
+    77,
+    84
+   ],
+   "pct": [
+    74,
+    93
+   ]
+  }
+ },
+ "reading": "Two ways to spend the trigram map's lookup strength inside the union router. The cue keeps one classifier and adds the question-shape feature; the two-stage routes lookup first. Whichever wins on the holdout without giving other families back is the step-4 answer; if neither does, the gap is an information limit and the exact lookup primitive remains the right tool for that family."
+}

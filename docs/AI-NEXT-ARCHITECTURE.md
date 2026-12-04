@@ -424,11 +424,14 @@ path, not just the router.
 
 ## What is next (in order)
 
-4. Take the union map forward with a lookup-specific cue or route lookup to
-   the trigram map / exact lookup, re-measured on the same holdout.
-5. Score the composed path on the scorecard probes the deployed 2.1M model
-   cannot reach (10k-row min/max, 10k-key lookup), where the exact primitives
-   are the point.
+4. ~~Take the union map forward with a lookup-specific cue or route lookup to
+   the trigram map / exact lookup~~ — **measured 2026-12-04: both compositions
+   lose to the single union map (87.2% / 86.3% vs 88.0%); the lookup gap is an
+   information limit of the feature maps, and lookup belongs to the exact
+   certified primitive. Closed.**
+5. ~~Score the composed path on the scorecard probes~~ — **strengthened
+   2026-12-04: 15/15 exact across five independent 10k-row ledgers
+   (median 246 ms), every answer independently verified.**
 
 ## Step 6 is already shipped — and enforced (verified 2026-12-04)
 
@@ -456,6 +459,56 @@ confident wrong primitive; the neural generator's text is never mistaken for
 a certified answer. What remains open is the *learned* router for phrasings
 the certified grammar does not cover (step 4) and pushing the exact
 primitives to the scorecard's largest probes (step 5).
+
+## Step 5 strengthened: 15/15 across seeds (2026-12-04)
+
+The single-seed 3/3 could have been luck.
+`tools/next-arch/composed_scorecard_seeds.py`
+(`composed-scorecard-seeds-receipt.json`) repeats the probe across five
+independent 10,000-row ledgers — fresh names, fresh prices, three probes per
+seed (10k-row cheapest, 10k-row priciest, 10k-key lookup of the middle item):
+
+```
+seed 4253: cheapest=$5     priciest=$9999 lookup=$5608 — 3/3 exact
+seed 4254: cheapest=$6     priciest=$9998 lookup=$6292 — 3/3 exact
+seed 4255: cheapest=$6     priciest=$9998 lookup=$2286 — 3/3 exact
+seed 4256: cheapest=$8     priciest=$9999 lookup=$4125 — 3/3 exact
+seed 4257: cheapest=$6     priciest=$9999 lookup=$5245 — 3/3 exact
+composed exact 15/15 across 5 seeds · median 246.2 ms · max 485.4 ms
+```
+
+Every answer independently verified. The composed path's exactness does not
+depend on the ledger's contents.
+
+## Step 4's lookup branch closed: neither composition beats the union map (2026-12-04)
+
+The union map's one remaining gap is `lookup` (67/117 vs the trigram map's
+87/117). Both documented fixes were measured
+(`tools/next-arch/router_lookup_stage.py`,
+`router-lookup-stage-receipt.json`) on the same training set and 600-item
+holdout:
+
+| router | holdout | lookup | cheapest | priciest | diff | total | pct |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| union (baseline) | **88.0%** | 67/117 | 92/92 | 96/108 | 105/106 | 83/84 | 85/93 |
+| union + lookup cue | 87.2% | 70/117 | 92/92 | **108/108** | 86/106 | 79/84 | 88/93 |
+| two-stage (detector → union) | 86.3% | 67/117 | 91/92 | 92/108 | 100/106 | 83/84 | 85/93 |
+
+The cue lifts lookup by three and drives the poles to 100% — but gives back
+19 items of `diff`. The two-stage is honest now (the union model re-seeded to
+match the baseline init exactly, removing a retrain-variance confound in the
+first run), and it exposes the real problem: the trigram lookup detector fires
+on only **12/600** holdout prompts, one of them a true lookup — it does not
+isolate lookup on unseen templates, so almost everything falls through to the
+union map unchanged.
+
+The measured conclusion: the lookup gap is an information limit of these
+feature maps, not a composition problem. The union map at **88.0%** stands as
+the best measured router, and `lookup` belongs to the exact certified lookup
+primitive — which already answers that family perfectly in the deployed path.
+Chasing the remaining ~20 lookup items with more feature engineering has
+negative expected value against the single map; the frontier is elsewhere
+(more contrastive direction data, or an updated window).
 
 ## The composed path reaches where the window cannot (2026-12-04)
 
