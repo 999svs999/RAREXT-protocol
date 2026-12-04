@@ -222,6 +222,19 @@ the capability inflation this document exists to prevent. `widen_ctx.py` and
 
 ## Promotion procedure (operator)
 
+A candidate must clear **two** bars, not one. The per-family floors are
+necessary but not sufficient: the metadata-only artifact (2 changed bytes)
+passes all of them and adds no usable depth. A ctx-512 promotion therefore
+also requires engine-side depth that the 192-token window cannot reach,
+measured with `tools/entangle/measure_depth.mjs` on the same seeded ledgers:
+
+- **floors** — page 14/14, lookup ≥ 34, cheapest ≥ 34, priciest ≥ 32,
+  diff ≥ 4, total ≥ 0, pct ≥ 3, total ≥ 107/200;
+- **depth** — at 8 rows ≥ 3/12 and at 12 rows ≥ 1/12. The controls are the
+  shipped ctx-192 artifact (0/12 at 8, 0/12 at 12) and the metadata-only
+  ctx-512 artifact (1/12 at 8, 0/12 at 12). A candidate that only matches the
+  controls is the metadata trick under trained weights and must not ship.
+
 1. `scripts/promote-entangled.mjs` expects the shipped artifact's identity
    (56 pairs, ctx 192). Update the expected context in the same commit
    as the promotion, then run it with
