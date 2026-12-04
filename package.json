@@ -92,6 +92,7 @@
     "test:games": "npm run test:examples",
     "test:runtime": "node --test apps/runtime/test/*.test.ts",
     "test:showcase": "node scripts/test-showcase-ui.mjs",
+    "test:register": "node scripts/test-register-page.mjs",
     "test:takedown": "node scripts/takedown-test.mjs",
     "testnet:rehearsal": "node scripts/testnet-rehearsal.mjs",
     "typecheck": "tsc -p tsconfig.json",
