@@ -1,0 +1,127 @@
+{
+ "kind": "rarext.next-arch-router-calibration.v1",
+ "seed": 4242,
+ "trainSeconds": 9.11,
+ "holdout": {
+  "n": 600,
+  "accuracy": 0.6517
+ },
+ "curve": [
+  {
+   "threshold": 0.5,
+   "coverage": 0.925,
+   "accuracyOnCovered": 0.6757,
+   "wrongKept": 180,
+   "kept": 555
+  },
+  {
+   "threshold": 0.8,
+   "coverage": 0.5917,
+   "accuracyOnCovered": 0.7887,
+   "wrongKept": 75,
+   "kept": 355
+  },
+  {
+   "threshold": 0.9,
+   "coverage": 0.44,
+   "accuracyOnCovered": 0.8258,
+   "wrongKept": 46,
+   "kept": 264
+  },
+  {
+   "threshold": 0.99,
+   "coverage": 0.1083,
+   "accuracyOnCovered": 0.8923,
+   "wrongKept": 7,
+   "kept": 65
+  },
+  {
+   "threshold": 0.999,
+   "coverage": 0.015,
+   "accuracyOnCovered": 0.8889,
+   "wrongKept": 1,
+   "kept": 9
+  }
+ ],
+ "minMaxMisroutes": {
+  "count": 142,
+  "confidenceMean": 0.7477,
+  "confidenceMax": 0.9993
+ },
+ "outOfGrammar": {
+  "n": 12,
+  "curve": [
+   {
+    "threshold": 0.5,
+    "falseRouteRate": 1.0
+   },
+   {
+    "threshold": 0.8,
+    "falseRouteRate": 0.75
+   },
+   {
+    "threshold": 0.9,
+    "falseRouteRate": 0.5
+   },
+   {
+    "threshold": 0.99,
+    "falseRouteRate": 0.0
+   },
+   {
+    "threshold": 0.999,
+    "falseRouteRate": 0.0
+   }
+  ],
+  "routes": [
+   {
+    "prompt": "what is the weather in paris today?",
+    "route": "diff"
+   },
+   {
+    "prompt": "who wrote the declaration of independence?",
+    "route": "diff"
+   },
+   {
+    "prompt": "summarize the following paragraph for me.",
+    "route": "diff"
+   },
+   {
+    "prompt": "what time is it in tokyo?",
+    "route": "pct"
+   },
+   {
+    "prompt": "translate hello into french.",
+    "route": "diff"
+   },
+   {
+    "prompt": "which item is the best?",
+    "route": "cheapest"
+   },
+   {
+    "prompt": "is this jacket good quality?",
+    "route": "diff"
+   },
+   {
+    "prompt": "how many items are there?",
+    "route": "diff"
+   },
+   {
+    "prompt": "what is the cheapest and most expensive item?",
+    "route": "cheapest"
+   },
+   {
+    "prompt": "recommend a gift for my friend.",
+    "route": "priciest"
+   },
+   {
+    "prompt": "what is the capital of australia?",
+    "route": "total"
+   },
+   {
+    "prompt": "can you write me an email?",
+    "route": "diff"
+   }
+  ]
+ },
+ "reading": "Abstention is only useful if confidence separates right from wrong. The curve shows the accuracy/coverage trade; minMaxMisroutes shows whether the pole confusions are confidently wrong; outOfGrammar shows whether unrelated prompts are refused."
+}

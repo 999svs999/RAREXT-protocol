@@ -171,10 +171,41 @@ poles cannot collapse), or it routes only to a grammar the prompt provably
 matches and asks for clarification otherwise. "Cheapest" and "priciest" must
 never share an unverified decision boundary.
 
+### Calibration check: confidence cannot be the abstain gate (2026-12-04)
+
+`tools/next-arch/router_calibration.py` (receipts in
+`router-calibration-receipt.json`) trains the same router on the same split
+and asks whether a confidence threshold can separate right routes from wrong
+ones. It cannot do so usefully:
+
+| threshold | coverage | accuracy on covered | wrong routes kept |
+| --- | --- | --- | --- |
+| 0.50 | 92.5% | 67.6% | 180 |
+| 0.80 | 59.2% | 78.9% | 75 |
+| 0.90 | 44.0% | 82.6% | 46 |
+| 0.99 | 10.8% | 89.2% | 7 |
+| 0.999 | 1.5% | 88.9% | 1 |
+
+The 142 min/max misroutes are not uncertain: mean confidence **0.748**, max
+**0.999**. On out-of-grammar prompts the router routes *everything* at 0.50
+(100%), still 50% at 0.90, and only reaches 0% at 0.99 — the same threshold
+that leaves 10.8% coverage and seven wrong routes. There is no operating point
+that is both useful and safe.
+
+The design consequence is stronger than "tune the threshold": the abstain
+path must be an **explicit grammar/lexicon check** (the prompt must prove its
+family before a route is taken), not a learned confidence. Confidence is a
+useful ranking signal, not a safety certificate. This is the same lesson as
+the composition law and the verifier result: the learned layer belongs behind
+a check that can actually reject an error.
+
 ## What is next (in order)
 
-4. Router robustness: contrastive min/max paraphrase training plus an
-   out-of-grammar abstain path, measured on the same template-holdout split.
-5. Compose the router, exact registers, and addressable lookup into one
+4. Replace confidence-based abstention with an explicit grammar check, and
+   measure its false-accept/false-reject rates on the same holdout and OOD
+   sets.
+5. Router robustness: contrastive min/max paraphrase training on the
+   template-holdout split, now with the grammar gate as the safety boundary.
+6. Compose the router, exact registers, and addressable lookup into one
    inference path, and score it on the scorecard probes the deployed 2.1M
    model cannot reach (10k-row min/max, 10k-key lookup).
