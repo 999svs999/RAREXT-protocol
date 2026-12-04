@@ -7,7 +7,7 @@
  * digest. This script does the whole swap in one place — and it tests the swap
  * the way the page does, by importing the repinned loader and letting it verify
  * the installed bytes. If the candidate does not load as 56 factor pairs at
- * context 192, or a deployed skill regresses, every file is restored.
+ * context 512, or a deployed skill regresses, every file is restored.
  *
  *   node scripts/promote-entangled.mjs --candidate tools/entangle/entangled-chi48-diff.gguf --check
  *   node scripts/promote-entangled.mjs --candidate tools/entangle/entangled-chi48-diff.gguf
@@ -92,7 +92,7 @@ const factors = loaded.factors;
 const ctx = Number(loaded.parsed.kv["qwen2.context_length"] ?? 0);
 const name = loaded.parsed.kv["general.name"];
 console.log(`loads: ${factors} MPO factor pairs · context ${ctx} · ${name}`);
-if (factors !== 56 || ctx !== 192) fail(`expected 56 factor pairs at context 192, got ${factors} / ${ctx}`);
+if (factors !== 56 || ctx !== 512) fail(`expected 56 factor pairs at context 512, got ${factors} / ${ctx}`);
 
 const results = fresh.skillSelfTest(loaded.engine, loaded.model);
 const failed = results.filter((r) => !r.ok);
