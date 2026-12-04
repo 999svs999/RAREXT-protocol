@@ -199,11 +199,35 @@ useful ranking signal, not a safety certificate. This is the same lesson as
 the composition law and the verifier result: the learned layer belongs behind
 a check that can actually reject an error.
 
+### The grammar gate: safety by abstention (2026-12-04)
+
+`tools/next-arch/grammar_gate.py` (receipts in `grammar-gate-receipt.json`)
+implements that check: 16 question patterns across the six families, routing
+only when exactly one family matches, abstaining otherwise.
+
+| set | routed | accuracy on routed | false accepts |
+| --- | --- | --- | --- |
+| published-grammar holdout (600) | 600/600 | 100% | 0 |
+| published phrasings (6) | 6/6 | 100% | 0 |
+| out-of-grammar (16) | 0/16 | — | **0** |
+| unseen paraphrases (28) | 0/28 | — | **0** |
+
+The trade is explicit and inverted relative to confidence: the gate has no
+confident wrong routes by construction, but its coverage *is* its lexicon.
+Unseen phrasings abstain (0/28 routed), so the system asks rather than
+guesses. On the known grammar it is exact because the primitives are exact.
+
+This is the verifier pattern applied to routing: the learned layer proposes,
+an explicit check disposes. Expanding coverage is then a data/lexicon task
+(write the paraphrase, or learn it and prove it against the grammar), not a
+confidence threshold to tune. A routed task is exact; an abstained task is a
+clarification, not an error.
+
 ## What is next (in order)
 
-4. Replace confidence-based abstention with an explicit grammar check, and
-   measure its false-accept/false-reject rates on the same holdout and OOD
-   sets.
+4. Expand the grammar gate's lexicon (or learn a parser with the same
+   exactly-one-match proof obligation) and measure coverage growth on the
+   unseen-paraphrase set with false accepts held at zero.
 5. Router robustness: contrastive min/max paraphrase training on the
    template-holdout split, now with the grammar gate as the safety boundary.
 6. Compose the router, exact registers, and addressable lookup into one

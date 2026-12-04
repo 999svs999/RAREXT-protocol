@@ -1,0 +1,76 @@
+{
+ "kind": "rarext.next-arch-grammar-gate.v1",
+ "seed": 4242,
+ "gate": {
+  "lookup": [
+   "\\bhow much is the .+\\?",
+   "\\bwhat does the .+ cost\\?",
+   "\\bprice of the .+\\?",
+   "\\bwhat is the price of the .+\\?"
+  ],
+  "cheapest": [
+   "\\bcheapest\\b",
+   "\\bleast expensive\\b",
+   "\\blowest price\\b",
+   "\\bcosts? the least\\b"
+  ],
+  "priciest": [
+   "\\bmost expensive\\b",
+   "\\bpriciest\\b",
+   "\\bhighest price\\b",
+   "\\bcosts? the most\\b"
+  ],
+  "diff": [
+   "\\bhow much more is the .+ than the .+\\?",
+   "\\bdifference between the .+ and the .+\\?",
+   "\\bhow much cheaper is the .+ than the .+\\?"
+  ],
+  "total": [
+   "\\btotal of all items\\b",
+   "\\bcost altogether\\b",
+   "\\bsum the prices of all items\\b"
+  ],
+  "pct": [
+   "\\bafter \\d+% off\\b",
+   "\\bwith \\d+% off\\b",
+   "\\b\\d+% discount\\b"
+  ]
+ },
+ "grammarHoldout": {
+  "n": 600,
+  "routed": 600,
+  "abstained": 0,
+  "correct": 600,
+  "wrong": 0,
+  "coverage": 1.0,
+  "accuracyOnRouted": 1.0
+ },
+ "publishedPhrasings": {
+  "n": 6,
+  "routed": 6,
+  "abstained": 0,
+  "correct": 6,
+  "wrong": 0,
+  "coverage": 1.0,
+  "accuracyOnRouted": 1.0
+ },
+ "outOfGrammar": {
+  "n": 16,
+  "routed": 0,
+  "abstained": 16,
+  "correct": 0,
+  "wrong": 0,
+  "coverage": 0.0,
+  "accuracyOnRouted": null
+ },
+ "unseenParaphrases": {
+  "n": 28,
+  "routed": 0,
+  "abstained": 28,
+  "correct": 0,
+  "wrong": 0,
+  "coverage": 0.0,
+  "accuracyOnRouted": null
+ },
+ "reading": "A route is taken only when exactly one family pattern matches. The gate has no confident wrong routes by construction, but its coverage is exactly its lexicon: unseen phrasings abstain, and out-of-grammar prompts are refused. Compare the calibration receipt, where confidence had to trade one for the other."
+}
