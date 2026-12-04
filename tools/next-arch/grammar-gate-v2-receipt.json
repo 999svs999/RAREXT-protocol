@@ -1,0 +1,99 @@
+{
+ "kind": "rarext.next-arch-grammar-gate.v2",
+ "seed": 4242,
+ "gate": {
+  "lookup": [
+   "\\bhow much (is|does|do) (the )?.+",
+   "\\bwhat (is the price of|does the .+ cost|is the sticker price)",
+   "\\bsticker price\\b",
+   "\\bprice of the .+"
+  ],
+  "cheapest": [
+   "\\bcheapest\\b",
+   "\\bleast expensive\\b",
+   "\\blowest price\\b",
+   "\\bcosts? the least\\b",
+   "\\bbudget\\b"
+  ],
+  "priciest": [
+   "\\bmost expensive\\b",
+   "\\bpriciest\\b",
+   "\\bhighest price\\b",
+   "\\bcosts? the most\\b",
+   "\\bpremium\\b",
+   "\\bdearer\\b"
+  ],
+  "diff": [
+   "\\bhow much more is the .+ than the .+",
+   "\\bdifference between the .+ and the .+",
+   "\\bgap between the .+ and the .+",
+   "\\bhow much cheaper is the .+ than the .+",
+   "\\bmore .+ than .+"
+  ],
+  "total": [
+   "\\btotal of all\\b",
+   "\\bcost altogether\\b",
+   "\\bsum the prices\\b",
+   "\\badd up\\b",
+   "\\ball (the )?items\\b"
+  ],
+  "pct": [
+   "\\bafter \\d+% off\\b",
+   "\\bwith \\d+% off\\b",
+   "\\b\\d+% discount\\b",
+   "\\btake \\d+% off\\b",
+   "\\b\\d+% off\\b"
+  ]
+ },
+ "grammarHoldout": {
+  "n": 600,
+  "routed": 600,
+  "abstained": 0,
+  "correct": 600,
+  "wrong": 0,
+  "coverage": 1.0,
+  "accuracyOnRouted": 1.0,
+  "misses": []
+ },
+ "publishedPhrasings": {
+  "n": 6,
+  "routed": 6,
+  "abstained": 0,
+  "correct": 6,
+  "wrong": 0,
+  "coverage": 1.0,
+  "accuracyOnRouted": 1.0,
+  "misses": []
+ },
+ "outOfGrammar": {
+  "n": 16,
+  "routed": 0,
+  "abstained": 16,
+  "correct": 0,
+  "wrong": 0,
+  "coverage": 0.0,
+  "accuracyOnRouted": null,
+  "misses": []
+ },
+ "unseenParaphrases": {
+  "n": 28,
+  "routed": 28,
+  "abstained": 0,
+  "correct": 28,
+  "wrong": 0,
+  "coverage": 1.0,
+  "accuracyOnRouted": 1.0,
+  "misses": []
+ },
+ "freshUnseen": {
+  "n": 10,
+  "routed": 10,
+  "abstained": 0,
+  "correct": 10,
+  "wrong": 0,
+  "coverage": 1.0,
+  "accuracyOnRouted": 1.0,
+  "misses": []
+ },
+ "reading": "Category patterns replace exact phrases. Coverage on the previously abstained paraphrases should rise with false accepts still zero; the fresh set, written after the patterns, tests whether that is generalization or enumeration. A wrong route is never acceptable; abstention is."
+}

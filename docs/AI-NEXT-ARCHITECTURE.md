@@ -223,6 +223,36 @@ an explicit check disposes. Expanding coverage is then a data/lexicon task
 confidence threshold to tune. A routed task is exact; an abstained task is a
 clarification, not an error.
 
+### Gate v2: category patterns, coverage without false accepts (2026-12-04)
+
+`tools/next-arch/grammar_gate_v2.py` (`grammar-gate-v2-receipt.json`) replaces
+the exact-phrase list with category patterns — budget/premium, gap/between,
+add up/altogether, take N% off, sticker price — so a wording can match without
+being enumerated. It keeps the exactly-one-match rule (a multi-family match
+abstains).
+
+| set | routed | accuracy on routed | wrong |
+| --- | --- | --- | --- |
+| published-grammar holdout (600) | 600/600 | 100% | 0 |
+| published phrasings (6) | 6/6 | 100% | 0 |
+| out-of-grammar (16) | 0/16 | — | **0** |
+| the 28 previously-abstained paraphrases | 28/28 | 100% | **0** |
+| fresh unseen paraphrases (10) | 10/10 | 100% | **0** |
+
+Coverage went from 0/28 to 28/28 on the set the first gate abstained on,
+with false accepts still zero, and the fresh set (written after the
+patterns) also routes correctly. The first attempt at v2 is instructive:
+including a bare `cheaper` cue in the cheapest family made "how much
+cheaper is X than Y?" match both cheapest and diff, so the gate abstained
+and published coverage fell to 494/600. Removing the ambiguous cue restored
+600/600 — the exactly-one-match rule converts a sloppy lexicon into
+abstentions rather than wrong routes.
+
+The honest limit stays: the gate is only as broad as its patterns. But the
+measured result is that a category lexicon generalizes to unseen phrasings
+without buying false accepts, which is exactly the property confidence did
+not have.
+
 ## Step 5, first result: features, not capacity (2026-12-04)
 
 The trigram router failed on unseen min/max phrasing because character
