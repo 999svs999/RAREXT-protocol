@@ -1,0 +1,18 @@
+{
+ "kind": "rarext.shipped-source-check.v1",
+ "question": "Which in-tree checkpoint reproduces the shipped artifact's capability, so a context-extension campaign can start from a floor-holding state instead of re-learning diff/pct?",
+ "candidates": [
+  {"ckpt": "tools/entangle/refined-chi48-teaching.pt", "chi": 48, "ctx": 192, "digest": "7f696330a2c9178be5b35c774b214d9c0624f23811e22100a64524dd313d383c", "suite": "36/200", "pageSelfTest": "10/14", "matchesShipped": false, "note": "training intermediate; fails page self-test, not a shippable state"},
+  {"ckpt": "tools/entangle/refined-chi48-teaching.pt", "chi": 96, "ctx": 192, "digest": null, "suite": "36/200", "pageSelfTest": "10/14", "matchesShipped": false, "note": "identical to chi=48: raising rank does not fix an intermediate that is not the shipped state"},
+  {"ckpt": "tools/entangle/refined-ledger.pt", "chi": 48, "ctx": 192, "digest": "f6b895375aac04a71e07447937ae9a3911e68cc79f56bcb6cbea8fcc111a5b67", "matchesShipped": false},
+  {"ckpt": "tools/entangle/refined-ledger-last.pt", "chi": 48, "ctx": 192, "digest": "e4744c96cdcea354fc379a8b45e6fd90214e7465851399d59fe04c63f19060cf", "matchesShipped": false},
+  {"ckpt": "tools/entangle/diff15-snap-400.pt", "chi": 48, "ctx": 192, "digest": "3d4d9de72717886e9b9f303179c5f2a77d624757c513a414918326c238013c53", "suite": "107/200", "pageSelfTest": "14/14", "byFamily": {"lookup": [34, 34], "cheapest": [34, 34], "priciest": [32, 33], "diff": [4, 33], "total": [0, 33], "pct": [3, 33]}, "matchesShipped": false, "matchesShippedCapability": true}
+ ],
+ "shipped": {
+  "path": "tools/entangle/entangled-factored.gguf",
+  "sha256": "6e449058edfeda0f24b5dfad6ff66d8056a765918dfdfb0ea4500bd9d3ab9eef",
+  "suite": "107/200"
+ },
+ "reading": "diff15-snap-400.pt is the campaign-6 source and exports to exactly the shipped floors (107/200, page 14/14, diff 4, pct 3) at chi=48, ctx 192. Its bytes differ from the shipped artifact (post-promotion projection/repack), but its measured capability is identical, so it is the correct starting state for adding context without re-learning the arithmetic families. refined-chi48-teaching.pt is not shippable at either rank, so earlier rank tests on it are uninformative about the shipped identity.",
+ "implication": "Rank is not the constraint: diff/pct exist at chi=48. Campaign v5 (extend_ctx_from_shipped.py) starts from diff15-snap-400 and anchors all six published families every step while adding long-ledger depth at ctx 512."
+}

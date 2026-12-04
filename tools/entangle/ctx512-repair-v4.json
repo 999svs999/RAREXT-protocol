@@ -1,0 +1,32 @@
+{
+ "kind": "rarext.ctx512-repair-v4.v1",
+ "ckpt": "tools/entangle/ctx512-recovery.pt",
+ "ckptSha256": "ca2c4285f3d80d4f7b78a16548fcdeeac15abdcdf93ac421df7fe616ab338022",
+ "params": {
+  "steps": 800,
+  "batch": 20,
+  "lr": 1e-05,
+  "trainBlocks": 3,
+  "trainableParams": 787328,
+  "frozenTensors": 46,
+  "context": 512,
+  "projectEveryEval": true
+ },
+ "engineGates": {
+  "100": {"passed": 100, "n": 200, "pageSelfTest": "14/14", "byFamily": {"lookup": [34, 34], "cheapest": [34, 34], "priciest": [32, 33], "diff": [0, 33], "total": [0, 33], "pct": [0, 33]}, "pass": false},
+  "200": {"passed": 98, "n": 200, "pageSelfTest": "14/14", "byFamily": {"lookup": [34, 34], "cheapest": [32, 34], "priciest": [32, 33], "diff": [0, 33], "total": [0, 33], "pct": [0, 33]}, "pass": false},
+  "300": {"passed": 96, "n": 200, "pageSelfTest": "14/14", "byFamily": {"lookup": [34, 34], "cheapest": [32, 34], "priciest": [30, 33], "diff": [0, 33], "total": [0, 33], "pct": [0, 33]}, "pass": false},
+  "400": {"passed": 95, "n": 200, "pageSelfTest": "14/14", "byFamily": {"lookup": [33, 34], "cheapest": [32, 34], "priciest": [30, 33], "diff": [0, 33], "total": [0, 33], "pct": [0, 33]}, "pass": false},
+  "500": {"passed": 98, "n": 200, "pageSelfTest": "14/14", "byFamily": {"lookup": [33, 34], "cheapest": [33, 34], "priciest": [32, 33], "diff": [0, 33], "total": [0, 33], "pct": [0, 33]}, "pass": false},
+  "600": {"passed": 99, "n": 200, "pageSelfTest": "14/14", "byFamily": {"lookup": [34, 34], "cheapest": [33, 34], "priciest": [32, 33], "diff": [0, 33], "total": [0, 33], "pct": [0, 33]}, "pass": false},
+  "700": {"passed": 98, "n": 200, "pageSelfTest": "14/14", "byFamily": {"lookup": [34, 34], "cheapest": [32, 34], "priciest": [32, 33], "diff": [0, 33], "total": [0, 33], "pct": [0, 33]}, "pass": false},
+  "800": {"passed": 98, "n": 200, "pageSelfTest": "14/14", "byFamily": {"lookup": [34, 34], "cheapest": [32, 34], "priciest": [32, 33], "diff": [0, 33], "total": [0, 33], "pct": [0, 33]}, "pass": false},
+  "final": {"passed": 98, "n": 200, "pageSelfTest": "14/14", "byFamily": {"lookup": [34, 34], "cheapest": [32, 34], "priciest": [32, 33], "diff": [0, 33], "total": [0, 33], "pct": [0, 33]}, "pass": false}
+ },
+ "trainingSide": {
+  "beforeSuite": {"lookup": 1.0, "cheapest": 0.875, "priciest": 1.0, "diff": 0.0, "total": 0.0, "pct": 0.0},
+  "finalSuite": {"lookup": 1.0, "cheapest": 0.875, "priciest": 1.0, "diff": 0.0, "total": 0.0, "pct": 0.0},
+  "note": "diff and pct stayed at 0 on the training-side held suite for all 800 steps; loss oscillated 0.165-0.217, i.e. the frozen last blocks never fit the arithmetic curriculum."
+ },
+ "reading": "The frozen-block structure protected the keep floors better than global training at step 100 (lookup 34, cheapest 34, priciest 32 exactly) but could not add diff/pct in 800 steps from a state whose published diff/pct are already 0. The binding constraint is the starting state's missing arithmetic circuit, not rank: diff15-snap-400 reaches diff 4/pct 3 at chi=48, so the circuit fits in rank 48. Campaign v5 therefore starts from diff15-snap-400 and only adds long-ledger depth."
+}

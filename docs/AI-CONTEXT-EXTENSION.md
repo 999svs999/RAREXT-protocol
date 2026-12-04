@@ -150,13 +150,45 @@ that floor at 0; only `diff` (≥ 4) and `pct` (≥ 3) need repair.
   width-3 phase, so it was stopped at 400 (`tools/entangle/ctx512-repair-v3.json`).
 - **v4** (`repair_ctx_frozen.py`): the embedding and blocks 0–4 are frozen;
   only the last 3 blocks + final norm train (787,328 parameters), with one
-  χ=48 projection per evaluation instead of every 10 steps. The question is
-  whether arithmetic can be added without moving the keep circuits.
+  χ=48 projection per evaluation instead of every 10 steps. Step 100 was the
+  first campaign to hold **all three keep floors exactly** engine-side
+  (lookup 34, cheapest 34, priciest 32, 100/200), so the freeze worked. But
+  the trajectory then refuses and never moves diff/pct: 200 = 98 (cheapest
+  32), 300 = 96 (cheapest 32, priciest 30), 400 = 95, 500 = 98, 600 = 99
+  (cheapest 33), 700 = 98, 800 = 98, final = 98, with **diff 0 and pct 0 at
+  every step** (`tools/entangle/ctx512-repair-v4.json`). Training-side loss
+  oscillated 0.165–0.217 and its held diff/pct stayed 0 for all 800 steps.
 
 The measured lesson is that a skill repair on a state already at its
 per-family ceilings needs the original campaigns' low rate and heavy replay;
-a curriculum alone does not protect the floors. No candidate has passed yet;
-the shipped artifact remains `6e449058…` at ctx 192.
+a curriculum alone does not protect the floors.
+
+### Why every repair failed: the starting state, not the rank
+
+The repair checkpoint (`ctx512-recovery.pt`) has published diff/pct of 0. The
+original campaign that *learned* subtraction took 6000 steps at lr 3e-4 with
+60% of every batch on the new skill; 800–1800 low-rate steps cannot redo it.
+
+The rank hypothesis pointed at χ. That is now measured and rejected:
+
+- `refined-chi48-teaching.pt` exported at χ=48 and at χ=96 scores **identical**
+  36/200 and 10/14 on the page self-test. Raising rank does not change a
+  state that is not the shipped model.
+- `diff15-snap-400.pt` — the campaign-6 source — exports at χ=48 to exactly
+  the shipped floors: **107/200, page 14/14, diff 4, pct 3**. The subtraction
+  and percent circuits therefore exist at rank 48. Rank is not the constraint
+  (`tools/entangle/shipped-source-check.json`).
+
+The right experiment is consequently to **add context from a floor-holding
+state**, not to re-learn arithmetic after context training destroyed it.
+**v5** (`extend_ctx_from_shipped.py`) starts from `diff15-snap-400.pt`, trains
+at ctx 512, and anchors all six published families on every step (14 page
+skills + one example from each family + extra 4-digit diff and pct + 3 long
+ledgers + 2 replays), at lr 3e-5 with a χ=48 projection every 25 steps. Its
+snapshots are gated engine-side like every other candidate.
+
+No candidate has passed yet; the shipped artifact remains `6e449058…` at
+ctx 192.
 
 ## Context is not a metadata knob (2026-12-04)
 
