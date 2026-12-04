@@ -23,7 +23,7 @@ from composed_path import parse_rows, execute, verify
 
 HERE = Path(__file__).resolve().parent
 N_ROWS = 10000
-SEEDS = [SEED + 11, SEED + 12, SEED + 13, SEED + 14, SEED + 15]
+SEEDS = [SEED + 11, SEED + 12, SEED + 13, SEED + 14, SEED + 15, 4242, 999, 12345, 7]
 
 
 def ledger(n, seed):
