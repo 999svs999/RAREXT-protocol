@@ -1,0 +1,452 @@
+{
+ "kind": "rarext.ctx512-extend-v5.v1",
+ "ckpt": "tools/entangle/diff15-snap-400.pt",
+ "params": {
+  "steps": 1200,
+  "lr": 0.00003,
+  "ctx": 512,
+  "rowsHi": 22,
+  "anchored": "all six published families every step, 14 page skills, 3 long ledgers, 2 replays"
+ },
+ "engineGates": {
+  "100": {
+   "passed": 105,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     4,
+     33
+    ],
+    "total": [
+     1,
+     33
+    ],
+    "pct": [
+     1,
+     33
+    ]
+   }
+  },
+  "200": {
+   "passed": 107,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     4,
+     33
+    ],
+    "total": [
+     2,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  },
+  "300": {
+   "passed": 103,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     2,
+     33
+    ],
+    "total": [
+     2,
+     33
+    ],
+    "pct": [
+     0,
+     33
+    ]
+   }
+  },
+  "400": {
+   "passed": 106,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     33,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     4,
+     33
+    ],
+    "total": [
+     2,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  },
+  "500": {
+   "passed": 101,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     33,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     1,
+     33
+    ],
+    "total": [
+     2,
+     33
+    ],
+    "pct": [
+     0,
+     33
+    ]
+   }
+  },
+  "600": {
+   "passed": 107,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     3,
+     33
+    ],
+    "total": [
+     2,
+     33
+    ],
+    "pct": [
+     3,
+     33
+    ]
+   }
+  },
+  "700": {
+   "passed": 102,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     33,
+     34
+    ],
+    "priciest": [
+     30,
+     33
+    ],
+    "diff": [
+     3,
+     33
+    ],
+    "total": [
+     2,
+     33
+    ],
+    "pct": [
+     0,
+     33
+    ]
+   }
+  },
+  "800": {
+   "passed": 104,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     30,
+     33
+    ],
+    "diff": [
+     2,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     1,
+     33
+    ]
+   }
+  },
+  "900": {
+   "passed": 108,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     5,
+     33
+    ],
+    "total": [
+     2,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  },
+  "1000": {
+   "passed": 107,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     33,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     5,
+     33
+    ],
+    "total": [
+     1,
+     33
+    ],
+    "pct": [
+     3,
+     33
+    ]
+   }
+  },
+  "1100": {
+   "passed": 107,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     33,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     5,
+     33
+    ],
+    "total": [
+     1,
+     33
+    ],
+    "pct": [
+     3,
+     33
+    ]
+   }
+  },
+  "1200": {
+   "passed": 104,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     33,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     3,
+     33
+    ],
+    "total": [
+     1,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  }
+ },
+ "engineGatesNote": "every snapshot refused; closest is 900: 108/200, diff 5/33 (above floor) but priciest 31/33 and pct 2/33",
+ "depthControls": {
+  "shippedCtx192": {
+   "4": [
+    10,
+    12
+   ],
+   "8": [
+    0,
+    12
+   ],
+   "12": [
+    0,
+    12
+   ],
+   "16": [
+    0,
+    12
+   ],
+   "22": [
+    0,
+    12
+   ]
+  },
+  "metadataCtx512": {
+   "4": [
+    10,
+    12
+   ],
+   "8": [
+    1,
+    12
+   ],
+   "12": [
+    0,
+    12
+   ],
+   "16": [
+    0,
+    12
+   ],
+   "22": [
+    0,
+    12
+   ]
+  }
+ },
+ "depthStep900": {
+  "4": [
+   9,
+   12
+  ],
+  "8": [
+   2,
+   12
+  ],
+  "12": [
+   2,
+   12
+  ],
+  "16": [
+   1,
+   12
+  ],
+  "22": [
+   0,
+   12
+  ]
+ },
+ "depthStep900Note": "first candidate with real engine-side 12-row depth (2/12 vs 0 for both controls) and 1/12 at 16 rows; still below the 3/12@8 bar and refused on floors (priciest 31, pct 2)",
+ "trainingSideDepth": {
+  "4": "75%",
+  "8": "25%",
+  "12": "0%",
+  "16": "0%",
+  "22": "0%",
+  "note": "flat for all 1200 steps, at rows<=22 in the late curriculum"
+ },
+ "reading": "Anchoring all six families every step held the keep floors longer than any prior campaign (steps 100-200 at 105-107/200 with lookup 34 and cheapest 34) and the late curriculum moved diff above its floor (5/33 at steps 900-1100) - but priciest eroded to 31/33 in every snapshot, so all 12 candidates refused. The important measurement is step 900 depth: 2/12 at 8 and 12 rows and 1/12 at 16 rows, versus 0/12 at 12 for both the shipped and metadata controls. Depth at ctx 512 is real but small, and it moves opposite to the keep floors. Campaign v6 starts from step 900 at lr 2e-5 with rows capped at 12 to try to hold priciest/pct while keeping the depth."
+}

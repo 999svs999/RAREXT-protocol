@@ -190,6 +190,37 @@ snapshots are gated engine-side like every other candidate.
 No candidate has passed yet; the shipped artifact remains `6e449058…` at
 ctx 192.
 
+### v5 measured: floors held longer, diff above floor, all 12 refused (2026-12-04)
+
+v5 completed 1200 steps. Anchoring all six families every step held the keep
+floors longer than any prior campaign — steps 100–200 score 105–107/200 with
+lookup 34/34 and cheapest 34/34 — and the growing row curriculum moved `diff`
+**above its floor** (5/33 at steps 900–1100). But `priciest` eroded to 31/33
+in every snapshot and all 12 candidates were refused
+(`tools/entangle/ctx512-extend-v5.json`):
+
+| step | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 1000 | 1100 | 1200 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| suite | 105 | 107 | 103 | 106 | 101 | 107 | 102 | 104 | **108** | 107 | 107 | 104 |
+| priciest | 31 | 31 | 31 | 31 | 31 | 31 | 30 | 30 | **31** | 31 | 31 | 31 |
+| diff | 4 | 4 | 2 | 4 | 1 | 3 | 3 | 2 | **5** | 5 | 5 | 3 |
+| pct | 1 | 2 | 0 | 2 | 0 | 3 | 0 | 1 | 2 | 3 | 3 | 2 |
+
+The decisive measurement is depth at step 900
+(`tools/entangle/depth-v5-step900.json`): **2/12 at 8 rows, 2/12 at 12 rows,
+1/12 at 16 rows** — the first candidate ever with real engine-side 12-row
+depth, against 0/12 for both the shipped and the metadata-only controls. So
+usable depth at ctx 512 exists and is trainable, but it moves *opposite* to
+the keep floors: the same late steps that lift `diff` above its floor are the
+ones that pull `priciest` down to 31. Training-side long depth stayed flat the
+whole run (4r 75%, 8r 25%, 12r 0) even at rows ≤ 22, confirming the engine-side
+depth comes from the late curriculum, not from the trainer's own metric.
+
+**v6** starts from step 900 — the best state measured (108/200, diff 5,
+real 12-row depth) — at lr 2e-5 with rows capped at 12, trying to hold
+`priciest` at 32 and `pct` at 3 while keeping `diff` ≥ 4 and the 8-row depth
+at ≥ 3/12. Its snapshots are gated engine-side like every other candidate.
+
 ## Context is not a metadata knob (2026-12-04)
 
 Before waiting on the retraining campaign, I tested the obvious shortcut:
