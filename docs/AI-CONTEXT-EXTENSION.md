@@ -280,6 +280,32 @@ depths 12/16/22) is the measured next lever, and the strengthening criterion
 above stands for whoever runs it. The shipped artifact remains
 `6867538d…` at ctx 512, 110/200.
 
+### v12 measured: the near-miss signature does not transfer at local scale (2026-12-04)
+
+A census of the promoted record's remaining 90 misses (diff 28, total 31,
+pct 30, priciest 1) found most are **near-misses, not wholesale failure**:
+total 21344 vs 21444 and diff 6452 vs 6442 are one integer digit off, and
+every pct near-miss has the **correct fractional part** (1518.3 answered
+1488.3 — the .3 is right). Hypothesis: per-position digit error (carries in
+addition, borrows in subtraction) is a shared signature, so replaying fresh
+carry/borrow instances should transfer.
+
+**v12** (`repair_v12_carry.py`) tested it and the hypothesis is falsified at
+local scale: all 8 snapshots refused, 104–108 vs the 110 bar
+(`tools/entangle/ctx512-repair-v12.json`), with pct eroding 3→0 and diff
+5→3-4 while total held 1-3. Fresh instances of the signature did not move the
+held-out instances — the same pattern as v11's depth replay.
+
+This closes the local campaign ladder with a clean boundary: across v7–v12 the
+replay lever was tried against every remaining signature (poles, pct, cheapest,
+diff, 16/22-row depth, arithmetic carries). It wins when the failure is
+representational and the shape is rehearsed at volume; the remaining 90 misses
+are training-scale, and the GPU campaign from the promoted checkpoint is the
+measured next lever. Two supporting changes shipped alongside: the ctx gates
+now read the **published record** (110/200, diff≥5, total≥2) instead of a
+stale constant, so any future candidate is measured against what actually
+ships; and the miss census itself is in the v12 receipt.
+
 ### v5 measured: floors held longer, diff above floor, all 12 refused (2026-12-04)
 
 v5 completed 1200 steps. Anchoring all six families every step held the keep
