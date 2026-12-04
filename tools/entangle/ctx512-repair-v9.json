@@ -1,0 +1,290 @@
+{
+ "kind": "rarext.ctx512-repair-v9.v1",
+ "ckpt": "/tmp/ctx-repair-v8/ctx-v8-snap-400.pt",
+ "params": {
+  "steps": 400,
+  "lr": 0.00001,
+  "ctx": 512,
+  "shapes": [
+   "pct_half_off (id-83)",
+   "shared_word_lookup (8-row)",
+   "near_tie_cheapest (8-row)"
+  ],
+  "holds": "near_tie_max + mixed_width_max priciest, 6 families, 8-10 row ledgers"
+ },
+ "engineGates": {
+  "50": {
+   "passed": 107,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     3,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     1,
+     33
+    ]
+   }
+  },
+  "100": {
+   "passed": 105,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     33,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     1,
+     33
+    ],
+    "total": [
+     4,
+     33
+    ],
+    "pct": [
+     1,
+     33
+    ]
+   }
+  },
+  "150": {
+   "passed": 107,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     33,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     3,
+     33
+    ],
+    "total": [
+     4,
+     33
+    ],
+    "pct": [
+     1,
+     33
+    ]
+   }
+  },
+  "200": {
+   "passed": 109,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     33,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     3,
+     33
+    ],
+    "total": [
+     4,
+     33
+    ],
+    "pct": [
+     3,
+     33
+    ]
+   }
+  },
+  "250": {
+   "passed": 109,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     33,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     3,
+     33
+    ],
+    "total": [
+     4,
+     33
+    ],
+    "pct": [
+     3,
+     33
+    ]
+   }
+  },
+  "300": {
+   "passed": 107,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     33,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     2,
+     33
+    ],
+    "total": [
+     4,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  },
+  "350": {
+   "passed": 108,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     33,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     2,
+     33
+    ],
+    "total": [
+     4,
+     33
+    ],
+    "pct": [
+     3,
+     33
+    ]
+   }
+  },
+  "400": {
+   "passed": 108,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     33,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     2,
+     33
+    ],
+    "total": [
+     4,
+     33
+    ],
+    "pct": [
+     3,
+     33
+    ]
+   }
+  }
+ },
+ "depthStep200": {
+  "4": [
+   10,
+   12
+  ],
+  "8": [
+   4,
+   12
+  ],
+  "12": [
+   2,
+   12
+  ],
+  "16": [
+   1,
+   12
+  ],
+  "22": [
+   0,
+   12
+  ]
+ },
+ "depthBar": {
+  "8": [
+   3,
+   12
+  ],
+  "12": [
+   1,
+   12
+  ]
+ },
+ "reading": "Both targeted repairs landed and held. pct moved 2 -> 3/33 (the id-83 single-row 50%-off shape) and held at 3 in 4 of 8 snapshots; priciest stayed 32/33 in all 8. Depth at step 200 is 4/12 at 8 rows - above the 3/12 bar - and 2/12 at 12 rows, so the full depth bar clears. The remaining floor gap is exactly two items: cheapest 33/34 (id 55, the $20-vs-$210 digit-width short-pair) and diff 3/33 (id 141, a tens-borrow near-miss 6730-2659=4071 said as 4079). Campaign v10 replays exactly those two shapes while holding all of the above."
+}

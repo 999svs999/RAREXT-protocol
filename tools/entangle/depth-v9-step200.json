@@ -1,0 +1,602 @@
+{
+ "kind": "rarext.ctx-depth-engine.v2",
+ "note": "Engine-side exact match on identical seeded ledgers per depth; no weights installed.",
+ "candidate": "/tmp/v9-depth-200/entangled-factored-ctx.gguf",
+ "context": 512,
+ "factors": 56,
+ "seed": 4242,
+ "perDepth": 12,
+ "steps": 48,
+ "results": [
+  {
+   "depth": 4,
+   "exact": 10,
+   "n": 12,
+   "pct": 83.3,
+   "byFamily": {
+    "lookup": [
+     2,
+     4
+    ],
+    "cheapest": [
+     4,
+     4
+    ],
+    "priciest": [
+     4,
+     4
+    ]
+   },
+   "rows": [
+    {
+     "family": "lookup",
+     "prompt": "rows: -mega classic|$3774\n-college shark tiger|$4972\n-grey red|$5509\n-GREEN TEE STORE|$9952\nq: how much is the grey red?\na: ",
+     "gold": "The price is $5509 delivered.",
+     "got": "The price is $3774 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "cheapest",
+     "prompt": "rows: -Socks Grey White|$1041\n-low big city|$4614\n-TIGER BLACK|$6349\n-Shirt Navy Green|$4531\nq: which is cheapest?\na: ",
+     "gold": "The price is $1041 delivered.",
+     "got": "The price is $1041 delivered.",
+     "ok": true,
+     "error": null
+    },
+    {
+     "family": "priciest",
+     "prompt": "rows: -Shirt Classic|$175\n-HIGH GREEN STORE|$4781\n-tee city cap|$6063\n-shark store|$8019\nq: which is most expensive?\na: ",
+     "gold": "The price is $8019 delivered.",
+     "got": "The price is $8019 delivered.",
+     "ok": true,
+     "error": null
+    },
+    {
+     "family": "lookup",
+     "prompt": "rows: -Red Big|$5251\n-Big High|$5981\n-BLACK COLLEGE|$1145\n-camo gift vest|$4152\nq: how much is the BLACK COLLEGE?\na: ",
+     "gold": "The price is $1145 delivered.",
+     "got": "The price is $1145 delivered.",
+     "ok": true,
+     "error": null
+    },
+    {
+     "family": "cheapest",
+     "prompt": "rows: -Bag Classic White|$701\n-BAG SHIRT LOW|$8073\n-hoodie store mini|$9290\n-GREEN PANTS NAVY|$5886\nq: which is cheapest?\na: ",
+     "gold": "The price is $701 delivered.",
+     "got": "The price is $701 delivered.",
+     "ok": true,
+     "error": null
+    },
+    {
+     "family": "priciest",
+     "prompt": "rows: -Hoodie Grey|$1100\n-white chain green|$1706\n-MINI RED TEE|$760\n-Coat College|$5263\nq: which is most expensive?\na: ",
+     "gold": "The price is $5263 delivered.",
+     "got": "The price is $5263 delivered.",
+     "ok": true,
+     "error": null
+    },
+    {
+     "family": "lookup",
+     "prompt": "rows: -WHITE GREEN|$803\n-HIGH BAG CLASSIC|$7736\n-CITY GIFT|$4616\n-cap classic|$9177\nq: how much is the WHITE GREEN?\na: ",
+     "gold": "The price is $803 delivered.",
+     "got": "The price is $4616 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "cheapest",
+     "prompt": "rows: -mega white grey|$1954\n-HOODIE SHARK JACKET|$8708\n-Tiger Baby Shark|$8226\n-High Mini|$2997\nq: which is cheapest?\na: ",
+     "gold": "The price is $1954 delivered.",
+     "got": "The price is $1954 delivered.",
+     "ok": true,
+     "error": null
+    },
+    {
+     "family": "priciest",
+     "prompt": "rows: -hoodie bag city|$5808\n-CLASSIC SHARK HOODIE|$4811\n-tiger chain gift|$4563\n-Shorts Bag|$5328\nq: which is most expensive?\na: ",
+     "gold": "The price is $5808 delivered.",
+     "got": "The price is $5808 delivered.",
+     "ok": true,
+     "error": null
+    },
+    {
+     "family": "lookup",
+     "prompt": "rows: -Coat Gift|$2380\n-TIGER NAVY|$3279\n-Mini Mega|$1214\n-Grey Chain|$8968\nq: how much is the Mini Mega?\na: ",
+     "gold": "The price is $1214 delivered.",
+     "got": "The price is $1214 delivered.",
+     "ok": true,
+     "error": null
+    },
+    {
+     "family": "cheapest",
+     "prompt": "rows: -Navy Hoodie Vest|$2752\n-Chain Shark White|$1615\n-Store Black College|$7010\n-CLASSIC GREY BABY|$2301\nq: which is cheapest?\na: ",
+     "gold": "The price is $1615 delivered.",
+     "got": "The price is $1615 delivered.",
+     "ok": true,
+     "error": null
+    },
+    {
+     "family": "priciest",
+     "prompt": "rows: -Coat Down Gift|$6323\n-red socks|$1499\n-SHIRT HOODIE HIGH|$8600\n-pants baby green|$4661\nq: which is most expensive?\na: ",
+     "gold": "The price is $8600 delivered.",
+     "got": "The price is $8600 delivered.",
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "depth": 8,
+   "exact": 4,
+   "n": 12,
+   "pct": 33.3,
+   "byFamily": {
+    "lookup": [
+     0,
+     4
+    ],
+    "cheapest": [
+     1,
+     4
+    ],
+    "priciest": [
+     3,
+     4
+    ]
+   },
+   "rows": [
+    {
+     "family": "lookup",
+     "prompt": "rows: -CHAIN PANTS TEE|$8124\n-WHITE LOW GREEN|$5489\n-Bag High College|$3253\n-tee belt shirt|$2793\n-CAP CLASSIC|$2203\n-SHARK CAP|$8759\n-MEGA SHARK|$8758\n-Camo Low Belt|$8815\nq: how much is the MEGA SHARK?\na: ",
+     "gold": "The price is $8758 delivered.",
+     "got": "The price is $2893 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "cheapest",
+     "prompt": "rows: -Down Tee|$8238\n-Tee High Red|$5612\n-Chain Crew Tee|$3196\n-white grey belt|$6588\n-Crew Socks|$9487\n-green tiger chain|$2782\n-TEE CAP HIGH|$8620\n-green pants navy|$2766\nq: which is cheapest?\na: ",
+     "gold": "The price is $2766 delivered.",
+     "got": "The price is $2772 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "priciest",
+     "prompt": "rows: -college cap|$9694\n-Mini Cap|$7700\n-College Chain|$3101\n-bag mini crew|$2463\n-COLLEGE GREEN GREY|$9938\n-cap jacket|$8418\n-Mini White|$3696\n-big grey|$7567\nq: which is most expensive?\na: ",
+     "gold": "The price is $9938 delivered.",
+     "got": "The price is $9938 delivered.",
+     "ok": true,
+     "error": null
+    },
+    {
+     "family": "lookup",
+     "prompt": "rows: -Store White Low|$7755\n-socks jacket tiger|$1143\n-BAG HOODIE|$5987\n-big high|$3572\n-vest grey|$2167\n-Navy Mini Green|$3487\n-black bag|$4092\n-gift classic|$9991\nq: how much is the gift classic?\na: ",
+     "gold": "The price is $9991 delivered.",
+     "got": "The price is $4092 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "cheapest",
+     "prompt": "rows: -black baby|$7396\n-BAG CAMO|$8740\n-Low Down Tee|$1156\n-Gift Coat|$4297\n-White Vest Low|$5500\n-MINI SHARK|$8205\n-classic city big|$1633\n-SHORTS BABY RED|$5502\nq: which is cheapest?\na: ",
+     "gold": "The price is $1156 delivered.",
+     "got": "The price is $1887 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "priciest",
+     "prompt": "rows: -city baby classic|$3424\n-JACKET HIGH|$8441\n-pants shirt|$5032\n-shirt gift tiger|$1596\n-VEST BLACK CHAIN|$3315\n-Jacket Store City|$2091\n-white coat belt|$8934\n-Baby Socks High|$4572\nq: which is most expensive?\na: ",
+     "gold": "The price is $8934 delivered.",
+     "got": "The price is $8934 delivered.",
+     "ok": true,
+     "error": null
+    },
+    {
+     "family": "lookup",
+     "prompt": "rows: -HIGH DOWN JACKET|$814\n-low shirt|$4681\n-high crew shorts|$1100\n-Camo Black Big|$8967\n-jacket white|$4568\n-black red|$6865\n-bag big chain|$2119\n-Tee Hoodie Green|$2290\nq: how much is the black red?\na: ",
+     "gold": "The price is $6865 delivered.",
+     "got": "The price is $2229 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "cheapest",
+     "prompt": "rows: -TIGER BABY|$7928\n-baby white|$9902\n-BELT BABY NAVY|$7261\n-CLASSIC SHORTS NAVY|$7465\n-Down Chain Bag|$3835\n-Down Crew|$7525\n-baby gift|$9349\n-Shorts Chain Big|$7887\nq: which is cheapest?\na: ",
+     "gold": "The price is $3835 delivered.",
+     "got": "The price is $3835 delivered.",
+     "ok": true,
+     "error": null
+    },
+    {
+     "family": "priciest",
+     "prompt": "rows: -Jacket Mega|$6697\n-HOODIE GREEN CREW|$5325\n-Vest Tee|$1120\n-Cap Big|$204\n-big jacket belt|$2226\n-green shirt|$6252\n-Jacket Grey|$7900\n-Shirt College City|$8453\nq: which is most expensive?\na: ",
+     "gold": "The price is $8453 delivered.",
+     "got": "The price is $7900 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "lookup",
+     "prompt": "rows: -bag socks|$9495\n-NAVY STORE BIG|$8512\n-BABY BELT|$715\n-Big Cap|$2181\n-GIFT SHARK|$6777\n-CAMO MINI TEE|$7417\n-College Shorts Big|$1115\n-SOCKS RED GREY|$1285\nq: how much is the BABY BELT?\na: ",
+     "gold": "The price is $715 delivered.",
+     "got": "The price is $1282 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "cheapest",
+     "prompt": "rows: -down city|$7594\n-Shorts Baby Grey|$8824\n-MINI CITY COAT|$6090\n-black camo|$351\n-classic city|$463\n-HIGH COLLEGE GREEN|$194\n-Navy Grey Gift|$1253\n-GREY CREW|$7329\nq: which is cheapest?\na: ",
+     "gold": "The price is $194 delivered.",
+     "got": "The price is $351 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "priciest",
+     "prompt": "rows: -JACKET BLACK|$4451\n-Cap Big|$1045\n-tiger tee|$8936\n-shark belt|$3374\n-CHAIN DOWN|$229\n-shorts chain|$411\n-Store Classic Grey|$2865\n-Classic Green|$1681\nq: which is most expensive?\na: ",
+     "gold": "The price is $8936 delivered.",
+     "got": "The price is $8936 delivered.",
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "depth": 12,
+   "exact": 2,
+   "n": 12,
+   "pct": 16.7,
+   "byFamily": {
+    "lookup": [
+     0,
+     4
+    ],
+    "cheapest": [
+     0,
+     4
+    ],
+    "priciest": [
+     2,
+     4
+    ]
+   },
+   "rows": [
+    {
+     "family": "lookup",
+     "prompt": "rows: -Classic Bag|$8617\n-Low Camo Coat|$5901\n-green big|$4332\n-tee bag|$9895\n-PANTS LOW COLLEGE|$4277\n-CAMO SHIRT|$7327\n-baby mini|$2506\n-BELT WHITE NAVY|$3302\n-White Camo Coat|$7166\n-jacket tiger|$1388\n-GREY SHIRT|$9746\n-NAVY CHAIN HOODIE|$1778\nq: how much is the Low Camo Coat?\na: ",
+     "gold": "The price is $5901 delivered.",
+     "got": "The price is $9746 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "cheapest",
+     "prompt": "rows: -BELT BAG SHORTS|$5689\n-pants chain|$4078\n-navy vest college|$3065\n-Navy Chain|$6151\n-SHORTS BLACK CITY|$6208\n-Big Socks Low|$762\n-Crew Down|$5154\n-DOWN PANTS MINI|$1760\n-CAMO BELT|$3829\n-Cap College|$4098\n-SOCKS BELT|$2265\n-red camo|$4975\nq: which is cheapest?\na: ",
+     "gold": "The price is $762 delivered.",
+     "got": "The price is $7620 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "priciest",
+     "prompt": "rows: -Store Classic|$7205\n-Cap White Red|$5936\n-Store Grey|$8452\n-WHITE DOWN|$3316\n-Pants Shirt Camo|$6749\n-WHITE COLLEGE SHARK|$6129\n-JACKET WHITE|$6049\n-PANTS CAP LOW|$7562\n-shark grey|$4307\n-Pants White|$4436\n-Shark Vest Bag|$9759\n-Shirt Big Belt|$1396\nq: which is most expensive?\na: ",
+     "gold": "The price is $9759 delivered.",
+     "got": "The price is $9759 delivered.",
+     "ok": true,
+     "error": null
+    },
+    {
+     "family": "lookup",
+     "prompt": "rows: -Grey Tee|$2139\n-LOW DOWN BABY|$4474\n-white low jacket|$5440\n-store jacket|$9512\n-TIGER HIGH|$8150\n-belt low|$5101\n-BELT MINI CLASSIC|$5812\n-shark tee|$4061\n-Mini Shirt|$2039\n-Chain Baby|$7030\n-DOWN LOW HOODIE|$7816\n-Store Tiger|$241\nq: how much is the white low jacket?\na: ",
+     "gold": "The price is $5440 delivered.",
+     "got": "The price is $7030 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "cheapest",
+     "prompt": "rows: -BLACK CHAIN|$4340\n-BELT JACKET LOW|$9324\n-Big Green|$7869\n-Tiger Tee Hoodie|$1642\n-Jacket Down Gift|$4298\n-Down Store Grey|$100\n-down mini bag|$4422\n-Gift Shirt City|$2774\n-pants bag store|$6080\n-Mini Vest|$9099\n-shark black tiger|$3448\n-City Black Pants|$8218\nq: which is cheapest?\na: ",
+     "gold": "The price is $100 delivered.",
+     "got": "The price is $1000 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "priciest",
+     "prompt": "rows: -Chain Jacket Big|$8659\n-tee shark|$6663\n-shirt baby|$6714\n-COLLEGE COAT GIFT|$3239\n-MEGA CAMO CREW|$6515\n-LOW CREW|$3025\n-Tiger City|$2370\n-Shirt Socks|$6674\n-camo shorts|$7421\n-DOWN SHARK BLACK|$6985\n-Tee Shark Gift|$1719\n-Navy Black|$1342\nq: which is most expensive?\na: ",
+     "gold": "The price is $8659 delivered.",
+     "got": "The price is $7574 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "lookup",
+     "prompt": "rows: -Tiger Shark|$167\n-HIGH CLASSIC CREW|$3098\n-TIGER TEE|$5162\n-white hoodie college|$3176\n-college vest|$3611\n-NAVY VEST|$1285\n-tee navy cap|$2688\n-CAMO GREY|$3590\n-CHAIN MINI PANTS|$6915\n-baby navy|$7855\n-college pants|$5250\n-shark mega|$4147\nq: how much is the college vest?\na: ",
+     "gold": "The price is $3611 delivered.",
+     "got": "The price is $7855 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "cheapest",
+     "prompt": "rows: -GIFT MINI|$7436\n-TEE TIGER SHIRT|$8025\n-Gift Socks|$2076\n-Shorts Store|$6037\n-Chain Down|$1977\n-pants shorts mega|$1398\n-Jacket Black|$4040\n-GREEN BABY|$8532\n-classic mini|$9155\n-down white hoodie|$818\n-low camo|$2475\n-SHORTS GREEN|$7028\nq: which is cheapest?\na: ",
+     "gold": "The price is $818 delivered.",
+     "got": "The pre me ice $853 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "priciest",
+     "prompt": "rows: -Camo Chain|$1982\n-shark shirt black|$9975\n-WHITE SOCKS|$3897\n-Tiger Hoodie City|$1532\n-JACKET HIGH|$3677\n-Store Vest Crew|$9650\n-DOWN SHORTS CREW|$5925\n-Coat Red|$6388\n-CREW SHORTS STORE|$7070\n-Gift Baby|$4666\n-vest belt|$2075\n-Camo Socks Vest|$188\nq: which is most expensive?\na: ",
+     "gold": "The price is $9975 delivered.",
+     "got": "The price is $7078 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "lookup",
+     "prompt": "rows: -pants vest|$400\n-vest hoodie|$4507\n-navy down|$2512\n-big college|$2529\n-RED PANTS|$4065\n-SHARK CHAIN|$7018\n-crew classic|$9736\n-crew shirt white|$333\n-Shirt Gift|$9785\n-Grey Mini|$9045\n-baby low belt|$3308\n-mini hoodie|$7734\nq: how much is the mini hoodie?\na: ",
+     "gold": "The price is $7734 delivered.",
+     "got": "The price is $9785 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "cheapest",
+     "prompt": "rows: -mega grey|$1283\n-tee bag|$1646\n-city white pants|$5484\n-Shirt Baby|$5933\n-Bag Crew|$1349\n-CAMO STORE|$4360\n-red coat|$9761\n-shark vest|$5871\n-NAVY STORE GIFT|$2942\n-MEGA GREY|$2123\n-grey down shorts|$8172\n-CLASSIC MINI GIFT|$6177\nq: which is cheapest?\na: ",
+     "gold": "The price is $1283 delivered.",
+     "got": "The price is $7877 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "priciest",
+     "prompt": "rows: -BAG PANTS|$4904\n-shirt chain shorts|$7442\n-socks shorts cap|$4003\n-tee belt|$1227\n-SHORTS NAVY STORE|$14\n-HOODIE RED GREEN|$1446\n-Green Mega|$9176\n-HOODIE VEST|$1233\n-CLASSIC JACKET|$9250\n-camo mega|$401\n-Camo Pants Down|$3549\n-COLLEGE LOW|$3200\nq: which is most expensive?\na: ",
+     "gold": "The price is $9250 delivered.",
+     "got": "The price is $9250 delivered.",
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "depth": 16,
+   "exact": 1,
+   "n": 12,
+   "pct": 8.3,
+   "byFamily": {
+    "lookup": [
+     0,
+     4
+    ],
+    "cheapest": [
+     0,
+     4
+    ],
+    "priciest": [
+     1,
+     4
+    ]
+   },
+   "rows": [
+    {
+     "family": "lookup",
+     "prompt": "rows: -HIGH STORE|$2552\n-Camo Vest Black|$2997\n-Camo Down|$7398\n-Red Coat|$2468\n-STORE CHAIN BELT|$5484\n-CITY STORE TEE|$5216\n-cap big|$3253\n-CAP CREW BELT|$3391\n-Big Belt Tee|$542\n-RED SHORTS|$5655\n-CAMO STORE GREY|$1900\n-MINI PANTS DOWN|$9275\n-city pants low|$5033\n-Pants Grey|$5569\n-GIFT BLACK|$1413\n-city black|$4843\nq: how much is the STORE CHAIN BELT?\na: ",
+     "gold": "The price is $5484 delivered.",
+     "got": "The pri pre $19998 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "cheapest",
+     "prompt": "rows: -Classic Hoodie|$3983\n-Grey Shark|$6818\n-black tee city|$3598\n-WHITE COAT|$766\n-Mini Jacket|$4091\n-green belt|$1961\n-Tee Hoodie Shirt|$8844\n-Socks Big|$677\n-Bag Red Vest|$9851\n-chain down|$9710\n-High Classic Socks|$6334\n-CITY SHORTS|$9718\n-shirt shorts navy|$2060\n-Shark Shirt|$7124\n-BAG VEST MINI|$3456\n-Hoodie Cap Gift|$8899\nq: which is cheapest?\na: ",
+     "gold": "The price is $677 delivered.",
+     "got": "$2903 me del $7624 deliveredered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "priciest",
+     "prompt": "rows: -Big Mega Bag|$4696\n-SOCKS BABY|$7052\n-socks shirt|$6811\n-SHARK BABY BAG|$3813\n-Gift High Big|$8495\n-baby crew|$6554\n-Socks Store|$5292\n-TIGER HOODIE|$7770\n-Shorts White Hoodie|$9286\n-tiger high|$96\n-cap college camo|$5580\n-hoodie red|$6305\n-classic coat college|$7210\n-Camo Classic|$4587\n-Cap Green College|$5972\n-STORE SHARK|$3986\nq: which is most expensive?\na: ",
+     "gold": "The price is $9286 delivered.",
+     "got": "The pre",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "lookup",
+     "prompt": "rows: -red white|$4680\n-MEGA NAVY BELT|$5009\n-mega down|$3535\n-MEGA SHARK RED|$1252\n-down high store|$3743\n-Navy Baby|$8082\n-GIFT GREY BAG|$3776\n-belt tiger socks|$9820\n-Coat College White|$4544\n-Big Shark|$6582\n-SHORTS HOODIE BIG|$3937\n-Classic Low Socks|$1038\n-Shorts Mega Red|$7269\n-CLASSIC NAVY GREY|$5198\n-Grey Shorts|$1426\n-Grey White Down|$5534\nq: how much is the CLASSIC NAVY GREY?\na: ",
+     "gold": "The price is $5198 delivered.",
+     "got": "The price is $1426 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "cheapest",
+     "prompt": "rows: -chain big|$1488\n-hoodie socks|$8633\n-Tiger Pants|$2297\n-BELT NAVY COLLEGE|$8176\n-red classic low|$4923\n-GREY DOWN BAG|$4135\n-SHIRT BIG CREW|$967\n-tiger shirt mega|$9009\n-gift grey chain|$5431\n-CREW GREY|$6547\n-GIFT HIGH BABY|$3659\n-black city crew|$1249\n-Mini Gift|$2386\n-Cap White|$8897\n-Tiger Tee|$1779\n-baby gift|$9491\nq: which is cheapest?\na: ",
+     "gold": "The price is $967 delivered.",
+     "got": "$1922 me del $8887 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "priciest",
+     "prompt": "rows: -White Vest Tiger|$7286\n-red high|$3551\n-cap white|$958\n-CITY BELT TIGER|$7651\n-Mega Low|$4331\n-bag shark|$2386\n-DOWN PANTS|$8043\n-socks grey shorts|$1423\n-shorts jacket chain|$192\n-cap big mega|$7320\n-COAT TEE COLLEGE|$2169\n-City Classic|$2188\n-Cap Bag|$5657\n-vest baby|$4518\n-classic camo|$1211\n-crew mega baby|$6527\nq: which is most expensive?\na: ",
+     "gold": "The price is $8043 delivered.",
+     "got": "The price is $7321 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "lookup",
+     "prompt": "rows: -BABY MEGA|$1390\n-mini tiger|$1423\n-city tee shirt|$1714\n-Shorts Green Baby|$1042\n-SOCKS BAG|$3796\n-Navy Grey|$3546\n-VEST BABY|$4944\n-SHARK STORE|$7663\n-GREY SHORTS SHIRT|$4351\n-Store Down|$8939\n-Gift Mini|$3461\n-bag camo store|$396\n-Shirt Mini Classic|$7113\n-pants shorts|$7200\n-store vest|$2799\n-Red Bag|$1777\nq: how much is the mini tiger?\na: ",
+     "gold": "The price is $1423 delivered.",
+     "got": "The price is $711 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "cheapest",
+     "prompt": "rows: -BABY GREEN COAT|$952\n-MINI BELT STORE|$6358\n-Jacket Cap Crew|$6715\n-SHARK BELT|$6845\n-Gift White Grey|$9895\n-tee gift|$1356\n-Mega Baby|$4535\n-mini navy gift|$5479\n-HOODIE GIFT COLLEGE|$6478\n-WHITE JACKET NAVY|$9874\n-coat shirt|$2323\n-big mega|$7762\n-CHAIN SHORTS LOW|$723\n-baby red|$3713\n-Bag Red Navy|$340\n-baby mini crew|$3116\nq: which is cheapest?\na: ",
+     "gold": "The price is $340 delivered.",
+     "got": "The price is $2942 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "priciest",
+     "prompt": "rows: -red crew|$8946\n-SOCKS MEGA|$3730\n-LOW CAP BAG|$1397\n-COAT WHITE VEST|$1129\n-Jacket Navy|$7865\n-SHIRT BLACK|$5090\n-green big|$4958\n-CAP BAG GIFT|$939\n-belt cap jacket|$2519\n-store pants college|$6104\n-TEE CLASSIC HIGH|$2269\n-Socks Store Big|$913\n-High Red|$2530\n-COLLEGE STORE GREEN|$5503\n-SHARK CITY COLLEGE|$787\n-baby tiger green|$8085\nq: which is most expensive?\na: ",
+     "gold": "The price is $8946 delivered.",
+     "got": "The price ive $8689 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "lookup",
+     "prompt": "rows: -Bag Hoodie|$719\n-city coat shirt|$1530\n-Chain Tee Store|$3352\n-Green Bag|$2559\n-socks coat camo|$8627\n-Classic Pants|$9407\n-BABY MINI SHARK|$5253\n-Crew Pants|$891\n-BAG BLACK|$2227\n-Belt Shark College|$388\n-Grey Down Black|$462\n-chain green|$1100\n-Classic Tiger|$5695\n-Shorts Socks Big|$4112\n-BELT DOWN MEGA|$2184\n-Vest Cap Grey|$7426\nq: how much is the BAG BLACK?\na: ",
+     "gold": "The price is $2227 delivered.",
+     "got": "The pri pre",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "cheapest",
+     "prompt": "rows: -Mega Gift Jacket|$5646\n-GREEN MEGA LOW|$3722\n-CREW CAMO|$2250\n-Big Shirt Pants|$1891\n-RED STORE|$1321\n-BIG RED MEGA|$6225\n-Chain Socks Red|$6076\n-Crew Camo Green|$2935\n-Shark Cap Belt|$8113\n-HOODIE HIGH JACKET|$8633\n-SHIRT SHARK|$1340\n-Navy College Baby|$2366\n-tee shark|$3721\n-SOCKS CLASSIC DOWN|$6107\n-Bag Camo Hoodie|$4354\n-jacket grey|$5931\nq: which is cheapest?\na: ",
+     "gold": "The price is $1321 delivered.",
+     "got": "The prel prede d.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "priciest",
+     "prompt": "rows: -coat camo belt|$7257\n-down tee|$7322\n-crew belt|$7413\n-pants college socks|$4251\n-Mega Red|$6042\n-Red Hoodie|$4119\n-TIGER LOW|$5075\n-vest coat|$595\n-Mega Tee|$2682\n-white gift shirt|$4388\n-jacket down|$1868\n-shorts navy|$1188\n-TEE LOW CAMO|$1708\n-LOW CAMO|$232\n-CLASSIC SHIRT SOCKS|$5858\n-Down Low Belt|$8668\nq: which is most expensive?\na: ",
+     "gold": "The price is $8668 delivered.",
+     "got": "The price is $8668 delivered.",
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "depth": 22,
+   "exact": 0,
+   "n": 12,
+   "pct": 0,
+   "byFamily": {
+    "lookup": [
+     0,
+     4
+    ],
+    "cheapest": [
+     0,
+     4
+    ],
+    "priciest": [
+     0,
+     4
+    ]
+   },
+   "rows": [
+    {
+     "family": "lookup",
+     "prompt": "rows: -Down Vest|$9923\n-tiger high socks|$333\n-MEGA CAP|$3943\n-Classic Cap|$8670\n-Tiger Grey|$5833\n-HOODIE RED SOCKS|$1576\n-Shark Pants Down|$1361\n-Tee Low|$6225\n-BLACK NAVY RED|$5808\n-STORE BIG|$3622\n-Mega Pants Camo|$2094\n-BELT CHAIN BLACK|$9879\n-VEST DOWN|$340\n-PANTS CREW LOW|$949\n-mini high camo|$3036\n-Crew Camo|$1370\n-TIGER GREEN|$1490\n-SHIRT NAVY|$1523\n-Mega Cap College|$1845\n-PANTS GIFT LOW|$7040\n-Cap Low Mega|$7095\n-JACKET MEGA COLLEGE|$5853\nq: how much is the Cap Low Mega?\na: ",
+     "gold": "The price is $7095 delivered.",
+     "got": "The prel pre",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "cheapest",
+     "prompt": "rows: -vest mini|$3780\n-Baby Bag|$5093\n-baby belt vest|$3876\n-Green Black High|$9042\n-WHITE NAVY PANTS|$9356\n-HOODIE BAG|$2400\n-low pants big|$5541\n-Mega Socks|$1902\n-high mini|$1130\n-pants down|$9625\n-Shirt Low Crew|$5662\n-BELT GIFT|$9646\n-Tee Pants Red|$6694\n-hoodie college green|$8604\n-CREW RED|$6054\n-Low Shark Socks|$2445\n-mega tiger chain|$8431\n-Grey Cap|$3323\n-tee college red|$2395\n-Shorts City Down|$7518\n-red bag|$8521\n-Pants Crew Red|$3567\nq: which is cheapest?\na: ",
+     "gold": "The price is $1130 delivered.",
+     "got": "$1907 de del $7283 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "priciest",
+     "prompt": "rows: -Store Tee Navy|$7409\n-pants shirt|$8903\n-hoodie baby|$6477\n-down mini mega|$5531\n-MEGA RED|$1733\n-down cap mega|$4280\n-crew city navy|$5179\n-Jacket Pants|$9181\n-store coat|$6342\n-Cap Green Socks|$5352\n-STORE BAG BELT|$3648\n-Cap Jacket Crew|$9618\n-Socks White Camo|$6337\n-BLACK SHARK CHAIN|$5340\n-Shirt Crew|$1530\n-pants coat|$2750\n-Classic Mini|$5051\n-CLASSIC DOWN CITY|$6500\n-red pants cap|$7138\n-GIFT BIG LOW|$6394\n-black coat|$3093\n-Gift Green|$6319\nq: which is most expensive?\na: ",
+     "gold": "The price is $9618 delivered.",
+     "got": "The pre",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "lookup",
+     "prompt": "rows: -navy cap socks|$6834\n-vest black hoodie|$7102\n-classic camo|$7764\n-grey red city|$3899\n-Socks Shorts White|$3231\n-COLLEGE RED|$7987\n-college tiger|$8059\n-mini pants|$7101\n-Navy Chain Mega|$4220\n-LOW GREEN TEE|$1536\n-low high|$8220\n-Crew Low|$5801\n-low tiger green|$1343\n-BLACK VEST|$8819\n-CAP STORE NAVY|$2210\n-SHIRT SHORTS BELT|$5712\n-Jacket Hoodie|$4625\n-DOWN NAVY|$3498\n-shorts grey|$8724\n-BELT SHORTS HOODIE|$6220\n-shark cap crew|$8892\n-red gift|$1773\nq: how much is the COLLEGE RED?\na: ",
+     "gold": "The price is $7987 delivered.",
+     "got": "The pre",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "cheapest",
+     "prompt": "rows: -BELT SHORTS|$3284\n-BAG CHAIN|$451\n-red green|$9746\n-classic shorts|$4890\n-Red Mega Tiger|$7382\n-MINI RED|$3304\n-TIGER CAMO|$8026\n-Shorts Shirt Crew|$5475\n-Navy Black|$4753\n-hoodie store|$4626\n-socks shark white|$9278\n-TIGER CITY GREEN|$2018\n-Cap Crew Vest|$8853\n-Chain High|$2132\n-Bag Big Belt|$2828\n-low store grey|$1900\n-baby red|$2915\n-Chain Grey Green|$776\n-MINI SHORTS|$7852\n-Store Grey Socks|$6060\n-BELT SHARK|$7065\n-BLACK NAVY|$3278\nq: which is cheapest?\na: ",
+     "gold": "The price is $451 delivered.",
+     "got": "$7092 de del $7280 deliverede19133199133 ",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "priciest",
+     "prompt": "rows: -TIGER BAG HIGH|$5546\n-chain black white|$6083\n-CREW COAT GREY|$7158\n-hoodie classic|$4517\n-Store Tiger Classic|$2861\n-WHITE CAMO LOW|$7415\n-TIGER COAT|$3055\n-Mini Vest City|$7976\n-CAMO WHITE|$1148\n-TIGER CAMO|$4251\n-BLACK BAG|$7194\n-BELT GREY|$4935\n-shark black pants|$7018\n-TIGER CITY BABY|$5472\n-Tiger Belt Jacket|$2505\n-Mega Vest City|$4805\n-SHARK COAT|$4054\n-CHAIN CITY|$2267\n-Store Cap|$1018\n-Green Low Red|$5902\n-crew classic|$5188\n-NAVY GREEN VEST|$2952\nq: which is most expensive?\na: ",
+     "gold": "The price is $7976 delivered.",
+     "got": "The pre",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "lookup",
+     "prompt": "rows: -Pants White Coat|$2323\n-baby belt|$3368\n-Shorts Gift Coat|$2467\n-Jacket Hoodie Big|$7881\n-MEGA STORE|$3199\n-black mini down|$9098\n-CHAIN JACKET|$6406\n-Classic Store|$2759\n-bag gift|$6937\n-gift shorts belt|$2781\n-college baby shorts|$8190\n-black crew grey|$4312\n-WHITE CHAIN GIFT|$4598\n-SHIRT JACKET|$822\n-Classic Bag|$9924\n-STORE MINI|$373\n-Big Camo Belt|$6592\n-SHARK BABY|$3157\n-tee shirt|$4408\n-Store White Pants|$5887\n-shorts tiger classic|$9446\n-HOODIE STORE COLLEGE|$4748\nq: how much is the HOODIE STORE COLLEGE?\na: ",
+     "gold": "The price is $4748 delivered.",
+     "got": "T",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "cheapest",
+     "prompt": "rows: -shark college|$24\n-Vest City|$835\n-Red Gift|$825\n-City White Classic|$8371\n-down mega hoodie|$5276\n-Gift Crew Mini|$1910\n-High Jacket Mega|$9608\n-DOWN CAMO LOW|$5660\n-BAG CLASSIC|$4103\n-shorts socks|$6793\n-Crew Store Cap|$7245\n-coat cap tiger|$7943\n-high city|$6589\n-baby shark|$7673\n-jacket low bag|$1708\n-CLASSIC CAMO|$2526\n-Camo Socks Mini|$3801\n-Hoodie City Black|$8862\n-LOW NAVY|$7495\n-store pants|$6077\n-RED LOW GREEN|$4411\n-Navy Coat Tee|$9103\nq: which is cheapest?\na: ",
+     "gold": "The price is $24 delivered.",
+     "got": "$1413 me mel $7333 delivere d.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "priciest",
+     "prompt": "rows: -Vest City Green|$6699\n-Down Socks High|$3374\n-JACKET HOODIE TIGER|$3263\n-College Socks|$9051\n-Baby Gift|$7980\n-big pants crew|$3293\n-Black Coat|$6749\n-PANTS GREY|$8797\n-tee gift|$7613\n-Coat Store|$2675\n-low socks|$7241\n-Bag High Chain|$5238\n-Green Cap|$2419\n-Down Hoodie|$7911\n-SOCKS COAT HOODIE|$1012\n-belt coat|$6222\n-SHIRT GREY|$3518\n-hoodie gift|$4089\n-Belt Baby Shirt|$7692\n-COAT BAG|$7325\n-Baby Chain|$6522\n-city high coat|$5416\nq: which is most expensive?\na: ",
+     "gold": "The price is $9051 delivered.",
+     "got": "The prel me",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "lookup",
+     "prompt": "rows: -Big Coat|$7108\n-Crew Navy Store|$9985\n-JACKET STORE|$8600\n-Coat Shorts|$2139\n-green tiger|$5877\n-Mini Hoodie Big|$7632\n-CHAIN NAVY|$6735\n-PANTS SHORTS|$3343\n-camo big|$1277\n-BELT BABY CITY|$2683\n-mega college|$9233\n-Belt Crew Shorts|$1351\n-Mini Store|$4267\n-TIGER CITY BELT|$1205\n-black baby navy|$9988\n-Pants Mini Camo|$7367\n-GREEN VEST COLLEGE|$1976\n-COLLEGE BIG WHITE|$6024\n-SOCKS HIGH|$4535\n-CITY BIG STORE|$4104\n-BABY BELT CAP|$2346\n-TIGER MINI CAP|$9577\nq: how much is the black baby navy?\na: ",
+     "gold": "The price is $9988 delivered.",
+     "got": "The pre",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "cheapest",
+     "prompt": "rows: -Big Store High|$5958\n-Classic Shark Camo|$9419\n-BIG LOW|$9695\n-WHITE STORE|$7649\n-WHITE BLACK|$5336\n-mini navy red|$3219\n-COAT WHITE|$6174\n-Grey Shark|$6387\n-shark red|$6720\n-CAMO CREW|$4679\n-CLASSIC HOODIE|$2178\n-Grey Bag Cap|$1432\n-HOODIE MEGA WHITE|$5224\n-CLASSIC CITY|$732\n-GREY JACKET SHIRT|$2324\n-Big Green|$2047\n-baby tiger city|$697\n-Crew Classic|$2087\n-MEGA MINI NAVY|$9339\n-JACKET SHARK|$5311\n-CLASSIC GREEN HIGH|$776\n-Shirt Belt Green|$9978\nq: which is cheapest?\na: ",
+     "gold": "The price is $697 delivered.",
+     "got": "The prere ive $238 delivered.",
+     "ok": false,
+     "error": null
+    },
+    {
+     "family": "priciest",
+     "prompt": "rows: -mini hoodie green|$3666\n-SHIRT RED HIGH|$652\n-Shorts Red Tiger|$4158\n-COAT CITY|$4702\n-CLASSIC BELT|$6244\n-HIGH COLLEGE GIFT|$9234\n-green pants big|$5064\n-Bag Mega City|$9886\n-GREEN CAMO|$6005\n-Classic Belt|$1853\n-Green Cap|$8726\n-Socks Down Pants|$9760\n-Shirt Shark|$6189\n-BIG SHARK PANTS|$6936\n-navy belt|$4305\n-DOWN WHITE SHARK|$7946\n-mega green city|$478\n-Pants Bag Crew|$1183\n-Coat Shorts|$6703\n-JACKET HOODIE|$574\n-Chain Classic Shark|$4985\n-hoodie jacket mini|$451\nq: which is most expensive?\na: ",
+     "gold": "The price is $9886 delivered.",
+     "got": "The",
+     "ok": false,
+     "error": null
+    }
+   ]
+  }
+ ]
+}
