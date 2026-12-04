@@ -32,6 +32,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--chi", type=int, default=48)
+    ap.add_argument("--ctx", type=int, default=0,
+                    help="override the checkpoint's context length (metadata + rope); "
+                         "0 keeps cfg['ctx']")
     ap.add_argument("--out", default="/tmp/ctx-export")
     ap.add_argument("--skip-refine", action="store_true",
                     help="the trainer already projected to chi every N steps")
@@ -41,6 +44,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     ck = torch.load(a.ckpt, map_location="cpu")
     cfg, state = ck["config"], ck["state"]
+    if a.ctx:
+        cfg = {**cfg, "ctx": a.ctx}
     print(f"ckpt {a.ckpt} · cfg {cfg}", flush=True)
 
     if a.skip_refine:

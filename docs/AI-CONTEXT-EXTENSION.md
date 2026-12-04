@@ -152,6 +152,36 @@ per-family ceilings needs the original campaigns' low rate and heavy replay;
 a curriculum alone does not protect the floors. No candidate has passed yet;
 the shipped artifact remains `6e449058…` at ctx 192.
 
+## Context is not a metadata knob (2026-12-04)
+
+Before waiting on the retraining campaign, I tested the obvious shortcut:
+this model uses RoPE with no learned position table, so the shipped GGUF's
+`qwen2.context_length` is metadata. `tools/entangle/widen_ctx.py` rewrites
+that uint32 in place, after proving nothing outside the four-byte field
+changes. The shipped artifact went 192 → 512 by changing **2 value bytes**
+(sha256 `6e449058…` → `5c3420ed…`; all 4,673,760 bytes otherwise identical).
+
+It passes the published suite by construction — **107/200**, page self-test
+14/14, every floor — because the weights are the same. But the window is not
+the capability. On identical seeded ledgers
+(`tools/entangle/measure_depth.mjs`, 12 per depth):
+
+| rows | shipped ctx 192 | metadata-only ctx 512 | trained ctx-512 candidate |
+| --- | --- | --- | --- |
+| 4 | 10/12 (83.3%) | 10/12 (83.3%) | 5/12 (41.7%) |
+| 8 | 0/12 | 1/12 (8.3%) | 1/12 (8.3%) |
+| 12 | 0/12 | 0/12 | 5/12 (41.7%) |
+| 16 | 0/12 | 0/12 | 4/12 (33.3%) |
+| 22 | 0/12 | 0/12 | 0/12 |
+
+Widening the declared window buys **one item at 8 rows and nothing beyond**:
+RoPE extrapolation is not long-context training. The trained candidate is the
+one with real depth at 12–16 rows, which is exactly why the floors must stay
+closed until its `diff`/`pct` repair passes. The metadata-only artifact is
+**not promoted**; shipping a 512-token label with 192-token behavior would be
+the capability inflation this document exists to prevent. `widen_ctx.py` and
+`measure_depth.mjs` are retained as measurement tools.
+
 ## Promotion procedure (operator)
 
 1. `scripts/promote-entangled.mjs` expects the shipped artifact's identity
