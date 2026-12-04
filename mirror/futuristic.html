@@ -54,7 +54,7 @@
       <header>
         <div class="mark"><h1>FUTURISTIC</h1></div>
         <p class="tagline">One-line prompts. No edits, no qualifiers. Published forever.</p>
-        <div class="address"><b>rarext:futuristic@</b>c9636d5f409735a3153da2f0f395ab5438b3b14d4c1251fee73f1f3c76fa13aa</div>
+        <div class="address"><b>rarext:futuristic@</b>99525da0f51504cdd0cc269ab7e57f0ae8f447c75c88669d699fff82be28e2f3</div>
         <span id="status" class="chip" role="status" aria-live="polite">VERIFYING…</span>
       </header>
 
@@ -62,9 +62,9 @@
       <section id="site">
     <article class="card site">
       <h3><a href="https://futuristiclive.pages.dev/" rel="noopener">FUTURISTIC — we film the tomorrows we want to live in</a></h3>
-      <p class="meta">https://futuristiclive.pages.dev/ · 5 pages · 53642 bytes anchored · rev ab67fb825f16</p>
+      <p class="meta">https://futuristiclive.pages.dev/ · 5 pages · 53648 bytes anchored · rev ab67fb825f16</p>
       <div class="chips">
-        <span>/ · 29724b</span>
+        <span>/ · 29730b</span>
         <span>/styles.css · 16390b</span>
         <span>/app.js · 5462b</span>
         <span>/favicon.svg · 476b</span>
@@ -319,7 +319,7 @@
 
       <footer>
         Anchored on RAREXT — the record survives the operator. Recompute the root yourself:
-        <a href="./verify.html?root=c9636d5f409735a3153da2f0f395ab5438b3b14d4c1251fee73f1f3c76fa13aa">run the pinned verifier</a> ·
+        <a href="./verify.html?root=99525da0f51504cdd0cc269ab7e57f0ae8f447c75c88669d699fff82be28e2f3">run the pinned verifier</a> ·
         <a href="./bundle.json">bundle.json</a> ·
         <a href="https://www.youtube.com/@futuristiclive">@futuristiclive</a>
       </footer>
@@ -333,7 +333,7 @@
           if (!res.ok) throw new Error("bundle fetch " + res.status);
           const verdict = await verifyBundle(await res.json());
           if (verdict.valid) {
-            status.textContent = "ROOT VERIFIED · c9636d5f4097…";
+            status.textContent = "ROOT VERIFIED · 99525da0f515…";
             status.classList.remove("bad");
           } else if (attempt < 2) {
             // A fresh deploy can serve a stale cached bundle for a moment;
