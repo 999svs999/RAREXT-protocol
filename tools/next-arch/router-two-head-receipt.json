@@ -1,0 +1,113 @@
+{
+ "kind": "rarext.next-arch-router-two-head.v1",
+ "seed": 4242,
+ "trainSeconds": 15.41,
+ "directionHead": {
+  "classes": [
+   "min",
+   "none",
+   "max"
+  ],
+  "features": "word unigrams+bigrams",
+  "train": 900
+ },
+ "contentHead": {
+  "classes": [
+   "lookup",
+   "diff",
+   "total",
+   "pct"
+  ],
+  "features": "char trigrams",
+  "train": 594
+ },
+ "testTemplateHoldout": {
+  "n": 600,
+  "accuracy": 0.585,
+  "byFamily": {
+   "lookup": [
+    86,
+    117
+   ],
+   "cheapest": [
+    14,
+    92
+   ],
+   "priciest": [
+    27,
+    108
+   ],
+   "diff": [
+    85,
+    106
+   ],
+   "total": [
+    66,
+    84
+   ],
+   "pct": [
+    73,
+    93
+   ]
+  }
+ },
+ "wordSingleMap": {
+  "accuracy": 0.715,
+  "byFamily": {
+   "lookup": [
+    62,
+    117
+   ],
+   "cheapest": [
+    85,
+    92
+   ],
+   "priciest": [
+    49,
+    108
+   ],
+   "diff": [
+    82,
+    106
+   ],
+   "total": [
+    69,
+    84
+   ],
+   "pct": [
+    82,
+    93
+   ]
+  }
+ },
+ "trigramSingleMap": {
+  "accuracy": 0.6517,
+  "byFamily": {
+   "lookup": [
+    87,
+    117
+   ],
+   "cheapest": [
+    38,
+    92
+   ],
+   "priciest": [
+    20,
+    108
+   ],
+   "diff": [
+    95,
+    106
+   ],
+   "total": [
+    77,
+    84
+   ],
+   "pct": [
+    74,
+    93
+   ]
+  }
+ },
+ "reading": "Composes the map that fixed the poles with the map that held the content families. If this beats both single maps on the same holdout, the decomposition is the right structure, not a bigger single classifier."
+}

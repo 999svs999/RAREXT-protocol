@@ -254,14 +254,35 @@ monolithic classifier. `priciest` at 49/108 also shows the asymmetry: the
 "most/highest" pole generalizes worse than the "least/lowest" pole and needs
 its own contrastive examples.
 
+### The decomposition does not compose (negative result)
+
+The obvious follow-up — a direction head (min/max/none) on word features plus
+a content head (lookup/diff/total/pct) on trigrams — was measured in
+`tools/next-arch/router_two_head.py` (`router-two-head-receipt.json`). It is
+**worse than either single map**:
+
+| router | holdout | cheapest | priciest | lookup | diff | total | pct |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| char trigrams | 65.2% | 38/92 | 20/108 | 87/117 | 95/106 | 77/84 | 74/93 |
+| word uni+bigrams | **71.5%** | 85/92 | 49/108 | 62/117 | 82/106 | 69/84 | 82/93 |
+| two-head | 58.5% | 14/92 | 27/108 | 86/117 | 85/106 | 66/84 | 73/93 |
+
+The 3-class direction head collapses toward `none` on unseen pole phrasing
+(cheapest 14/92), so min/max questions fall through to the content head and
+are misrouted. Splitting the problem reduced the training signal that made
+the direct 6-way word classifier work. The honest conclusion: the single
+word-feature map is the best measured router, the poles still need dedicated
+contrastive data, and "decompose it" is not a free improvement. Any
+composition must be measured against the single map, not assumed better.
+
 ## What is next (in order)
 
 4. Expand the grammar gate's lexicon (or learn a parser with the same
    exactly-one-match proof obligation) and measure coverage growth on the
    unseen-paraphrase set with false accepts held at zero.
-5. Split the router into a direction head (min/max/other) and a content head
-   (which rows), and measure the composed holdout — the word-feature result
-   shows the two are separable but not solved by one map.
+5. Give the min/max poles dedicated contrastive examples and re-measure the
+   single word-feature map — the measured lever, since the two-head split
+   regressed.
 6. Compose the router, exact registers, and addressable lookup into one
    inference path, and score it on the scorecard probes the deployed 2.1M
    model cannot reach (10k-row min/max, 10k-key lookup).
