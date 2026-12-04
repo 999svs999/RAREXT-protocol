@@ -432,3 +432,26 @@ path, not just the router.
 6. Wire the grammar gate in front of the deployed model so an out-of-grammar
    or ambiguous prompt abstains to a clarification instead of a wrong
    primitive.
+
+## The composed path reaches where the window cannot (2026-12-04)
+
+`tools/next-arch/composed_scorecard.py` (`composed-scorecard-receipt.json`)
+runs the composed path on the scorecard's own deployed-path probes — a
+10,000-row ledger, which is 157,848 characters. The deployed 2.1M model is a
+192-token window (~768 characters), so these probes are **206× over** its
+limit: it cannot ingest the input, and its score there is a hard zero, not a
+tuning problem.
+
+| probe | answer | exact | verified | time |
+| --- | --- | --- | --- | --- |
+| 10,000-row cheapest | `$5` | yes | yes | 466 ms |
+| 10,000-row priciest | `$9999` | yes | yes | 467 ms |
+| 10,000-key lookup (`item5000`) | `$5608` | yes | yes | 980 ms |
+
+3/3 exact, each verified by the independent re-derivation. The point is not
+that a neural model learned 10k-row aggregation — it did not, and this
+receipt makes no such claim. It is that the next architecture reaches where
+the window cannot because the operation is explicit: retrieval and registers
+are exact in bounded time, independent of sequence length. That is the honest
+answer to the context axis for this grammar — not a bigger window, but an
+architecture that does not need one for exact operations.

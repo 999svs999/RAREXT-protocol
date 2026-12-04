@@ -1,0 +1,41 @@
+{
+ "kind": "rarext.next-arch-composed-scorecard.v1",
+ "seed": 4242,
+ "ledgerRows": 10000,
+ "chars": 157848,
+ "deployedWindowTokens": 192,
+ "deployedWindowCharsApprox": 768,
+ "oversizeFactor": 205.5,
+ "probes": [
+  {
+   "question": "which is cheapest?",
+   "routed": "cheapest",
+   "answer": "The price is $5 delivered.",
+   "verified": true,
+   "exact": true,
+   "ms": 465.6,
+   "chars": 157848
+  },
+  {
+   "question": "which is most expensive?",
+   "routed": "priciest",
+   "answer": "The price is $9999 delivered.",
+   "verified": true,
+   "exact": true,
+   "ms": 467.0,
+   "chars": 157854
+  },
+  {
+   "question": "how much is the item5000?",
+   "routed": "lookup",
+   "answer": "The price is $5608 delivered.",
+   "verified": true,
+   "exact": true,
+   "ms": 979.8,
+   "chars": 157855
+  }
+ ],
+ "composedExact": 3,
+ "n": 3,
+ "reading": "The deployed 2.1M model is a 192-token window; a 10k-row ledger is hundreds of times over it, so the deployed probe is a hard zero. The composed path (gate + exact primitive + verifier) answers these probes exactly in milliseconds because the operation is explicit. Scoped to the composed path, not the shipped artifact."
+}
