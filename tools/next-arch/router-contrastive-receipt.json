@@ -1,0 +1,153 @@
+{
+ "kind": "rarext.next-arch-router-contrastive.v1",
+ "seed": 4242,
+ "trainSeconds": 18.78,
+ "feature": "hashed word unigrams+bigrams + reserved keyword indicators (same as router_words.py)",
+ "router": "MLP 4096-64-64-6, AdamW 800 steps, lr 2e-3",
+ "train": {
+  "base": 900,
+  "contrastivePairs": 450,
+  "contrastiveRows": 900,
+  "pairs": [
+   [
+    "cheapest",
+    "most expensive"
+   ],
+   [
+    "least expensive",
+    "priciest"
+   ],
+   [
+    "lowest price",
+    "highest price"
+   ],
+   [
+    "budget",
+    "premium"
+   ],
+   [
+    "cheapest of the bunch",
+    "most expensive of them all"
+   ]
+  ]
+ },
+ "testId": {
+  "n": 600,
+  "accuracy": 0.98,
+  "byFamily": {
+   "lookup": [
+    76,
+    87
+   ],
+   "cheapest": [
+    105,
+    105
+   ],
+   "priciest": [
+    93,
+    93
+   ],
+   "diff": [
+    106,
+    107
+   ],
+   "total": [
+    101,
+    101
+   ],
+   "pct": [
+    107,
+    107
+   ]
+  }
+ },
+ "testTemplateHoldout": {
+  "n": 600,
+  "accuracy": 0.625,
+  "byFamily": {
+   "lookup": [
+    18,
+    117
+   ],
+   "cheapest": [
+    92,
+    92
+   ],
+   "priciest": [
+    108,
+    108
+   ],
+   "diff": [
+    97,
+    106
+   ],
+   "total": [
+    45,
+    84
+   ],
+   "pct": [
+    15,
+    93
+   ]
+  }
+ },
+ "wordSingleMap": {
+  "accuracy": 0.715,
+  "byFamily": {
+   "lookup": [
+    62,
+    117
+   ],
+   "cheapest": [
+    85,
+    92
+   ],
+   "priciest": [
+    49,
+    108
+   ],
+   "diff": [
+    82,
+    106
+   ],
+   "total": [
+    69,
+    84
+   ],
+   "pct": [
+    82,
+    93
+   ]
+  }
+ },
+ "trigramSingleMap": {
+  "accuracy": 0.6517,
+  "byFamily": {
+   "lookup": [
+    87,
+    117
+   ],
+   "cheapest": [
+    38,
+    92
+   ],
+   "priciest": [
+    20,
+    108
+   ],
+   "diff": [
+    95,
+    106
+   ],
+   "total": [
+    77,
+    84
+   ],
+   "pct": [
+    74,
+    93
+   ]
+  }
+ },
+ "reading": "Same rows inside each pole pair, only the direction wording changes, so the model can learn the lexical min/max opposition instead of a template. If the holdout and especially priciest rise over the 71.5% single map, the pole gap was missing direction data, not capacity; if it does not, the holdout wording is the binding limit and the gate must abstain rather than guess."
+}

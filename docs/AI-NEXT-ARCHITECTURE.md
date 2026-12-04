@@ -305,14 +305,45 @@ word-feature map is the best measured router, the poles still need dedicated
 contrastive data, and "decompose it" is not a free improvement. Any
 composition must be measured against the single map, not assumed better.
 
+### Contrastive pole data solves the poles — and starves the rest (2026-12-04)
+
+`tools/next-arch/router_contrastive.py` (`router-contrastive-receipt.json`)
+adds 900 contrastive pole examples: the same rows asked with a min-direction
+word and a max-direction word, over a fixed direction vocabulary
+(cheapest/least expensive/lowest price/budget/cheapest of the bunch vs
+most expensive/priciest/highest price/premium/most expensive of them all).
+Only the direction wording changes inside a pair, so the model can learn the
+lexical opposition instead of a template. Same MLP, seed, and holdout as the
+word single map.
+
+| router | holdout | cheapest | priciest | lookup | diff | total | pct |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| char trigrams | 65.2% | 38/92 | 20/108 | 87/117 | 95/106 | 77/84 | 74/93 |
+| word uni+bigrams | 71.5% | 85/92 | 49/108 | 62/117 | 82/106 | 69/84 | 82/93 |
+| word + contrastive poles | 62.5% | **92/92** | **108/108** | 18/117 | 97/106 | 45/84 | 15/93 |
+
+The poles go to **100%** — both of them, on unseen templates. That settles
+the question the earlier runs left open: the pole gap was **missing direction
+data, not classifier capacity**. But adding 900 pole rows to a 900-row base
+doubles the pole share of every batch, and the other four families collapse
+(lookup 62→18, total 69→45, pct 82→15). The overall holdout drops to 62.5%.
+
+So the measured lever is real but must not be spent as raw extra mass on one
+monolithic classifier. The honest composition is the one already measured to
+work: **the grammar gate routes the poles (100% coverage, 0 false accepts,
+`grammar_gate_v2.py`), and the word map handles the content families** — or a
+balanced/per-family sampler that does not let the pole pairs dominate. Any
+such composition still has to be measured against these two baselines; the
+poles being solvable is not the same as a single better router.
+
 ## What is next (in order)
 
-4. Expand the grammar gate's lexicon (or learn a parser with the same
-   exactly-one-match proof obligation) and measure coverage growth on the
-   unseen-paraphrase set with false accepts held at zero.
-5. Give the min/max poles dedicated contrastive examples and re-measure the
-   single word-feature map — the measured lever, since the two-head split
-   regressed.
-6. Compose the router, exact registers, and addressable lookup into one
+4. Balance the contrastive pole data (or route poles through the grammar
+   gate and content through the word map) so the pole gain does not trade
+   away lookup/total/pct; re-measure on the same holdout.
+5. Compose the router, exact registers, and addressable lookup into one
    inference path, and score it on the scorecard probes the deployed 2.1M
    model cannot reach (10k-row min/max, 10k-key lookup).
+6. Wire the grammar gate in front of the deployed model so an out-of-grammar
+   or ambiguous prompt abstains to a clarification instead of a wrong
+   primitive.
