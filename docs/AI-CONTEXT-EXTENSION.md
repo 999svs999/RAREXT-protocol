@@ -253,6 +253,33 @@ is strengthening *inside* the shipped 512 window, not a new window promotion;
 that (ctx 1024, rows 32+) is the GPU campaign's target
 (`colab-gpu-ctx512.ipynb`, retargeted from the promoted checkpoint).
 
+### v11 measured: refused on both bars — the local replay has hit its wall (2026-12-04)
+
+v11 ran 400 steps with six deep ledgers per step and every promoted floor
+shape anchored. Best candidate (step 200, `tools/entangle/ctx512-repair-v11.json`):
+
+```
+floors  108/200 · lookup 34 · cheapest 34 · priciest 32 · diff 4 (needs 5)
+        total 1 (needs 2) · pct 3                → floors REFUSED
+depth   16 rows 1/12 (needs 3) · 22 rows 0/12 (needs 1) → depth REFUSED
+```
+
+The pattern is the depth-mass dilution seen in every deep campaign (diff and
+total each gave back one item), and 16/22-row depth moved **not at all** —
+identical to the shipped control. The transient training-side 12r=25% at
+steps 100–150 fell back to 0 by step 300 and never reached the engine.
+
+The honest conclusion: the local shape-replay machinery repaired specific
+confusion items (priciest 31→32, pct 2→3, cheapest, diff, 8-row depth 2→4)
+because those were *representation* problems a few hundred replayed examples
+could fix. 16/22-row aggregation is a *scale* problem — consistent with the
+from-scratch arithmetic circuits needing 6000 GPU steps — and the local
+machine has demonstrably reached the end of what replay can do there. The
+GPU campaign (`colab-gpu-ctx512.ipynb`, from the promoted checkpoint, held-out
+depths 12/16/22) is the measured next lever, and the strengthening criterion
+above stands for whoever runs it. The shipped artifact remains
+`6867538d…` at ctx 512, 110/200.
+
 ### v5 measured: floors held longer, diff above floor, all 12 refused (2026-12-04)
 
 v5 completed 1200 steps. Anchoring all six families every step held the keep

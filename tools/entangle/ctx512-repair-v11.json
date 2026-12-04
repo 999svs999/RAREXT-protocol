@@ -1,0 +1,302 @@
+{
+ "kind": "rarext.ctx512-repair-v11.v1",
+ "ckpt": "tools/entangle/ctx-v10-snap-400.pt (the promoted state)",
+ "params": {
+  "steps": 400,
+  "lr": 0.00001,
+  "ctx": 512,
+  "curriculum": "rows 12->22, six deep ledgers per step with shared-word lookup and near-tie min/max planted at depth",
+  "holds": "every promoted floor shape anchored each step"
+ },
+ "engineGates": {
+  "50": {
+   "passed": 108,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     4,
+     33
+    ],
+    "total": [
+     2,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  },
+  "100": {
+   "passed": 107,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     3,
+     33
+    ],
+    "total": [
+     2,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  },
+  "150": {
+   "passed": 107,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     3,
+     33
+    ],
+    "total": [
+     1,
+     33
+    ],
+    "pct": [
+     3,
+     33
+    ]
+   }
+  },
+  "200": {
+   "passed": 108,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     4,
+     33
+    ],
+    "total": [
+     1,
+     33
+    ],
+    "pct": [
+     3,
+     33
+    ]
+   }
+  },
+  "250": {
+   "passed": 107,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     4,
+     33
+    ],
+    "total": [
+     1,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  },
+  "300": {
+   "passed": 107,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     4,
+     33
+    ],
+    "total": [
+     1,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  },
+  "350": {
+   "passed": 107,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     4,
+     33
+    ],
+    "total": [
+     1,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  },
+  "400": {
+   "passed": 107,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     4,
+     33
+    ],
+    "total": [
+     1,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  }
+ },
+ "depthStep200": {
+  "4": [
+   10,
+   12
+  ],
+  "8": [
+   4,
+   12
+  ],
+  "12": [
+   2,
+   12
+  ],
+  "16": [
+   1,
+   12
+  ],
+  "22": [
+   0,
+   12
+  ]
+ },
+ "criterion": {
+  "floors": "promoted levels: lookup 34, cheapest 34, priciest 32, diff 5, total 2, pct 3 = 110/200",
+  "depth": {
+   "16": [
+    3,
+    12
+   ],
+   "22": [
+    1,
+    12
+   ]
+  },
+  "controls": {
+   "shipped": {
+    "16": [
+     1,
+     12
+    ],
+    "22": [
+     0,
+     12
+    ]
+   }
+  }
+ },
+ "verdict": "REFUSED on both bars",
+ "reading": "Best candidate (step 200, 108/200) erodes diff 5->4 and total 2->1 - the depth-mass dilution seen in every deep campaign - and moves 16/22-row depth not at all (1/12 and 0/12, identical to the shipped control). The transient training-side 12r=25% at steps 100-150 fell back to 0 by step 300 and never reached the engine. Conclusion: the local shape-replay machinery, which repaired specific confusion items (priciest 31->32, pct 2->3, cheapest, diff, 8-row depth 2->4), has hit its own wall at 16/22-row aggregation - that is a training-scale problem, consistent with the from-scratch arithmetic circuits needing 6000 GPU steps. The GPU campaign (colab-gpu-ctx512.ipynb, retargeted from the promoted checkpoint with held-out depths 12/16/22) is the measured next lever; the strengthening criterion (floors 110/200 AND depth@16 >= 3/12, @22 >= 1/12) stands for whoever runs it."
+}
