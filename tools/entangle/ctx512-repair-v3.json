@@ -1,0 +1,75 @@
+{
+ "kind": "rarext.ctx512-repair-v3.v1",
+ "ckpt": "tools/entangle/ctx512-recovery.pt",
+ "ckptSha256": "ca2c4285f3d80d4f7b78a16548fcdeeac15abdcdf93ac421df7fe616ab338022",
+ "params": {
+  "steps": 1800,
+  "stoppedAt": 400,
+  "lr": 3e-05,
+  "batch": 20,
+  "page": 4,
+  "old": 2,
+  "long": 1,
+  "keep": 3,
+  "diff": 7,
+  "pct": 3,
+  "projectEvery": 10
+ },
+ "engineGates": {
+  "100": {
+   "passed": 99,
+   "n": 200,
+   "pageSelfTest": "14/14",
+   "factors": 56,
+   "context": 512,
+   "byFamily": {
+    "lookup": [34, 34],
+    "cheapest": [33, 34],
+    "priciest": [32, 33],
+    "diff": [0, 33],
+    "total": [0, 33],
+    "pct": [0, 33]
+   },
+   "pass": false
+  },
+  "200": {
+   "passed": 100,
+   "n": 200,
+   "pageSelfTest": "14/14",
+   "factors": 56,
+   "context": 512,
+   "byFamily": {
+    "lookup": [34, 34],
+    "cheapest": [33, 34],
+    "priciest": [32, 33],
+    "diff": [0, 33],
+    "total": [0, 33],
+    "pct": [1, 33]
+   },
+   "pass": false
+  },
+  "300": {
+   "passed": 97,
+   "n": 200,
+   "pageSelfTest": "14/14",
+   "factors": 56,
+   "context": 512,
+   "byFamily": {
+    "lookup": [34, 34],
+    "cheapest": [31, 34],
+    "priciest": [32, 33],
+    "diff": [0, 33],
+    "total": [0, 33],
+    "pct": [0, 33]
+   },
+   "pass": false
+  }
+ },
+ "trainingTrajectory": [
+  {"step": 100, "width": 2, "page": 1.0, "lookup": 1.0, "cheapest": 0.88, "priciest": 1.0, "diff": 0.0, "pct": 0.0, "worstOldDelta": 0.0},
+  {"step": 200, "width": 2, "page": 1.0, "lookup": 1.0, "cheapest": 0.88, "priciest": 1.0, "diff": 0.0, "pct": 0.0, "worstOldDelta": 0.0},
+  {"step": 300, "width": 3, "page": 1.0, "lookup": 1.0, "cheapest": 0.88, "priciest": 1.0, "diff": 0.0, "pct": 0.0, "worstOldDelta": 0.12},
+  {"step": 400, "width": 3, "page": 1.0, "lookup": 1.0, "cheapest": 0.88, "priciest": 1.0, "diff": 0.0, "pct": 0.0, "worstOldDelta": 0.12}
+ ],
+ "reading": "Even at the original repairs' 3e-5, global training erodes cheapest monotonically on the engine (34 -> 33 -> 33 -> 31) while diff stays 0 through the width-3 phase. The state starts exactly at the keep floors, so the campaign was stopped at step 400 and replaced by the frozen-last-blocks repair (repair_ctx_frozen.py), which trains only 787,328 parameters and projects to chi=48 once per evaluation."
+}

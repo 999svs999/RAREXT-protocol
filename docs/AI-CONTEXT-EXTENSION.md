@@ -144,8 +144,14 @@ that floor at 0; only `diff` (≥ 4) and `pct` (≥ 3) need repair.
   31, diff 0, pct 1) — refused. The checkpoint starts exactly at the keep
   floors (34/34/32), so 1e-4 is destructive even with a curriculum.
 - **v3** (same trainer, lr 3e-5, page 4 / old 2 / long 1 / keep 3 / diff 7 /
-  pct 3, 1800 steps): snapshots every 100, exported and scored by
-  `tools/entangle/gate_ctx_snapshots.mjs` against the exact floors.
+  pct 3, 1800 steps): engine-side **99/200** at step 100 (lookup 34, cheapest
+  33, priciest 32), **100/200** at 200 (cheapest 33, pct 1), **97/200** at 300
+  (cheapest 31). Cheapest erodes monotonically while diff stays 0 through the
+  width-3 phase, so it was stopped at 400 (`tools/entangle/ctx512-repair-v3.json`).
+- **v4** (`repair_ctx_frozen.py`): the embedding and blocks 0–4 are frozen;
+  only the last 3 blocks + final norm train (787,328 parameters), with one
+  χ=48 projection per evaluation instead of every 10 steps. The question is
+  whether arithmetic can be added without moving the keep circuits.
 
 The measured lesson is that a skill repair on a state already at its
 per-family ceilings needs the original campaigns' low rate and heavy replay;
