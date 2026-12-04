@@ -223,13 +223,45 @@ an explicit check disposes. Expanding coverage is then a data/lexicon task
 confidence threshold to tune. A routed task is exact; an abstained task is a
 clarification, not an error.
 
+## Step 5, first result: features, not capacity (2026-12-04)
+
+The trigram router failed on unseen min/max phrasing because character
+trigrams encode the suffix wording and overfit the two templates seen per
+family. `tools/next-arch/router_words.py` (receipts in
+`router-words-receipt.json`) keeps the same data, split, MLP, and optimizer
+and changes only the feature map: hashed word unigrams + adjacent bigrams,
+plus reserved indicators for direction words (least/lowest/cheapest/min vs
+most/highest/priciest/max, expensive, cost, discount, off, total,
+difference).
+
+| feature | ID (same templates) | template holdout | cheapest | priciest | lookup | diff | total | pct |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| char trigrams | 98.8% | 65.2% | 38/92 | 20/108 | 87/117 | 95/106 | 77/84 | 74/93 |
+| word uni+bigrams | 99.5% | **71.5%** | **85/92** | **49/108** | 62/117 | 82/106 | 69/84 | 82/93 |
+
+The min/max poles move the way the hypothesis predicted: word features nearly
+fix `cheapest` (38→85) and more than double `priciest` (20→49). The overall
+holdout gains 6.3 points. But the gain is a **trade, not a free win**:
+word features give back `lookup` (87→62), `diff` (95→82), and `total` (77→69),
+because those questions turn on the row content more than the direction word.
+
+The reading is a design constraint, not a leaderboard: no single feature map
+dominates, and the poles remain the hardest. Since routing errors are
+unrecoverable (a wrong primitive is simply wrong), the safe composition is
+the grammar gate (which disposes) over a router that proposes, with features
+chosen per family or a two-stage direction/content split — not one
+monolithic classifier. `priciest` at 49/108 also shows the asymmetry: the
+"most/highest" pole generalizes worse than the "least/lowest" pole and needs
+its own contrastive examples.
+
 ## What is next (in order)
 
 4. Expand the grammar gate's lexicon (or learn a parser with the same
    exactly-one-match proof obligation) and measure coverage growth on the
    unseen-paraphrase set with false accepts held at zero.
-5. Router robustness: contrastive min/max paraphrase training on the
-   template-holdout split, now with the grammar gate as the safety boundary.
+5. Split the router into a direction head (min/max/other) and a content head
+   (which rows), and measure the composed holdout — the word-feature result
+   shows the two are separable but not solved by one map.
 6. Compose the router, exact registers, and addressable lookup into one
    inference path, and score it on the scorecard probes the deployed 2.1M
    model cannot reach (10k-row min/max, 10k-key lookup).
