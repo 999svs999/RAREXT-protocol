@@ -1,0 +1,117 @@
+{
+ "kind": "rarext.next-arch-router-union-class-weighted.v1",
+ "seed": 4242,
+ "trainSeconds": 18.92,
+ "feature": "concat(hashed word unigrams+bigrams + keywords, hashed char trigrams) = 8192 dims",
+ "router": "MLP 8192-64-64-6, AdamW 800 steps, lr 2e-3",
+ "loss": "weighted cross-entropy, weight = sqrt(max_count / class_count)",
+ "classWeights": {
+  "lookup": 1.0724,
+  "cheapest": 1.0258,
+  "priciest": 1.0258,
+  "diff": 1.0,
+  "total": 1.0724,
+  "pct": 1.0258
+ },
+ "train": {
+  "rows": 900,
+  "counts": {
+   "diff": 161,
+   "lookup": 140,
+   "total": 140,
+   "pct": 153,
+   "cheapest": 153,
+   "priciest": 153
+  }
+ },
+ "testId": {
+  "n": 600,
+  "accuracy": 0.9983,
+  "byFamily": {
+   "lookup": [
+    86,
+    87
+   ],
+   "cheapest": [
+    105,
+    105
+   ],
+   "priciest": [
+    93,
+    93
+   ],
+   "diff": [
+    107,
+    107
+   ],
+   "total": [
+    101,
+    101
+   ],
+   "pct": [
+    107,
+    107
+   ]
+  }
+ },
+ "testTemplateHoldout": {
+  "n": 600,
+  "accuracy": 0.8817,
+  "byFamily": {
+   "lookup": [
+    68,
+    117
+   ],
+   "cheapest": [
+    92,
+    92
+   ],
+   "priciest": [
+    96,
+    108
+   ],
+   "diff": [
+    105,
+    106
+   ],
+   "total": [
+    83,
+    84
+   ],
+   "pct": [
+    85,
+    93
+   ]
+  }
+ },
+ "unionUnweighted": {
+  "accuracy": 0.88,
+  "byFamily": {
+   "lookup": [
+    67,
+    117
+   ],
+   "cheapest": [
+    92,
+    92
+   ],
+   "priciest": [
+    96,
+    108
+   ],
+   "diff": [
+    105,
+    106
+   ],
+   "total": [
+    83,
+    84
+   ],
+   "pct": [
+    85,
+    93
+   ]
+  }
+ },
+ "reading": "Only the loss is re-weighted, so any change is the class prior. If lookup rises toward 87/117 without losing the poles, frequency weighting is the lever; if it trades poles for lookup, the union map is at its measured balance and a gate or exact lookup is the correct split."
+}

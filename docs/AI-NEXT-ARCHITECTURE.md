@@ -383,11 +383,18 @@ The measured progression across step 5 is now: prefix-router 65.2% → word
 re-measured on the same 600-item unseen-template holdout. The union map is the
 best measured router and the natural base for the composed inference path.
 
+A class-weighted union (`router_union_class_weighted.py`,
+`router-union-class-weighted-receipt.json`, weighted cross-entropy from
+inverse training frequency) moved the holdout only 88.0% → **88.2%** and
+lookup 67 → 68/117. The class prior is real but not the lever: the remaining
+lookup gap is a feature-ceiling issue (the union's word half dilutes the
+trigram signal on lookup phrasing), so an exact lookup primitive or a gate is
+the right tool rather than more loss shaping.
+
 ## What is next (in order)
 
-4. Take the union map forward: add class-balanced weights or a lookup-specific
-   cue so `lookup` closes the remaining gap to 87/117, re-measured on the same
-   holdout.
+4. Take the union map forward with a lookup-specific cue or route lookup to
+   the trigram map / exact lookup, re-measured on the same holdout.
 5. Compose the router, exact registers, and addressable lookup into one
    inference path, and score it on the scorecard probes the deployed 2.1M
    model cannot reach (10k-row min/max, 10k-key lookup).
