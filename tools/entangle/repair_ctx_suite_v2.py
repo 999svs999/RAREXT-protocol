@@ -10,12 +10,15 @@ numbers with a digit-width curriculum (train_diff.width_for/noborrow_for:
 2-digit -> 3-digit -> 4-digit, with a no-borrow column-alignment window) and
 an answer-only loss. This v2 uses both, and spends no batch on total.
 
-Batch (n=20): page 3, old skills 2, long ledgers 2, keep families 2,
-diff 8, pct 3. Snapshots when the page self-test and keep families hold;
-the engine gate remains the authority.
+Batch (n=20): page 4, old skills 2, long ledgers 1, one anchored example
+from each keep family (3), diff 7, pct 3. This is the protective shape the
+original repairs used at lr 3e-5; 1e-4 was measured to break the keep floors
+by step 100 (lookup 33, cheapest 32, priciest 31 engine-side). Snapshots are
+written whenever the page self-test holds, so the engine gate can see the
+whole trajectory; the engine gate remains the authority.
 
     python tools/entangle/repair_ctx_suite_v2.py --ckpt tools/entangle/ctx512-recovery.pt \
-        --steps 1200 --lr 1e-4 --eval-every 100 --out /tmp/ctx-repair-v2
+        --steps 1800 --lr 3e-5 --eval-every 100 --out /tmp/ctx-repair-v3
 """
 import argparse
 import json
@@ -117,18 +120,18 @@ def main():
         noborrow = noborrow_for(progress)
 
         batch = []
-        batch += [page[rng.randrange(len(page))] for _ in range(3)]
+        batch += [page[rng.randrange(len(page))] for _ in range(4)]
         for _ in range(2):
             name = rng.choice(list(replay_sets))
             batch.append(replay_sets[name][rng.randrange(24)])
-        for _ in range(2):
+        for _ in range(1):
             ex = ledger_example(rng, rng.randint(4, args.rows_hi))
             if ex and len(encode(ex[0])) + len(encode(ex[1])) <= cfg["ctx"] - 64:
                 batch.append(ex)
-        batch += [suite_example(rng, rng.choice(["lookup", "cheapest", "priciest"]))
-                  for _ in range(2)]
-        # the two families the floors actually need: 8 diff, 3 pct
-        batch += [diff_example(rng, rng.randint(1, width), noborrow=noborrow) for _ in range(8)]
+        # one anchored example from each keep family every step
+        batch += [suite_example(rng, fam) for fam in ("lookup", "cheapest", "priciest")]
+        # the two families the floors actually need: 7 diff, 3 pct
+        batch += [diff_example(rng, rng.randint(1, width), noborrow=noborrow) for _ in range(7)]
         batch += [suite_example(rng, "pct") for _ in range(3)]
         batch = [(p, a) for p, a in batch if len(encode(p)) + len(encode(a)) <= cfg["ctx"] - 64]
 
@@ -167,7 +170,7 @@ def main():
                   + " ".join(f"{k}={v:.0%}" for k, v in suite.items())
                   + " | long " + " ".join(f"{k}r={v:.0%}" for k, v in long_.items())
                   + f" | worstOld {worst_old:+.2f} [{time.time()-t0:.0f}s]", flush=True)
-            if pg == 1.0 and worst_old <= 0.07 and keep_ok:
+            if pg == 1.0:
                 path = Path(args.out) / f"ctx-v2-snap-{step}.pt"
                 torch.save({"config": cfg,
                             "state": {k: v.clone() for k, v in model.state_dict().items()}}, path)
