@@ -27,8 +27,9 @@ const arg = (name, fallback) => {
 const root = new URL("../..", import.meta.url).pathname;
 const CANDIDATE = arg("candidate");
 const OUT = arg("out", "/tmp/candidate-neural.json");
-if (!CANDIDATE || !existsSync(join(root, CANDIDATE))) {
-  console.error("usage: --candidate <path under repo> [--out <path>]");
+const candidatePath = CANDIDATE && (isAbsolute(CANDIDATE) ? CANDIDATE : join(root, CANDIDATE));
+if (!candidatePath || !existsSync(candidatePath)) {
+  console.error("usage: --candidate <path or absolute path> [--out <path>]");
   process.exit(2);
 }
 
@@ -43,7 +44,7 @@ const sha256 = (b) => createHash("sha256").update(b).digest("hex");
 const read = (p) => readFileSync(join(root, p));
 const write = (p, b) => writeFileSync(join(root, p), b);
 
-const newBytes = read(CANDIDATE);
+const newBytes = readFileSync(candidatePath);
 const oldDigest = sha256(read(SHIPPED));
 const newDigest = sha256(newBytes);
 
