@@ -1,0 +1,371 @@
+{
+ "ckpt": "/tmp/ctx-repair-v9/ctx-v9-snap-200.pt",
+ "steps": 400,
+ "lr": 1e-05,
+ "ctx": 512,
+ "shapes": [
+  "short_pair_cheapest (id-55)",
+  "borrow_diff (id-141)",
+  "+ all v9 shapes held"
+ ],
+ "before": {
+  "page": 1.0,
+  "old": {
+   "S0 price-copy": 1.0,
+   "S1 cheapest": 1.0,
+   "S2 priciest": 1.0,
+   "S1m cheapest-mixed": 1.0,
+   "S2m priciest-mixed": 1.0,
+   "S1t cheapest-3row-mixed": 1.0,
+   "S2t priciest-3row-mixed": 1.0,
+   "S3 refusal": 0.0
+  },
+  "suite": {
+   "lookup": 1.0,
+   "cheapest": 1.0,
+   "priciest": 1.0,
+   "diff": 0.0,
+   "total": 0.0,
+   "pct": 0.0
+  },
+  "long": {
+   "4": 0.75,
+   "8": 0.75,
+   "12": 0.0,
+   "16": 0.0,
+   "22": 0.0
+  }
+ },
+ "snapshots": [
+  {
+   "step": 50,
+   "path": "ctx-v10-snap-50.pt",
+   "suite": {
+    "lookup": 1.0,
+    "cheapest": 1.0,
+    "priciest": 1.0,
+    "diff": 0.0,
+    "total": 0.0,
+    "pct": 0.0
+   },
+   "long": {
+    "4": 0.75,
+    "8": 0.75,
+    "12": 0.0,
+    "16": 0.0,
+    "22": 0.0
+   },
+   "worstOldDelta": 0.0
+  },
+  {
+   "step": 100,
+   "path": "ctx-v10-snap-100.pt",
+   "suite": {
+    "lookup": 1.0,
+    "cheapest": 1.0,
+    "priciest": 1.0,
+    "diff": 0.0,
+    "total": 0.0,
+    "pct": 0.0
+   },
+   "long": {
+    "4": 0.75,
+    "8": 0.75,
+    "12": 0.0,
+    "16": 0.0,
+    "22": 0.0
+   },
+   "worstOldDelta": 0.0
+  },
+  {
+   "step": 150,
+   "path": "ctx-v10-snap-150.pt",
+   "suite": {
+    "lookup": 1.0,
+    "cheapest": 1.0,
+    "priciest": 1.0,
+    "diff": 0.0,
+    "total": 0.0,
+    "pct": 0.0
+   },
+   "long": {
+    "4": 0.75,
+    "8": 0.75,
+    "12": 0.0,
+    "16": 0.0,
+    "22": 0.0
+   },
+   "worstOldDelta": 0.0
+  },
+  {
+   "step": 200,
+   "path": "ctx-v10-snap-200.pt",
+   "suite": {
+    "lookup": 1.0,
+    "cheapest": 1.0,
+    "priciest": 1.0,
+    "diff": 0.0,
+    "total": 0.0,
+    "pct": 0.0
+   },
+   "long": {
+    "4": 0.75,
+    "8": 0.75,
+    "12": 0.0,
+    "16": 0.0,
+    "22": 0.0
+   },
+   "worstOldDelta": 0.0
+  },
+  {
+   "step": 250,
+   "path": "ctx-v10-snap-250.pt",
+   "suite": {
+    "lookup": 1.0,
+    "cheapest": 1.0,
+    "priciest": 1.0,
+    "diff": 0.0,
+    "total": 0.0,
+    "pct": 0.0
+   },
+   "long": {
+    "4": 0.75,
+    "8": 0.75,
+    "12": 0.0,
+    "16": 0.0,
+    "22": 0.0
+   },
+   "worstOldDelta": 0.0
+  },
+  {
+   "step": 300,
+   "path": "ctx-v10-snap-300.pt",
+   "suite": {
+    "lookup": 1.0,
+    "cheapest": 1.0,
+    "priciest": 1.0,
+    "diff": 0.0,
+    "total": 0.0,
+    "pct": 0.0
+   },
+   "long": {
+    "4": 0.75,
+    "8": 0.75,
+    "12": 0.0,
+    "16": 0.0,
+    "22": 0.0
+   },
+   "worstOldDelta": 0.0
+  },
+  {
+   "step": 350,
+   "path": "ctx-v10-snap-350.pt",
+   "suite": {
+    "lookup": 1.0,
+    "cheapest": 1.0,
+    "priciest": 1.0,
+    "diff": 0.0,
+    "total": 0.0,
+    "pct": 0.0
+   },
+   "long": {
+    "4": 0.75,
+    "8": 0.75,
+    "12": 0.0,
+    "16": 0.0,
+    "22": 0.0
+   },
+   "worstOldDelta": 0.0
+  },
+  {
+   "step": 400,
+   "path": "ctx-v10-snap-400.pt",
+   "suite": {
+    "lookup": 1.0,
+    "cheapest": 1.0,
+    "priciest": 1.0,
+    "diff": 0.0,
+    "total": 0.0,
+    "pct": 0.0
+   },
+   "long": {
+    "4": 0.75,
+    "8": 0.75,
+    "12": 0.0,
+    "16": 0.0,
+    "22": 0.0
+   },
+   "worstOldDelta": 0.0
+  }
+ ],
+ "history": [
+  {
+   "step": 50,
+   "loss": 0.0559,
+   "page": 1.0,
+   "worstOldDelta": 0.0,
+   "suite": {
+    "lookup": 1.0,
+    "cheapest": 1.0,
+    "priciest": 1.0,
+    "diff": 0.0,
+    "total": 0.0,
+    "pct": 0.0
+   },
+   "long": {
+    "4": 0.75,
+    "8": 0.75,
+    "12": 0.0,
+    "16": 0.0,
+    "22": 0.0
+   }
+  },
+  {
+   "step": 100,
+   "loss": 0.0618,
+   "page": 1.0,
+   "worstOldDelta": 0.0,
+   "suite": {
+    "lookup": 1.0,
+    "cheapest": 1.0,
+    "priciest": 1.0,
+    "diff": 0.0,
+    "total": 0.0,
+    "pct": 0.0
+   },
+   "long": {
+    "4": 0.75,
+    "8": 0.75,
+    "12": 0.0,
+    "16": 0.0,
+    "22": 0.0
+   }
+  },
+  {
+   "step": 150,
+   "loss": 0.0469,
+   "page": 1.0,
+   "worstOldDelta": 0.0,
+   "suite": {
+    "lookup": 1.0,
+    "cheapest": 1.0,
+    "priciest": 1.0,
+    "diff": 0.0,
+    "total": 0.0,
+    "pct": 0.0
+   },
+   "long": {
+    "4": 0.75,
+    "8": 0.75,
+    "12": 0.0,
+    "16": 0.0,
+    "22": 0.0
+   }
+  },
+  {
+   "step": 200,
+   "loss": 0.0404,
+   "page": 1.0,
+   "worstOldDelta": 0.0,
+   "suite": {
+    "lookup": 1.0,
+    "cheapest": 1.0,
+    "priciest": 1.0,
+    "diff": 0.0,
+    "total": 0.0,
+    "pct": 0.0
+   },
+   "long": {
+    "4": 0.75,
+    "8": 0.75,
+    "12": 0.0,
+    "16": 0.0,
+    "22": 0.0
+   }
+  },
+  {
+   "step": 250,
+   "loss": 0.0485,
+   "page": 1.0,
+   "worstOldDelta": 0.0,
+   "suite": {
+    "lookup": 1.0,
+    "cheapest": 1.0,
+    "priciest": 1.0,
+    "diff": 0.0,
+    "total": 0.0,
+    "pct": 0.0
+   },
+   "long": {
+    "4": 0.75,
+    "8": 0.75,
+    "12": 0.0,
+    "16": 0.0,
+    "22": 0.0
+   }
+  },
+  {
+   "step": 300,
+   "loss": 0.0566,
+   "page": 1.0,
+   "worstOldDelta": 0.0,
+   "suite": {
+    "lookup": 1.0,
+    "cheapest": 1.0,
+    "priciest": 1.0,
+    "diff": 0.0,
+    "total": 0.0,
+    "pct": 0.0
+   },
+   "long": {
+    "4": 0.75,
+    "8": 0.75,
+    "12": 0.0,
+    "16": 0.0,
+    "22": 0.0
+   }
+  },
+  {
+   "step": 350,
+   "loss": 0.0966,
+   "page": 1.0,
+   "worstOldDelta": 0.0,
+   "suite": {
+    "lookup": 1.0,
+    "cheapest": 1.0,
+    "priciest": 1.0,
+    "diff": 0.0,
+    "total": 0.0,
+    "pct": 0.0
+   },
+   "long": {
+    "4": 0.75,
+    "8": 0.75,
+    "12": 0.0,
+    "16": 0.0,
+    "22": 0.0
+   }
+  },
+  {
+   "step": 400,
+   "loss": 0.0445,
+   "page": 1.0,
+   "worstOldDelta": 0.0,
+   "suite": {
+    "lookup": 1.0,
+    "cheapest": 1.0,
+    "priciest": 1.0,
+    "diff": 0.0,
+    "total": 0.0,
+    "pct": 0.0
+   },
+   "long": {
+    "4": 0.75,
+    "8": 0.75,
+    "12": 0.0,
+    "16": 0.0,
+    "22": 0.0
+   }
+  }
+ ]
+}

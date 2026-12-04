@@ -1,5 +1,14 @@
 {
- "kind": "rarext.shipped-source-check.v1",
+ "kind": "rarext.shipped-source-check.v2",
+ "shippedUpdate20261204": {
+  "note": "the 2026-12-04 promotion shipped the v10 step-400 export; the source checkpoint is now in-tree",
+  "ckpt": "tools/entangle/ctx-v10-snap-400.pt",
+  "ckptSha256": "75f119ceecb07f86febb905d088d7724422429bef29dc38f2f4851278354781d",
+  "exportSha256": "6867538db452539ecefa8a14d8da651b18ed8f61099b91cb6db0831d719964b6",
+  "context": 512,
+  "suite": "110/200",
+  "capability": "floors AND depth pass (tools/entangle/capability-v10-step400.json)"
+ },
  "question": "Which in-tree checkpoint reproduces the shipped artifact's capability, so a context-extension campaign can start from a floor-holding state instead of re-learning diff/pct?",
  "candidates": [
   {"ckpt": "tools/entangle/refined-chi48-teaching.pt", "chi": 48, "ctx": 192, "digest": "7f696330a2c9178be5b35c774b214d9c0624f23811e22100a64524dd313d383c", "suite": "36/200", "pageSelfTest": "10/14", "matchesShipped": false, "note": "training intermediate; fails page self-test, not a shippable state"},

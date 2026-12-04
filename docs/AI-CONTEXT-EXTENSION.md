@@ -229,7 +229,10 @@ token prompt at the published 512 window (`promptTokens=512/512,
 truncated=true`).
 
 The shipped artifact is `6867538db452539ecefa8a14d8da651b18ed8f61099b91cb6db0831d719964b6`
-at **context 512**, 56 factor pairs, 4,673,760 bytes.
+at **context 512**, 56 factor pairs, 4,673,760 bytes. Its source checkpoint is
+in-tree (`tools/entangle/ctx-v10-snap-400.pt`, sha256 `75f119ce…`, receipt
+`repair-v10-training.json`), so the export → gate → promote chain is
+reproducible from the repo (`shipped-source-check.json`).
 
 ### v5 measured: floors held longer, diff above floor, all 12 refused (2026-12-04)
 
