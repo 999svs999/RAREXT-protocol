@@ -1,0 +1,272 @@
+{
+ "kind": "rarext.ctx512-extend-v6.v1",
+ "ckpt": "tools/entangle/ctx-v5-snap-900.pt",
+ "params": {
+  "steps": 600,
+  "lr": 0.00002,
+  "ctx": 512,
+  "rowsHi": 12,
+  "note": "repair campaign from the v5 step-900 state"
+ },
+ "engineGates": {
+  "100": {
+   "passed": 105,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     3,
+     33
+    ],
+    "total": [
+     2,
+     33
+    ],
+    "pct": [
+     1,
+     33
+    ]
+   }
+  },
+  "200": {
+   "passed": 105,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     3,
+     33
+    ],
+    "total": [
+     2,
+     33
+    ],
+    "pct": [
+     1,
+     33
+    ]
+   }
+  },
+  "300": {
+   "passed": 111,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     6,
+     33
+    ],
+    "total": [
+     4,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  },
+  "400": {
+   "passed": 108,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     5,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     1,
+     33
+    ]
+   }
+  },
+  "500": {
+   "passed": 109,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     5,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  },
+  "600": {
+   "passed": 111,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     6,
+     33
+    ],
+    "total": [
+     4,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  }
+ },
+ "depth": {
+  "step300": {
+   "4": [
+    9,
+    12
+   ],
+   "8": [
+    3,
+    12
+   ],
+   "12": [
+    2,
+    12
+   ],
+   "16": [
+    1,
+    12
+   ],
+   "22": [
+    0,
+    12
+   ]
+  },
+  "step600": {
+   "4": [
+    9,
+    12
+   ],
+   "8": [
+    2,
+    12
+   ],
+   "12": [
+    2,
+    12
+   ],
+   "16": [
+    1,
+    12
+   ],
+   "22": [
+    0,
+    12
+   ]
+  },
+  "bar": {
+   "8": [
+    3,
+    12
+   ],
+   "12": [
+    1,
+    12
+   ]
+  },
+  "controls": {
+   "shippedCtx192": {
+    "8": [
+     0,
+     12
+    ],
+    "12": [
+     0,
+     12
+    ]
+   },
+   "metadataCtx512": {
+    "8": [
+     1,
+     12
+    ],
+    "12": [
+     0,
+     12
+    ]
+   }
+  }
+ },
+ "reading": "Step 300 is the closest any ctx-512 candidate has measured: 111/200 with lookup 34, cheapest 34, diff 6, total 4, and depth 3/12 at 8 rows and 2/12 at 12 rows - the full depth bar clears for the first time. It is refused only on priciest 31/33 (needs 32) and pct 2/33 (needs 3). priciest sat at exactly 31/33 in every v5 and v6 snapshot, so the single remaining blocker is one priciest item and one pct item. Campaign v7 starts from step 300 with campaign-6-style protective replay of the S2t 3-row mixed priciest shape at lr 1e-5, with 8-10 row ledgers anchored to hold the depth."
+}

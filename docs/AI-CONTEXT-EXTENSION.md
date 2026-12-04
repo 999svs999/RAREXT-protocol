@@ -216,10 +216,32 @@ ones that pull `priciest` down to 31. Training-side long depth stayed flat the
 whole run (4r 75%, 8r 25%, 12r 0) even at rows ≤ 22, confirming the engine-side
 depth comes from the late curriculum, not from the trainer's own metric.
 
-**v6** starts from step 900 — the best state measured (108/200, diff 5,
-real 12-row depth) — at lr 2e-5 with rows capped at 12, trying to hold
-`priciest` at 32 and `pct` at 3 while keeping `diff` ≥ 4 and the 8-row depth
-at ≥ 3/12. Its snapshots are gated engine-side like every other candidate.
+**v6** started from step 900 — the best state measured (108/200, diff 5,
+real 12-row depth) — at lr 2e-5 with rows capped at 12
+(`tools/entangle/ctx512-extend-v6.json`):
+
+| step | 100 | 200 | 300 | 400 | 500 | 600 |
+| --- | --- | --- | --- | --- | --- | --- |
+| suite | 105 | 105 | **111** | 108 | 109 | **111** |
+| priciest | 31 | 31 | 31 | 31 | 31 | 31 |
+| diff | 3 | 3 | 6 | 5 | 5 | 6 |
+| pct | 1 | 1 | 2 | 1 | 2 | 2 |
+
+Step 300 is the closest any ctx-512 candidate has come
+(`tools/entangle/depth-v6-step300.json`): **111/200**, lookup 34, cheapest 34,
+diff 6, total 4 — and depth **3/12 at 8 rows, 2/12 at 12 rows, 1/12 at 16
+rows**, which clears the entire depth bar (≥ 3/12 at 8, ≥ 1/12 at 12) for the
+first time. It is refused on exactly two items: `priciest` 31/33 (needs 32)
+and `pct` 2/33 (needs 3).
+
+The pattern across v5 and v6 is now sharp: `priciest` sat at **exactly 31/33
+in every one of the 18 gated snapshots**, while lookup, cheapest, diff, total,
+pct and depth all moved. The single remaining blocker is one priciest item and
+one pct item. **v7** (`repair_priciest_pct.py`) starts from the v6 step-300
+state and does what campaign 6 did for pct 0→3: protective replay of the known
+hard shape (the S2t 3-row mixed-digit priciest set, which is what the engine
+self-test fails on) at lr 1e-5, with 8–10-row ledgers anchored so the depth
+that just cleared the bar does not decay.
 
 ## Context is not a metadata knob (2026-12-04)
 
