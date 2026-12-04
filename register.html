@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Register your node — RAREXT</title>
+    <meta
+      name="description"
+      content="Join the RAREXT federation: boot a node, get an admission document, and file the proposal the community decides on. One command, no token sale, no bridge, no account."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="canonical" href="https://rarext.com/register" />
+    <meta name="theme-color" content="#07090c" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f7f8f6" media="(prefers-color-scheme: light)" />
+    <meta property="og:title" content="Register your node — RAREXT" />
+    <meta
+      property="og:description"
+      content="Boot a node, get an admission document, file the proposal. Admission is a decision the community makes — an operator asks to join, the tally applies the join."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://rarext.com/register" />
+    <meta property="og:image" content="https://rarext.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="RAREXT — AI you can verify, with a live in-browser proof." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Same first-paint theme resolution as the front door: a flash of the
+      // wrong theme is a visual bug, and the choice is the only state here.
+      (() => {
+        try {
+          const saved = localStorage.getItem("rarext-theme");
+          const system = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+          document.documentElement.dataset.theme = saved === "light" || saved === "dark" ? saved : system;
+        } catch {
+          document.documentElement.dataset.theme = "dark";
+        }
+      })();
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        "name": "Register a node in the RAREXT federation",
+        "description": "Boot a RAREXT node, produce an admission document, and file it as a proposal on a federation node's governance rail.",
+        "totalTime": "PT20M",
+        "step": [
+          { "@type": "HowToStep", "name": "Boot the node", "text": "Run become-a-node.mjs, which boots a node on a free port and verifies every step it claims." },
+          { "@type": "HowToStep", "name": "Produce the admission document", "text": "The script composes publish, anchor, archive, identity, receipt and the four-rail journey check into one join request." },
+          { "@type": "HowToStep", "name": "File the proposal", "text": "The join request is filed as a proposal on a federation node's governance rail. The tally applies the join; the script never votes." }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="RAREXT home">
+        <img src="favicon.svg" alt="" width="28" height="28" />
+        <span class="brand-name">RAREXT</span>
+        <span class="brand-tag">verifiable AI</span>
+      </a>
+
+      <nav class="primary" aria-label="Primary">
+        <a href="./#proof">Proof</a>
+        <a href="./#how">How it works</a>
+        <a href="./#capabilities">Capabilities</a>
+        <a href="./#evidence">Evidence</a>
+        <a href="./#limits">Limits</a>
+        <a href="./#build">Build</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4.2" />
+            <path d="M12 2.5v2.2M12 19.3v2.2M4.2 12H2M22 12h-2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z" />
+          </svg>
+        </button>
+        <a class="github" href="https://github.com/999svs999/RAREXT-protocol">GitHub <span aria-hidden="true">↗</span></a>
+        <button class="icon-btn menu-btn" id="menu-open" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <dialog class="mobile-nav" id="mobile-nav" aria-label="Menu">
+      <div class="mobile-nav-head">
+        <span class="brand-name">RAREXT</span>
+        <button class="icon-btn" id="menu-close" type="button" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <nav aria-label="Mobile">
+        <a href="./#proof">Proof</a>
+        <a href="./#how">How it works</a>
+        <a href="./#capabilities">Capabilities</a>
+        <a href="./#evidence">Evidence</a>
+        <a href="./#limits">Limits</a>
+        <a href="./#build">Build</a>
+      </nav>
+      <div class="mobile-nav-foot">
+        <a class="btn" href="./mirror/ai.html">Open the workbench</a>
+        <a class="btn ghost" href="https://github.com/999svs999/RAREXT-protocol">GitHub ↗</a>
+      </div>
+    </dialog>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="register-title">
+        <div class="hero-copy">
+          <p class="status-pill">
+            <span class="dot" aria-hidden="true"></span>
+            Open by default · no token sale · no bridge
+          </p>
+          <h1 id="register-title">Register your node.<br /><em>Then let the tally decide.</em></h1>
+          <p class="lede">
+            Registration is not a form and not a gate. Your node boots, proves it, and produces an
+            admission document — the join request is then filed as a proposal on a federation
+            node’s governance rail, and the community applies the join. The script never votes.
+          </p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#commands">Run the command</a>
+            <a class="btn ghost" href="./mirror/verify.html" data-pin-root>Verify a registry</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="path-title">
+        <p class="eyebrow">The path</p>
+        <h2 id="path-title">One command, every step evidenced.</h2>
+        <p class="section-lede">
+          The pieces used to live in five commands across three files and two processes, and every
+          place a human assembled steps by hand was a place a step got skipped silently. One script
+          composes the whole path and prints each step’s evidence.
+        </p>
+
+        <ol class="steps">
+          <li>
+            <span class="num">01</span>
+            <div>
+              <h3>Boot and prove</h3>
+              <p>
+                The node answers <span class="mono">/health</span>, a publication lands, the anchor
+                root is committed, and the state archive is frozen. Use
+                <span class="mono">--origin</span> to verify a node that is already running.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="num">02</span>
+            <div>
+              <h3>Become an identity, then earn a receipt</h3>
+              <p>
+                Your operator key is registered as a real identity on the node, and your first work
+                receipt is anchored — the receipt is counted, so the role is real from the first run.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="num">03</span>
+            <div>
+              <h3>Pass the four-rail journey check</h3>
+              <p>
+                Binding, registry, ledger and governance are each checked against the node you
+                actually booted. The check fails loudly rather than pretending a partial node is a
+                full one.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="num">04</span>
+            <div>
+              <h3>File the proposal</h3>
+              <p>
+                The admission document is attached to a proposal on a federation node’s governance
+                rail with
+                <span class="mono">--announce <federation-origin></span>. The window opens, the
+                tally runs, and the admitted entry appears in <span class="mono">/v1/registries</span>
+                carrying the proposal root that admitted it.
+              </p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="callout">
+          <p>
+            The script never files the join request on its own: an admission is a proposal’s
+            attachment, and a proposal is a decision the community makes. An operator asks to join;
+            the tally applies the join. Exit 0 only when every step held — a failed step names itself
+            and stops.
+          </p>
+        </div>
+      </section>
+
+      <section class="section band" aria-labelledby="commands-title">
+        <p class="eyebrow">The command</p>
+        <h2 id="commands-title">Copy it. It needs no key and no account.</h2>
+        <p class="section-lede">
+          A public URL is the only thing you must supply — the default is the local origin, which is
+          right for a demo and wrong for a real deployment.
+        </p>
+
+        <div class="reproduce">
+          <div class="reproduce-head">
+            <h3>Become a node</h3>
+            <button class="btn small" id="copy-command" type="button">Copy</button>
+          </div>
+          <pre id="reproduce-command"><code>git clone https://github.com/999svs999/RAREXT-protocol.git
+cd RAREXT-protocol
+npm ci
+
+# boot a node, prove it, and produce the admission document
+node --experimental-strip-types scripts/become-a-node.mjs \
+  --url https://your-node.example \
+  --operator your-name
+
+# file the join request as a proposal on a federation node
+node --experimental-strip-types scripts/become-a-node.mjs \
+  --origin https://your-node.example \
+  --announce https://a-federation-node.example \
+  --operator your-name</code></pre>
+          <p class="small" id="copy-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="cards three">
+          <div class="card">
+            <h3>--registry</h3>
+            <p>The federation registry whose seed your node joins. Defaults to <span class="mono">rarext</span>.</p>
+          </div>
+          <div class="card">
+            <h3>--json</h3>
+            <p>Machine-readable report of every step — the same output an operator script can gate on.</p>
+          </div>
+          <div class="card">
+            <h3>Timeouts</h3>
+            <p>
+              <span class="mono">RAREXT_BOOT_TIMEOUT_MS</span> (60s default) and
+              <span class="mono">RAREXT_REQUEST_TIMEOUT_MS</span> (30s default) are hang guards, not
+              performance contracts.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="entry-title">
+        <p class="eyebrow">Your registry entry</p>
+        <h2 id="entry-title">What a registry looks like in the seed.</h2>
+        <p class="section-lede">
+          A registry is an id, the URL clients should reach, who operates it, the chains it speaks,
+          and a line of context. Adding one is a pull request against a JSON file — no admin
+          console, no ticket queue.
+        </p>
+
+        <div class="reproduce">
+          <div class="reproduce-head">
+            <h3>site/registry/seed.json</h3>
+          </div>
+          <pre><code>{
+  "registries": [
+    {
+      "id": "your-registry",
+      "url": "https://your-node.example",
+      "operator": "your-name",
+      "chains": ["rarex"],
+      "note": "One line about what this registry serves."
+    }
+  ]
+}</code></pre>
+        </div>
+
+        <p class="small">
+          <a href="https://github.com/999svs999/RAREXT-protocol/blob/main/docs/OPERATOR.md">
+            The operator’s guide: admission, the proposal window, and the tally →
+          </a>
+        </p>
+        <p class="small">
+          <a href="https://github.com/999svs999/RAREXT-protocol/blob/main/CONTRIBUTING.md">
+            Contribution rules, tests, commit rules, and DCO sign-off →
+          </a>
+        </p>
+      </section>
+
+      <section class="section band" aria-labelledby="honest-title">
+        <p class="eyebrow">Before you start</p>
+        <h2 id="honest-title">What this does not do.</h2>
+        <div class="limits-list">
+          <ul>
+            <li>
+              It does not buy your way in. There is no token sale and no bridge; admission is a
+              decision the community makes, and a rejected proposal stays rejected.
+            </li>
+            <li>
+              It does not promise uptime. A node you run is a node you operate — archiving, anchors
+              and receipts are yours to keep.
+            </li>
+            <li>
+              It does not verify a model for you. Registration is identity and provenance; the
+              verifier checks claims about runs, and that is a separate tool with a separate proof.
+            </li>
+            <li>
+              It does not file anything you did not ask for. Without
+              <span class="mono">--announce</span> the script stops at the admission document and
+              prints it.
+            </li>
+          </ul>
+        </div>
+
+        <div class="final-cta">
+          <div>
+            <h3>Prefer to look before you register?</h3>
+            <p>
+              Run a committed model in this page and watch the arithmetic that proves it — the same
+              check any node will make.
+            </p>
+          </div>
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+            <a class="btn primary" href="./mirror/ai.html">Open the workbench</a>
+            <a class="btn" href="./">Back to the front door</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-brand">
+        <img src="favicon.svg" alt="" width="24" height="24" />
+        <span><strong>RAREXT</strong> — verifiable web4 AI</span>
+      </div>
+      <nav aria-label="Footer">
+        <a href="./mirror/ai.html">Workbench</a>
+        <a href="./mirror/gallery.html">Gallery</a>
+        <a href="./mirror/verify.html" data-pin-root>Verifier</a>
+        <a href="./mirror/entangled.html">Entangled AI</a>
+        <a href="./registry/">Registry</a>
+        <a href="https://rarext.co">Consultancy</a>
+        <a href="https://bapeclub.app">BAPECLUB</a>
+        <a href="https://apesdaily.com">APESDAILY</a>
+        <a href="https://saikougoods.com">Saikou Goods</a>
+        <a href="https://futuristiclive.pages.dev">FUTURISTIC</a>
+        <a href="https://github.com/999svs999/RAREXT-protocol">Source</a>
+      </nav>
+      <p>Apache-2.0 code · CC BY 4.0 docs · no token sale · no bridge · no cookies</p>
+      <p class="mono">web4 AI · pre-alpha · build in public</p>
+    </footer>
+
+    <script type="module" src="./proof-widget.js"></script>
+  </body>
+</html>
