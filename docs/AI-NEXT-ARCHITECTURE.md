@@ -480,6 +480,30 @@ composed exact 15/15 across 5 seeds · median 246.2 ms · max 485.4 ms
 Every answer independently verified. The composed path's exactness does not
 depend on the ledger's contents.
 
+### The two layers, measured on the published suite (2026-12-05)
+
+`tools/next-arch/composed_suite_cover.py`
+(`composed-suite-cover-receipt.json`) runs both layers over the same 200-item
+published suite, so the claim is reproducible rather than asserted:
+
+| layer | what it is | score |
+| --- | --- | --- |
+| neural-alone | the deployed 2.1M model, on its own | **110/200** |
+| gate → exact primitive → verifier | the composed path, independently verified | **200/200** |
+
+The gate routes all 200 (none are out-of-grammar), and the composed path
+certifies every one of them, rescuing all **90** the model misses — exactly
+the near-miss arithmetic items v12's census showed the model can't generalize.
+Each answer is verified by a separately written re-derivation.
+
+The honest split: the **published capability row stays 110/200** — that is
+what a 2.1M transformer actually learned, and inflating it to 200 would be
+dishonest. The **usable number for the deployed system is the composed
+layer**: a routed ledger question is answered exactly and certified, so the
+system is correct on the whole supported grammar, not just on the model's
+110. This is the verifier pattern applied to the shipped product — the model
+proposes, the exact path disposes.
+
 ## Step 4's lookup branch closed: neither composition beats the union map (2026-12-04)
 
 The union map's one remaining gap is `lookup` (67/117 vs the trigram map's

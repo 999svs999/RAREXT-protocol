@@ -1,0 +1,11 @@
+{
+ "kind": "rarext.next-arch-composed-suite-cover.v1",
+ "suiteItems": 200,
+ "gateRouted": 200,
+ "gateAbstained": 0,
+ "neuralAlone": 110,
+ "composedExact": 200,
+ "rescuedFromNeuralMisses": 90,
+ "neuralMisses": 90,
+ "reading": "Two layers, one suite. The neural model alone is 110/200 (the published capability row - honest, not inflated). The composed gate+primitive+verifier path certifies all 200/200, rescuing 90 of the 90 the model misses, each independently verified. The usable number for the deployed system is the composed layer; the model-alone number is what a 2.1M transformer actually learned."
+}
