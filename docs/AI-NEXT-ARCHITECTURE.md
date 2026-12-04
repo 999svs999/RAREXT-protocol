@@ -135,7 +135,46 @@ compressed state. Combined with step 1: the grammar's two needs split into
 (a) verified exact registers and (b) an addressable memory, both exact by
 construction, with the neural layer doing what it is good at.
 
+## Step 3, executed: the neural router, measured (2026-12-04)
+
+`tools/next-arch/router_prefill.py` (receipts in `router-receipt.json`) trains
+a 4096→64→64→6 MLP on hashed character trigrams over generated prompts from
+the published grammar, then splits the evaluation two ways:
+
+- **same templates**, held-out seed: **98.8%** (593/600). This is the number a
+  router demo would quote, and it is not the honest one.
+- **unseen paraphrase templates**: **65.2%** (391/600). Two templates per
+  family trained, the remaining one or two held out. The published suite has
+  exactly one fixed suffix per family, so suffix memorization scores near
+  perfect and generalizes to nothing.
+
+The failure is concentrated where the grammar is symmetric: the held-out
+`cheapest` paraphrases fall to 38/92 and `priciest` to 20/108, because "which
+is cheapest / least expensive / lowest price / costs the least" and the max
+counterparts are lexically close and the router has seen only one pole's
+wording. `lookup` (87/117), `diff` (95/106), `total` (77/84) and `pct`
+(74/93) hold up better.
+
+The end-to-end reading is deliberately stark: a correct route executes an
+exact primitive, a wrong route is simply wrong — no register verifier can
+recover a wrong operation. On this split the routed system lands at **65.2%**
+versus the deployed model's **107/200 = 53.5%** on the published suite. The
+gain is real but small, and it comes only when the router is right on
+phrasings it has never seen. That makes paraphrase coverage — not classifier
+capacity — the binding constraint, and it is the same lesson as the capacity
+wall: the learned layer belongs where it can be verified or where errors are
+recoverable, not as an unverified single point of failure.
+
+Consequence for the design: the router either trains on a much broader
+paraphrase distribution (pairing min/max paraphrases contrastively so the
+poles cannot collapse), or it routes only to a grammar the prompt provably
+matches and asks for clarification otherwise. "Cheapest" and "priciest" must
+never share an unverified decision boundary.
+
 ## What is next (in order)
 
-3. A neural prefill/router trained to *propose* which primitive runs — the
-   piece that makes this a model rather than a tool.
+4. Router robustness: contrastive min/max paraphrase training plus an
+   out-of-grammar abstain path, measured on the same template-holdout split.
+5. Compose the router, exact registers, and addressable lookup into one
+   inference path, and score it on the scorecard probes the deployed 2.1M
+   model cannot reach (10k-row min/max, 10k-key lookup).

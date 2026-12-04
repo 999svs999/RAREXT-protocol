@@ -1,0 +1,101 @@
+{
+ "kind": "rarext.next-arch-router.v1",
+ "seed": 4242,
+ "trainSeconds": 21.23,
+ "feature": "hashed character trigrams, 4096 buckets",
+ "router": "MLP 4096-64-64-6, AdamW 800 steps, lr 2e-3",
+ "train": 900,
+ "templatesPerFamilyTrain": 2,
+ "testId": {
+  "n": 600,
+  "accuracy": 0.9883,
+  "byFamily": {
+   "lookup": [
+    87,
+    87
+   ],
+   "cheapest": [
+    102,
+    105
+   ],
+   "priciest": [
+    89,
+    93
+   ],
+   "diff": [
+    107,
+    107
+   ],
+   "total": [
+    101,
+    101
+   ],
+   "pct": [
+    107,
+    107
+   ]
+  }
+ },
+ "testTemplateHoldout": {
+  "n": 600,
+  "accuracy": 0.6517,
+  "byFamily": {
+   "lookup": [
+    87,
+    117
+   ],
+   "cheapest": [
+    38,
+    92
+   ],
+   "priciest": [
+    20,
+    108
+   ],
+   "diff": [
+    95,
+    106
+   ],
+   "total": [
+    77,
+    84
+   ],
+   "pct": [
+    74,
+    93
+   ]
+  }
+ },
+ "deployedPublishedBaseline": {
+  "passed": 107,
+  "n": 200,
+  "accuracy": 0.535,
+  "byFamily": {
+   "lookup": [
+    34,
+    34
+   ],
+   "cheapest": [
+    34,
+    34
+   ],
+   "priciest": [
+    32,
+    33
+   ],
+   "diff": [
+    4,
+    33
+   ],
+   "total": [
+    0,
+    33
+   ],
+   "pct": [
+    3,
+    33
+   ]
+  }
+ },
+ "reading": "A correct route runs an exact primitive; a wrong route is wrong. Router accuracy is therefore end-to-end accuracy. The template holdout is the honest number: the published suite has one fixed suffix per family, so same-template accuracy overstates the router."
+}
