@@ -46,7 +46,7 @@ claim the whole protocol exists to prevent.
 
 ```
 C. LEARNING AND SELF-IMPROVEMENT — is growth autonomous?
-  [ok] weights unchanged across 5 runs + feedback: 6e449058edfeda0f… (no online learning, by design)
+  [ok] weights unchanged across 5 runs + feedback: 6867538db452539e… (no online learning, by design)
   [ok] a feedback turn does not move the certified answer: "The price is $100 delivered." stays certified
   [ok] growth is gated, not autonomous: promote-entangled.mjs enforces floors + revert
 ```

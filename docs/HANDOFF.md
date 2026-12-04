@@ -23,9 +23,9 @@ has kept, and you must keep too:
 
 | artifact | value | verify |
 | --- | --- | --- |
-| deployed weights | `6e449058edfeda0f24b5dfad6ff66d8056a765918dfdfb0ea4500bd9d3ab9eef` | `curl -s https://999svs999.github.io/RAREXT-protocol/mirror/rarext-entangled-chi48.gguf \| shasum -a 256` |
+| deployed weights | `6867538db452539ecefa8a14d8da651b18ed8f61099b91cb6db0831d719964b6` (context **512**, promoted 2026-12-04) | `curl -s https://999svs999.github.io/RAREXT-protocol/mirror/rarext-entangled-chi48.gguf \| shasum -a 256` |
 | page pin | same digest, in served `entangled.js` | `curl -s …/mirror/entangled.js \| grep -o '"[0-9a-f]\{64\}"'` |
-| published neural score | **107/200** — lookup 34/34, cheapest 34/34, priciest 32/33, diff 4/33, total 0/33, **pct 3/33** | `node tools/rank/eval-neural.mjs --n 200 --seed 20261123` |
+| published neural score | **110/200** — lookup 34/34, cheapest 34/34, priciest 32/33, diff 5/33, total 2/33, **pct 3/33** | `node tools/rank/eval-neural.mjs --n 200 --seed 20261123` |
 | live head-to-head | 24/24 exact vs `agnes-3.0-pro` 0/24, semantic 24/24 both; model alone 13/24 | `node tools/rank/eval-head-to-head.mjs --n 24 --seed 20261127` |
 | scorecard | 8 won / 1 tied / 3 lost | `curl -s …/mirror/rank.json \| python3 -m json.tool \| head -40` |
 | gates | `test:runtime` 197/197 · `claim:check` 8 mismatches (baseline 9) · `tools/rank/verify.mjs` PASS | `npm run test:runtime && npm run claim:check && node tools/rank/verify.mjs` |

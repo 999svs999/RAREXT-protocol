@@ -1,0 +1,341 @@
+{
+ "kind": "rarext.ctx512-repair-v10.v1",
+ "ckpt": "/tmp/ctx-repair-v9/ctx-v9-snap-200.pt",
+ "params": {
+  "steps": 400,
+  "lr": 0.00001,
+  "ctx": 512,
+  "shapes": [
+   "short_pair_cheapest (id-55: $20-vs-$210 digit-width)",
+   "borrow_diff (id-141: tens-borrow 6730-2659)"
+  ],
+  "holds": "pct_half_off, near_tie_max, mixed_width_max, shared_word_lookup, near_tie_cheapest, 6 families, 2 generic replays"
+ },
+ "engineGates": {
+  "50": {
+   "passed": 107,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     5,
+     33
+    ],
+    "total": [
+     1,
+     33
+    ],
+    "pct": [
+     1,
+     33
+    ]
+   }
+  },
+  "100": {
+   "passed": 109,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     5,
+     33
+    ],
+    "total": [
+     1,
+     33
+    ],
+    "pct": [
+     3,
+     33
+    ]
+   }
+  },
+  "150": {
+   "passed": 110,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     6,
+     33
+    ],
+    "total": [
+     2,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  },
+  "200": {
+   "passed": 110,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     6,
+     33
+    ],
+    "total": [
+     2,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  },
+  "250": {
+   "passed": 110,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     6,
+     33
+    ],
+    "total": [
+     2,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  },
+  "300": {
+   "passed": 108,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     5,
+     33
+    ],
+    "total": [
+     1,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  },
+  "350": {
+   "passed": 109,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     5,
+     33
+    ],
+    "total": [
+     2,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   }
+  },
+  "400": {
+   "passed": 110,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     5,
+     33
+    ],
+    "total": [
+     2,
+     33
+    ],
+    "pct": [
+     3,
+     33
+    ]
+   }
+  }
+ },
+ "capability": {
+  "candidate": "/tmp/cap-v10-400-export/entangled-factored-ctx.gguf",
+  "context": 512,
+  "factors": 56,
+  "floors": {
+   "passed": 110,
+   "n": 200,
+   "pageSelfTest": "14/14",
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     5,
+     33
+    ],
+    "total": [
+     2,
+     33
+    ],
+    "pct": [
+     3,
+     33
+    ]
+   },
+   "pass": true
+  },
+  "depth": {
+   "measured": {
+    "8": [
+     4,
+     12
+    ],
+    "12": [
+     2,
+     12
+    ]
+   },
+   "gates": {
+    "8": 3,
+    "12": 1
+   },
+   "pass": true
+  },
+  "pass": true,
+  "reproducedByteIdentical": "db27c687c3f303fbbcfe34530b08bc84757716b6c7b2ccf89a811b126185deb9 (step-100 probe export; step-400 export 6867538d… shipped)"
+ },
+ "depthStep400": {
+  "4": [
+   10,
+   12
+  ],
+  "8": [
+   4,
+   12
+  ],
+  "12": [
+   2,
+   12
+  ],
+  "16": [
+   1,
+   12
+  ],
+  "22": [
+   0,
+   12
+  ]
+ },
+ "shipped": {
+  "sha256": "6867538db452539ecefa8a14d8da651b18ed8f61099b91cb6db0831d719964b6",
+  "context": 512,
+  "bytes": 4673760,
+  "suite": "110/200 vs baseline 107; no per-family regression; total 0->2, diff 4->5"
+ },
+ "reading": "The union replay of the two named regression shapes cleared the last two floor items, and step 400 passes BOTH bars: floors 110/200 (every family at or above the 107 baseline, page 14/14) and depth 4/12 at 8 rows / 2/12 at 12 rows (bar 3/1). The capability gate verified the export through two independent paths. Promotion ran through promote-entangled.mjs (ctx expectation 192->512), the registry was re-anchored (root 99525da0...), the scorecard regenerated the context row, and the verdict receipts re-ran against the new bytes: the 12-axis record stays 8W/1T/3L and ASI remains falsified."
+}

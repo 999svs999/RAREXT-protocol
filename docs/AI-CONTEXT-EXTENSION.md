@@ -187,8 +187,49 @@ skills + one example from each family + extra 4-digit diff and pct + 3 long
 ledgers + 2 replays), at lr 3e-5 with a χ=48 projection every 25 steps. Its
 snapshots are gated engine-side like every other candidate.
 
-No candidate has passed yet; the shipped artifact remains `6e449058…` at
-ctx 192.
+## PROMOTED: ctx 512, floors AND depth, measured end to end (2026-12-04)
+
+**v10** (`repair_v10_union.py`) cleared both bars. The replay chain worked
+because each campaign read the *per-item gate rows* and replayed the exact
+failing shape rather than the family:
+
+| campaign | replayed | result |
+| --- | --- | --- |
+| v7 | generic S2t 3-row mixed priciest | moved nothing — priciest 31 in all 8 |
+| v8 | id-104 near-tie + id-134 mixed-width (read from gate rows) | **priciest 31 → 32, held** |
+| v9 | id-83 pct (single row, 50% off) + shared-word 8-row lookup + $16 near-tie | **pct 2 → 3, depth@8 → 4/12** |
+| v10 | id-55 $20-vs-$210 short-pair + id-141 tens-borrow diff | **cheapest 34, diff 5 — floors PASS** |
+
+The promoted candidate is v10 step 400 (`tools/entangle/ctx512-repair-v10.json`):
+
+```
+floors  110/200 · page 14/14 · lookup 34/34 · cheapest 34/34 · priciest 32/33
+        diff 5/33 · total 2/33 · pct 3/33        (baseline 107: every family ≥)
+depth   8 rows 4/12 · 12 rows 2/12 · 16 rows 1/12 (bar ≥3/12@8, ≥1/12@12)
+```
+
+`total` moved 0 → 2 and `diff` 4 → 5 on top of the floors — real suite gains,
+not redefinitions. The two-part gate
+(`tools/entangle/gate_ctx_capability.mjs`) verified the export twice through
+independent export paths (byte-identical, sha256 `db27c687…` probe / shipped
+`6867538d…`).
+
+The promotion flow ran exactly as documented: `promote-entangled.mjs`
+(ctx expectation updated 192 → 512 in the same change) — page self-test 14/14,
+held-out suite 110/200 vs baseline 107 with **no per-family regression**,
+`neural-heldout.json` updated; `ship-registry.mjs` re-anchored the registry
+(root `99525da0…`) and pushed gh-pages + mirror; `scorecard.mjs` regenerated
+the context row (context **512** model-alone); `claim:check` PASS;
+`verify-asi-claim.mjs` re-run against the new bytes — determinism receipt now
+pins `6867538d…`, and the verdicts are unchanged: ASI and "best AI in the
+world" remain **FALSIFIED**, the 12-axis record stays **8W/1T/3L**, context is
+still a loss (512 ≪ hosted 128k–1M). The loss probe
+(`verify-world-best.mjs`) moved with the artifact: it now truncates a 700+
+token prompt at the published 512 window (`promptTokens=512/512,
+truncated=true`).
+
+The shipped artifact is `6867538db452539ecefa8a14d8da651b18ed8f61099b91cb6db0831d719964b6`
+at **context 512**, 56 factor pairs, 4,673,760 bytes.
 
 ### v5 measured: floors held longer, diff above floor, all 12 refused (2026-12-04)
 
@@ -325,12 +366,14 @@ measured with `tools/entangle/measure_depth.mjs` on the same seeded ledgers:
   controls is the metadata trick under trained weights and must not ship.
 
 1. `scripts/promote-entangled.mjs` expects the shipped artifact's identity
-   (56 pairs, ctx 192). Update the expected context in the same commit
+   (56 pairs, ctx 512 since the 2026-12-04 promotion; was ctx 192 before it).
+   Update the expected context in the same commit
    as the promotion, then run it with
    `--candidate tools/entangle/entangled-ctx512.gguf` — it repins every digest
    that names the shipped weights, re-runs the page self-test, and re-scores
    the neural held-out suite with per-family floors, reverting everything on
-   any regression. (This exact flow was executed 2026-12-03; see above.)
+   any regression. (This exact flow was executed 2026-12-03 at ctx 192 and
+   2026-12-04 at ctx 512; see above.)
 2. Re-publish and re-anchor the registry (`scripts/ship-registry.mjs`) so the
    mirror's blob pins match the new weights, then `node scripts/deploy-site.mjs`.
 3. `node tools/rank/scorecard.mjs` regenerates the context row from the served

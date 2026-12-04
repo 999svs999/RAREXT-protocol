@@ -1,0 +1,114 @@
+{
+ "kind": "rarext.ctx-capability.v1",
+ "candidate": "/tmp/cap-v10-400-export/entangled-factored-ctx.gguf",
+ "snapshot": "/tmp/ctx-repair-v10/ctx-v10-snap-400.pt",
+ "context": 512,
+ "factors": 56,
+ "floors": {
+  "pageSelfTest": "14/14",
+  "passed": 110,
+  "n": 200,
+  "byFamily": {
+   "lookup": [
+    34,
+    34
+   ],
+   "cheapest": [
+    34,
+    34
+   ],
+   "priciest": [
+    32,
+    33
+   ],
+   "diff": [
+    5,
+    33
+   ],
+   "total": [
+    2,
+    33
+   ],
+   "pct": [
+    3,
+    33
+   ]
+  },
+  "familyOk": {
+   "lookup": true,
+   "cheapest": true,
+   "priciest": true,
+   "diff": true,
+   "total": true,
+   "pct": true
+  },
+  "pass": true
+ },
+ "depth": {
+  "gates": {
+   "8": 3,
+   "12": 1
+  },
+  "measured": {
+   "8": [
+    4,
+    12
+   ],
+   "12": [
+    2,
+    12
+   ]
+  },
+  "all": [
+   {
+    "rows": 4,
+    "exact": 10,
+    "n": 12
+   },
+   {
+    "rows": 8,
+    "exact": 4,
+    "n": 12
+   },
+   {
+    "rows": 12,
+    "exact": 2,
+    "n": 12
+   },
+   {
+    "rows": 16,
+    "exact": 1,
+    "n": 12
+   },
+   {
+    "rows": 22,
+    "exact": 0,
+    "n": 12
+   }
+  ],
+  "pass": true,
+  "controls": {
+   "shippedCtx192": {
+    "8": [
+     0,
+     12
+    ],
+    "12": [
+     0,
+     12
+    ]
+   },
+   "metadataCtx512": {
+    "8": [
+     1,
+     12
+    ],
+    "12": [
+     0,
+     12
+    ]
+   }
+  }
+ },
+ "pass": true
+}

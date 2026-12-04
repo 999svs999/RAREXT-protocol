@@ -110,21 +110,23 @@ check(weightsBytes.length === 4_673_760, "deployable footprint", `${weightsBytes
 
 console.log("\nLOSSES — the axes the claim must NOT hide");
 
-// >192 tokens, question after the cut
+// >512 tokens, question after the cut. The shipped window is now 512 (the
+// 2026-12-04 promotion, db27c687 → 6867538d lineage), so the loss probe moved
+// with it: the honest loss is "no 512+ window", not "no 192 window".
 const names = ["classic city", "shark hoodie", "tiger tee", "camo vest", "navy cap", "white belt",
   "mega pants", "low socks", "high bag", "college gift", "big down", "mini crew", "store jacket",
   "black tee"];
 let rows = "";
-for (let i = 0; i < 14; i++) rows += `-${names[i]}|$${1000 + i * 137}\n`;
+for (let i = 0; i < 34; i++) rows += `-${names[i % names.length]} ${i}|$${1000 + i * 137}\n`;
 const longPrompt = `rows: ${rows}-LAST ROW CHEAPEST|$12\nq: which is cheapest?\na: `;
 const longRun = engine.run(model, { prompt: longPrompt, steps: 24, temperature: 0 });
 check(
-  longRun.contextLength === 192 && longRun.promptTruncated === true && longRun.text !== "The price is $12 delivered.",
-  "context is 192 tokens — a 300-token prompt is truncated",
+  longRun.contextLength === 512 && longRun.promptTruncated === true && longRun.text !== "The price is $12 delivered.",
+  "context is 512 tokens — a 700+-token prompt is truncated",
   `promptTokens=${longRun.promptTokens}/${longRun.contextLength} truncated=${longRun.promptTruncated} got=${JSON.stringify(longRun.text)}`
 );
 const shortRun = answerWith(engine, model, "rows: -LAST ROW CHEAPEST|$12\n-other|$5000\nq: which is cheapest?\na: ", 48).text;
-check(shortRun === "The price is $12 delivered.", "…and the same question fits in 192 tokens", JSON.stringify(shortRun));
+check(shortRun === "The price is $12 delivered.", "…and the same question fits in 512 tokens", JSON.stringify(shortRun));
 
 // The loss is scoped to free-form text. The deployed path is a deterministic
 // parser for the supported ledger grammar and has no 192-token ceiling; this

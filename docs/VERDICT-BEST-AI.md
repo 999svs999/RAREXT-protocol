@@ -24,8 +24,8 @@ The verifier runs in **both directions** and exits non-zero if either drifts:
   passing, the scorecard is understating the model and must be re-measured.
 * **TOTALS** — the published 8 / 1 / 3 must match the axes in the scorecard.
 
-Measured against the shipped bytes `6e449058edfeda0f…` (4,673,760 B) and the
-pinned engine `83b666cfe3cf72f3…`.
+Measured against the shipped bytes `6867538db452539e…` (4,673,760 B, context
+512, promoted 2026-12-04) and the pinned engine `83b666cfe3cf72f3…`.
 
 ## The three falsifications (all reproduced)
 
@@ -47,7 +47,7 @@ are a pricing-ledger specialist, not a general reasoner.
 | Byte-exact answer format | `"The price is $692 delivered."` (hosted top tier: 0/100 exact) |
 | Same prompt → same bytes | 1 distinct output over 5 runs |
 | Answers with the network removed | exact + neural both correct with `fetch` throwing |
-| Answer bound to the weights | one flipped byte → `weights digest mismatch: got e6e18052…, pinned 6e449058…` |
+| Answer bound to the weights | one flipped byte → `weights digest mismatch` against the pinned `6867538d…` |
 | Prompt bytes leaving the device | 0 |
 | Marginal cost | $0, no account, no quota |
 | Latency (ledger answer) | exact tool median **0.004 ms** |
