@@ -28,11 +28,24 @@ const DIR = resolve(arg("dir", "/tmp/ctx-repair-v2"));
 const PY = process.env.RAREXT_PY ?? "/tmp/rarext-py/bin/python";
 const OUT = arg("out", join(DIR, "gate.json"));
 
-const BASELINE = {
+// The floors are the PUBLISHED record, not a constant: after the 2026-12-04
+// promotion the published suite is 110/200 (diff 5, total 2), so a candidate
+// must match that, not the retired 107/107/32/4/0/3 line. Falls back to the
+// pre-promotion floors only if the record file is missing.
+let BASELINE = {
   lookup: [34, 34], cheapest: [34, 34], priciest: [32, 33],
   diff: [4, 33], total: [0, 33], pct: [3, 33],
 };
-const FLOOR_TOTAL = 107;
+let FLOOR_TOTAL = 107;
+try {
+  const rec = JSON.parse(readFileSync(join(root, "tools/rank/neural-heldout.json"), "utf8"));
+  if (rec?.byFamily && rec?.passed) {
+    BASELINE = rec.byFamily;
+    FLOOR_TOTAL = rec.passed;
+    console.log(`floors from the published record: ${rec.passed}/${rec.n} · ` +
+      Object.entries(rec.byFamily).map(([f, [a]]) => `${f}>=${a}`).join(" "));
+  }
+} catch { /* fall back to the constants above */ }
 
 const stepOf = (f) => Number((f.match(/(\d+)\.pt$/) ?? [])[1] ?? 0);
 const snapshots = existsSync(DIR)

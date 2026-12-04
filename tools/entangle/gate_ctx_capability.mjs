@@ -41,11 +41,22 @@ if (!SNAP && !CAND) {
   process.exit(2);
 }
 
-const BASELINE = {
+// Floors come from the PUBLISHED record (110/200 after the 2026-12-04
+// promotion), not a constant - a candidate must match what ships, not the
+// retired pre-promotion line. Falls back to the constants if absent.
+let BASELINE = {
   lookup: [34, 34], cheapest: [34, 34], priciest: [32, 33],
   diff: [4, 33], total: [0, 33], pct: [3, 33],
 };
-const FLOOR_TOTAL = 107;
+let FLOOR_TOTAL = 107;
+try {
+  const rec = JSON.parse(readFileSync(join(root, "tools/rank/neural-heldout.json"), "utf8"));
+  if (rec?.byFamily && rec?.passed) {
+    BASELINE = rec.byFamily;
+    FLOOR_TOTAL = rec.passed;
+    console.log(`floors from the published record: ${rec.passed}/${rec.n}`);
+  }
+} catch { /* fall back */ }
 const DEPTH8_FLOOR = 3;   // of 12
 const DEPTH12_FLOOR = 1;  // of 12
 mkdirSync(dirname(OUT), { recursive: true });
