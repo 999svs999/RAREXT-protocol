@@ -234,6 +234,25 @@ in-tree (`tools/entangle/ctx-v10-snap-400.pt`, sha256 `75f119ce…`, receipt
 `repair-v10-training.json`), so the export → gate → promote chain is
 reproducible from the repo (`shipped-source-check.json`).
 
+### Depth strengthening inside the shipped window (criterion set 2026-12-04, before measurement)
+
+The promoted artifact's depth profile is 10/12@4, 4/12@8, 2/12@12, **1/12@16,
+0/12@22** — and the 16/22-row failures are generation collapse ("The pri pre
+$19998 delivered."), not near-miss arithmetic. **v11**
+(`repair_v11_deep.py`) attacks that with the same shape-replay discipline at
+rows 12→22. The strengthening criterion, stated before any v11 measurement:
+
+- **floors unchanged** — 110/200, page 14/14, every family at its promoted
+  level (lookup 34, cheapest 34, priciest 32, diff 5, pct 3, total 2);
+- **depth strictly deeper** — 16 rows ≥ **3/12** and 22 rows ≥ **1/12**,
+  against the shipped control's 1/12@16 and 0/12@22.
+
+A candidate that meets floors but not depth, or depth but not floors, is
+refused — the same two-part rule as the 512 promotion, one level deeper. This
+is strengthening *inside* the shipped 512 window, not a new window promotion;
+that (ctx 1024, rows 32+) is the GPU campaign's target
+(`colab-gpu-ctx512.ipynb`, retargeted from the promoted checkpoint).
+
 ### v5 measured: floors held longer, diff above floor, all 12 refused (2026-12-04)
 
 v5 completed 1200 steps. Anchoring all six families every step held the keep
