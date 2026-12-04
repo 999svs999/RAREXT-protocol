@@ -128,6 +128,30 @@ against the depth-trained checkpoint with all six family floors watched. That
 is a training-campaign decision, not a knob on this run. Until it lands, the
 deployed artifact stays `6e449058…` at ctx 192.
 
+## Focused repair campaign (2026-12-04)
+
+The pinned requirement was executed against the preserved recovery checkpoint
+(`tools/entangle/ctx512-recovery.pt`, sha256 `ca2c4285…`). One fact narrowed
+the target: the published baseline for `total` is 0/33, so a candidate passes
+that floor at 0; only `diff` (≥ 4) and `pct` (≥ 3) need repair.
+
+- **v1** (`repair_ctx_suite.py`, lr 1e-4, 6 diff + 2 total + 2 pct per batch):
+  training-side diff stayed 0 through step 200 while lookup fell 100% → 88%.
+  Engine-side step 100 = **98/200** (lookup 33, cheapest 33, priciest 32,
+  diff 0, pct 0) — refused.
+- **v2** (`repair_ctx_suite_v2.py`, lr 1e-4, digit-width curriculum, 8 diff +
+  3 pct): engine-side step 100 = **97/200** (lookup 33, cheapest 32, priciest
+  31, diff 0, pct 1) — refused. The checkpoint starts exactly at the keep
+  floors (34/34/32), so 1e-4 is destructive even with a curriculum.
+- **v3** (same trainer, lr 3e-5, page 4 / old 2 / long 1 / keep 3 / diff 7 /
+  pct 3, 1800 steps): snapshots every 100, exported and scored by
+  `tools/entangle/gate_ctx_snapshots.mjs` against the exact floors.
+
+The measured lesson is that a skill repair on a state already at its
+per-family ceilings needs the original campaigns' low rate and heavy replay;
+a curriculum alone does not protect the floors. No candidate has passed yet;
+the shipped artifact remains `6e449058…` at ctx 192.
+
 ## Promotion procedure (operator)
 
 1. `scripts/promote-entangled.mjs` expects the shipped artifact's identity
