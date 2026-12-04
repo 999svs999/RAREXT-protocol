@@ -1,0 +1,50 @@
+{
+ "kind": "rarext.next-arch-composed-path.v1",
+ "seed": 4242,
+ "scope": "published-suite row shapes (lookup/pct 1 row, diff 2, cheapest/priciest 2-4, total 2-3)",
+ "components": {
+  "router": "grammar_gate_v2.route (exact, abstains unless one family matches)",
+  "primitives": "exact min/max/sum/diff/pct/lookup",
+  "verifier": "independent arithmetic re-derivation; refuses on disagreement"
+ },
+ "publishedGrammarHoldout": {
+  "n": 600,
+  "routed": 600,
+  "abstained": 0,
+  "exact": 600,
+  "routeWrong": 0,
+  "executeFail": 0,
+  "verifyMismatch": 0,
+  "byFamily": {
+   "lookup": [
+    103,
+    103
+   ],
+   "cheapest": [
+    93,
+    93
+   ],
+   "priciest": [
+    111,
+    111
+   ],
+   "diff": [
+    98,
+    98
+   ],
+   "total": [
+    96,
+    96
+   ],
+   "pct": [
+    99,
+    99
+   ]
+  }
+ },
+ "outOfGrammar": {
+  "n": 16,
+  "falseAccepts": 0
+ },
+ "reading": "End-to-end path: a routed prompt must produce the exact gold string and the independent verifier must agree; an out-of-grammar prompt must abstain. Scoped to the suite grammar because pct/diff are ill-posed outside it."
+}

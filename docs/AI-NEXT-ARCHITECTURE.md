@@ -391,13 +391,44 @@ lookup gap is a feature-ceiling issue (the union's word half dilutes the
 trigram signal on lookup phrasing), so an exact lookup primitive or a gate is
 the right tool rather than more loss shaping.
 
+### The composed path: gate → exact primitive → independent verifier (2026-12-04)
+
+`tools/next-arch/composed_path.py` (`composed-path-receipt.json`) is the first
+end-to-end composition of the verified pieces: parse the ledger rows, route the
+family with the grammar gate (abstaining when no single family matches),
+execute the family's exact primitive in the published suite's gold format, and
+re-derive the arithmetic with a separately written verifier, refusing on
+disagreement.
+
+Measured on 600 fresh unseen-template prompts in the published-suite row shapes:
+
+| metric | result |
+| --- | --- |
+| routed / abstained | 600 / 0 |
+| exact (route + execute + verify agree) | **600/600** |
+| route-wrong | 0 |
+| execute-fail | 0 |
+| verify-mismatch | 0 |
+| out-of-grammar false accepts | **0/16** |
+
+The first pass of this tool is itself informative. Run over the *router*
+holdout — which randomizes row counts for every family — it failed 100/600:
+`pct` questions over three priced rows and `diff` questions with names that are
+substrings of others ("tee" inside "cool tee") have no single gold. That is a
+scope finding about the primitives, not a routing failure: the primitives are
+defined on the suite's row shapes (lookup/pct one row, diff two, cheapest/
+priciest 2-4, total 2-3), so the composed path is measured there, with
+longest-name-first extraction. Within its real grammar it is exactly 600/600
+with zero false accepts — the verifier pattern applied to the whole answer
+path, not just the router.
+
 ## What is next (in order)
 
 4. Take the union map forward with a lookup-specific cue or route lookup to
    the trigram map / exact lookup, re-measured on the same holdout.
-5. Compose the router, exact registers, and addressable lookup into one
-   inference path, and score it on the scorecard probes the deployed 2.1M
-   model cannot reach (10k-row min/max, 10k-key lookup).
+5. Score the composed path on the scorecard probes the deployed 2.1M model
+   cannot reach (10k-row min/max, 10k-key lookup), where the exact primitives
+   are the point.
 6. Wire the grammar gate in front of the deployed model so an out-of-grammar
    or ambiguous prompt abstains to a clarification instead of a wrong
    primitive.
