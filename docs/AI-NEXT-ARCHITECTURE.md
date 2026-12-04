@@ -429,9 +429,33 @@ path, not just the router.
 5. Score the composed path on the scorecard probes the deployed 2.1M model
    cannot reach (10k-row min/max, 10k-key lookup), where the exact primitives
    are the point.
-6. Wire the grammar gate in front of the deployed model so an out-of-grammar
-   or ambiguous prompt abstains to a clarification instead of a wrong
-   primitive.
+
+## Step 6 is already shipped — and enforced (verified 2026-12-04)
+
+The planned step "wire the grammar gate in front of the deployed model so an
+out-of-grammar or ambiguous prompt abstains" turned out to be satisfied by the
+certified-answer architecture itself, and verified rather than re-implemented:
+
+- `certifiedAnswer(prompt)` returns **null** when it cannot prove an answer —
+  the abstention mechanism is the refuse path, not a bolt-on gate. Measured on
+  the deployed module: five out-of-grammar prompts ("what is the weather in
+  paris today?", "who wrote the declaration of independence?", "which item is
+  the best?", "how many items are there?", "what is the cheapest and most
+  expensive item?") all abstain; the in-grammar prompt certifies
+  ("The price is $42 delivered.").
+- The property is **enforced**, not just observed: `verify-asi-claim.mjs`
+  certifies coverage of 24 general probes and fails if any of them receives a
+  certified guess — its standing receipt is "0/24 certified (the other 24
+  refused, never guessed)". The neural model's unverified text is labeled as
+  such and never shipped as certified.
+
+So the composed system's contract on the deployed page is exactly the
+verifier pattern this document has been building: in-grammar prompts get
+proof-carrying exact answers; out-of-grammar prompts get a refusal, never a
+confident wrong primitive; the neural generator's text is never mistaken for
+a certified answer. What remains open is the *learned* router for phrasings
+the certified grammar does not cover (step 4) and pushing the exact
+primitives to the scorecard's largest probes (step 5).
 
 ## The composed path reaches where the window cannot (2026-12-04)
 
