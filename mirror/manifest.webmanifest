@@ -1,0 +1,33 @@
+{
+  "name": "RAREXT — Verifiable AI",
+  "short_name": "RAREXT",
+  "description": "The committed model runs on your device: weights and engine are content-addressed, every answer carries a replayable token trace, and the proofs recompute offline.",
+  "id": "/registry/mirror/",
+  "start_url": "./entangled.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07090c",
+  "theme_color": "#07090c",
+  "categories": ["utilities", "productivity", "developer"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

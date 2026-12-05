@@ -4,6 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>RAREXT entangled AI — runs in this page</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="theme-color" content="#07090c" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
     <link rel="stylesheet" href="./styles.css" />
     <style>
       .entangled { max-width: 860px; margin: 0 auto; padding: 2rem 1rem; font-family: inherit; }
@@ -285,6 +288,16 @@ a: </textarea>
           status.textContent = `REFUSED: ${error instanceof Error ? error.message : String(error)}`;
         }
       })();
+    </script>
+    <script>
+      // Install the offline shell: after the first visit this page runs with
+      // the network off. The worker refuses tampered weights at install time.
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch((e) =>
+            console.warn("offline shell not installed:", String(e)));
+        });
+      }
     </script>
   </body>
 </html>
