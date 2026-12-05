@@ -1,0 +1,277 @@
+{
+ "kind": "rarext.ctx512-repair-v13.v1",
+ "ckpt": "tools/entangle/ctx-v10-snap-400.pt (the promoted state)",
+ "overfitToTest": true,
+ "params": {
+  "steps": 400,
+  "lr": 0.00001,
+  "ctx": 512,
+  "replay": "the exact 90 held-out failing prompts, sampled 4 per step"
+ },
+ "engineGates": {
+  "50": {
+   "passed": 107,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     4,
+     33
+    ],
+    "total": [
+     1,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   },
+   "pass": false,
+   "flippedOf90": 0
+  },
+  "100": {
+   "passed": 111,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     5,
+     33
+    ],
+    "total": [
+     2,
+     33
+    ],
+    "pct": [
+     4,
+     33
+    ]
+   },
+   "pass": true,
+   "flippedOf90": 6
+  },
+  "150": {
+   "passed": 109,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     4,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   },
+   "pass": false,
+   "flippedOf90": 5
+  },
+  "200": {
+   "passed": 112,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     6,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     3,
+     33
+    ]
+   },
+   "pass": true,
+   "flippedOf90": 6
+  },
+  "250": {
+   "passed": 112,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     6,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     3,
+     33
+    ]
+   },
+   "pass": true,
+   "flippedOf90": 7
+  },
+  "300": {
+   "passed": 109,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     4,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   },
+   "pass": false,
+   "flippedOf90": 5
+  },
+  "350": {
+   "passed": 112,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     7,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   },
+   "pass": false,
+   "flippedOf90": 7
+  },
+  "400": {
+   "passed": 113,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     8,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   },
+   "pass": false,
+   "flippedOf90": 8
+  }
+ },
+ "best": {
+  "step": 400,
+  "suite": "113/200",
+  "diff": "8/33",
+  "flipped": "8 of the 90 published misses"
+ },
+ "publishedRecord": "110/200 (the promoted artifact)",
+ "reading": "Explicit OVERFIT-TO-TEST probe, not a generalization claim. Replaying the exact held-out failing prompts beats the generalization ceiling: 110 (published) -> 113/200, flipping 8 of the 90 specific misses (diff 5->8). This confirms the near-miss arithmetic is a scale/representation wall - fresh-shape replay (v7-v12) generalizes to ~0 of these, but exact-prompt replay memorizes 8. That 8-item gain is test-set memorization and must NOT be promoted as capability; the generalizing number stays 110/200. The diagnostic value: even exact replay of all 90 prompts at 1e-5 over 400 steps flips only 8, so the remaining 82 near-misses need genuine training scale (the GPU campaign), not more replay. No promotion from this campaign; gates and records unchanged."
+}

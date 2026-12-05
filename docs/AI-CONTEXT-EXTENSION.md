@@ -306,6 +306,30 @@ now read the **published record** (110/200, diff≥5, total≥2) instead of a
 stale constant, so any future candidate is measured against what actually
 ships; and the miss census itself is in the v12 receipt.
 
+### v13: exact held-out replay is an overfit probe, not a gain (2026-12-05)
+
+The one untested angle left locally was to replay the **exact** 90 held-out
+failing prompts (not fresh instances of their shapes). `repair_v13_overfit.py`
+did so from the promoted checkpoint and gated every snapshot
+(`tools/entangle/ctx512-repair-v13.json`).
+
+| step | suite | diff | flipped of the 90 misses |
+| --- | --- | --- | --- |
+| published (v10) | 110/200 | 5/33 | — |
+| v13 100 | 111 | 5 | 6 |
+| v13 350 | 112 | 7 | 7 |
+| v13 **400** | **113** | **8** | **8** |
+
+Replaying the *specific* held-out prompts **does** beat the generalization
+ceiling — 110 → 113/200, flipping 8 of the 90 misses (diff 5→8). But that is
+**test-set memorization, not a capability gain**: the model is now memorizing
+the exact items it is scored on, so the 8-item lift is *dishonest to promote*
+and the generalizing number stays **110/200**. The diagnostic value is the
+rest of the row: even exact replay of all 90 prompts at lr 1e-5 over 400
+steps flips only **8** — the other 82 near-misses need genuine training scale
+(the GPU campaign), confirming the near-miss arithmetic is a wall, not a
+shape-replay problem. No promotion and no record change from this campaign.
+
 ### v5 measured: floors held longer, diff above floor, all 12 refused (2026-12-04)
 
 v5 completed 1200 steps. Anchoring all six families every step held the keep
