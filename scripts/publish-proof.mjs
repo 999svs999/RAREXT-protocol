@@ -226,6 +226,10 @@ const mirrorFiles = [
   "app.js",
   "blobs.json",
   "favicon.svg",
+  "manifest.webmanifest",
+  "sw.js",
+  "icon-192.png",
+  "icon-512.png",
   "gallery.html",
   "head-to-head.json",
   "index.html",
@@ -262,6 +266,10 @@ const owners = {
   // bundle fallback that makes the board list anything on a static mirror would have been
   // published away.
   "leaderboard.html": join(root, "apps/web/public", "leaderboard.html"),
+  "manifest.webmanifest": join(root, "apps/web/public", "manifest.webmanifest"),
+  "sw.js": join(root, "apps/web/public", "sw.js"),
+  "icon-192.png": join(root, "apps/web/public", "icon-192.png"),
+  "icon-512.png": join(root, "apps/web/public", "icon-512.png"),
 };
 for (const name of mirrorFiles) {
   const owner = owners[name];

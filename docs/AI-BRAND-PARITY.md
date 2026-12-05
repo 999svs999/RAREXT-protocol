@@ -27,7 +27,8 @@ answers:
 current top 100 AI" is answered there axis by axis against the live 100-model
 registry: **8 axes won, 1 tied, 3 lost**. RAREXT is #1 on exactness (1000/1000
 held-out vs the neural model's 48%), determinism, integrity, offline operation,
-privacy, cost, latency and footprint; it loses on context (192 tokens),
+privacy, cost, latency and footprint; it loses on context (512 tokens
+model-alone, promoted 2026-12-04 — still a loss against 128k–1M hosted),
 multimodal input and open-ended reasoning, and says so on the same page. The
 published receipt is `/mirror/rank.json`, gated by `tools/rank/verify.mjs`.
 

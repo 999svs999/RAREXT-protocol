@@ -1,0 +1,18 @@
+[Unit]
+Description=RAREXT Pocket — offline verifiable AI
+After=network.target
+
+[Service]
+Type=simple
+User=rarext
+WorkingDirectory=/opt/rarext/device
+ExecStart=/usr/bin/node /opt/rarext/device/serve.mjs --port 8080 --name rarext-pocket
+Restart=on-failure
+RestartSec=3
+# The device is offline by design: no outbound network needed for any function.
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/rarext/device
+
+[Install]
+WantedBy=multi-user.target

@@ -231,7 +231,7 @@ const axes = [
       : "measured failure"}`,
     best: "128k–1M tokens on the top hosted models",
     verdict: "loss",
-    rank: "last on free-form text — 192 of 192 tokens; 1st for the supported ledger grammar",
+    rank: `last on free-form text — ${contextLength} tokens model-alone; 1st for the supported ledger grammar`,
     note: `Model alone is a 128-dim, 8-block, ${contextLength}-context host and truncates beyond it (measured: ${deployedContext.modelPromptTokens}/${deployedContext.modelContextLength} tokens, truncated=${deployedContext.modelTruncated}). The deployed path answers the supported ledger grammar at any length (measured ${deployedContext.rows} rows / ${deployedContext.chars.toLocaleString()} chars exactly) via the deterministic tool. The verdict stays a loss: free-form text is capped at ${contextLength}.`,
   },
   {
@@ -382,8 +382,9 @@ compute is the visitor's own browser tab.
 ## What this does not say
 
 It does not say RAREXT writes better prose, knows more, reads images, or holds a
-long conversation. The three loss rows are real: free-form context is 192
-tokens (the deployed path answers the supported ledger grammar at any length —
+long conversation. The three loss rows are real: free-form context is
+${contextLength} tokens (the deployed path answers the supported ledger
+grammar at any length —
 measured ${deployedContext.rows} rows / ${deployedContext.chars.toLocaleString()} chars —
 but that is one grammar, not a general window). Anyone who needs those should
 use a frontier model; RAREXT's claim is that when you need an answer you can
