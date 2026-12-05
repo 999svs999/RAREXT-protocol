@@ -47,6 +47,41 @@ platform-agnostic; the Pi is just the smallest honest one.
    `/opt/rarext`, runs the boot verification, enables `rarext-pocket.service`.
 4. Open `http://<device-ip>:8080` — the same offline page, served from the
    device. The attestation is at `/attestation.json`.
+5. **Acceptance, one command** from any machine on the same network:
+
+```
+device/verify-remote.sh <device-ip>
+```
+
+It checks, over the wire: attestation present with weights sha256 = the
+published pin, selfTest 14/14, context 512; the served weights bytes re-hash
+to the pin; the page serves; the certified path answers exactly; and
+out-of-grammar abstains. Exit 0 = the physical device is verified. The full
+script was tested end-to-end against the runtime before any hardware existed
+(simulated device layout), so on real hardware the expected output is:
+
+```
+[accept http://<device-ip>:8080]
+  [ok] attestation weights: 6867538db452539e…
+  [ok] selfTest 14/14 · context 512 · device rarext-pocket
+  [ok] served weights bytes hash to the pin (over the wire)
+  [ok] offline page serves (HTTP 200)
+  [ok] certified answer exact: The price is $42 delivered.
+  [ok] out-of-grammar abstains (certified: false)
+PASS — <device-ip> is a RAREXT Pocket running the published model.
+```
+
+## Honest execution-status note
+
+The runtime is **verified on x86_64 macOS** (this repo's machine) via the
+selftest and the acceptance flow above; it has **not yet executed on ARM
+device hardware**, because no device has been purchased/assembled yet — the
+JS engine is architecture-independent (Node 22 ships arm64 builds, which
+`install.sh` installs), but the claim "runs on the Pi" becomes true only when
+`verify-remote.sh` passes against a real board. The steps that remain
+physical: obtain the BOM, `flash.sh`, power on, `install.sh`, then the
+acceptance command. Paste `verify-remote.sh`'s PASS output back into the
+session to close this goal.
 
 Display (optional kiosk): the browser on the Pi can open the page fullscreen
 (`chromium --kiosk http://localhost:8080`); the e-ink route renders the

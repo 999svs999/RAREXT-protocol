@@ -29,8 +29,7 @@ import { join, dirname, extname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const deviceDir = dirname(new URL(import.meta.url).pathname);
-const root = resolve(deviceDir, "..");
-const WEB = join(root, "apps", "web", "public");
+const repoRoot = resolve(deviceDir, "..");
 const PINNED_WEIGHTS = "6867538db452539ecefa8a14d8da651b18ed8f61099b91cb6db0831d719964b6";
 
 const args = process.argv.slice(2);
@@ -38,6 +37,22 @@ const arg = (n, fb) => {
   const i = args.indexOf(`--${n}`);
   return i >= 0 ? args[i + 1] : fb;
 };
+
+// Where the artifacts live: the repo tree when run from a checkout, /opt/rarext
+// on the device (install.sh stages web/ there). A wrong path is a refusal.
+const WEB = (() => {
+  const candidates = [
+    arg("web", null),
+    join(repoRoot, "apps", "web", "public"),
+    "/opt/rarext/web",
+  ].filter(Boolean);
+  for (const c of candidates) {
+    if (existsSync(join(c, "rarext-entangled-chi48.gguf"))) return c;
+  }
+  console.error(`REFUSED: no artifact directory with rarext-entangled-chi48.gguf in: ${candidates.join(", ")}`);
+  process.exit(2);
+})();
+const root = repoRoot;
 const PORT = Number(arg("port", 8080));
 const SELFTEST_ONLY = args.includes("--selftest");
 
