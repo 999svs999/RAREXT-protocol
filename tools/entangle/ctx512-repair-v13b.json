@@ -1,0 +1,276 @@
+{
+ "kind": "rarext.ctx512-repair-v13b.v1",
+ "ckpt": "tools/entangle/ctx-v10-snap-400.pt",
+ "overfitToTest": true,
+ "params": {
+  "steps": 800,
+  "lr": 0.0003,
+  "warmup": 20,
+  "replay": "exact 90 held-out failing prompts, 4/step"
+ },
+ "engineGates": {
+  "100": {
+   "passed": 103,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     1,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     0,
+     33
+    ]
+   },
+   "pass": false,
+   "flippedOf90": 3
+  },
+  "200": {
+   "passed": 111,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     33,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     6,
+     33
+    ],
+    "total": [
+     4,
+     33
+    ],
+    "pct": [
+     3,
+     33
+    ]
+   },
+   "pass": false,
+   "flippedOf90": 13
+  },
+  "300": {
+   "passed": 111,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     34,
+     34
+    ],
+    "priciest": [
+     30,
+     33
+    ],
+    "diff": [
+     11,
+     33
+    ],
+    "total": [
+     1,
+     33
+    ],
+    "pct": [
+     1,
+     33
+    ]
+   },
+   "pass": false,
+   "flippedOf90": 14
+  },
+  "400": {
+   "passed": 115,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     33,
+     34
+    ],
+    "priciest": [
+     33,
+     33
+    ],
+    "diff": [
+     9,
+     33
+    ],
+    "total": [
+     3,
+     33
+    ],
+    "pct": [
+     3,
+     33
+    ]
+   },
+   "pass": false,
+   "flippedOf90": 16
+  },
+  "500": {
+   "passed": 119,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     33,
+     34
+    ],
+    "priciest": [
+     33,
+     33
+    ],
+    "diff": [
+     13,
+     33
+    ],
+    "total": [
+     4,
+     33
+    ],
+    "pct": [
+     2,
+     33
+    ]
+   },
+   "pass": false,
+   "flippedOf90": 20
+  },
+  "600": {
+   "passed": 122,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     33,
+     34
+    ],
+    "priciest": [
+     31,
+     33
+    ],
+    "diff": [
+     15,
+     33
+    ],
+    "total": [
+     6,
+     33
+    ],
+    "pct": [
+     3,
+     33
+    ]
+   },
+   "pass": false,
+   "flippedOf90": 25
+  },
+  "700": {
+   "passed": 124,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     33,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     16,
+     33
+    ],
+    "total": [
+     5,
+     33
+    ],
+    "pct": [
+     4,
+     33
+    ]
+   },
+   "pass": false,
+   "flippedOf90": 26
+  },
+  "800": {
+   "passed": 130,
+   "n": 200,
+   "byFamily": {
+    "lookup": [
+     34,
+     34
+    ],
+    "cheapest": [
+     33,
+     34
+    ],
+    "priciest": [
+     32,
+     33
+    ],
+    "diff": [
+     19,
+     33
+    ],
+    "total": [
+     8,
+     33
+    ],
+    "pct": [
+     4,
+     33
+    ]
+   },
+   "pass": false,
+   "flippedOf90": 31
+  }
+ },
+ "reading": "Same exact held-out replay as v13 but at the arithmetic-learning rate (lr 3e-4, 800 steps instead of 1e-5/400). It flips far more of the 90 misses - suite climbs to 130/200, diff 5->19, total 2->8, priciest 32->33 by step 800 - but 0/8 pass the floors gate because the high LR erodes the keep floors (cheapest 34->33, priciest oscillates 30-33). Honest read: more optimization power flips more test items, exactly the overfit-to-test behavior; it is NOT a generalization gain and the keep-floor erosion is why the two-part gate refuses it. Together v13 (1e-5: flips 8, holds floors) and v13b (3e-4: flips ~30, breaks floors) bound the trade - replay can buy held-out score at the cost of the keep families, and neither is promotable. The remaining ~57-80 near-misses need the GPU campaign.",
+ "best": {
+  "step": 800,
+  "suite": "130/200",
+  "diff": "19/33",
+  "flippedOf90": 31
+ }
+}

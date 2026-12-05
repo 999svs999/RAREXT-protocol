@@ -330,6 +330,27 @@ steps flips only **8** — the other 82 near-misses need genuine training scale
 (the GPU campaign), confirming the near-miss arithmetic is a wall, not a
 shape-replay problem. No promotion and no record change from this campaign.
 
+### v13b: more optimization flips more items, at the cost of the keep floors (2026-12-05)
+
+v13 used the gentle 1e-5 rate. The untried question was whether the
+arithmetic-learning rate does better, so `repair_v13_overfit.py` was re-run
+at lr 3e-4 / 800 steps (receipt `ctx512-repair-v13b.json`):
+
+| campaign | lr / steps | suite | diff | flipped of the 90 | keeps the floors? |
+| --- | --- | --- | --- | --- | --- |
+| v13 | 1e-5 / 400 | 113/200 | 8/33 | 8 | yes |
+| v13b | 3e-4 / 800 | **130/200** | **19/33** | **31** | **no** (cheapest 34→33, priciest 30-33) |
+
+More optimization flips more held-out items (8 → 31) — overfit-to-test, as
+expected. But v13b's 130/200 **fails the floors gate** because the high LR
+erodes the keep families, so the two-part gate refuses it. Together v13 and
+v13b bound the trade: replay can buy held-out score by selling the keep
+families, and neither is a generalization gain — the 33 single-digit
+near-misses are individually flippable (31 flip under high LR) but not
+generalizing-flippable, and the remaining ~57-80 items are a training-scale
+wall. No promotion, no record change; the shipped artifact stays
+`6867538d…` at 110/200.
+
 ### v5 measured: floors held longer, diff above floor, all 12 refused (2026-12-04)
 
 v5 completed 1200 steps. Anchoring all six families every step held the keep
