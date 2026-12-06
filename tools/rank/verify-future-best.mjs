@@ -294,7 +294,7 @@ check(
     && attest.selfTest === "14/14" && attest.weights?.context === 512,
   "device-attested — a pocket device boots only the published bytes and signs the fact",
   attest
-    ? `sha256:${attest.weights.sha256.slice(0, 16)}… · selfTest ${attest.selfTest} · ctx ${attest.weights.context} · engine ${String(attest.engine?.sha256 ?? "").slice(0, 16)}…`
+    ? `sha256:${attest.weights.sha256.slice(0, 16)}… · selfTest ${attest.selfTest} · ctx ${attest.weights.context} · engine ${String(attest.engine?.sha256 ?? "").slice(0, 16)}… · on ${attest.hardware?.arch ?? "?"}/${attest.hardware?.platform ?? "?"}`
     : (devRun.stderr || devRun.stdout || "no attestation").trim().split("\n").pop()?.slice(0, 140) ?? "no attestation",
 );
 

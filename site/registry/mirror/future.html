@@ -81,6 +81,7 @@
         <code>tools/rank/future-frame.json</code> and published beside this page.
       </p>
       <div id="receipt">loading…</div>
+      <p class="sub" id="device-note"></p>
 
       <h2>What this frame does not claim</h2>
       <div class="note">
@@ -131,6 +132,16 @@
           `<tr><td class="id">${esc(a.id)}</td><td>${esc(a.scarcity)}</td>` +
           `<td class="val ${a.ok ? "ok" : "bad"}">${a.ok ? "✓" : "✗"} ${esc(a.measured)}</td></tr>`).join("") +
         "</table>";
+
+      // the device row names the hardware it ran on — the architecture is
+      // stated, never implied
+      const deviceAxis = receipt.axes.find((a) => a.id === "device-attested");
+      if (deviceAxis) {
+        $("device-note").textContent =
+          `The pocket device's software stack was measured on the hardware named in its row above — ` +
+          `${deviceAxis.measured}. The architecture is stated, not implied: a claim about a dedicated ` +
+          `board needs a row measured on that board.`;
+      }
 
       try {
         const rank = await (await fetch("./rank.json", { cache: "no-cache" })).json();

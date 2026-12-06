@@ -1,6 +1,6 @@
 {
   "kind": "rarext.future-frame.v1",
-  "generatedAt": "2026-12-06T02:54:22.649Z",
+  "generatedAt": "2026-12-06T03:46:53.841Z",
   "verdict": "VERIFIED",
   "command": "npm run verify:future-best",
   "artifact": {
@@ -157,7 +157,7 @@
       "id": "device-attested",
       "scarcity": "sovereignty at the hardware level: the device signs which bytes it runs",
       "ok": true,
-      "measured": "sha256:6867538db452539e… · selfTest 14/14 · ctx 512 · engine 83b666cfe3cf72f3…",
+      "measured": "sha256:6867538db452539e… · selfTest 14/14 · ctx 512 · engine 83b666cfe3cf72f3… · on x64/darwin",
       "command": "npm run verify:future-best"
     },
     {

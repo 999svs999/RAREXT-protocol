@@ -24,6 +24,7 @@
  */
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
+import { cpus } from "node:os";
 import { readFileSync, existsSync, writeFileSync } from "node:fs";
 import { join, dirname, extname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -89,10 +90,19 @@ if (passed !== results.length) {
 }
 
 // ── boot check 3: write the device's attestation ────────────────────────────
+// The attestation says WHERE it ran. A boot proof that does not name the
+// architecture it executed on is a claim waiting to be misread as "runs on the
+// Pi" when it only ever ran on a laptop.
 const attestation = {
   kind: "rarext.device-attestation.v1",
   device: arg("name", "rarext-pocket"),
   bootedAt: new Date().toISOString(),
+  hardware: {
+    arch: process.arch,
+    platform: process.platform,
+    cpu: cpus()[0]?.model ?? "unknown",
+    node: process.version,
+  },
   weights: { sha256: weightsDigest, bytes: weightsBytes.length, context: loaded.parsed.kv["qwen2.context_length"] },
   engine: { sha256: createHash("sha256").update(readFileSync(ENGINE)).digest("hex") },
   selfTest: `${passed}/${results.length}`,
