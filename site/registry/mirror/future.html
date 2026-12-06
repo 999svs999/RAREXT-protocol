@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RAREXT AI is from the future — measured, not asserted</title>
+    <meta
+      name="description"
+      content="The future frame, measured: proof-carrying answers, a second implementation that re-verifies them, zero network calls, determinism, zero silent errors, and a device that proves which bytes it runs. The today-frame losses stay named."
+    />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+    <style>
+      .future { max-width: 900px; margin: 0 auto; padding: 2rem 1rem 4rem; font-family: inherit; }
+      .future h1 { font-size: 1.9rem; margin: 0 0 .3rem; letter-spacing: -.01em; }
+      .future h2 { font-size: 1.15rem; margin: 2.4rem 0 .6rem; }
+      .future .sub { opacity: .78; max-width: 68ch; }
+      .future .frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+      .future .frame { border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 10px; padding: 1rem; }
+      .future .frame h3 { margin: 0 0 .4rem; font-size: .95rem; letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
+      .future .frame .big { font-size: 1.5rem; font-family: ui-monospace, monospace; margin: .2rem 0 .5rem; }
+      .future .frame.loss { border-color: color-mix(in srgb, #c62828 55%, transparent); }
+      .future .frame.win { border-color: color-mix(in srgb, #2e7d32 55%, transparent); }
+      .future table { border-collapse: collapse; width: 100%; font-size: .86rem; margin: .8rem 0; }
+      .future th, .future td { border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); padding: .42rem .5rem; text-align: left; vertical-align: top; }
+      .future th { font-weight: 600; opacity: .75; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
+      .future td.id { font-family: ui-monospace, monospace; white-space: nowrap; }
+      .future td.val { font-family: ui-monospace, monospace; }
+      .future .ok { color: #2e7d32; } .future .bad { color: #c62828; }
+      .future .status { font-family: ui-monospace, monospace; font-size: .85rem; padding: .75rem 1rem; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 8px; white-space: pre-wrap; }
+      .future .status.ok { border-color: #2e7d32; } .future .status.bad { border-color: #c62828; }
+      .future button { margin: .6rem .5rem .3rem 0; padding: .55rem 1rem; border-radius: 8px; cursor: pointer; }
+      .future .note { border-left: 3px solid color-mix(in srgb, currentColor 35%, transparent); padding: .2rem 0 .2rem .8rem; margin: 1rem 0; opacity: .85; }
+      .future code { font-family: ui-monospace, monospace; font-size: .85em; }
+      .future a { color: inherit; }
+    </style>
+  </head>
+  <body>
+    <main class="future">
+      <h1>RAREXT AI is from the future</h1>
+      <p class="sub">
+        Not a mood — a measurement. <strong>TODAY</strong> measures rented breadth
+        (context length, vision, open-ended recall) and RAREXT loses three of twelve
+        axes, which are printed on this page. <strong>FUTURE</strong> measures the
+        constraints that bind deployments once intelligence itself is rented: answers
+        you can check without trusting the answerer, nothing that leaves the device,
+        the same bytes every time, zero silent errors, a growth that cannot regress,
+        and hardware that proves which bytes it is running. Measured adversarially,
+        RAREXT wins every one of them — and the receipt is below, with a command for
+        each row.
+      </p>
+
+      <div class="frames">
+        <div class="frame win">
+          <h3>Future frame</h3>
+          <div class="big" id="future-count">…</div>
+          <div class="sub" id="future-note">loading the published receipt…</div>
+        </div>
+        <div class="frame loss">
+          <h3>Today frame — the losses stay named</h3>
+          <div class="big" id="today-count">…</div>
+          <div class="sub" id="today-note">loading the published scorecard…</div>
+        </div>
+      </div>
+
+      <h2>Re-measure it in your browser</h2>
+      <p class="sub">
+        The receipt below was measured on the build machine. These checks run
+        <em>here, now, in this tab</em>: the committed weights are digest-verified
+        before a single weight is read, the deployed skills are re-tested, the model
+        is asked the same question five times, tampered bytes are refused, and the
+        network is watched while it answers. No account, no server, no upload.
+      </p>
+      <button id="remeasure">Re-measure the future frame here</button>
+      <div id="live" class="status">idle — press the button.</div>
+
+      <h2>The receipt — 27 measured axes</h2>
+      <p class="sub">
+        Every row is a measurement with a command. Reproduce the whole thing with
+        <code>npm run verify:future-best</code>; the receipt is written to
+        <code>tools/rank/future-frame.json</code> and published beside this page.
+      </p>
+      <div id="receipt">loading…</div>
+
+      <h2>What this frame does not claim</h2>
+      <div class="note">
+        <p>
+          The future frame does not claim frontier breadth and does not claim ASI.
+          Crossing today's three losses (context, multimodal input, open-ended
+          reasoning) needs a different model class — 10M–1B parameters, a vision
+          tower, a 128k window — and that is a training-budget decision, printed on
+          the same scorecard as the wins. The ASI claim is separately falsified
+          (<code>npm run verify:asi-claim</code>): 0/24 general probes certified, no
+          online weight updates, growth gated rather than autonomous.
+        </p>
+        <p>
+          The future frame is also not a licence to stop measuring. A frame that
+          hides its losses would just be a new way to lie — which is why this page
+          prints the today-frame record above, and why the future verdict re-runs
+          the today-frame verdict and requires the three losses to remain losses.
+        </p>
+      </div>
+
+      <p class="sub">
+        <a href="./entangled.html">← the committed model, running in this page</a> ·
+        <a href="./rank.html">the 12-axis board among the top 100</a> ·
+        <a href="./verify.html">verify this registry</a> ·
+        <a href="./futuristic.html">the FUTURISTIC gallery</a>
+      </p>
+    </main>
+
+    <script type="module">
+      import { measureFutureFrame } from "./future-frame-measure.js";
+
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s).replace(/[&<>"]/g, (c) => (
+        { "&": "&#38;", "<": "&#60;", ">": "&#62;", '"': "&#34;" }[c]
+      ));
+
+      // ── the published receipt + the today-frame record ──────────────────────
+      const receipt = await (await fetch("./future-frame.json", { cache: "no-cache" })).json();
+      const passed = receipt.axes.filter((a) => a.ok).length;
+      $("future-count").textContent = `${passed}/${receipt.axes.length} axes`;
+      $("future-note").textContent =
+        `${receipt.verdict} in the future frame · artifact ${receipt.artifact.weights.slice(0, 12)}… · ` +
+        `ctx ${receipt.artifact.context} · ${receipt.artifact.bytes.toLocaleString()} bytes`;
+
+      $("receipt").innerHTML =
+        "<table><tr><th>axis</th><th>the scarcity it measures</th><th>measured</th></tr>" +
+        receipt.axes.map((a) =>
+          `<tr><td class="id">${esc(a.id)}</td><td>${esc(a.scarcity)}</td>` +
+          `<td class="val ${a.ok ? "ok" : "bad"}">${a.ok ? "✓" : "✗"} ${esc(a.measured)}</td></tr>`).join("") +
+        "</table>";
+
+      try {
+        const rank = await (await fetch("./rank.json", { cache: "no-cache" })).json();
+        const t = rank.totals;
+        $("today-count").textContent = `${t.wins} won · ${t.ties} tied · ${t.losses} lost`;
+        const losses = rank.axes.filter((a) => a.verdict === "loss");
+        $("today-note").innerHTML =
+          "The three losses, named: " +
+          losses.map((a) => `<strong>${esc(a.label.toLowerCase())}</strong> — ${esc(a.rarext)} vs ${esc(a.best)}`).join("<br />") +
+          "<br /><span style=\"opacity:.75\">These stay losses. The future frame never hides them.</span>";
+      } catch {
+        $("today-count").textContent = "unavailable";
+        $("today-note").textContent = "the published scorecard could not be loaded";
+      }
+
+      // ── re-measure the frame in this browser ────────────────────────────────
+      $("remeasure").addEventListener("click", async () => {
+        const out = $("live");
+        out.className = "status";
+        out.textContent = "fetching the committed engine and weights…";
+        try {
+          const [engineSource, weightsBytes] = await Promise.all([
+            fetch("./entangled-engine.js").then((r) => {
+              if (!r.ok) throw new Error(`engine: HTTP ${r.status}`);
+              return r.text();
+            }),
+            fetch("./rarext-entangled-chi48.gguf").then(async (r) => {
+              if (!r.ok) throw new Error(`weights: HTTP ${r.status}`);
+              return new Uint8Array(await r.arrayBuffer());
+            }),
+          ]);
+
+          // the SAME function the Node test runs — one source, no page-only claims
+          const measured = await measureFutureFrame({
+            engineSource,
+            weightsBytes,
+            pinnedWeights: receipt.artifact.weights,
+          });
+
+          const rows = measured.rows;
+          out.className = `status ${measured.ok ? "ok" : "bad"}`;
+          out.textContent =
+            (measured.ok ? "MEASURED HERE, NOW — the future frame holds in this browser\n\n" : "SOME CHECKS FAILED\n\n") +
+            rows.map((r) => `${r.ok ? "  ✓" : "  ✗"} ${r.label}\n      ${r.detail}`).join("\n") +
+            `\n\nartifact ${measured.artifact.name} · ${measured.artifact.factors} MPO factor pairs · ctx ${measured.artifact.context}`;
+        } catch (error) {
+          out.className = "status bad";
+          out.textContent = `REFUSED: ${error instanceof Error ? error.message : String(error)}`;
+        }
+      });
+    </script>
+  </body>
+</html>

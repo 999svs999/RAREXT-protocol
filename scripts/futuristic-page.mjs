@@ -97,6 +97,7 @@ ${cards}
         Anchored on RAREXT — the record survives the operator. Recompute the root yourself:
         <a href="./verify.html?root=${root}">run the pinned verifier</a> ·
         <a href="./bundle.json">bundle.json</a> ·
+        <a href="./future.html">RAREXT AI is from the future</a> ·
         <a href="https://www.youtube.com/@futuristiclive">@futuristiclive</a>
       </footer>
     </div>

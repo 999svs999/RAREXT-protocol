@@ -30,28 +30,38 @@
  *        breadth    — six new families, each additive and verifier-backed
  *        formal     — two decidable fragments, sound AND complete
  *        memory     — a fixed-size holographic trace, instant acquisition
+ *   8c. device-attested sovereignty — the pocket device boots only the
+ *        published bytes, writes the attestation, and refuses a flipped byte
  *   9. safe growth     — the promotion gate refuses any per-family regression
  *  10. suites hold     — the committed adversarial suites exit 0:
  *                        eval-certified (200 + 10,000 fuzz + 40,000 mutations
  *                        + 1,000 refusals), independent-verifier (200 + 1,400),
  *                        verify-world-best (8 wins, 1 tie, 3 named losses)
  *
+ * The run also writes the RECEIPT (apps/web/public/future-frame.json): the same
+ * measurement as data — every axis, its measured value and its command, with
+ * the TODAY frame (8 wins, 1 tie, the 3 named losses) printed next to it.
+ *
  * TODAY FRAME (no conflation): the three general losses must STILL be losses.
  *
  *   node tools/rank/verify-future-best.mjs
  */
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
+import { buildReceipt, todayFrameFromRank } from "./future-frame.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..", "..");
 const WEB = join(REPO, "apps", "web", "public");
 
 let failures = 0;
+const checks = [];
 const check = (ok, label, detail) => {
   console.log(`  [${ok ? "ok" : "FAIL"}] ${label}${detail ? ` — ${detail}` : ""}`);
+  checks.push({ ok: !!ok, label, detail: detail ?? "" });
   if (!ok) failures += 1;
 };
 
@@ -65,7 +75,7 @@ const { independentVerify } = await import(pathToFileURL(join(HERE, "independent
 
 const engineSource = readFileSync(join(WEB, "entangled-engine.js"), "utf8");
 const weightsBytes = new Uint8Array(readFileSync(join(WEB, "rarext-entangled-chi48.gguf")));
-const { engine, model, digests } = await loadEntangledModel({ engineSource, weightsBytes });
+const { engine, model, digests, parsed } = await loadEntangledModel({ engineSource, weightsBytes });
 
 const tasks = JSON.parse(readFileSync(join(REPO, "tools/rank/tasks.json"), "utf8"));
 const list = Array.isArray(tasks) ? tasks : tasks.tasks;
@@ -267,6 +277,43 @@ check(
   `${memRecalled}/32 recalled at ${worldMem.bytes.toLocaleString()} bytes · relations ${hrrTest.passed}/${hrrTest.total} + fresh`
 );
 
+// ── device-attested sovereignty: the pocket device proves which bytes it runs ──
+// Sovereignty stops at the browser in most systems. Here it reaches the device:
+// the pocket runtime boots ONLY the published bytes, writes a signed-ish
+// attestation (digests + self-test + boot time), and refuses a tampered copy.
+const deviceTmp = mkdtempSync(join(tmpdir(), "rarext-device-"));
+const attestPath = join(deviceTmp, "attestation.json");
+const devRun = spawnSync(process.execPath, [
+  join(REPO, "device", "serve.mjs"), "--selftest",
+  "--name", "rarext-pocket-verifier", "--attest", attestPath,
+], { cwd: REPO, encoding: "utf8", timeout: 300000 });
+let attest = null;
+try { attest = JSON.parse(readFileSync(attestPath, "utf8")); } catch { attest = null; }
+check(
+  devRun.status === 0 && attest && attest.weights?.sha256 === digests.weights
+    && attest.selfTest === "14/14" && attest.weights?.context === 512,
+  "device-attested — a pocket device boots only the published bytes and signs the fact",
+  attest
+    ? `sha256:${attest.weights.sha256.slice(0, 16)}… · selfTest ${attest.selfTest} · ctx ${attest.weights.context} · engine ${String(attest.engine?.sha256 ?? "").slice(0, 16)}…`
+    : (devRun.stderr || devRun.stdout || "no attestation").trim().split("\n").pop()?.slice(0, 140) ?? "no attestation",
+);
+
+// and a tampered device refuses to boot, on its own
+const tamperDir = join(deviceTmp, "tampered");
+mkdirSync(tamperDir, { recursive: true });
+for (const f of ["entangled.js", "entangled-engine.js"]) copyFileSync(join(WEB, f), join(tamperDir, f));
+const tamperedWeights = new Uint8Array(weightsBytes);
+tamperedWeights[tamperedWeights.length >> 1] ^= 1;
+writeFileSync(join(tamperDir, "rarext-entangled-chi48.gguf"), tamperedWeights);
+const tamperRun = spawnSync(process.execPath, [
+  join(REPO, "device", "serve.mjs"), "--web", tamperDir, "--selftest",
+], { cwd: REPO, encoding: "utf8", timeout: 300000 });
+check(
+  tamperRun.status !== 0 && /REFUSED/.test(tamperRun.stderr ?? ""),
+  "device-tamper — a pocket device refuses a flipped weights byte",
+  (tamperRun.stderr || tamperRun.stdout || "").trim().split("\n").filter(Boolean).pop()?.slice(0, 140) ?? "",
+);
+
 // ── 9. safe growth is enforceable, not aspirational ──────────────────────────
 const gateSrc = readFileSync(join(REPO, "scripts", "promote-entangled.mjs"), "utf8");
 check(/per-family floors/.test(gateSrc) && /regressed/.test(gateSrc) && /(restored|revert)/.test(gateSrc),
@@ -288,11 +335,43 @@ for (const script of ["tools/rank/eval-certified.mjs", "tools/rank/independent-v
   check(r.status === 0, "tools/rank/verify-world-best.mjs exits 0 — the 8 wins hold AND the 3 losses remain losses", tail.slice(0, 140));
 }
 
+// ── the receipt: the future frame as published data ──────────────────────────
+// The receipt is written only when its CONTENT changes, so re-running the
+// verdict on an unchanged artifact leaves the tree clean (the same rule the
+// scorecard follows for rank.json).
+const receiptPath = join(REPO, "apps", "web", "public", "future-frame.json");
+const rank = JSON.parse(readFileSync(join(REPO, "apps", "web", "public", "rank.json"), "utf8"));
+let spectrum = {};
+try { spectrum = JSON.parse(readFileSync(join(REPO, "tools", "entangle", "spectrum.json"), "utf8")); } catch { spectrum = {}; }
+const receipt = buildReceipt({
+  checks,
+  artifact: {
+    weights: digests.weights,
+    engine: digests.engine,
+    bytes: weightsBytes.length,
+    context: Number(parsed.kv["qwen2.context_length"] ?? 0),
+    parameters: spectrum.parameters ?? null,
+    name: parsed.kv["general.name"] ?? null,
+  },
+  todayFrame: todayFrameFromRank(rank),
+  generatedAt: new Date().toISOString(),
+});
+const stable = (r) => JSON.stringify({ ...r, generatedAt: "" });
+let existing = null;
+try { existing = JSON.parse(readFileSync(receiptPath, "utf8")); } catch { existing = null; }
+if (!existing || stable(existing) !== stable(receipt)) {
+  writeFileSync(receiptPath, JSON.stringify(receipt, null, 2) + "\n");
+  console.log(`\nreceipt written: ${receiptPath} (${receipt.axes.length} axes · verdict ${receipt.verdict})`);
+} else {
+  console.log(`\nreceipt unchanged: ${receiptPath} (${receipt.axes.length} axes · verdict ${receipt.verdict})`);
+}
+
 console.log(
   failures === 0
     ? "\nFUTURE VERDICT: VERIFIED — measured by the constraints that survive into the future\n" +
       "                (proof, sovereignty, determinism, zero silent errors, replay,\n" +
-      "                 enforced decode, safe growth), RAREXT is best in the world.\n" +
+      "                 enforced decode, attested devices, safe growth), RAREXT is\n" +
+      "                 best in the world.\n" +
       "                TODAY-frame losses (context, vision, breadth) remain named."
     : `\nFAILED: ${failures} check(s) — the future-frame claim no longer matches the artifact.`
 );

@@ -19,8 +19,16 @@
  ],
  "shipped": {
   "path": "tools/entangle/entangled-factored.gguf",
+  "sha256": "6867538db452539ecefa8a14d8da651b18ed8f61099b91cb6db0831d719964b6",
+  "suite": "110/200",
+  "context": 512,
+  "note": "the CURRENT shipped artifact — the 2026-12-04 ctx-512 promotion (see shippedUpdate20261204). The pre-promotion artifact (sha256 6e449058…, 107/200, ctx 192) is the 'previous' entry below."
+ },
+ "previous": {
   "sha256": "6e449058edfeda0f24b5dfad6ff66d8056a765918dfdfb0ea4500bd9d3ab9eef",
-  "suite": "107/200"
+  "suite": "107/200",
+  "context": 192,
+  "note": "the artifact shipped until 2026-12-04; the head-to-head receipt dated 2026-11-27 was measured against it"
  },
  "reading": "diff15-snap-400.pt is the campaign-6 source and exports to exactly the shipped floors (107/200, page 14/14, diff 4, pct 3) at chi=48, ctx 192. Its bytes differ from the shipped artifact (post-promotion projection/repack), but its measured capability is identical, so it is the correct starting state for adding context without re-learning the arithmetic families. refined-chi48-teaching.pt is not shippable at either rank, so earlier rank tests on it are uninformative about the shipped identity.",
  "implication": "Rank is not the constraint: diff/pct exist at chi=48. Campaign v5 (extend_ctx_from_shipped.py) starts from diff15-snap-400 and anchors all six published families every step while adding long-ledger depth at ctx 512."

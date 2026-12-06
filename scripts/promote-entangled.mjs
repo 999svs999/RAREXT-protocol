@@ -31,9 +31,18 @@ const CANDIDATE = arg("candidate", "tools/entangle/entangled-chi48-diff.gguf");
 const SHIPPED = "apps/web/public/rarext-entangled-chi48.gguf";
 const TARGETS = [SHIPPED, "site/registry/mirror/rarext-entangled-chi48.gguf",
   "tools/entangle/entangled-factored.gguf"];
+// Every file that NAMES the artifact's digest has to be repinned in the same
+// swap, or the promotion ships a half-updated world. The 2026-12-04 context-512
+// promotion repinned the page but missed the independent verifier (a second
+// implementation with its own copy of the pin), the offline service worker and
+// the pocket device — the "durable" future-frame axis was broken for a whole
+// cycle before it was caught. The published pin file is the ONE place the
+// digest is recorded; the rest are pins of the same value.
 const PINNED = ["apps/web/public/entangled.js", "site/registry/mirror/entangled.js",
   "bench/ai-capability.json", "docs/AI-BRAND-PARITY.md",
-  "docs/quantum-entanglement-rebuild.md", ".ai-proof/web4-model/receipt.json"];
+  "docs/quantum-entanglement-rebuild.md", ".ai-proof/web4-model/receipt.json",
+  "tools/rank/artifact-pins.json", "apps/web/public/sw.js", "site/registry/mirror/sw.js",
+  "device/serve.mjs", "device/test/device.test.mjs", "apps/web/public/future-frame.json"];
 
 const sha256 = (b) => createHash("sha256").update(b).digest("hex");
 const read = (p) => readFileSync(join(root, p));
@@ -126,6 +135,54 @@ if (!SKIP_EVAL && baseline) {
   // the candidate is better or equal: its suite record becomes the published one
   copyFileSync(join(root, "tools/rank/neural-promote-candidate.json"), join(root, baselinePath));
   console.log(`neural-heldout.json updated to the promoted artifact's record`);
+  // and the published pin file records the new number too
+  const pinsPath = join(root, "tools/rank/artifact-pins.json");
+  if (existsSync(pinsPath)) {
+    const pins = JSON.parse(read(pinsPath).toString("utf8"));
+    pins.suite = `${cand.passed}/${cand.n}`;
+    pins.weightsBytes = newBytes.length;
+    pins.promotedAt = new Date().toISOString().slice(0, 10);
+    write(pinsPath, JSON.stringify(pins, null, 2) + "\n");
+    console.log(`artifact-pins.json updated (${pins.suite})`);
+  }
+}
+
+// ── the second implementation must still verify the new artifact ────────────
+// The independent verifier (a separate implementation, Node crypto, no shared
+// code) pins the artifact digest. If it cannot verify the promoted artifact,
+// the promotion is refused and every touched file is restored — the
+// "durable" future-frame axis may not be broken by a promotion.
+{
+  console.log("\nverifying the promoted artifact with the second implementation…");
+  let out = "";
+  try {
+    out = execFileSync(process.execPath, ["tools/rank/independent-verifier.mjs"],
+      { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  } catch (error) {
+    fail(`the independent verifier refused the promoted artifact: ${String(error.stdout ?? error.message).slice(-300)}`);
+  }
+  const tail = out.trim().split("\n").filter(Boolean).pop();
+  console.log(`  ${tail}`);
+  if (!/200\/200/.test(out)) {
+    fail("the independent verifier did not verify 200/200 certificates on the promoted artifact");
+  }
+}
+
+// ── the pocket device must boot the promoted artifact ───────────────────────
+{
+  console.log("\nverifying the pocket device boots the promoted artifact…");
+  let out = "";
+  try {
+    out = execFileSync(process.execPath, ["device/serve.mjs", "--selftest", "--name", "rarext-pocket-promote"],
+      { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  } catch (error) {
+    fail(`the pocket device refused the promoted artifact: ${String(error.stdout ?? error.message).slice(-300)}`);
+  }
+  const tail = out.trim().split("\n").filter(Boolean).pop();
+  console.log(`  ${tail}`);
+  if (!/self-test on this hardware: 14\/14/.test(out)) {
+    fail("the pocket device did not pass its 14-skill self-test on the promoted artifact");
+  }
 }
 
 console.log(`\npromoted ${newDigest}`);

@@ -12,6 +12,7 @@
 // Everything here is in-repo: no network, no fixtures, no bench run.
 
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -1288,6 +1289,85 @@ if (process.argv.includes("--self-test")) {
   process.exit(caught ? 0 : 1);
 }
 
+/**
+ * The FUTURE FRAME as published data.
+ *
+ * "RAREXT AI is from the future" is published as a receipt
+ * (apps/web/public/future-frame.json) that the page renders and the site
+ * serves. A receipt is a claim like any other, so it is held here to the code:
+ *
+ *   - every axis in it must be green (the verifier only writes green axes, and
+ *     the gate refuses a receipt that claims a measurement it does not have);
+ *   - the TODAY frame it carries must equal the published scorecard — a future
+ *     frame that restates today's losses wrongly is a new way to lie;
+ *   - the artifact it names must be the artifact on disk, and the published
+ *     pins must match it — this is the drift that silently broke the "durable"
+ *     axis once already (the 2026-12-04 promotion repinned the page and left
+ *     the second implementation pinned to the previous artifact).
+ */
+function checkFutureFrame() {
+  console.log("future frame (the published receipt vs the artifact):");
+  const receiptPath = new URL("apps/web/public/future-frame.json", root);
+  if (!existsSync(receiptPath)) {
+    fail("the future-frame receipt is missing — run npm run verify:future-best");
+    return;
+  }
+  const receipt = JSON.parse(readFileSync(receiptPath, "utf8"));
+  if (receipt.kind !== "rarext.future-frame.v1") {
+    fail(`the future-frame receipt has the wrong kind: ${receipt.kind}`);
+  }
+  if (receipt.verdict !== "VERIFIED") {
+    fail(`the future-frame receipt's verdict is ${receipt.verdict}, not VERIFIED`);
+  }
+  if (!Array.isArray(receipt.axes) || receipt.axes.length < 20) {
+    fail(`the future-frame receipt carries ${receipt.axes?.length ?? 0} axes — the frame is not whole`);
+  }
+  for (const axis of receipt.axes ?? []) {
+    if (axis.ok !== true) fail(`the future-frame axis ${axis.id} is published as not green`);
+    if (!axis.command) fail(`the future-frame axis ${axis.id} names no command to reproduce it`);
+  }
+
+  // the TODAY frame in the receipt must equal the published scorecard
+  const rank = JSON.parse(readFileSync(new URL("apps/web/public/rank.json", root), "utf8"));
+  const wins = rank.axes.filter((a) => a.verdict === "win").length;
+  const ties = rank.axes.filter((a) => a.verdict === "tie").length;
+  const losses = rank.axes.filter((a) => a.verdict === "loss").length;
+  const tf = receipt.todayFrame ?? {};
+  if (tf.wins !== wins || tf.ties !== ties || tf.losses !== losses) {
+    fail(`the future-frame receipt restates the today frame as ${tf.wins}/${tf.ties}/${tf.losses}, the scorecard says ${wins}/${ties}/${losses}`);
+  }
+  const named = (tf.lossDetail ?? []).map((l) => l.id).sort().join(",");
+  const actual = rank.axes.filter((a) => a.verdict === "loss").map((a) => a.id).sort().join(",");
+  if (named !== actual) {
+    fail(`the future-frame receipt names the losses as [${named}], the scorecard says [${actual}]`);
+  }
+
+  // the artifact it names must be the artifact on disk, and the pins must agree
+  const pinsPath = new URL("tools/rank/artifact-pins.json", root);
+  if (!existsSync(pinsPath)) {
+    fail("the published artifact pins are missing — the second implementation has nothing to pin");
+    return;
+  }
+  const pins = JSON.parse(readFileSync(pinsPath, "utf8"));
+  const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
+  const weightsOnDisk = sha(readFileSync(new URL(pins.weightsPath, root)));
+  const engineOnDisk = sha(readFileSync(new URL(pins.enginePath, root)));
+  if (weightsOnDisk !== pins.weights) {
+    fail(`the published weights pin (${pins.weights.slice(0, 12)}…) no longer matches ${pins.weightsPath} (${weightsOnDisk.slice(0, 12)}…)`);
+  }
+  if (engineOnDisk !== pins.engine) {
+    fail(`the published engine pin (${pins.engine.slice(0, 12)}…) no longer matches ${pins.enginePath} (${engineOnDisk.slice(0, 12)}…)`);
+  }
+  if (receipt.artifact?.weights !== weightsOnDisk) {
+    fail(`the future-frame receipt names artifact ${receipt.artifact?.weights?.slice(0, 12)}…, the shipped bytes are ${weightsOnDisk.slice(0, 12)}…`);
+  }
+  // and the independent verifier must read the pins from that one file, not a copy
+  const independent = readFileSync(new URL("tools/rank/independent-verifier.mjs", root), "utf8");
+  if (!independent.includes("artifact-pins.json")) {
+    fail("the independent verifier no longer reads the published pins — a copied pin can drift again");
+  }
+}
+
 checkSamplingTable(readFileSync(rfcPath, "utf8"), rfcPath.split("/").pop());
 checkMirrorsDoc();
 checkAppProtocol();
@@ -1334,6 +1414,7 @@ checkNamingRfc();
   }
 
 checkAnnouncementRfc();
+checkFutureFrame();
 checkMdsFloor();
 checkRepairRecord();
 checkRentClaims();

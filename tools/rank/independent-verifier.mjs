@@ -35,10 +35,33 @@ const WEB = join(REPO, "apps", "web", "public");
 
 // The pins, from the certificate spec. A certificate naming any other weights
 // or engine is not ours, whatever its arithmetic says.
-const PINS = {
-  weights: "6e449058edfeda0f24b5dfad6ff66d8056a765918dfdfb0ea4500bd9d3ab9eef",
-  engine: "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
-};
+//
+// The pins live in ONE published file (tools/rank/artifact-pins.json), written
+// only by scripts/promote-entangled.mjs at promotion time. They used to be a
+// constant copied into this file — and the 2026-12-04 context-512 promotion
+// repinned the page but not this copy, so this second implementation rejected
+// 200/200 GOOD certificates and the "durable" future-frame axis was quietly
+// broken. Reading the pin from the published record removes the copy that can
+// drift; checking it against the bytes on disk closes the other direction (a
+// swapped artifact cannot pass just by being on disk).
+const PINS = (() => {
+  const file = join(REPO, "tools", "rank", "artifact-pins.json");
+  const pins = JSON.parse(readFileSync(file, "utf8"));
+  if (pins.kind !== "rarext.artifact-pins.v1") throw new Error(`unexpected pins kind: ${pins.kind}`);
+  const bytes = readFileSync(join(REPO, pins.weightsPath));
+  const engineBytes = readFileSync(join(REPO, pins.enginePath));
+  const onDisk = {
+    weights: createHash("sha256").update(bytes).digest("hex"),
+    engine: createHash("sha256").update(engineBytes).digest("hex"),
+  };
+  if (onDisk.weights !== pins.weights) {
+    throw new Error(`artifact pins drifted: ${pins.weightsPath} hashes to ${onDisk.weights}, pins say ${pins.weights}`);
+  }
+  if (onDisk.engine !== pins.engine) {
+    throw new Error(`artifact pins drifted: ${pins.enginePath} hashes to ${onDisk.engine}, pins say ${pins.engine}`);
+  }
+  return { weights: pins.weights, engine: pins.engine };
+})();
 
 const sha256 = (s) => createHash("sha256").update(s, "utf8").digest("hex");
 const money = (n) => `$${Math.round(n * 100) / 100}`;

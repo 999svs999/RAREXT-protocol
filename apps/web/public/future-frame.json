@@ -1,0 +1,234 @@
+{
+  "kind": "rarext.future-frame.v1",
+  "generatedAt": "2026-12-06T02:54:22.649Z",
+  "verdict": "VERIFIED",
+  "command": "npm run verify:future-best",
+  "artifact": {
+    "weights": "6867538db452539ecefa8a14d8da651b18ed8f61099b91cb6db0831d719964b6",
+    "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
+    "bytes": 4673760,
+    "context": 512,
+    "parameters": 2132224,
+    "name": "rarext-entangled-chi48-ledger"
+  },
+  "todayFrame": {
+    "source": "apps/web/public/rank.json",
+    "generatedAt": "2026-12-05T12:36:36.151Z",
+    "axes": 12,
+    "wins": 8,
+    "ties": 1,
+    "losses": 3,
+    "lossDetail": [
+      {
+        "id": "context",
+        "label": "Context window",
+        "rarext": "512 tokens model-alone; deployed path exact at 10000 rows / 227,720 chars",
+        "best": "128k–1M tokens on the top hosted models"
+      },
+      {
+        "id": "multimodal",
+        "label": "Vision / audio / video input",
+        "rarext": "none on the in-tab model (named refusal)",
+        "best": "standard on the top hosted models"
+      },
+      {
+        "id": "open-ended-reasoning",
+        "label": "Open-ended knowledge and reasoning breadth",
+        "rarext": "0.5B-class host — not competitive",
+        "best": "frontier scale, 100–1000× the parameters"
+      }
+    ],
+    "note": "TODAY frame: rented-breadth benchmarks. These three losses stay named and stay losses."
+  },
+  "axes": [
+    {
+      "id": "proof-carrying",
+      "scarcity": "answers you can check without trusting the answerer",
+      "ok": true,
+      "measured": "200/200 certified, 200/200 verify",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "durable",
+      "scarcity": "a second implementation can re-verify years later, from the spec alone",
+      "ok": true,
+      "measured": "200/200 re-verified from the spec",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "sovereign",
+      "scarcity": "nothing leaves the device: no account, no quota, no meter",
+      "ok": true,
+      "measured": "0 network call(s)",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "deterministic",
+      "scarcity": "the same prompt produces the same bytes, forever",
+      "ok": true,
+      "measured": "1 distinct · \"The price is $692 delivered.\"",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "tamper-evident",
+      "scarcity": "a flipped byte is refused, not quietly served",
+      "ok": true,
+      "measured": "weights digest mismatch: got bd1cd0242e8ef666…, pinned 6867538db452539e…",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "cheap-fast-latency",
+      "scarcity": "intelligence that costs nothing to call",
+      "ok": true,
+      "measured": "median 0.003 ms",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "cheap-fast-footprint",
+      "scarcity": "a deployable artifact small enough to own",
+      "ok": true,
+      "measured": "4,673,760 bytes (4.46 MiB)",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "refuses-never-guesses",
+      "scarcity": "zero silent errors: the 1% that is wrong says so",
+      "ok": true,
+      "measured": "100/100 refused",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "enforced-decode-pinned",
+      "scarcity": "the model is bound to the answer, not trusted with it",
+      "ok": true,
+      "measured": "12/12 pinned-exact",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "enforced-decode-agreement",
+      "scarcity": "the verifier is also the teacher",
+      "ok": true,
+      "measured": "323/339 positions agreed (95.3%)",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "context-by-shape",
+      "scarcity": "length is a shape, not a window you rent",
+      "ok": true,
+      "measured": "222 KiB certified",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "perception-by-shape",
+      "scarcity": "a modality can ship as (decoder, verifier) without a tower",
+      "ok": true,
+      "measured": "64/64 pixel flips refused",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "reasoning-by-shape",
+      "scarcity": "multi-step answers certify as a chain",
+      "ok": true,
+      "measured": "cheapest→pct certified, percent tamper rejected",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "breadth-by-shape",
+      "scarcity": "new families are additive and self-measuring",
+      "ok": true,
+      "measured": "6/6 certified-correct",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "formal-by-shape",
+      "scarcity": "soundness AND completeness inside decidable fragments",
+      "ok": true,
+      "measured": "tautology certified · 3x − 4 = 8 → x in {4}",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "memory-by-shape",
+      "scarcity": "storage does not grow with content",
+      "ok": true,
+      "measured": "32/32 recalled at 32,768 bytes · relations 40/40 + fresh",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "device-attested",
+      "scarcity": "sovereignty at the hardware level: the device signs which bytes it runs",
+      "ok": true,
+      "measured": "sha256:6867538db452539e… · selfTest 14/14 · ctx 512 · engine 83b666cfe3cf72f3…",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "device-tamper",
+      "scarcity": "a tampered device refuses to boot, on its own",
+      "ok": true,
+      "measured": "REFUSED: weights digest bd1cd0242e8ef666… != published 6867538db452539e…",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "safe-growth",
+      "scarcity": "capability added never silently costs capability shipped",
+      "ok": true,
+      "measured": "scripts/promote-entangled.mjs: floors + revert path present",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "today-frame-holds",
+      "scarcity": "the future frame never hides today's losses",
+      "ok": true,
+      "measured": "         axis-scoped claim = VERIFIED: best of 100 on 8 axes, tied on 1, loses 3.",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "suite-eval-certified",
+      "scarcity": "the committed adversarial suite still passes",
+      "ok": true,
+      "measured": "CERTIFIED: 200/200 published · 10000/10000 fuzz · 0 false accepts · 1000/1000 abstained",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "suite-independent-verifier",
+      "scarcity": "the committed adversarial suite still passes",
+      "ok": true,
+      "measured": "INDEPENDENT: 200/200 verified · 1400 mutations rejected · 0 false accepts — the certificate is a protocol, not self-attestation",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "suite-eval-visual",
+      "scarcity": "the committed adversarial suite still passes",
+      "ok": true,
+      "measured": "VISUAL: 200/200 certified-correct · 1472 flips refused · 0 reinterpreted · 0 moved — perception as verified claims",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "suite-eval-multihop",
+      "scarcity": "the committed adversarial suite still passes",
+      "ok": true,
+      "measured": "COMPOSITION: 200/200 certified-correct · 200/200 verify · 1200 mutations rejected · neural alone 0/200 — reasoning as verified chains",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "suite-eval-extended",
+      "scarcity": "the committed adversarial suite still passes",
+      "ok": true,
+      "measured": "BREADTH: 800/800 certified-correct · 800/800 verify · 800/800 independent · 4000 mutations rejected · neural alone 0/800 — six new families,",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "suite-eval-formal",
+      "scarcity": "the committed adversarial suite still passes",
+      "ok": true,
+      "measured": "FORMAL: 200/200 logic · 100/100 linear · 14 false/malformed refused · 1800 mutations rejected · 0 false accepts — sound inside the fragment,",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "suite-eval-world-model",
+      "scarcity": "the committed adversarial suite still passes",
+      "ok": true,
+      "measured": "the certified layer with 0 silent errors, grown one binding at a time — every word measured.",
+      "command": "npm run verify:future-best"
+    }
+  ]
+}

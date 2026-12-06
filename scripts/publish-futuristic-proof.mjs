@@ -205,6 +205,9 @@ const mirrorFiles = [
   "ai.js",
   "entangled.html",
   "entangled.js",
+  "future.html",
+  "future-frame-measure.js",
+  "future-frame.json",
   "entangled-engine.js",
   "rarext-entangled-chi48.gguf",
   "app.js",
@@ -233,6 +236,9 @@ const owners = {
   "ai.js": join(root, "apps/web/public", "ai.js"),
   "entangled.html": join(root, "apps/web/public", "entangled.html"),
   "entangled.js": join(root, "apps/web/public", "entangled.js"),
+  "future.html": join(root, "apps/web/public", "future.html"),
+  "future-frame-measure.js": join(root, "apps/web/public", "future-frame-measure.js"),
+  "future-frame.json": join(root, "apps/web/public", "future-frame.json"),
   "entangled-engine.js": join(root, "apps/web/public", "entangled-engine.js"),
   "rarext-entangled-chi48.gguf": join(root, "apps/web/public", "rarext-entangled-chi48.gguf"),
   "gallery.html": join(root, "apps/web/public", "gallery.html"),
@@ -366,7 +372,7 @@ writeFileSync(
           </div>
           <div>
             <strong>Mirror</strong>
-            <span><a href="../mirror/">workbench</a> · <a href="../mirror/futuristic.html">FUTURISTIC gallery</a></span>
+            <span><a href="../mirror/">workbench</a> · <a href="../mirror/futuristic.html">FUTURISTIC gallery</a> · <a href="../mirror/future.html">the future frame</a></span>
           </div>
           <div>
             <strong>Verify</strong>
