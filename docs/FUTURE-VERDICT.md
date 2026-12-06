@@ -26,6 +26,7 @@ everywhere — is:
 | answers you can **check** without trusting the answerer | machine-to-machine economies audit answers after the fact; an unauditable answer is a liability, not a capability |
 | **zero silent errors** | a system that is right 99% while hiding which 1% is wrong cannot be deployed where the answer matters |
 | **sovereignty** | edge, offline, air-gapped, and post-outage operation; 0 prompt bytes leave the device |
+| **attested hardware** | the device itself must prove which bytes it is running, and refuse a tampered copy |
 | **determinism** | contracts, replays and disputes need the same prompt to produce the same bytes |
 | **replayability** | an answer must be re-verifiable years later from public bytes + a digest |
 | **growth that cannot regress** | capability added must never silently cost capability already shipped |
@@ -54,11 +55,42 @@ $ npm run verify:future-best          # exit 0
                          tower; every tampered pixel refused
   [ok] reasoning, by shape — multi-step answers certify as a chain of
                          primitives, plan in the proof
+  [ok] device-attested — a pocket device boots only the published bytes and
+                         signs the fact (digest + 14/14 self-test + boot time)
+  [ok] device-tamper   — a pocket device refuses a flipped weights byte
   [ok] safe growth     — the promotion gate refuses any per-family regression
   [ok] suites hold     — eval-certified (200 + 10,000 fuzz + 40,000 mutations
                          + 1,000 refusals), independent-verifier (200 + 1,400),
                          verify-world-best (8 wins, 1 tie, 3 named losses) all exit 0
 ```
+
+### The receipt, and the page that renders it
+
+The same run writes the frame as **data** — `apps/web/public/future-frame.json`
+(27 axes, each with its scarcity, its measured value and its command, and the
+TODAY frame printed beside it: 8 wins, 1 tie, the 3 named losses). The
+published page **`/mirror/future.html`** renders that receipt and re-measures
+the browser-measurable half *in the reader's own tab*: digest pin, the 14-skill
+self-test, determinism (5 runs → 1 distinct), refusal on out-of-class prompts,
+a certificate that verifies, 0 network calls while answering, and a flipped
+weights byte refused. Those seven checks are one function
+(`apps/web/public/future-frame-measure.js`) called by the page **and** by
+`apps/web/test/future-frame.test.ts` — a page that claims seven checks has to
+pass seven checks in a test nobody can edit away from the page.
+
+### The drift this frame caught
+
+The 2026-12-04 context-512 promotion repinned the page but left the second
+implementation (`tools/rank/independent-verifier.mjs`) pinned to the *previous*
+artifact's digest — so it rejected **200/200 good certificates**, and the
+"durable" axis was broken for a cycle without anyone noticing. The fix is at
+the root: the digest now lives in ONE published file
+(`tools/rank/artifact-pins.json`), the independent verifier reads it from there
+and checks it against the bytes on disk, the promotion script rewrites it (plus
+the offline worker, the pocket device and the receipt) in the same swap, and a
+promotion is now refused unless the second implementation verifies 200/200 and
+the pocket device boots the new artifact. `npm run claim:check` holds the
+receipt, the pins and the scorecard's today-frame to each other.
 
 Supporting records, each with its own command:
 
@@ -122,3 +154,7 @@ npm run eval:certified         # 200 + 10,000 fuzz + 40,000 mutations + 1,000 re
 npm run eval:verifier-gate     # generator alone, the gate, pinned decode
 npm run verify:independent     # a second implementation checks the protocol
 ```
+
+Published surfaces for the same measurement: `/mirror/future.html` (the page,
+with the live in-browser re-measurement) and `/mirror/future-frame.json` (the
+receipt).
