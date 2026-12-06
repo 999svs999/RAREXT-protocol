@@ -34,6 +34,11 @@ sudo cp "$SRC/web-public/manifest.webmanifest" "$STAGE/web/"
 sudo cp "$SRC/web-public/sw.js" "$STAGE/web/"
 sudo cp "$SRC/web-public/icon-192.png" "$STAGE/web/"
 sudo cp "$SRC/web-public/icon-512.png" "$STAGE/web/"
+# the future frame travels with the device: the receipt and the page that
+# renders it, so the pocket can show (and re-measure) the frame offline
+sudo cp "$SRC/web-public/future.html" "$STAGE/web/" 2>/dev/null || true
+sudo cp "$SRC/web-public/future-frame-measure.js" "$STAGE/web/" 2>/dev/null || true
+sudo cp "$SRC/web-public/future-frame.json" "$STAGE/web/" 2>/dev/null || true
 sudo cp "$SRC/device-src/serve.mjs" "$STAGE/device/serve.mjs"
 sudo cp "$SRC/device-src/rarext-pocket.service" "$STAGE/device/rarext-pocket.service" 2>/dev/null \
   || sudo cp "$SRC/device-src/device/rarext-pocket.service" "$STAGE/device/" 2>/dev/null || true

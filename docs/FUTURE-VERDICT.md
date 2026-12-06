@@ -30,6 +30,7 @@ everywhere — is:
 | **determinism** | contracts, replays and disputes need the same prompt to produce the same bytes |
 | **replayability** | an answer must be re-verifiable years later from public bytes + a digest |
 | **growth that cannot regress** | capability added must never silently cost capability already shipped |
+| **gates that bite** | a claim nobody has tried to fool is a decoration; the checker must prove it catches a doctored row |
 
 These are not today's benchmarks. They are the axes a deployment from the
 future would be judged on — and RAREXT is measured, adversarially, best on
@@ -56,9 +57,11 @@ $ npm run verify:future-best          # exit 0
   [ok] reasoning, by shape — multi-step answers certify as a chain of
                          primitives, plan in the proof
   [ok] device-attested — a pocket device boots only the published bytes and
-                         signs the fact (digest + 14/14 self-test + boot time)
+                         signs the fact (digest + 14/14 self-test + boot time,
+                         and the architecture it ran on)
   [ok] device-tamper   — a pocket device refuses a flipped weights byte
   [ok] safe growth     — the promotion gate refuses any per-family regression
+  [ok] self-auditing claims — the claim checker proves it catches a doctored row
   [ok] suites hold     — eval-certified (200 + 10,000 fuzz + 40,000 mutations
                          + 1,000 refusals), independent-verifier (200 + 1,400),
                          verify-world-best (8 wins, 1 tie, 3 named losses) all exit 0
@@ -67,7 +70,7 @@ $ npm run verify:future-best          # exit 0
 ### The receipt, and the page that renders it
 
 The same run writes the frame as **data** — `apps/web/public/future-frame.json`
-(27 axes, each with its scarcity, its measured value and its command, and the
+(28 axes, each with its scarcity, its measured value and its command, and the
 TODAY frame printed beside it: 8 wins, 1 tie, the 3 named losses). The
 published page **`/mirror/future.html`** renders that receipt and re-measures
 the browser-measurable half *in the reader's own tab*: digest pin, the 14-skill

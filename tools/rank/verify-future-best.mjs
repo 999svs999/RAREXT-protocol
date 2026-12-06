@@ -335,6 +335,20 @@ for (const script of ["tools/rank/eval-certified.mjs", "tools/rank/independent-v
   check(r.status === 0, "tools/rank/verify-world-best.mjs exits 0 — the 8 wins hold AND the 3 losses remain losses", tail.slice(0, 140));
 }
 
+// ── the claims are held by a checker that must prove it bites ───────────────
+// A gate nobody has tried to fool is a decoration. The claim checker runs its
+// OWN adversarial self-test: it doctorrows the published rows and requires
+// itself to report the drift. If that self-test ever stops catching, the
+// future frame's integrity story is theatre — and the frame says so here.
+{
+  const r = spawnSync(process.execPath, [join(REPO, "scripts/claim-check.mjs"), "--self-test"],
+    { cwd: REPO, encoding: "utf8", timeout: 900000 });
+  const tail = (r.stdout ?? "").trim().split("\n").filter(Boolean).pop() ?? "";
+  check(r.status === 0 && /self-test PASSED/.test(r.stdout ?? ""),
+    "claim-check.mjs --self-test exits 0 — the checker proves it catches a doctored row",
+    tail.slice(0, 140));
+}
+
 // ── the receipt: the future frame as published data ──────────────────────────
 // The receipt is written only when its CONTENT changes, so re-running the
 // verdict on an unchanged artifact leaves the tree clean (the same rule the

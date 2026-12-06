@@ -1,6 +1,6 @@
 {
   "kind": "rarext.future-frame.v1",
-  "generatedAt": "2026-12-06T03:46:53.841Z",
+  "generatedAt": "2026-12-06T04:10:45.202Z",
   "verdict": "VERIFIED",
   "command": "npm run verify:future-best",
   "artifact": {
@@ -172,6 +172,13 @@
       "scarcity": "capability added never silently costs capability shipped",
       "ok": true,
       "measured": "scripts/promote-entangled.mjs: floors + revert path present",
+      "command": "npm run verify:future-best"
+    },
+    {
+      "id": "self-auditing-claims",
+      "scarcity": "the gate that holds the published claims is itself adversarially tested",
+      "ok": true,
+      "measured": "self-test PASSED: the checker caught the doctored row",
       "command": "npm run verify:future-best"
     },
     {

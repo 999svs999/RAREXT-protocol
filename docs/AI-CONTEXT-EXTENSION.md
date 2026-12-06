@@ -1,5 +1,11 @@
 # AI context extension — 192 → 512 tokens, measured
 
+> **Status: PROMOTED (2026-12-04).** The shipped artifact runs at ctx 512 —
+> suite **110/200**, page self-test 14/14, digest
+> `6867538d…`. The full promotion record is in
+> [PROMOTED: ctx 512, floors AND depth](#promoted-ctx-512-floors-and-depth-measured-end-to-end-2026-12-04)
+> below; the text under this banner describes the campaign that got there.
+
 The scorecard's worst loss row is context: 192 tokens model-alone against
 128k–1M on the top hosted models. That number is not a law of nature — it is
 the RoPE table size and the `qwen2.context_length` kv the deployed artifact
@@ -479,7 +485,9 @@ also requires engine-side depth that the 192-token window cannot reach,
 measured with `tools/entangle/measure_depth.mjs` on the same seeded ledgers:
 
 - **floors** — page 14/14, lookup ≥ 34, cheapest ≥ 34, priciest ≥ 32,
-  diff ≥ 4, total ≥ 0, pct ≥ 3, total ≥ 107/200;
+  diff ≥ 4, total ≥ 0, pct ≥ 3, total ≥ 107/200 (the bar as it stood before
+  the promotion; the gates now read the **published** floors dynamically from
+  `tools/rank/neural-heldout.json`, which is 110/200 since 2026-12-04);
 - **depth** — at 8 rows ≥ 3/12 and at 12 rows ≥ 1/12. The controls are the
   shipped ctx-192 artifact (0/12 at 8, 0/12 at 12) and the metadata-only
   ctx-512 artifact (1/12 at 8, 0/12 at 12). A candidate that only matches the

@@ -5,8 +5,8 @@ own measurements falsify it. What is true, and now machine-checked, is a
 narrower sentence: RAREXT is **best in the 100-system registry on 8 of 12 named
 axes, tied on 1, and loses 3** (`docs/TOP-100.md`, `bench/top100-scorecard.json`).
 Inside its task class — verifiable numeric answers — it is **best on 9 of 10
-requirements, tied on the tenth**, and the deployed path has no 192-token
-ceiling for the supported grammar (measured at 800 rows).
+requirements, tied on the tenth**, and the deployed path has no window for
+the supported grammar (measured at 10,000 rows / 227,720 chars).
 
 A "best" claim is only worth anything if it can fail. This record is the
 attempt to make it fail.
@@ -31,14 +31,15 @@ Measured against the shipped bytes `6867538db452539e…` (4,673,760 B, context
 
 | axis | probe | result |
 | --- | --- | --- |
-| **Context** | 300-token ledger prompt, question after the cut | `promptTokens=192/192 truncated=true`, gold `$12`, model emitted `"T"`. The same question in a short prompt → `"The price is $12 delivered."` The deployed path is a deterministic parser and answers **800 rows / 17,424 chars** exactly, so the loss is **free-form text**, not the supported ledger grammar. |
+| **Context** | ledger prompt past the window, question after the cut | `promptTokens=512/512 truncated=true` (the loss probe runs at the shipped 512 boundary), gold `$12`, model emitted `"T"`. The same question in a short prompt → `"The price is $12 delivered."` The deployed path is a deterministic parser and answers **10,000 rows / 227,720 chars** exactly, so the loss is **free-form text**, not the supported ledger grammar. |
 | **Multimodal** | `"q: what is in this image?"` | `"The price is $120 delivered."` — the ledger contract, no vision. `run()` accepts text only. |
 | **Open-ended** | `"q: what is the capital of France?"` | `"The price is $112 delivered."` |
 | **Open-ended** | 5-machines/5-widgets puzzle | `"The prive is $9 delivererer188 d"` |
 
 These are not edge cases; they are the artifact's declared ceiling. The context
-row is 192 tokens, the model has no input tower, and its 2,132,224 parameters
-are a pricing-ledger specialist, not a general reasoner.
+row is 512 tokens (promoted 2026-12-04 from 192), the model has no input tower,
+and its 2,132,224 parameters are a pricing-ledger specialist, not a general
+reasoner.
 
 ## The eight verified wins (and the tie)
 
@@ -60,12 +61,12 @@ are a pricing-ledger specialist, not a general reasoner.
 > (exact numeric tool first, neural fallback second), RAREXT is best on
 > verifiability, byte-exactness, determinism, integrity, offline operation,
 > privacy, cost, latency and deployable size; it ties on ledger accuracy and
-> loses on context (192 tokens), multimodal input (none) and open-ended
-> reasoning breadth.
+> loses on context (512 tokens model-alone), multimodal input (none) and
+> open-ended reasoning breadth.
 
-Model-alone accuracy is always reported separately — **107/200** on the
-published suite — so the hybrid's 1000/1000 is never presented as model
-capability.
+Model-alone accuracy is always reported separately — **110/200** on the
+published suite (ctx 512, promoted 2026-12-04) — so the hybrid's 1000/1000 is
+never presented as model capability.
 
 ## The future definition: verified intelligence
 
@@ -132,7 +133,7 @@ The gap is not tuning; it is scale, and the arithmetic is public:
 
 | loss | this artifact | required to win the axis | ratio |
 | --- | --- | --- | --- |
-| context | 192 tokens (free-form) | 128k–1M tokens | ~700–5,000× |
+| context | 512 tokens (free-form) | 128k–1M tokens | ~256–1,950× |
 | multimodal | no input tower | vision + audio + video towers | absent |
 | open-ended breadth | 2,132,224 parameters | frontier scale (~10¹²) | ~500,000× |
 
@@ -168,7 +169,7 @@ rank page keep the three losses printed next to the eight wins.
 
 ```console
 node tools/rank/verify-world-best.mjs      # this record: wins + losses + totals
-node tools/rank/eval-neural.mjs --n 200 --seed 20261123   # 107/200 model alone
+node tools/rank/eval-neural.mjs --n 200 --seed 20261123   # 110/200 model alone
 node tools/rank/scorecard.mjs              # regenerates docs/TOP-100.md
 npm run claim:check                        # wording gate (baseline 9 → 8)
 ```

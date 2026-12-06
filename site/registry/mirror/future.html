@@ -74,11 +74,11 @@
       <button id="remeasure">Re-measure the future frame here</button>
       <div id="live" class="status">idle — press the button.</div>
 
-      <h2>The receipt — 27 measured axes</h2>
+      <h2 id="receipt-title">The receipt</h2>
       <p class="sub">
         Every row is a measurement with a command. Reproduce the whole thing with
         <code>npm run verify:future-best</code>; the receipt is written to
-        <code>tools/rank/future-frame.json</code> and published beside this page.
+        <code>apps/web/public/future-frame.json</code> and published beside this page.
       </p>
       <div id="receipt">loading…</div>
       <p class="sub" id="device-note"></p>
@@ -99,6 +99,12 @@
           hides its losses would just be a new way to lie — which is why this page
           prints the today-frame record above, and why the future verdict re-runs
           the today-frame verdict and requires the three losses to remain losses.
+        </p>
+        <p>
+          And it is not a licence to trust the gate either: the checker that holds
+          these published claims has to pass its own adversarial self-test — it
+          doctorrows the rows and must report the drift — and that self-test is one
+          of the measured axes above.
         </p>
       </div>
 
@@ -122,6 +128,7 @@
       const receipt = await (await fetch("./future-frame.json", { cache: "no-cache" })).json();
       const passed = receipt.axes.filter((a) => a.ok).length;
       $("future-count").textContent = `${passed}/${receipt.axes.length} axes`;
+      $("receipt-title").textContent = `The receipt — ${receipt.axes.length} measured axes`;
       $("future-note").textContent =
         `${receipt.verdict} in the future frame · artifact ${receipt.artifact.weights.slice(0, 12)}… · ` +
         `ctx ${receipt.artifact.context} · ${receipt.artifact.bytes.toLocaleString()} bytes`;

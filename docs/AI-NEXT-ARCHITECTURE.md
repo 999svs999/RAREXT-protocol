@@ -158,7 +158,7 @@ wording. `lookup` (87/117), `diff` (95/106), `total` (77/84) and `pct`
 The end-to-end reading is deliberately stark: a correct route executes an
 exact primitive, a wrong route is simply wrong — no register verifier can
 recover a wrong operation. On this split the routed system lands at **65.2%**
-versus the deployed model's **107/200 = 53.5%** on the published suite. The
+versus the deployed model's **110/200 = 55.0%** on the published suite. The
 gain is real but small, and it comes only when the router is right on
 phrasings it has never seen. That makes paraphrase coverage — not classifier
 capacity — the binding constraint, and it is the same lesson as the capacity
@@ -538,10 +538,12 @@ negative expected value against the single map; the frontier is elsewhere
 
 `tools/next-arch/composed_scorecard.py` (`composed-scorecard-receipt.json`)
 runs the composed path on the scorecard's own deployed-path probes — a
-10,000-row ledger, which is 157,848 characters. The deployed 2.1M model is a
-192-token window (~768 characters), so these probes are **206× over** its
-limit: it cannot ingest the input, and its score there is a hard zero, not a
-tuning problem.
+10,000-row ledger, which is 157,848 characters. The deployed 2.1M model was a
+192-token window (~768 characters) when this was measured, so these probes were
+**206× over** its limit: it cannot ingest the input, and its score there is a
+hard zero, not a tuning problem. (The artifact was promoted to a 512-token
+window on 2026-12-04 — the probes are still ~77× over it, and the score there
+is still a hard zero.)
 
 | probe | answer | exact | verified | time |
 | --- | --- | --- | --- | --- |

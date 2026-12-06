@@ -60,6 +60,7 @@ export const FUTURE_AXES = [
   { id: "device-attested", match: "device-attested —", scarcity: "sovereignty at the hardware level: the device signs which bytes it runs" },
   { id: "device-tamper", match: "device-tamper —", scarcity: "a tampered device refuses to boot, on its own" },
   { id: "safe-growth", match: "safe growth —", scarcity: "capability added never silently costs capability shipped" },
+  { id: "self-auditing-claims", match: "claim-check.mjs --self-test", scarcity: "the gate that holds the published claims is itself adversarially tested" },
   { id: "today-frame-holds", match: "verify-world-best.mjs exits 0", scarcity: "the future frame never hides today's losses" },
   ...SUITE_SCRIPTS.map((s) => ({
     id: `suite-${s.replace(/^tools\/rank\//, "").replace(/\.mjs$/, "")}`,

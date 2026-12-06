@@ -64,7 +64,7 @@ there the record keeps improving without touching the frozen benchmark:
 
 | capability | before this layer | measured now | verifier |
 | --- | --- | --- | --- |
-| exact answers | 107/200 model-alone | **200/200 certified** | page + independent implementation |
+| exact answers | 110/200 model-alone | **200/200 certified** | page + independent implementation |
 | context | 192 free-form tokens | **10,000 rows / 222 KiB** (100,000 / 2.3 MB measured) | `inputRoot` over every row |
 | perception | none | **200/200 from pixels**, 1,472 tampered pixels refused | image digest + byte-exact round trip |
 | composition | 0/200 model-alone | **200/200 certified**, plan in the proof | per-hop recomputation |
