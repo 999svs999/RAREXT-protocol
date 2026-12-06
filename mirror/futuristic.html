@@ -54,7 +54,7 @@
       <header>
         <div class="mark"><h1>FUTURISTIC</h1></div>
         <p class="tagline">One-line prompts. No edits, no qualifiers. Published forever.</p>
-        <div class="address"><b>rarext:futuristic@</b>6cfadf2600fa6faa041f0612a03e3654f9d516374a036813ffb2db8241c451cd</div>
+        <div class="address"><b>rarext:futuristic@</b>dd3625cd84193c570ea01344c0370db56bd3fc7bfcb72cfdc0d01f25e707f0dc</div>
         <span id="status" class="chip" role="status" aria-live="polite">VERIFYING…</span>
       </header>
 
@@ -74,20 +74,8 @@
     </article>
       </section>
 
-      <h2>Published record — 22 runs</h2>
+      <h2>Published record — 21 runs</h2>
       <section id="gallery">
-    <article class="card">
-      <h3>FUTURISTIC 20260821T133842-3ea13d</h3>
-      <p class="prompt">Visiting a futuristic art gallery</p>
-      <p class="meta">run 20260821T133842-3ea13d · agnes-video-v2.0 · 5.04s · 4 platforms</p>
-      <div class="chips">
-        <a class="yt" href="https://youtu.be/L9qPNpsztvY" rel="noopener">YouTube ▸</a>
-        <span>instagram: 18404055982090343</span>
-        <span>facebook: 837457626023743</span>
-        <span>threads: 18121730833890828</span>
-        <a href="https://pub-92ddc04234bf4deeaca0423ff9e69bed.r2.dev/r/fdaaa443d971451193a4281a9a6ad519.mp4" rel="noopener">R2 ▸</a>
-      </div>
-    </article>
     <article class="card">
       <h3>What would you do if you could time travel #Shorts</h3>
       <p class="prompt">What would you do if you could time travel</p>
@@ -288,7 +276,7 @@
     <article class="card">
       <h3>FUTURISTIC 20261117T060803-cdca83</h3>
       <p class="prompt">What chilling in the galaxy looks like</p>
-      <p class="meta">run 20261117T060803-cdca83 · agnes-video-v2.0 · 5.04s · 1 platform</p>
+      <p class="meta">run 20261117T060803-cdca83 · Lightricks/LTX-2.5 · 5.04s · 1 platform</p>
       <div class="chips">
         <a class="yt" href="https://youtu.be/AACBbFR6lq0" rel="noopener">YouTube ▸</a>
       </div>
@@ -319,7 +307,7 @@
 
       <footer>
         Anchored on RAREXT — the record survives the operator. Recompute the root yourself:
-        <a href="./verify.html?root=6cfadf2600fa6faa041f0612a03e3654f9d516374a036813ffb2db8241c451cd">run the pinned verifier</a> ·
+        <a href="./verify.html?root=dd3625cd84193c570ea01344c0370db56bd3fc7bfcb72cfdc0d01f25e707f0dc">run the pinned verifier</a> ·
         <a href="./bundle.json">bundle.json</a> ·
         <a href="./future.html">RAREXT AI is from the future</a> ·
         <a href="https://www.youtube.com/@futuristiclive">@futuristiclive</a>
@@ -334,7 +322,7 @@
           if (!res.ok) throw new Error("bundle fetch " + res.status);
           const verdict = await verifyBundle(await res.json());
           if (verdict.valid) {
-            status.textContent = "ROOT VERIFIED · 6cfadf2600fa…";
+            status.textContent = "ROOT VERIFIED · dd3625cd8419…";
             status.classList.remove("bad");
           } else if (attempt < 2) {
             // A fresh deploy can serve a stale cached bundle for a moment;
