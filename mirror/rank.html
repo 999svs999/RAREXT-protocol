@@ -119,7 +119,8 @@
             `</table>` +
             `<p class="sub">Measured ${h.generatedAt} · weights ${h.weights.digest.slice(0, 12)}… · ` +
             `same prompts to every path. This is a win on exactness and a tie on semantic ` +
-            `correctness — not a claim that RAREXT has more general knowledge.</p>`;
+            `correctness — not a claim that RAREXT has more general knowledge.` +
+            (h.note ? ` <em>${h.note}</em>` : "") + `</p>`;
         } catch {
           $("h2h").textContent = "no head-to-head receipt published yet — run node tools/rank/eval-head-to-head.mjs";
         }

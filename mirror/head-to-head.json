@@ -649,5 +649,12 @@
         "hosted": true
       }
     }
-  ]
+  ],
+  "note": "Measured against the artifact named in this record (the pre-promotion ctx-192 artifact, promoted away on 2026-12-04). The shipped artifact is now ctx 512 - this comparison has NOT been re-run against it, and is published as a dated measurement, not as a current one.",
+  "recordedArtifact": {
+    "weightsDigest": "6e449058edfeda0f24b5dfad6ff66d8056a765918dfdfb0ea4500bd9d3ab9eef",
+    "context": 192,
+    "promotedAway": "2026-12-04",
+    "currentArtifact": "apps/web/public/rarext-entangled-chi48.gguf (ctx 512)"
+  }
 }

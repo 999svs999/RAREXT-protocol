@@ -6,8 +6,15 @@
 - Front door: https://rarext.com/
 - AI Workbench: https://rarext.com/mirror/ai.html
 - Entangled AI & Holographic Memory: https://rarext.com/mirror/entangled.html
+- The Future Frame (27 measured axes + live in-browser re-measurement): https://rarext.com/mirror/future.html
+- Future-frame receipt (machine-readable): https://rarext.com/mirror/future-frame.json
 - Independent Merkle Verifier: https://rarext.com/mirror/verify.html
 - Registry Seed: https://rarext.com/registry/seed.json
+
+## Running RAREXT yourself
+- Installable on a phone (offline PWA, digest-pinned service worker): https://rarext.com/mirror/entangled.html
+- Pocket device (Pi Zero 2 W class): boot contract, attestation and acceptance test — https://rarext.com/mirror/device-attestation.json
+- Reproduce the future frame locally: npm run verify:future-best
 
 ## Commercial Engineering, Blueprints & MCP (rarext.co)
 - Consultancy & Self-Serve AI Blueprints ($49 / $79 / $199): https://rarext.co/
