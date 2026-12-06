@@ -143,11 +143,16 @@ test("the watchdog reads the same vetted list instead of re-hard-coding one", ()
 // treating that gap as a change would make the watchdog ship on every tick).
 
 const SHARED = fileURLToPath(new URL("../../../scripts/futuristic-record.mjs", import.meta.url));
+// a literal specifier, so TypeScript resolves the module's declaration
+// (scripts/futuristic-record.d.mts) instead of typing the import as any
+const shared = () => import("../../../scripts/futuristic-record.mjs");
 
 test("the shared builder never invents a generator (the false-provenance bug)", async () => {
-  const { buildRecord, recordForRun } = await import(SHARED);
+  const { buildRecord, recordForRun } = await shared();
+  // a synthetic run id, so the test asserts the BUILDER's rule and not the
+  // state of some run's media directory on this machine
   const line = {
-    run_id: "20260821T133842-3ea13d",
+    run_id: "20260821T999999-bbbbbb",
     theme: "future-gallery",
     prompt: "Visiting a futuristic art gallery",
     media: { provider: "kaggle", file: "state/media/x/video.mp4" },
@@ -155,13 +160,14 @@ test("the shared builder never invents a generator (the false-provenance bug)", 
   };
   // no model recorded anywhere -> no model asserted
   const built = buildRecord(line);
+  assert.ok(built, "a publishing line must build");
   assert.equal(built.record.model, null, "a generator must never be defaulted");
   assert.equal(built.measured.model, null);
-  assert.equal(recordForRun(line).model, null, "the publisher's record must not default it either");
+  assert.equal(recordForRun(line)?.model, null, "the publisher's record must not default it either");
 });
 
 test("the publisher's record and the watchdog's record agree on every field", async () => {
-  const { buildRecord, recordForRun, DEFAULT_DURATION_S } = await import(SHARED);
+  const { buildRecord, recordForRun, DEFAULT_DURATION_S } = await shared();
   // a synthetic run id: the builder reads the run's own media metadata from
   // disk when it exists, so a test must not borrow a real run's id and inherit
   // that run's facts
@@ -174,19 +180,22 @@ test("the publisher's record and the watchdog's record agree on every field", as
   };
   const published = recordForRun(line);
   const built = buildRecord(line, { defaultSeconds: DEFAULT_DURATION_S });
+  assert.ok(published && built, "both builders must produce a record for a publishing line");
   assert.equal(published.model, "Lightricks/LTX-2.5");
   assert.equal(published.duration_s, built.record.duration_s);
   assert.equal(published.duration_s, DEFAULT_DURATION_S);
 
   // a measured duration wins over the fallback, in both builders
   const timed = { ...line, media: { ...line.media, seconds: 5.04 } };
-  assert.equal(recordForRun(timed).duration_s, 5.04);
-  assert.equal(buildRecord(timed).record.duration_s, 5.04);
-  assert.equal(buildRecord(timed).measured.seconds, "ledger");
+  assert.equal(recordForRun(timed)?.duration_s, 5.04);
+  const timedBuilt = buildRecord(timed);
+  assert.ok(timedBuilt, "a publishing line must build");
+  assert.equal(timedBuilt.record.duration_s, 5.04);
+  assert.equal(timedBuilt.measured.seconds, "ledger");
 });
 
 test("the drift detector SEES a changed record (the run-id comparison could not)", async () => {
-  const { compareRecord } = await import(SHARED);
+  const { compareRecord } = await shared();
   const anchored = {
     run_id: "20261117T060803-cdca83",
     theme: "galaxy-chill",
@@ -206,7 +215,7 @@ test("the drift detector SEES a changed record (the run-id comparison could not)
       video: {},
       platforms: [{ platform: "youtube", id: "AACBbFR6lq0", url: "https://youtu.be/AACBbFR6lq0" }],
     },
-    measured: { model: "media-meta", seconds: "media-meta", videoDigest: false },
+    measured: { model: "media-meta", seconds: "media-meta", videoDigest: false } as const,
   };
   const problems = compareRecord(anchored, measured);
   assert.ok(problems.length > 0, "a changed generator must be reported as drift");
@@ -215,7 +224,7 @@ test("the drift detector SEES a changed record (the run-id comparison could not)
 });
 
 test("an UNMEASURED field is a gap, not a change (no endless shipping)", async () => {
-  const { compareRecord } = await import(SHARED);
+  const { compareRecord } = await shared();
   const anchored = {
     run_id: "20261117T060803-cdca83",
     theme: "galaxy-chill",
@@ -237,7 +246,7 @@ test("an UNMEASURED field is a gap, not a change (no endless shipping)", async (
       video: {},
       platforms: [{ platform: "youtube", id: "AACBbFR6lq0" }],
     },
-    measured: { model: "ledger", seconds: null, videoDigest: false },
+    measured: { model: "ledger", seconds: null, videoDigest: false } as const,
   };
   const problems = compareRecord(anchored, measured);
   assert.deepEqual(problems, [], `unmeasured fields must not read as drift: ${problems.join(" | ")}`);
