@@ -22,17 +22,21 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fetchWithRetry } from "./lib/fetch-retry.mjs";
+// ONE record builder, shared with the publisher that mints the records. The
+// watchdog used to carry its own copy of the ledger filter; the copy drifted,
+// and a drift in the rule that decides what is anchorable is invisible until
+// a permanent record carries a provenance nobody measured.
+import {
+  buildRecord, compareRecord, isVettedModel, vettedModelPatterns, stableStringify,
+} from "./futuristic-record.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
 // The registry's vetted-generator rule, read from the SAME file the verifier
 // reads (apps/api/src/futuristic.ts) so drift detection can never disagree with
 // what the registry will actually accept.
-const VETTED_MODEL_RES = JSON.parse(
-  readFileSync(join(ROOT, "apps/api/src/vetted-models.json"), "utf8"),
-).providers.map((p) => new RegExp(p.pattern));
+const VETTED_MODEL_RES = vettedModelPatterns(ROOT);
 const LEDGER = "/Users/r/FUTURISTIC/state/ledger.jsonl";
-const MEDIA_ROOT = "/Users/r/FUTURISTIC/state/media";
 const SITE_ORIGIN = "https://futuristiclive.pages.dev/";
 const ORIGIN_BUNDLE = "https://999svs999.github.io/RAREXT-protocol/registry/bundle.json";
 const NAME_TARGET_SITE = "https://futuristiclive.pages.dev/";
@@ -58,9 +62,24 @@ function fail(error, extra = {}) {
   process.exit(1);
 }
 
-// ---- reality 1: the producer's ledger (same filter as the publisher) --------
-function ledgerRunIds() {
-  const ids = [];
+// ---- reality 1: the producer's ledger (same builder as the publisher) ------
+// The record is built by the SAME function the publisher uses
+// (scripts/futuristic-record.mjs), so the watchdog cannot hold a second copy
+// of the rule that has quietly diverged from the one that mints the records.
+//
+// Drift is not only "a run the bundle does not carry": it is also "a run the
+// bundle carries, but the record now reads differently". That second kind is
+// what a provenance correction looks like from outside — the ledger measures
+// the same run with a different generator, and the anchored record still
+// claims the old one. Comparing run ids alone would never notice.
+function ledgerRecords() {
+  const records = new Map();
+  // Runs the ledger says were published but whose record cannot be anchored
+  // (generator not on the vetted list, or never recorded at all). The publisher
+  // SKIPS these, so they are not "missing" drift — but an anchored record for
+  // one of them IS drift: the bundle is asserting something the registry can
+  // no longer stand behind.
+  const unanchorable = new Map();
   // Retracted runs (takedowns) are never drift, for the same reason the
   // publisher never anchors them — see scripts/publish-futuristic.mjs.
   const retracted = new Set();
@@ -75,24 +94,33 @@ function ledgerRunIds() {
     if (!line.trim()) continue;
     let d;
     try { d = JSON.parse(line); } catch { continue; }
-    const pub = d.publish;
-    if (!pub || typeof pub !== "object") continue;
-    const has = (v, k) => v && typeof v === "object" && v[k];
-    const any = has(pub.youtube, "video_id") || has(pub.instagram, "instagram")
-      || has(pub.facebook, "facebook") || has(pub.threads, "threads");
-    if (!any || !d.run_id) continue;
+    if (!d.run_id) continue;
     if (retracted.has(d.run_id)) continue;
-    // Mirror the registry verifier's model rule: a run whose model is not on the
-    // vetted list is structurally unanchorable — the publisher skips it, so it
-    // must NOT count as ledger drift, or the watchdog churns forever on a record
-    // it can never anchor. (Absent model = publisher's agnes-video-v2.0 default
-    // = anchorable.) Keep this identical to apps/api/src/futuristic.ts.
-    const model = d.media?.model;
-    if (typeof model === "string" && !VETTED_MODEL_RES.some((re) => re.test(model))) continue;
-    ids.push(d.run_id);
+    // no default duration here: the watchdog compares what reality MEASURED,
+    // and an unmeasured duration must stay unmeasured rather than become the
+    // publisher's fallback number (which would look like a change).
+    const built = buildRecord(d);
+    if (!built) continue;
+    const { record, measured } = built;
+    // Mirror the registry verifier's model rule: a run whose generator is not
+    // on the vetted list (or was never recorded) is structurally unanchorable —
+    // the publisher skips it, so it must NOT count as missing drift, or the
+    // watchdog churns forever on a record it can never anchor.
+    if (!isVettedModel(record.model, VETTED_MODEL_RES)) {
+      unanchorable.set(d.run_id, record.model ?? "no generator recorded");
+      continue;
+    }
+    records.set(d.run_id, { record, measured });
   }
-  return ids;
+  return { records, unanchorable };
 }
+
+/**
+ * Compare an anchored record with the one reality now measures.
+ *
+ * The rule itself lives in scripts/futuristic-record.mjs, next to the builder
+ * that produces the record — this is the watchdog's use of it.
+ */
 
 // ---- reality 2: the live brand site ----------------------------------------
 async function liveSiteDigests() {
@@ -168,22 +196,54 @@ async function anchored() {
 let outcome = { shipped: false, drifted: {}, root: null };
 
 try {
-  const [bundle, live, ledgerIds] = await Promise.all([
+  const [bundle, live, ledger] = await Promise.all([
     anchored(),
     liveSiteDigests().catch((e) => ({ error: String(e?.message ?? e) })),
-    Promise.resolve(ledgerRunIds()),
+    Promise.resolve(ledgerRecords()),
   ]);
   const root = bundle?.manifest?.root ?? null;
   outcome.root = root;
 
   const pubs = bundle?.publications ?? [];
-  const anchoredVideo = new Set(
-    pubs.filter((p) => p.artifact?.app === "futuristic-video").map((p) => p.artifact?.body?.run_id),
+  const anchoredVideo = new Map(
+    pubs
+      .filter((p) => p.artifact?.app === "futuristic-video")
+      .map((p) => [p.artifact?.body?.run_id, p.artifact?.body]),
   );
   const siteRecord = pubs.find((p) => p.artifact?.app === "futuristic-site");
   const anchoredPages = siteRecord?.artifact?.body?.pages ?? [];
 
-  const missing = ledgerIds.filter((id) => !anchoredVideo.has(id));
+  // ── ledger drift, in three kinds ────────────────────────────────────────
+  // 1. missing   — reality publishes a run the bundle does not carry;
+  // 2. changed   — the bundle carries the run, but the record now reads
+  //                differently (a provenance correction the bundle never saw);
+  // 3. stale     — the bundle carries a record reality can no longer stand
+  //                behind (its generator was never recorded, or is no longer
+  //                vetted), so the next bundle must drop it.
+  // Comparing run ids alone could only ever see kind 1 — which is exactly how
+  // a false provenance sat in a signed, permanent record for a cycle.
+  const missing = [];
+  const changed = [];
+  for (const [id, built] of ledger.records) {
+    const anchoredBody = anchoredVideo.get(id);
+    if (!anchoredBody) {
+      missing.push(id);
+      continue;
+    }
+    const problems = compareRecord(anchoredBody, built);
+    if (problems.length > 0) changed.push({ run_id: id, problems });
+  }
+  const stale = [];
+  for (const id of anchoredVideo.keys()) {
+    if (ledger.records.has(id)) continue;
+    const why = ledger.unanchorable.get(id);
+    // A run the ledger no longer mentions at all is not this watchdog's
+    // business (the ledger is append-only; a rotated ledger is an operator
+    // action, and silently dropping anchored records because a file was
+    // truncated would be the watchdog destroying the record).
+    if (why !== undefined) stale.push({ run_id: id, reason: `no longer anchorable (${why})` });
+  }
+
   const siteDrift = [];
   if (!siteRecord) siteDrift.push("no site record anchored");
   else if (live.error) siteDrift.push(`live site unreadable: ${live.error}`);
@@ -199,12 +259,20 @@ try {
 
   const ecosystem = await ecosystemDrift(pubs).catch((e) => [`ecosystem check failed: ${e?.message ?? e}`]);
 
-  outcome.drifted = { missing_ledger_runs: missing, site: siteDrift, ecosystem };
+  outcome.drifted = {
+    missing_ledger_runs: missing,
+    changed_ledger_records: changed,
+    stale_ledger_records: stale,
+    site: siteDrift,
+    ecosystem,
+  };
   // Reported even when in sync: "in sync" must be a measured claim, and a check
   // that never says what it examined cannot be distinguished from one that ran on
   // nothing.
   outcome.ecosystem_checked = ECOSYSTEM_BRANDS.map((b) => b.app);
-  const drifted = missing.length > 0 || siteDrift.length > 0 || ecosystem.length > 0;
+  outcome.ledger_records_checked = ledger.records.size;
+  const drifted = missing.length > 0 || changed.length > 0 || stale.length > 0
+    || siteDrift.length > 0 || ecosystem.length > 0;
   if (CHECK_ONLY) {
     // Measure only. Exit 1 on drift so a monitor can tell, and never ship.
     console.log(JSON.stringify({ ...outcome, check_only: true }, null, 2));
@@ -216,7 +284,7 @@ try {
   }
   outcome.reason = FORCE
     ? "forced"
-    : `${missing.length} new run(s), ${siteDrift.length} futuristic site item(s), ${ecosystem.length} ecosystem item(s)`;
+    : `${missing.length} new run(s), ${changed.length} changed record(s), ${stale.length} stale record(s), ${siteDrift.length} futuristic site item(s), ${ecosystem.length} ecosystem item(s)`;
 } catch (error) {
   fail(`drift check failed: ${error?.message ?? error}`);
 }

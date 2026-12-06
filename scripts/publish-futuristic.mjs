@@ -21,13 +21,13 @@ import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { join } from "node:path";
+import { recordForRun } from "./futuristic-record.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const OUT = join(root, ".futuristic-proof");
 const IDENTITY_DIR = join(root, ".futuristic-identity");
 const IDENTITY_PATH = join(IDENTITY_DIR, "agent-key.json");
 const LEDGER = "/Users/r/FUTURISTIC/state/ledger.jsonl";
-const MEDIA_ROOT = "/Users/r/FUTURISTIC/state/media";
 
 const asJson = process.argv.includes("--json");
 
@@ -40,10 +40,6 @@ const apiApp = await import(root + "apps/api/src/app.ts");
 const { createApp } = apiApp;
 const storeMod = await import(root + "apps/api/src/store.ts");
 const { RarextStore } = storeMod;
-
-function sha256File(path) {
-  return createHash("sha256").update(readFileSync(path)).digest("hex");
-}
 
 // ---- identity (persisted) ------------------------------------------------
 mkdirSync(IDENTITY_DIR, { recursive: true });
@@ -103,51 +99,9 @@ for (const line of readFileSync(LEDGER, "utf8").split("\n")) {
   if (!pub || typeof pub !== "object") continue;
   if (d.run_id && RETRACTED.has(d.run_id)) continue;
 
-  const platforms = [];
-  if (pub.youtube && typeof pub.youtube === "object" && pub.youtube.video_id) {
-    platforms.push({ platform: "youtube", id: pub.youtube.video_id, url: `https://youtu.be/${pub.youtube.video_id}` });
-  }
-  if (pub.instagram && typeof pub.instagram === "object" && pub.instagram.instagram) {
-    platforms.push({ platform: "instagram", id: String(pub.instagram.instagram) });
-  }
-  if (pub.facebook && typeof pub.facebook === "object" && pub.facebook.facebook) {
-    platforms.push({ platform: "facebook", id: String(pub.facebook.facebook) });
-  }
-  if (pub.threads && typeof pub.threads === "object" && pub.threads.threads) {
-    platforms.push({ platform: "threads", id: String(pub.threads.threads) });
-  }
-  if (platforms.length === 0) continue;
+  const record = recordForRun(d);
+  if (!record) continue;
 
-  const media = d.media ?? {};
-  const video = {};
-  if (typeof pub.r2_url === "string" && pub.r2_url.startsWith("https://")) {
-    video.r2_url = pub.r2_url;
-  }
-  const localVideo = join(MEDIA_ROOT, d.run_id, "video.mp4");
-  if (existsSync(localVideo)) {
-    const st = statSync(localVideo);
-    if (st.size > 10_000) {
-      video.sha256 = sha256File(localVideo);
-      video.bytes = st.size;
-    }
-  }
-
-  const record = {
-    run_id: d.run_id,
-    theme: d.theme ?? "unknown",
-    prompt: d.prompt ?? "",
-    model: media.model ?? "agnes-video-v2.0",
-    duration_s: typeof media.seconds === "number" ? media.seconds : 121 / 24,
-    video,
-    platforms,
-  };
-  if (d.drive && typeof d.drive === "object" && !Array.isArray(d.drive)) {
-    const drive = {};
-    for (const [name, id] of Object.entries(d.drive)) {
-      if (typeof id === "string" && id.length >= 10) drive[name] = id;
-    }
-    if (Object.keys(drive).length > 0) record.drive = drive;
-  }
   runs.push({
     record,
     title: (d.payloads?.youtube?.title ?? `FUTURISTIC ${d.run_id}`).slice(0, 120),

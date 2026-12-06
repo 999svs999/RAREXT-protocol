@@ -104,17 +104,158 @@ test("a retracted run can never be anchored (takedown stays a ledger fact)", () 
 test("the watchdog reads the same vetted list instead of re-hard-coding one", () => {
   // The 2026-11-04 jam was one unanchorable record stalling every anchor pass
   // because the publisher's rule and the watchdog's assumption could disagree.
-  // Both now read apps/api/src/vetted-models.json; this fails if either side
-  // grows its own copy again.
+  // Both now read apps/api/src/vetted-models.json — through the ONE shared
+  // record builder, so neither side can grow its own copy again.
   // this file is <repo>/apps/api/test/, so the repo root is three levels up
   const root = fileURLToPath(new URL("../../..", import.meta.url));
   const src = readFileSync(`${root}/scripts/ship-registry.mjs`, "utf8");
+  const shared = readFileSync(`${root}/scripts/futuristic-record.mjs`, "utf8");
   assert.ok(
-    src.includes("vetted-models.json"),
-    "ship-registry.mjs must read the shared vetted list",
+    shared.includes("vetted-models.json"),
+    "the shared record builder must read the shared vetted list",
+  );
+  assert.ok(
+    src.includes("futuristic-record.mjs"),
+    "ship-registry.mjs must use the shared record builder",
   );
   assert.ok(
     !/startsWith\("agnes-video-"\)/.test(src),
     "ship-registry.mjs must not hard-code the agnes rule again",
+  );
+  assert.ok(
+    !/startsWith\("agnes-video-"\)/.test(shared),
+    "the shared record builder must not hard-code the agnes rule either",
+  );
+});
+
+// ── the drift detector: content, not run ids ───────────────────────────────
+//
+// The watchdog used to compare RUN IDS. That can only ever answer "is this run
+// in the bundle?" — it can never answer "does the record still say the same
+// thing?". A provenance correction (the ledger now measures a different
+// generator for a run) is invisible to an id comparison, which is exactly how
+// a video made by one generator sat in a signed, permanent record claiming
+// another.
+//
+// These tests hold the detector to both halves: it must SEE a changed record,
+// and it must NOT report a change for a field reality could not measure (the
+// brand prunes media after backup, so the local digest is sometimes gone —
+// treating that gap as a change would make the watchdog ship on every tick).
+
+const SHARED = fileURLToPath(new URL("../../../scripts/futuristic-record.mjs", import.meta.url));
+
+test("the shared builder never invents a generator (the false-provenance bug)", async () => {
+  const { buildRecord, recordForRun } = await import(SHARED);
+  const line = {
+    run_id: "20260821T133842-3ea13d",
+    theme: "future-gallery",
+    prompt: "Visiting a futuristic art gallery",
+    media: { provider: "kaggle", file: "state/media/x/video.mp4" },
+    publish: { youtube: { video_id: "L9qPNpsztvY" } },
+  };
+  // no model recorded anywhere -> no model asserted
+  const built = buildRecord(line);
+  assert.equal(built.record.model, null, "a generator must never be defaulted");
+  assert.equal(built.measured.model, null);
+  assert.equal(recordForRun(line).model, null, "the publisher's record must not default it either");
+});
+
+test("the publisher's record and the watchdog's record agree on every field", async () => {
+  const { buildRecord, recordForRun, DEFAULT_DURATION_S } = await import(SHARED);
+  // a synthetic run id: the builder reads the run's own media metadata from
+  // disk when it exists, so a test must not borrow a real run's id and inherit
+  // that run's facts
+  const line = {
+    run_id: "20260101T000000-aaaaaa",
+    theme: "galaxy-chill",
+    prompt: "What chilling in the galaxy looks like",
+    media: { provider: "kaggle", file: "state/media/x/video.mp4", model: "Lightricks/LTX-2.5" },
+    publish: { youtube: { video_id: "AACBbFR6lq0" } },
+  };
+  const published = recordForRun(line);
+  const built = buildRecord(line, { defaultSeconds: DEFAULT_DURATION_S });
+  assert.equal(published.model, "Lightricks/LTX-2.5");
+  assert.equal(published.duration_s, built.record.duration_s);
+  assert.equal(published.duration_s, DEFAULT_DURATION_S);
+
+  // a measured duration wins over the fallback, in both builders
+  const timed = { ...line, media: { ...line.media, seconds: 5.04 } };
+  assert.equal(recordForRun(timed).duration_s, 5.04);
+  assert.equal(buildRecord(timed).record.duration_s, 5.04);
+  assert.equal(buildRecord(timed).measured.seconds, "ledger");
+});
+
+test("the drift detector SEES a changed record (the run-id comparison could not)", async () => {
+  const { compareRecord } = await import(SHARED);
+  const anchored = {
+    run_id: "20261117T060803-cdca83",
+    theme: "galaxy-chill",
+    prompt: "What chilling in the galaxy looks like",
+    model: "agnes-video-v2.0",
+    duration_s: 121 / 24,
+    video: {},
+    platforms: [{ platform: "youtube", id: "AACBbFR6lq0", url: "https://youtu.be/AACBbFR6lq0" }],
+  };
+  const measured = {
+    record: {
+      run_id: "20261117T060803-cdca83",
+      theme: "galaxy-chill",
+      prompt: "What chilling in the galaxy looks like",
+      model: "Lightricks/LTX-2.5",
+      duration_s: 5.04,
+      video: {},
+      platforms: [{ platform: "youtube", id: "AACBbFR6lq0", url: "https://youtu.be/AACBbFR6lq0" }],
+    },
+    measured: { model: "media-meta", seconds: "media-meta", videoDigest: false },
+  };
+  const problems = compareRecord(anchored, measured);
+  assert.ok(problems.length > 0, "a changed generator must be reported as drift");
+  assert.ok(problems.some((p) => p.startsWith("model:")), problems.join(" | "));
+  assert.ok(problems.some((p) => p.startsWith("duration_s:")), problems.join(" | "));
+});
+
+test("an UNMEASURED field is a gap, not a change (no endless shipping)", async () => {
+  const { compareRecord } = await import(SHARED);
+  const anchored = {
+    run_id: "20261117T060803-cdca83",
+    theme: "galaxy-chill",
+    prompt: "What chilling in the galaxy looks like",
+    model: "agnes-video-v2.0",
+    duration_s: 5.04,
+    video: { sha256: "a".repeat(64), bytes: 590489 },
+    platforms: [{ platform: "youtube", id: "AACBbFR6lq0" }],
+  };
+  // the media was pruned: the local digest and duration are no longer
+  // measurable, but the generator still is
+  const measured = {
+    record: {
+      run_id: "20261117T060803-cdca83",
+      theme: "galaxy-chill",
+      prompt: "What chilling in the galaxy looks like",
+      model: "agnes-video-v2.0",
+      duration_s: null,
+      video: {},
+      platforms: [{ platform: "youtube", id: "AACBbFR6lq0" }],
+    },
+    measured: { model: "ledger", seconds: null, videoDigest: false },
+  };
+  const problems = compareRecord(anchored, measured);
+  assert.deepEqual(problems, [], `unmeasured fields must not read as drift: ${problems.join(" | ")}`);
+});
+
+test("the watchdog compares record CONTENT, not just run ids", () => {
+  const root = fileURLToPath(new URL("../../..", import.meta.url));
+  const src = readFileSync(`${root}/scripts/ship-registry.mjs`, "utf8");
+  assert.ok(
+    src.includes("compareRecord("),
+    "ship-registry.mjs must compare the record, not only its run id",
+  );
+  assert.ok(
+    !src.includes("ledgerRunIds("),
+    "the run-id-only comparison must not come back",
+  );
+  assert.ok(
+    src.includes("changed_ledger_records") && src.includes("stale_ledger_records"),
+    "the watchdog must report changed and stale records, not only missing ones",
   );
 });
