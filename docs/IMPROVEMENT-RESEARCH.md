@@ -31,7 +31,9 @@ machine is not a regression. `--check` only asserts deterministic budgets
 | model load in browser | **29–31 ms** (4.46 MB container) | `node tools/ops/probes.mjs entangled` |
 | gallery TBT | **425 ms** (worst local page) | `bench/ui-ux.json` |
 | gallery first-visit transfer | **5.96 MB** | `bench/ui-ux.json` |
-| API startup to `listen` | **8.4–8.5 s** | `node tools/ops/probes.mjs startup` |
+| landing bundle (minified) | **194 KB, 71.3% locale data** | `--full` esbuild metafile |
+| offline install precache | **4.81 MB / 12 files** | `sw.js` PRECACHE |
+| API startup to `listen` | **7.2–8.7 s** | `node tools/ops/probes.mjs startup` |
 | API request latency | **1.3–17.2 ms** | measured, `/health`, `/v1/apps`, `/v1/leaderboard`, `/` |
 | one API mutation | **~1.9–2.1 s** (sync) | `node tools/ops/probes.mjs write` |
 | state snapshot | **174.9 MB**, archives **122.0 MB** | `.data/rarext.json` |
@@ -47,7 +49,7 @@ gap) is already documented honestly in `README.md` and
 
 ## P0 — fix first, largest measured impact
 
-### P0.1 Boot re-hashes the entire blob store every time (~6.4–6.8 s of an 8.4 s start)
+### P0.1 Boot re-hashes the entire blob store every time (~6.4–6.8 s of a 7–8.5 s start)
 
 `BlobStore` adopts every shard under `.data/blobs` by hashing it, even though an
 `_index.json` already exists. On this node that is 559 shards / 2.0 GB.
@@ -269,6 +271,31 @@ mirror's two heaviest payloads are addressed by changes already listed.
   deploy artifact 11 MB → roughly 5–6 MB.
 - **Risk:** none beyond the verification/quality gates above.
 
+### P1.7 The service worker downloads 4.81 MB at install, serially
+
+`apps/web/public/sw.js` precaches 12 files on install. Measured over the mirror:
+
+```
+$ node tools/ops/opportunities.mjs | grep -E 'precache'
+  service-worker precache             4.81 MB (5,045,430)
+  precache files                      12 files
+```
+
+**4.46 MB of that is `rarext-entangled-chi48.gguf`.** The install handler fetches
+each URL with `await` inside a `for` loop, so install wall time is the sum of the
+12 trips, not the slowest one — and the model is fetched even for visitors who
+never open the AI page.
+
+- **Where:** `apps/web/public/sw.js` — `install` handler (lines ~42–60).
+- **Proposed:** stop precaching the model at install; fetch it on first use of
+  the AI page and cache it then. Fetch the remaining 11 small files with
+  `Promise.all`. Quantizing the model (P1.5) shrinks it further.
+- **Expected gain:** install transfer 4.81 MB → ~0.35 MB for visitors who never
+  open the AI page; the model still arrives when needed, now in parallel with
+  nothing else.
+- **Risk:** offline AI then needs a first-use fetch. Keep the existing `PINNED`
+  digest check on the lazy fetch, so a tampered model is still refused.
+
 ---
 
 ## P2 — worth doing, smaller measured impact
@@ -329,6 +356,34 @@ changed. `build:web` launches six sequential esbuild processes.
 - **Risk:** a stale stamp can hide a real rebuild; key the stamp on input hashes,
   not just time.
 
+### P2.10 The landing bundle is 71% locale dictionaries; one locale is active
+
+`app.js` is **247,512 B** unminified. Minified it is **193,597 B**, and `i18n.ts`
+is **138,079 B** of that — **71.3%**. There are 8 locales (`en`, `zh-Hans`,
+`zh-Hant`, `es`, `fr`, `pt`, `ja`, `ar`), each with 255 keys, and `detect()`
+selects exactly one at startup, yet all eight ship eagerly.
+
+```
+$ node tools/ops/opportunities.mjs --full | grep -E 'app.js minified|i18n'
+  app.js minified (measured)          0.18 MB (193,597)
+  i18n bytes in app.js (measured)     0.13 MB (138,079)
+  i18n share of app.js (measured)     71.3 %
+```
+
+Per-locale dictionary JSON (`node tools/ops/opportunities.mjs --full | grep 'locale '`):
+`fr` 11.8 KB, `es` 11.7 KB, `pt` 11.4 KB, `en` 10.6 KB, `ar` 10.1 KB, `ja` 7.9 KB,
+`zh-Hant` 7.0 KB, `zh-Hans` 6.9 KB — **English is only 13.7%; the non-English
+locales are ~67 KB of JSON** that an English visitor downloads and never reads.
+
+- **Proposed:** keep English in the main bundle and lazy-import the selected
+  non-English dictionary on demand (or emit one chunk per locale).
+- **Gain:** first-load JS ~194 KB → ~60 KB minified for English visitors;
+  non-English visitors fetch one ~7–12 KB chunk instead of all eight.
+- **Risk:** a flash of untranslated text before the chunk lands. `initI18n()`
+  currently applies translations synchronously (and `setLocale()` reloads the
+  page), so make `initI18n()` await the selected locale's chunk before calling
+  `applyTranslations()`, instead of painting English first.
+
 ---
 
 ## What is already good — do not "optimize" these
@@ -344,6 +399,10 @@ changed. `build:web` launches six sequential esbuild processes.
   There is no hidden "30×" claim to correct.
 - **Sourcemaps are not deployed.** `apps/web/public/*.map` (421 KB for `app.js`)
   exists for development, but `find site -name '*.map'` is empty.
+- **Compressing the blob store is not a win.** A deterministic 25-shard sample
+  of `.data/blobs` gzips from 96.9 MB to 91.7 MB — **5.4% saved** — because the
+  shards are mostly already-compressed media. The storage win is boot-time
+  hashing (P0.1), not compression.
 - **The registry's ledger is in sync.** A fresh
   `node scripts/ship-registry.mjs --check-only --json` reports **0 missing,
   0 changed, 0 stale** ledger records over **21** checked. The same check does
@@ -379,10 +438,12 @@ These are not optimizations to make up; they need a decision or a credential:
    (trust the index for unchanged shards; drop the indentation).
 2. **P0.3** — the gallery. One filter turns a 5.96 MB, 425 ms page into a small
    page; the index split finishes the job.
-3. **P1.5 + P1.6** — the payload. Quantize the browser model behind the existing
-   quality gate; split the blob index.
+3. **P1.7 + P1.5 + P1.6** — the payload. Stop precaching the model at install,
+   quantize the browser model behind the existing quality gate, and split the
+   blob index.
 4. **P1.4** — a browser SIMD/WebGPU kernel, gated on identical tokens.
-5. **P2** — test/build ergonomics and the certified-path preference.
+5. **P2** — test/build ergonomics, the certified-path preference, and splitting
+   the locale dictionaries out of the landing bundle.
 
 The unifying result: RAREXT's *protocol* and *quality* are in good shape
 (measured parity, honest docs, green gates). Its **operational edges** — booting

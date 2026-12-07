@@ -20,9 +20,10 @@
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import { gzipSync } from "node:zlib";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const json = process.argv.includes("--json");
@@ -130,6 +131,27 @@ for (const path of mirrorFiles) {
   fact("payload", `  gzip ${path.split("/").pop()}`, gz, "B", `gzip -c ${path}`);
 }
 
+// ── the web payload: what a first visit and an offline install move ────────
+const swSource = existsSync(join(ROOT, "apps/web/public/sw.js"))
+  ? readFileSync(join(ROOT, "apps/web/public/sw.js"), "utf8")
+  : "";
+const precacheMatch = swSource.match(/const PRECACHE = \[([\s\S]*?)\];/);
+const precacheUrls = precacheMatch
+  ? [...precacheMatch[1].matchAll(/"\.\/([^"]+)"/g)].map((m) => m[1])
+  : [];
+let precacheTotal = 0;
+let precacheCount = 0;
+for (const url of precacheUrls) {
+  const size = bytes(join(ROOT, "site/registry/mirror", url));
+  if (size !== null) {
+    precacheTotal += size;
+    precacheCount += 1;
+  }
+}
+fact("web", "service-worker precache", precacheTotal, "B", "sum of PRECACHE in apps/web/public/sw.js over site/registry/mirror");
+fact("web", "precache files", precacheCount, "files", "apps/web/public/sw.js PRECACHE");
+fact("web", "app.js (unminified bundle)", bytes(join(ROOT, "apps/web/public/app.js")), "B", "stat apps/web/public/app.js");
+
 // ── the state store: startup cost and the write amplification ──────────────
 const storePath = join(ROOT, ".data/rarext.json");
 const storeBytes = bytes(storePath);
@@ -227,6 +249,42 @@ if (full) {
     fact("gallery", "inline content (base64)", inlineBytes, "B", "blobs.json records with content");
     fact("gallery", "inline content the DOM renders", renderableBytes, "B", "mediaType image/audio/video/text");
     fact("gallery", "records decoded but not rendered", decoded.length - renderable.length, "records", "family() returns null");
+  }
+
+  // The landing bundle: how much of it is locale dictionaries. Only one locale
+  // is active at a time, but the bundle ships all of them.
+  try {
+    const metaPath = join(tmpdir(), `rarext-metafile-${process.pid}.json`);
+    const outPath = join(tmpdir(), `rarext-app-${process.pid}.js`);
+    execFileSync(
+      join(ROOT, "node_modules/.bin/esbuild"),
+      ["apps/web/src/main.ts", "--bundle", "--format=esm", "--minify", `--metafile=${metaPath}`, `--outfile=${outPath}`],
+      { cwd: ROOT, stdio: "ignore" },
+    );
+    const meta = JSON.parse(readFileSync(metaPath, "utf8"));
+    const out = Object.values(meta.outputs)[0];
+    const i18nBytes = Object.entries(out.inputs ?? {})
+      .filter(([name]) => /i18n/.test(name))
+      .reduce((sum, [, value]) => sum + value.bytesInOutput, 0);
+    fact("web", "app.js minified (measured)", out.bytes, "B", "esbuild apps/web/src/main.ts --minify --metafile");
+    fact("web", "i18n bytes in app.js (measured)", i18nBytes, "B", "i18n.ts bytesInOutput");
+    fact("web", "i18n share of app.js (measured)", Math.round((i18nBytes / out.bytes) * 1000) / 10, "%", "i18n.ts bytesInOutput / app.js");
+
+    // Per-locale dictionary sizes: the bundle ships all of them, but only one
+    // is active. Bundle i18n on its own and read the exported DICTIONARIES.
+    const i18nOut = join(tmpdir(), `rarext-i18n-${process.pid}.mjs`);
+    execFileSync(
+      join(ROOT, "node_modules/.bin/esbuild"),
+      ["apps/web/src/i18n.ts", "--bundle", "--format=esm", `--outfile=${i18nOut}`],
+      { cwd: ROOT, stdio: "ignore" },
+    );
+    const i18nModule = await import(pathToFileURL(i18nOut).href);
+    const dictionaries = i18nModule.DICTIONARIES ?? {};
+    for (const [locale, dictionary] of Object.entries(dictionaries)) {
+      fact("web", `locale ${locale} JSON`, JSON.stringify(dictionary).length, "B", "DICTIONARIES[locale] from i18n.ts");
+    }
+  } catch (error) {
+    fact("web", "app.js minified (measured)", `unavailable: ${error?.message ?? error}`, "", "esbuild --minify --metafile");
   }
 }
 results.facts = facts;
