@@ -96,6 +96,7 @@
     "probe:divergence": "node scripts/probe-engine-divergence.mjs --json",
     "publish:futuristic": "node scripts/publish-futuristic-proof.mjs",
     "publish:proof": "node scripts/publish-proof.mjs",
+    "quantum:posture": "node --experimental-strip-types scripts/quantum-posture.mjs",
     "rank:authored": "node tools/rank/eval-hybrid.mjs",
     "rank:scorecard": "node tools/rank/scorecard.mjs",
     "rank:tasks": "node tools/rank/gen-tasks.mjs",

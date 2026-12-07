@@ -260,11 +260,16 @@ async function run() {
   }
   emit("health", "ok", `registry ${health.body?.registry ?? "(unnamed)"}, ${health.body?.publications ?? 0} publication(s) on file`);
 
-  // The operator's key and role identity are decided UP FRONT: the publication below is authored
-  // by a node-scoped handle derived from this key, and a registered handle may not publish
-  // unsigned — so the author must be a handle this node has not registered. The node is asked
-  // rather than guessed: an identity that already exists would refuse the unsigned build.
-  const operatorKey = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+  // The operator's key and role identity are decided UP FRONT, and the key is
+  // POST-QUANTUM: ML-DSA-65 (FIPS 204) via Node's native crypto. The suite is
+  // derived from the key by the node, so a classical key would still be accepted
+  // here — but a new operator has no reason to mint a key a quantum computer
+  // could forge. The publication below is authored by a node-scoped handle
+  // derived from this key, and a registered handle may not publish unsigned —
+  // so the author must be a handle this node has not registered. The node is
+  // asked rather than guessed: an identity that already exists would refuse the
+  // unsigned build.
+  const operatorKey = generateKeyPairSync("ml-dsa-65");
   const operatorJwk = operatorKey.publicKey.export({ format: "jwk" });
   const operatorKeyId = sha256(canonicalize(operatorJwk));
   const handle = await freeHandle(origin, operatorHandle(operator || "operator", operatorKeyId), operatorKeyId);
@@ -331,9 +336,10 @@ async function run() {
     root: anchorRoot,
     at: new Date().toISOString(),
   };
-  const claimSignature = signBytes("sha256", Buffer.from(canonicalize(claimBase)), {
+  // ML-DSA signs the message itself (no prehash, no P1363 encoding): the same
+  // canonical bytes the node recomputes, signed by the operator's post-quantum key.
+  const claimSignature = signBytes(null, Buffer.from(canonicalize(claimBase)), {
     key: operatorKey.privateKey,
-    dsaEncoding: "ieee-p1363",
   }).toString("base64");
   const receipt = await fetchJson(`${origin}/v1/work/anchor`, {
     method: "POST",

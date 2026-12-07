@@ -1700,7 +1700,7 @@ const announcementVerifier: AnnouncementVerifier = {
 export { crc32, encodePngRaster } from "./png.ts";
 
 export function generateAgentKeypair(
-  suite: SignatureSuite = "ecdsa-p256",
+  suite: SignatureSuite = "ml-dsa-65",
 ): AgentKeypair {
   if (suite === "ecdsa-p256") {
     const { publicKey, privateKey } = generateKeyPairSync("ec", {

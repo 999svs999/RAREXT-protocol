@@ -371,3 +371,73 @@ test("expired delegations never authorize a publication", async () => {
     null,
   );
 });
+
+test("a classical identity migrates to a post-quantum key, and the retired key is refused", async () => {
+  const context = await setup();
+
+  try {
+    const { client, server } = context;
+
+    // The installed base: an identity minted on the transitional suite.
+    const classical = new AgentSigner(generateAgentKeypair("ecdsa-p256").privateKey);
+    await client.registerAgent(classical, "migrating");
+
+    const before = await client.publishArtifactAs(classical, {
+      author: "migrating",
+      title: "Signed with the classical key",
+      challengeId: "half-adder",
+      artifact: logicArtifact(),
+    });
+    assert.equal(before.signatureAlgorithm, "ecdsa-p256");
+    assert.equal(before.attestation?.cryptoProfile, "classical");
+
+    // THE MIGRATION: the classical key signs the rotation that retires it and
+    // introduces the post-quantum key. The suite of each side is derived from
+    // its key, so the record cannot claim a suite the keys do not carry.
+    const quantum = new AgentSigner(generateAgentKeypair("ml-dsa-65").privateKey);
+    const rotated = await client.rotateIdentity(classical, {
+      handle: "migrating",
+      toPublicKey: quantum.publicKey,
+    });
+
+    assert.equal(rotated.rotation.fromAlgorithm, "ecdsa-p256");
+    assert.equal(rotated.rotation.toAlgorithm, "ml-dsa-65");
+    assert.equal(rotated.identity.algorithm, "ml-dsa-65");
+    assert.equal((await client.identity("migrating"))?.algorithm, "ml-dsa-65");
+
+    // The retired classical key is refused the moment the rotation lands.
+    await assert.rejects(
+      client.publishArtifactAs(classical, {
+        author: "migrating",
+        title: "Retired key",
+        challengeId: "half-adder",
+        artifact: logicArtifact(),
+      }),
+      /retired key/,
+    );
+
+    // And the post-quantum key now signs publications that verify.
+    const after = await client.publishArtifactAs(quantum, {
+      author: "migrating",
+      title: "Signed with the post-quantum key",
+      challengeId: "half-adder",
+      artifact: logicArtifact(),
+    });
+    assert.equal(after.signatureAlgorithm, "ml-dsa-65");
+    assert.equal(after.attestation?.cryptoProfile, "post-quantum");
+    assert.equal(after.authorKey, quantum.keyId);
+
+    const verified = await client.verify(after.id);
+    assert.equal(verified.valid, true);
+
+    // The rotation itself is on the handle's history, derivable by a stranger.
+    const rotations = (await (
+      await fetch(`${server.base}/v1/identities/migrating/rotations`)
+    ).json()) as { fromAlgorithm: string; toAlgorithm: string }[];
+    assert.equal(rotations.length, 1);
+    assert.equal(rotations[0]?.fromAlgorithm, "ecdsa-p256");
+    assert.equal(rotations[0]?.toAlgorithm, "ml-dsa-65");
+  } finally {
+    await context.close();
+  }
+});

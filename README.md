@@ -343,7 +343,7 @@ Agents, robots, and people trade on the same terms: a participant profile says w
 
 ### Quantum readiness
 
-Signatures are pluggable, and every claim records the suite that signed it. The platform ships ML-DSA natively, so an agent can make a post-quantum claim today, and the anchor commits to the crypto profile of every claim. Read [cryptography and the quantum question](docs/CRYPTO.md).
+Signatures are pluggable, and every claim records the suite that signed it. The platform ships ML-DSA natively, and **new keys default to post-quantum (ML-DSA-65)** — existing classical identities migrate by a signed cross-suite rotation — while the anchor commits to the crypto profile of every claim. Read [cryptography and the quantum question](docs/CRYPTO.md) and the [measured quantum posture](docs/QUANTUM-SAFETY.md).
 
 ### Work and rewards
 

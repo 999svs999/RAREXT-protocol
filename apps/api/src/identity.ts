@@ -158,8 +158,8 @@ export function cryptoPolicy(): {
 } {
   return {
     suites: SUPPORTED_SUITES,
-    defaultSuite: "ecdsa-p256",
+    defaultSuite: "ml-dsa-65",
     commitmentHash: "sha256",
-    note: "Content commitments are hash based and stay sound under Grover; the signature suite is the part a quantum computer breaks, and every claim records which one signed it.",
+    note: "Content commitments are hash based and stay sound under Grover; the signature suite is the part a quantum computer breaks, and every claim records which one signed it. New keys default to ML-DSA-65 (FIPS 204, post-quantum); ECDSA P-256 stays available as the transitional suite a browser can use today, and any identity can rotate across suites because the suite is derived from the key, not the record.",
   };
 }

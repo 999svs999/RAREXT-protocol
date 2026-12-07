@@ -173,9 +173,16 @@ test("the agent SDK's keyfile and signing boundary", async (t) => {
       } as Parameters<typeof createPublicKey>[0]);
       const message = Buffer.from(canonicalize(payload));
 
+      // Verification follows the key's suite, the way the registry does:
+      // ECDSA verifies a SHA-256 digest in P1363; ML-DSA verifies the message.
+      const verifyWithSuite = (msg: Buffer, sig: Buffer) =>
+        signer.suite === "ecdsa-p256"
+          ? cryptoVerify("sha256", msg, { key: publicKey, dsaEncoding: "ieee-p1363" }, sig)
+          : cryptoVerify(null, msg, { key: publicKey }, sig);
+
       // Positive control: the honest signature verifies.
       assert.equal(
-        cryptoVerify("sha256", message, { key: publicKey, dsaEncoding: "ieee-p1363" }, signature),
+        verifyWithSuite(message, signature),
         true,
         "the honest signature verifies against the keyfile's public key",
       );
@@ -183,7 +190,7 @@ test("the agent SDK's keyfile and signing boundary", async (t) => {
       // Negative control: one changed byte of the payload fails.
       const tampered = Buffer.from(canonicalize({ ...payload, body: "byt3s" }));
       assert.equal(
-        cryptoVerify("sha256", tampered, { key: publicKey, dsaEncoding: "ieee-p1363" }, signature),
+        verifyWithSuite(tampered, signature),
         false,
         "a modified payload must not verify",
       );
@@ -192,7 +199,7 @@ test("the agent SDK's keyfile and signing boundary", async (t) => {
       const flipped = Buffer.from(signature);
       flipped[0] ^= 0x01;
       assert.equal(
-        cryptoVerify("sha256", message, { key: publicKey, dsaEncoding: "ieee-p1363" }, flipped),
+        verifyWithSuite(message, flipped),
         false,
         "a modified signature must not verify",
       );

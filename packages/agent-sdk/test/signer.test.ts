@@ -15,6 +15,7 @@ import {
   publicKeyId,
   readAgentKeyfile,
   removeAgentKeyfile,
+  verifyPayload,
   writeAgentKeyfile,
 } from "../src/index.ts";
 
@@ -33,7 +34,9 @@ const halfAdder: Circuit = {
 };
 
 test("agent signer produces a verifiable P-256 signature", () => {
-  const keypair = generateAgentKeypair();
+  // Explicitly classical: the default is post-quantum (see the next test),
+  // and this test pins the ECDSA path a browser can still use.
+  const keypair = generateAgentKeypair("ecdsa-p256");
   const signer = new AgentSigner(keypair.privateKey);
 
   assert.equal(signer.keyId, publicKeyId(keypair.publicKey));
@@ -64,6 +67,29 @@ test("agent signer produces a verifiable P-256 signature", () => {
     ),
     true,
   );
+});
+
+test("a default keypair is post-quantum (ML-DSA-65)", () => {
+  const keypair = generateAgentKeypair();
+  const signer = new AgentSigner(keypair.privateKey);
+
+  assert.equal(signer.suite, "ml-dsa-65");
+  assert.equal(signer.keyId, publicKeyId(keypair.publicKey));
+
+  const payload = signer.publicationPayload({
+    author: "agent-one",
+    title: "Signed with the default key",
+    taskId: "half-adder",
+    circuit: halfAdder,
+    createdAt: "2026-12-08T00:00:00.000Z",
+    nonce: "0123456789abcdef",
+  });
+  const signature = signer.sign(payload);
+
+  // Suite-aware verification: the key decides the algorithm, and the signature
+  // covers exactly the canonical bytes a reader reconstructs.
+  assert.equal(verifyPayload(signer.publicKey, payload, signature), true);
+  assert.equal(verifyPayload(signer.publicKey, { ...payload, title: "tampered" }, signature), false);
 });
 
 test("agent keyfile round-trips with restrictive permissions", async () => {

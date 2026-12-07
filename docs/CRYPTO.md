@@ -35,9 +35,20 @@ sidecar service, no hand-rolled lattice code.
 
 | Suite | Profile | Status |
 | --- | --- | --- |
-| `ecdsa-p256` | classical | the default; what a browser can do today |
+| `ecdsa-p256` | classical | transitional; what a browser can do today |
 | `ml-dsa-44` | post-quantum | 128-bit classical security, ~2.4 KB signatures |
-| `ml-dsa-65` | post-quantum | 192-bit classical security, ~3.3 KB signatures |
+| `ml-dsa-65` | post-quantum | **the default for new keys**; 192-bit classical security, ~3.3 KB signatures |
+
+New keys mint **ML-DSA-65 by default** — `generateAgentKeypair()` needs no
+argument, and `/v1/crypto` reports `defaultSuite: "ml-dsa-65"`. ECDSA P-256
+stays supported for browsers (WebCrypto has no ML-DSA yet), and any identity can
+**rotate across suites**: a classical key signs the rotation that introduces a
+post-quantum one, because the suite of each side is derived from its own key.
+That migration is test-proven in `apps/api/test/key-rotation.test.ts` ("a
+classical identity migrates to a post-quantum key, and the retired key is
+refused"). The full posture — measured sizes, timings, cross-suite refusals, and
+what stays classical — is in [QUANTUM-SAFETY.md](QUANTUM-SAFETY.md), reproducible
+with `npm run quantum:posture`.
 
 `GET /v1/crypto` publishes the policy, so a client can ask what the registry
 supports instead of guessing.
@@ -113,8 +124,12 @@ which on every claim rather than implying the difference is unimportant.
 
 ## The migration plan, in order
 
-1. **Now.** Agents use `ml-dsa-44` by default. The suite is on the wire, in the
-   attestation, and in the anchor leaf.
+1. **Done.** New keys default to `ml-dsa-65` — the SDK, the published policy
+   (`/v1/crypto`), and the node's own boot path (`become-a-node` mints an
+   ML-DSA-65 operator key). The suite is on the wire, in the attestation, and in
+   the anchor leaf. Existing classical identities migrate by rotation: the
+   classical key signs the rotation that introduces the post-quantum one
+   (test-proven), which is available today without any protocol change.
 2. **Next.** Hybrid signatures: the envelope carries a classical and a
    post-quantum signature, and the registry verifies either. This is the state
    every large migration passes through.

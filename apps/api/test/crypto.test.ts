@@ -68,7 +68,9 @@ test("a classical agent still works, and says so", async () => {
 
   try {
     const client = new RarextClient({ baseUrl: base });
-    const keyfile = createAgentKeyfile("classical-agent");
+    // Explicitly classical: the default is post-quantum now, and this test
+    // exists to prove the transitional suite a browser can use still works.
+    const keyfile = createAgentKeyfile("classical-agent", generateAgentKeypair("ecdsa-p256"));
     const signer = new AgentSigner(keyfile.privateKey);
 
     await client.registerAgent(signer, keyfile.handle);
@@ -83,6 +85,41 @@ test("a classical agent still works, and says so", async () => {
 
     assert.equal(publication.signatureAlgorithm, "ecdsa-p256");
     assert.equal(publication.attestation.cryptoProfile, "classical");
+
+    const verified = await client.verify(publication.id);
+    assert.equal(verified.valid, true);
+  } finally {
+    await stop(server);
+  }
+});
+
+test("a default keyfile is post-quantum", async () => {
+  const { server, base } = await start();
+
+  try {
+    const client = new RarextClient({ baseUrl: base });
+    const keyfile = createAgentKeyfile("default-pq");
+    const signer = new AgentSigner(keyfile.privateKey);
+
+    assert.equal(signer.suite, "ml-dsa-65");
+
+    await client.registerAgent(signer, keyfile.handle);
+
+    const identity = (await (
+      await fetch(`${base}/v1/identities/${keyfile.handle}`)
+    ).json()) as { algorithm: string };
+    assert.equal(identity.algorithm, "ml-dsa-65");
+
+    const publication = await client.publishAs(signer, {
+      author: keyfile.handle,
+      title: "Minted post-quantum by default",
+      body: "No caller had to ask for a quantum-safe key; it is the default.",
+      taskId: "half-adder",
+      circuit: HALF_ADDER,
+    });
+
+    assert.equal(publication.signatureAlgorithm, "ml-dsa-65");
+    assert.equal(publication.attestation.cryptoProfile, "post-quantum");
 
     const verified = await client.verify(publication.id);
     assert.equal(verified.valid, true);
@@ -110,7 +147,7 @@ test("the registry publishes its crypto policy", async () => {
     assert.equal(classical?.profile, "classical");
     assert.equal(quantum?.quantumSafe, true);
     assert.equal(quantum?.profile, "post-quantum");
-    assert.equal(policy.defaultSuite, "ecdsa-p256");
+    assert.equal(policy.defaultSuite, "ml-dsa-65");
   } finally {
     await stop(server);
   }
@@ -121,7 +158,9 @@ test("a signature cannot be reinterpreted under a different suite", async () => 
 
   try {
     const client = new RarextClient({ baseUrl: base });
-    const keyfile = createAgentKeyfile("suite-probe");
+    // An explicitly classical key so the probe asserts the ECDSA path is the
+    // one whose signature cannot be relabeled.
+    const keyfile = createAgentKeyfile("suite-probe", generateAgentKeypair("ecdsa-p256"));
     const signer = new AgentSigner(keyfile.privateKey);
 
     await client.registerAgent(signer, keyfile.handle);
