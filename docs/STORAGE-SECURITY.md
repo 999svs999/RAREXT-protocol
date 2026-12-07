@@ -228,8 +228,12 @@ proof path; a wrong root, wrong index, truncated proof, or reordered siblings re
 `false`, and the challenge path records `bad-proof`.
 
 Limits: the streamed preflight and decode are separate reads, so a file rewritten
-between them is caught only by the final payload hash; the temp output is discarded,
-but this is not an `fsync`/power-loss guarantee. The preflight reads each selected
+between them is caught only by the final payload hash; the temp output is
+discarded on failure. The commit itself is power-loss safe — it fsyncs the output
+file before closing it and fsyncs the destination's directory after the rename, so
+once the rename has completed, the destination bytes and the rename are on stable
+storage (the order is pinned in `apps/api/test/erasure-stream.test.ts`); a power
+loss before that point leaves no destination. The preflight reads each selected
 shard twice, and a corrupt shard among the first `k` fails closed rather than being
 skipped in favour of an extra survivor. Merkle roots are checked on challenges and
 on rebuilt shards; streamed decode checks the signed SHA-256 and leaf count, not a

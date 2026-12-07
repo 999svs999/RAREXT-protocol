@@ -1,7 +1,19 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import {
+  closeSync,
+  existsSync,
+  fsyncSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join } from "node:path";
 import test from "node:test";
 
 import { chunkLeaves } from "../src/durability.ts";
@@ -228,6 +240,96 @@ test("reencoding a shard refuses a corrupt survivor and leaves no output", () =>
       /digest/,
     );
     assert.equal(existsSync(output), false);
+  } finally {
+    cleanup();
+  }
+});
+
+test("the commit path fsyncs the file before closing and fsyncs the directory after the rename", () => {
+  const { root, cleanup } = workspace();
+
+  try {
+    const payload = randomBytes(100_000);
+    const inputPath = writeInput(root, payload);
+    const placement = encodeFileToShards({
+      inputPath,
+      outputDir: join(root, "shards"),
+      dataShards: 2,
+      parityShards: 1,
+      chunkBytes: 2 * 4096 * 4,
+    });
+
+    const output = join(root, "output-fsync.bin");
+
+    // The commit step's fs primitives are recorded, each delegating to the real
+    // fs, so the round-trip stays real and the ORDER is what gets pinned.
+    type Call = { op: "open" | "close" | "fsync" | "rename"; fd?: number; target?: string };
+    const calls: Call[] = [];
+    const fsx = {
+      open: (path: string, flags: string) => {
+        const fd = openSync(path, flags);
+        calls.push({ op: "open", fd, target: path });
+        return fd;
+      },
+      close: (fd: number) => { calls.push({ op: "close", fd }); closeSync(fd); },
+      fsync: (fd: number) => { calls.push({ op: "fsync", fd }); fsyncSync(fd); },
+      rename: (from: string, to: string) => { calls.push({ op: "rename", target: to }); renameSync(from, to); },
+    };
+
+    const result = decodeShardsToFile({ placement, outputPath: output, fsx });
+    assert.equal(result.bytes, payload.length);
+    assert.deepEqual(read(output), payload);
+
+    // Exactly one commit sequence: the output fd is fsynced (payload bytes reach
+    // stable storage) and closed, the temp is renamed to the destination, then
+    // the destination's directory is opened, fsynced (the rename itself is
+    // durable) and closed. fd NUMBERS are recycled after the close, so the
+    // contract is the order and the targets, not fd identity.
+    assert.deepEqual(calls.map((call) => call.op), ["fsync", "close", "rename", "open", "fsync", "close"]);
+    const fileFd = calls[0]!.fd!;
+    assert.equal(calls[1]!.fd, fileFd, "the fd that was fsynced is the one that is closed");
+    assert.equal(calls[2]!.target, output);
+    assert.equal(calls[3]!.target, dirname(output), "the directory that gets fsynced is the destination's");
+    const dirFd = calls[3]!.fd!;
+    assert.equal(calls[4]!.fd, dirFd);
+    assert.equal(calls[5]!.fd, dirFd);
+  } finally {
+    cleanup();
+  }
+});
+
+test("a commit step that refuses the fsync leaves no destination and no temp sibling", () => {
+  const { root, cleanup } = workspace();
+
+  try {
+    const payload = randomBytes(100_000);
+    const inputPath = writeInput(root, payload);
+    const placement = encodeFileToShards({
+      inputPath,
+      outputDir: join(root, "shards"),
+      dataShards: 2,
+      parityShards: 1,
+      chunkBytes: 2 * 4096 * 4,
+    });
+
+    const output = join(root, "output-refused.bin");
+    const fsx = {
+      open: (path: string, flags: string) => openSync(path, flags),
+      close: (fd: number) => closeSync(fd),
+      fsync: (fd: number) => {
+        closeSync(fd);
+        throw new Error("fsync refused");
+      },
+      rename: (from: string, to: string) => renameSync(from, to),
+    };
+
+    assert.throws(
+      () => decodeShardsToFile({ placement, outputPath: output, fsx }),
+      /fsync refused/,
+    );
+    assert.equal(existsSync(output), false);
+    const strays = readdirSync(root).filter((name) => name.startsWith(`${output}.`));
+    assert.deepEqual(strays, [], "the temp sibling is cleaned up when the commit is refused");
   } finally {
     cleanup();
   }

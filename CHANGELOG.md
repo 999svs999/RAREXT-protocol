@@ -11,6 +11,19 @@ break a client or invalidate stored data.
 
 ## [Unreleased]
 
+- **Streamed decode commits are power-loss safe — the documented `fsync` gap is closed.**
+  `decodeShardsToFile` rebuilt the payload into a temp file and simply closed and
+  renamed it: a power cut there left the destination's bytes, or the rename
+  itself, in limbo (the limit was written down in `docs/HARDENING.md`). The
+  commit step now runs fsync(output file) → close → rename →
+  fsync(destination directory), so once the rename has completed, the payload
+  bytes and the rename are both on stable storage; a loss earlier leaves no
+  destination and the decode is rerun. Node's ESM bindings do not see patched
+  CJS `node:fs` exports, so the commit step's fs primitives are injectable
+  (`DecodeFileOptions.fsx`, `StreamedCommitFs`) and `erasure-stream.test.ts`
+  pins the exact order on a real round-trip, plus the refusal case: a commit
+  that refuses the fsync leaves neither destination nor `.tmp` sibling.
+  `docs/HARDENING.md` and `docs/STORAGE-SECURITY.md` record the new boundary.
 - **RAREXT now trains its own language model — the third-party model dependency
   is gone.** Until now the capable model on RAREXT's path was borrowed:
   Qwen2.5-0.5B, built by someone else, carrying someone else's tokenizer and

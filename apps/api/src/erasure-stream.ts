@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
-import { closeSync, mkdirSync, openSync, readSync, renameSync, rmSync, statSync, writeSync } from "node:fs";
-import { join } from "node:path";
+import { closeSync, fsyncSync, mkdirSync, openSync, readSync, renameSync, rmSync, statSync, writeSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 import { decodeBytes, encodeBytes, shardDigest, type ErasureShard } from "./erasure.ts";
 import { merkleRoot } from "./merkle.ts";
@@ -67,6 +67,12 @@ export interface DecodeFileOptions {
   outputPath: string;
   /** Override shard locations, e.g. after losing a holder. Defaults to the recorded paths. */
   available?: { index: number; path: string }[];
+  /**
+   * The fs primitives the commit step (fsync / close / rename / directory fsync)
+   * goes through. Defaults to the real node:fs; injectable so a test pins the
+   * commit order without simulating a power loss.
+   */
+  fsx?: StreamedCommitFs;
 }
 
 function assertParameters(dataShards: number, parityShards: number, chunkBytes: number): void {
@@ -402,6 +408,51 @@ export function reencodeStreamedShard(options: {
   }
 }
 
+/**
+ * The fs primitives the streamed-decode commit step goes through, injectable so
+ * a test can pin the exact fsync / close / rename / directory-fsync order
+ * without simulating a power loss.
+ */
+export interface StreamedCommitFs {
+  open(path: string, flags: string): number;
+  close(fd: number): void;
+  fsync(fd: number): void;
+  rename(from: string, to: string): void;
+}
+
+const nodeCommitFs: StreamedCommitFs = {
+  open: openSync,
+  close: closeSync,
+  fsync: fsyncSync,
+  rename: renameSync,
+};
+
+/**
+ * The durable commit of a streamed decode. fsync the output file so the payload
+ * bytes reach stable storage, close it, rename the temp file to the
+ * destination, then fsync the destination's directory so the rename itself is
+ * durable. A failure BEFORE the rename leaves the temp for the caller's
+ * cleanup; once the rename has happened the destination exists on stable
+ * storage.
+ */
+export function commitStreamedOutput(
+  temporaryPath: string,
+  outputPath: string,
+  outputFd: number,
+  fsx?: StreamedCommitFs,
+): void {
+  const fs = fsx ?? nodeCommitFs;
+  fs.fsync(outputFd);
+  fs.close(outputFd);
+  fs.rename(temporaryPath, outputPath);
+  const dirFd = fs.open(dirname(outputPath), "r");
+  try {
+    fs.fsync(dirFd);
+  } finally {
+    fs.close(dirFd);
+  }
+}
+
 export function decodeShardsToFile(options: DecodeFileOptions): {
   bytes: number;
   payloadDigest: string;
@@ -474,6 +525,7 @@ export function decodeShardsToFile(options: DecodeFileOptions): {
   const outputHasher = createHash("sha256");
   let output: number | null = null;
   let committed = false;
+  let commitStarted = false;
   let written = 0;
 
   try {
@@ -521,15 +573,15 @@ export function decodeShardsToFile(options: DecodeFileOptions): {
       throw new Error("the reconstructed payload does not match its digest");
     }
 
-    closeSync(output);
+    commitStarted = true;
+    commitStreamedOutput(temporaryPath, outputPath, output, options.fsx);
     output = null;
-    renameSync(temporaryPath, outputPath);
     committed = true;
 
     return { bytes: written, payloadDigest: placement.payloadDigest, sha256: digest };
   } finally {
     for (const fd of handles) closeSync(fd);
-    if (output !== null) closeSync(output);
+    if (!commitStarted && output !== null) closeSync(output);
     if (!committed) rmSync(temporaryPath, { force: true });
   }
 }
