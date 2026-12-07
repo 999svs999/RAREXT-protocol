@@ -21,7 +21,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { gzipSync } from "node:zlib";
+import { brotliCompressSync, gzipSync } from "node:zlib";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -151,6 +151,35 @@ for (const url of precacheUrls) {
 fact("web", "service-worker precache", precacheTotal, "B", "sum of PRECACHE in apps/web/public/sw.js over site/registry/mirror");
 fact("web", "precache files", precacheCount, "files", "apps/web/public/sw.js PRECACHE");
 fact("web", "app.js (unminified bundle)", bytes(join(ROOT, "apps/web/public/app.js")), "B", "stat apps/web/public/app.js");
+
+// The landing page's first-visit payload, as files on disk — the node's HTTP
+// server ships these bytes uncompressed (see serveStatic in apps/api/src/app.ts).
+const indexHtml = existsSync(join(ROOT, "apps/web/public/index.html"))
+  ? readFileSync(join(ROOT, "apps/web/public/index.html"), "utf8")
+  : "";
+if (indexHtml) {
+  const refs = [...indexHtml.matchAll(/(?:src|href)="\.?\/?([^"#?]+)"/g)]
+    .map((m) => m[1])
+    .filter((ref) => !/^(https?:|\/\/|mailto:)/.test(ref));
+  let raw = 0;
+  let gz = 0;
+  let br = 0;
+  for (const ref of new Set(refs)) {
+    const file = join(ROOT, "apps/web/public", ref);
+    if (!existsSync(file) || !statSync(file).isFile()) continue;
+    const buf = readFileSync(file);
+    raw += buf.length;
+    gz += gzipSync(buf, { level: 6 }).length;
+    br += brotliCompressSync(buf).length;
+  }
+  const doc = readFileSync(join(ROOT, "apps/web/public/index.html"));
+  raw += doc.length;
+  gz += gzipSync(doc, { level: 6 }).length;
+  br += brotliCompressSync(doc).length;
+  fact("web", "landing payload, raw", raw, "B", "index.html + its local refs under apps/web/public");
+  fact("web", "landing payload, gzip", gz, "B", "gzipSync level 6 over the same set");
+  fact("web", "landing payload, brotli", br, "B", "brotliCompressSync over the same set");
+}
 
 // ── the state store: startup cost and the write amplification ──────────────
 const storePath = join(ROOT, ".data/rarext.json");

@@ -33,6 +33,8 @@ machine is not a regression. `--check` only asserts deterministic budgets
 | gallery first-visit transfer | **5.96 MB** | `bench/ui-ux.json` |
 | landing bundle (minified) | **194 KB, 71.3% locale data** | `--full` esbuild metafile |
 | offline install precache | **4.81 MB / 12 files** | `sw.js` PRECACHE |
+| landing payload over the node | **337 KB raw → 77 KB gz** (brotli 63 KB) | `tools/ops/opportunities.mjs` |
+| node static headers | **`no-cache`, no compression, no ETag** | live `curl -I /app.js` |
 | API startup to `listen` | **7.2–8.7 s** | `node tools/ops/probes.mjs startup` |
 | API request latency | **1.3–17.2 ms** | measured, `/health`, `/v1/apps`, `/v1/leaderboard`, `/` |
 | one API mutation | **~1.9–2.1 s** (sync) | `node tools/ops/probes.mjs write` |
@@ -296,6 +298,49 @@ never open the AI page.
 - **Risk:** offline AI then needs a first-use fetch. Keep the existing `PINNED`
   digest check on the lazy fetch, so a tampered model is still refused.
 
+### P1.8 The node's HTTP server ships static assets uncompressed and unvalidated
+
+A node serves its own front door, and `serveStatic()` answers every static
+request with `cache-control: no-cache`, no `content-encoding`, and no `etag` or
+`last-modified`. Live receipt (`PORT=8931 DATA=none node apps/api/src/server.ts`):
+
+```
+$ curl -sI http://127.0.0.1:8931/app.js
+HTTP/1.1 200 OK
+content-type: text/javascript; charset=utf-8
+cache-control: no-cache
+```
+
+Even with `Accept-Encoding: gzip, br` the response is uncompressed, and there is
+no validator, so `no-cache` cannot produce a 304: two consecutive GETs of
+`/app.js` both returned the full body. The blob route has the right idea —
+`/v1/blobs/<hash>/raw` sends `public, max-age=31536000, immutable` because a
+hash is immutable — but `serveStatic()` (`apps/api/src/app.ts` ~1024–1048)
+does not.
+
+Measured landing set (the document plus its local refs):
+
+```
+$ node tools/ops/opportunities.mjs | grep 'landing payload'
+  landing payload, raw                0.32 MB (337,011)
+  landing payload, gzip               0.07 MB (77,145)
+  landing payload, brotli             0.06 MB (63,154)
+```
+
+- **Where:** `apps/api/src/app.ts` — `serveStatic()`.
+- **Proposed:** (1) cache headers: content-addressed bundles →
+  `public, max-age=31536000, immutable`; the document → `no-cache` **with an
+  ETag** (a sha of the file) so revalidation can answer 304. (2) honor
+  `Accept-Encoding` with gzip (brotli if cheap); precompressed `.gz`/`.br`
+  side files avoid per-request CPU. (3) optionally serve a hashed `app.<digest>.js`
+  so the bundle itself becomes immutable.
+- **Expected gain:** first visit 337 KB → **~77 KB gz / ~63 KB br (−77–81%)**;
+  repeat visits of unchanged assets drop from full re-download to a 304 (or to
+  nothing, once bundles are immutable).
+- **Risk:** none protocol-level. The tamper story is untouched — the service
+  worker already pin-digests its precache list, and an ETag derived from the
+  file bytes cannot vouch for bytes it did not hash.
+
 ---
 
 ## P2 — worth doing, smaller measured impact
@@ -438,9 +483,9 @@ These are not optimizations to make up; they need a decision or a credential:
    (trust the index for unchanged shards; drop the indentation).
 2. **P0.3** — the gallery. One filter turns a 5.96 MB, 425 ms page into a small
    page; the index split finishes the job.
-3. **P1.7 + P1.5 + P1.6** — the payload. Stop precaching the model at install,
-   quantize the browser model behind the existing quality gate, and split the
-   blob index.
+3. **P1.7 + P1.8 + P1.5 + P1.6** — the payload. Stop precaching the model at
+   install, compress and cache the node's static responses, quantize the
+   browser model behind the existing quality gate, and split the blob index.
 4. **P1.4** — a browser SIMD/WebGPU kernel, gated on identical tokens.
 5. **P2** — test/build ergonomics, the certified-path preference, and splitting
    the locale dictionaries out of the landing bundle.
