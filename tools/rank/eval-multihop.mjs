@@ -9,16 +9,17 @@
  * step recomputes from the base, and the certificate carries the whole plan so
  * an independent verifier can walk it. Measured here:
  *
- *   1. COMPOSITION SUITE — 200 generated multi-hop tasks across seventeen
- *      plans: six two-hop over min/max/sum/diff (cheapest/priciest/total/diff/
+ *   1. COMPOSITION SUITE — 200 generated multi-hop tasks across twenty plans:
+ *      six two-hop over min/max/sum/diff (cheapest/priciest/total/diff/
  *      second-min/second-max → pct), four three-hop over the breadth primitives
  *      (mean/median/top-k → pct, and median → pct → tax), three three-hop with
- *      tax (cheapest/total/diff → pct → tax), and four three-hop with a second
- *      discount (cheapest/priciest/total/diff → pct → pct). The three-hop plans
- *      apply two independent rounding rules in sequence, so depth is measured,
- *      not asserted. Every answer must be certified-correct and verify; the
- *      NEURAL MODEL ALONE answers the same 200 freely (temperature 0) as the
- *      generator-alone control.
+ *      tax (cheapest/total/diff → pct → tax), four three-hop with a second
+ *      discount (cheapest/priciest/total/diff → pct → pct), and three
+ *      order-reversed three-hop plans (total/cheapest/diff → tax → pct). The
+ *      three-hop plans apply two independent rounding rules in sequence, so
+ *      depth and order are measured, not asserted. Every answer must be
+ *      certified-correct and verify; the NEURAL MODEL ALONE answers the same
+ *      200 freely (temperature 0) as the generator-alone control.
  *
  *   2. MUTATIONS — answer digit, percent, tax, extra discount, top-k, plan,
  *      operand row, promptRoot, a dropped tail hop, a swapped discount pair,
@@ -86,6 +87,12 @@ const afterTwoPct = (v, p1, p2) => {
   const after = Math.round(v * (100 - p1)) / 100;
   return money(Math.round(after * (100 - p2)) / 100);
 };
+// Independent gold for the order-reversed plan: tax one hop, then discount the
+// result — round to the cent after each hop. Order is part of the claim.
+const taxThenPct = (v, tax, pct) => {
+  const taxed = Math.round(v * (100 + tax)) / 100;
+  return money(Math.round(taxed * (100 - pct)) / 100);
+};
 // Independent gold for breadth bases: mean/median/top-k computed in integer
 // cents (never from the page's code), then discounted/taxed with the same
 // round-to-the-cent-per-hop rule.
@@ -129,6 +136,11 @@ const PLANS = [
   { key: "median-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the median after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(medianCents(prices), pct))} delivered.` },
   { key: "topk-pct", rows: () => ri(3, 6), ask: (names, prices, pct) => `what is the top 2 total after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(topCents(prices, 2), pct))} delivered.` },
   { key: "median-pct-tax", rows: () => ri(2, 6), ask: (names, prices, pct, tax) => `what is the median after ${pct}% off with ${tax}% tax?`, gold: (names, prices, pct, tax) => `The price is ${moneyCents(taxOnCents(pctOfCents(medianCents(prices), pct), tax))} delivered.` },
+  // Tax-first plans: base → tax → pct. The order is bound in the plan, so a
+  // proof that reverses the tail is rejected even though both operands match.
+  { key: "total-tax-pct", rows: () => ri(2, 6), ask: (names, prices, pct, tax) => `what is the total with ${tax}% tax then ${pct}% off?`, gold: (names, prices, pct, tax) => `The price is ${taxThenPct(prices.reduce((s, x) => s + x, 0), tax, pct)} delivered.` },
+  { key: "cheapest-tax-pct", rows: () => ri(2, 6), ask: (names, prices, pct, tax) => `what is the cheapest with ${tax}% tax then ${pct}% off?`, gold: (names, prices, pct, tax) => `The price is ${taxThenPct(Math.min(...prices), tax, pct)} delivered.` },
+  { key: "diff-tax-pct", rows: () => 2, ask: (names, prices, pct, tax) => `how much more is ${names[0]} than ${names[1]} with ${tax}% tax then ${pct}% off?`, gold: (names, prices, pct, tax) => `The price is ${taxThenPct(Math.abs(prices[0] - prices[1]), tax, pct)} delivered.` },
 ];
 
 function example() {
@@ -208,6 +220,28 @@ if (!threeHopRoute || threeHopRoute.text !== "The price is $388.8 delivered.") {
   fail("the flat layer still claims a 3-hop composition prompt");
 } else ok("3-hop total after 10% off with 8% tax routes to $388.8 — flat layer refuses it");
 
+// The order-reversed plan is a composition too — and before this increment
+// the flat layer answered the bare minimum ($100) and the extended layer
+// answered the tax-only total ($432), both ignoring the trailing discount.
+const taxFirst = "rows: -a|$100\n-b|$300\nq: what is the total with 8% tax then 10% off?\na: ";
+const taxFirstRoute = route(taxFirst);
+if (!taxFirstRoute || taxFirstRoute.text !== "The price is $388.8 delivered.") {
+  fail(`tax-first total should route to $388.8, got ${JSON.stringify(taxFirstRoute?.text)}`);
+} else if (certifiedAnswer(taxFirst) !== null) {
+  fail("the flat layer still claims a tax-first composition prompt");
+} else if (certifiedExtended(taxFirst) !== null) {
+  fail("the extended layer still claims a tax-first composition prompt");
+} else ok("3-hop total with 8% tax then 10% off routes to $388.8 — flat and extended layers refuse it");
+
+// A sub-part tax prompt (no trailing discount, no `total`) is refused by every
+// layer rather than answered as a total: measured before the fix, the extended
+// layer answered "$432" for "cheapest with 8% tax then 10% off", and after the
+// total-anchoring it refuses the bare sub-part too.
+const subPartTax = "rows: -a|$100\n-b|$300\nq: what is the cheapest with 8% tax?\na: ";
+if (certifiedAnswer(subPartTax) !== null || certifiedMultiHop(subPartTax) !== null || certifiedExtended(subPartTax) !== null) {
+  fail("a sub-part tax prompt was answered by some layer instead of refused");
+} else ok("a sub-part tax prompt is refused by every layer — no silent sub-answer");
+
 // A single named item's discount is NOT a composition: the flat layer must
 // still own it, so the routing split is exact in both directions.
 const flatPct = "rows: -a|$100\nq: what is the price after 25% off?\na: ";
@@ -260,6 +294,12 @@ for (const t of tasks) {
     if (c.proof.plan[2] === "pct") {
       muts.push(() => { const x = structuredClone(c.proof); [x.percent, x.extra] = [x.extra, x.percent]; return [t.prompt, x]; });
     }
+    // Hop-order swap: same operands, reversed tail. Order is part of the
+    // claim (tax-then-discount can differ from discount-then-tax by a cent),
+    // so the certificate must be rejected, not silently re-derived.
+    if (c.proof.plan[1] !== c.proof.plan[2]) {
+      muts.push(() => { const x = structuredClone(c.proof); x.plan = [x.plan[0], x.plan[2], x.plan[1]]; return [t.prompt, x]; });
+    }
   }
   for (const make of muts) {
     mutations += 1;
@@ -300,6 +340,10 @@ const ooc = [
   "rows: -a|$100\nq: what is the total after 10% off then an extra 5% off next week?\na: ", // trailing words
   "rows: -a|$100\n-b|$300\nq: what is the top 3 total after 10% off?\na: ", // k > rows
   "rows: -a|$100\n-b|$300\nq: what is the top 0 total after 10% off?\na: ", // k < 1
+  "rows: -a|$100\n-b|$300\nq: what is the cheapest with 8% tax?\na: ", // sub-part: tax without total, no discount hop
+  "rows: -a|$100\nq: what is the total with -5% tax then 10% off?\na: ", // negative first-hop tax
+  "rows: -a|$100\nq: what is the total with 8% tax then 110% off?\na: ", // discount outside 0–100%
+  "rows: -a|$100\nq: what is the total with 8% tax then 10% off next week?\na: ", // trailing words
 ];
 let refused = 0;
 for (const p of ooc) if (certifiedMultiHop(p) === null) refused += 1;
@@ -336,6 +380,22 @@ if (!stackCert || stackCert.text !== "The price is $288 delivered.") {
   fail(`the stacked certificate should carry total→pct→pct with extra 10: ${JSON.stringify(stackCert.proof.plan)} / ${stackCert.proof.extra}`);
 } else ok("stacked total→pct→pct certifies ($400 → $320 → $288) and verifies");
 
+// Hop order is part of the claim: at $5.00, 7% tax then 10% off is $4.81,
+// while discount-then-tax is $4.82. Both certify, each with its own plan.
+const orderTaxFirst = "rows: -a|$5\nq: what is the total with 7% tax then 10% off?\na: ";
+const orderPctFirst = "rows: -a|$5\nq: what is the total after 10% off with 7% tax?\na: ";
+const orderA = certifiedMultiHop(orderTaxFirst);
+const orderB = certifiedMultiHop(orderPctFirst);
+if (!orderA || orderA.text !== "The price is $4.81 delivered.") {
+  fail(`tax-then-pct should be $4.81: ${JSON.stringify(orderA?.text)}`);
+} else if (!orderB || orderB.text !== "The price is $4.82 delivered.") {
+  fail(`pct-then-tax should be $4.82: ${JSON.stringify(orderB?.text)}`);
+} else if (orderA.proof.plan.join("→") !== "total→tax→pct" || orderB.proof.plan.join("→") !== "total→pct→tax") {
+  fail(`hop order must be bound: ${JSON.stringify(orderA.proof.plan)} / ${JSON.stringify(orderB.proof.plan)}`);
+} else if (!verifyMultiHopCertificate(orderTaxFirst, orderA.proof) || !verifyMultiHopCertificate(orderPctFirst, orderB.proof)) {
+  fail("an order-bound certificate does not verify");
+} else ok("hop order is bound: $5 at 7% tax then 10% off is $4.81; the reverse order is $4.82");
+
 // Breadth bases compose: median→pct and topk→pct, with k bound in the proof.
 const medianPrompt = "rows: -a|$100\n-b|$300\n-c|$200\nq: what is the median after 20% off?\na: ";
 const medianCert = certifiedMultiHop(medianPrompt);
@@ -359,7 +419,7 @@ if (!topCert || topCert.text !== "The price is $450 delivered.") {
 
 console.log(
   failures === 0
-    ? `\nCOMPOSITION: ${good}/${N} certified-correct · ${verified}/${good} verify · ${mutations} mutations rejected · neural alone ${neuralExact}/${N} — reasoning as verified chains over breadth bases, depth 2 and 3 hops (tax and stacked discounts)`
+    ? `\nCOMPOSITION: ${good}/${N} certified-correct · ${verified}/${good} verify · ${mutations} mutations rejected · neural alone ${neuralExact}/${N} — reasoning as verified chains over breadth bases, depth 2 and 3 hops, with hop order bound (tax, stacked discounts, tax-first)`
     : `\nFAILED: ${failures} check(s)`
 );
 process.exit(failures === 0 ? 0 : 1);

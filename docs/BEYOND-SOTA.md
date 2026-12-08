@@ -78,35 +78,41 @@ system may ship. What ships instead is the template every future modality
 | metric | % answered | % answered **correctly-or-honestly-refused** (silent errors = 0) |
 
 Multi-step questions now certify as compositions — over the breadth primitives
-(mean, median, top-k) as well as min/max/sum/diff, with a tail of tax or a
-second discount — up to **three hops**, with the plan carried in the
-certificate:
+(mean, median, top-k) as well as min/max/sum/diff, with a tail of tax, a second
+discount, or the order-reversed tax-then-discount — up to **three hops**, with
+the ordered plan carried in the certificate:
 
 ```console
 $ npm run eval:multihop
-  cheapest-pct       8/8 certified-correct
-  cheapest-pct-tax  14/14 certified-correct
-  cheapest-stack    11/11 certified-correct
-  diff-pct           7/7 certified-correct
-  diff-pct-tax      19/19 certified-correct
-  diff-stack         7/7 certified-correct
-  mean-pct          20/20 certified-correct
-  median-pct        13/13 certified-correct
+  cheapest-pct       7/7 certified-correct
+  cheapest-pct-tax  11/11 certified-correct
+  cheapest-stack     8/8 certified-correct
+  cheapest-tax-pct  10/10 certified-correct
+  diff-pct          13/13 certified-correct
+  diff-pct-tax       8/8 certified-correct
+  diff-stack        17/17 certified-correct
+  diff-tax-pct      11/11 certified-correct
+  mean-pct          11/11 certified-correct
+  median-pct        10/10 certified-correct
   median-pct-tax    10/10 certified-correct
-  priciest-pct      13/13 certified-correct
-  priciest-stack    12/12 certified-correct
-  second-max-pct    11/11 certified-correct
-  second-min-pct    10/10 certified-correct
-  topk-pct           9/9 certified-correct
-  total-pct         11/11 certified-correct
-  total-pct-tax     13/13 certified-correct
-  total-stack       12/12 certified-correct
+  priciest-pct       8/8 certified-correct
+  priciest-stack     7/7 certified-correct
+  second-max-pct    16/16 certified-correct
+  second-min-pct    12/12 certified-correct
+  topk-pct          15/15 certified-correct
+  total-pct          7/7 certified-correct
+  total-pct-tax      4/4 certified-correct
+  total-stack       11/11 certified-correct
+  total-tax-pct      4/4 certified-correct
   [ok] 200/200 multi-hop answers certified-correct
-  [ok] 1749 mutations rejected — 0 false accepts
+  [ok] 1842 mutations rejected — 0 false accepts
 
 GENERATOR-ALONE CONTROL — the neural model, free decoding, same 200 tasks:
   neural alone: 0/200 exact
 ```
+
+Order is part of the proof: $5.00 at 7% tax then 10% off is $4.81, the reverse
+order is $4.82, and each certificate binds the order its prompt names.
 
 **Composition lifts this class 0/200 → 200/200 with zero silent errors** — no
 new parameters, no new training, an architectural rule. Ambiguity is refused,

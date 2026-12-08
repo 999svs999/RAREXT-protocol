@@ -191,6 +191,12 @@ function proofParams(prompt) {
   const q = String(prompt).split(/\nq:\s*/i).pop()?.split(/\na:/i)[0]?.trim() ?? "";
   const lower = q.toLowerCase();
 
+  // A percent operation (discount or tax) that is not the flat single-item
+  // discount shape belongs to composition. The flat layer must never claim a
+  // sub-part: measured before this guard, "cheapest with 8% tax then 10% off"
+  // answered the bare cheapest price, ignoring both hops.
+  if (/%\s*(?:off|tax)\b/i.test(q) && !/after\s+\d+(?:\.\d+)?\s*%\s*off\b/i.test(q)) return null;
+
   // A discount clause makes the question a COMPOSITION when its base is an
   // aggregate/ranked family or when a tax hop follows. The composition layer
   // owns those; if the flat pct family claimed one it would answer a single
@@ -425,6 +431,27 @@ function proofParamsMultiHop(prompt) {
     return { op: "hop", plan: ["diff", "pct", "tax"], rows, a: a.name, b: b.name, percent, tax };
   }
 
+  // TAX-FIRST PLANS: base → tax → pct. Order matters, not just the hop set:
+  // tax-then-discount can differ from discount-then-tax by a cent (e.g. $5.00
+  // at 7% tax then 10% off is $4.81, the reverse is $4.82), so the plan binds
+  // the order and the certificate carries both operands.
+  m3 = /^what is the (total|cheapest) with\s+(\d+(?:\.\d+)?)\s*%\s*tax\s+then\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  if (m3) {
+    const tax = Number(m3[2]);
+    const percent = Number(m3[3]);
+    if (!pctOk(percent) || !taxOk(tax)) return null;
+    return { op: "hop", plan: [m3[1].toLowerCase(), "tax", "pct"], rows, percent, tax };
+  }
+  m3 = /^how much more is (?:the )?(.+?) than (?:the )?(.+?) with\s+(\d+(?:\.\d+)?)\s*%\s*tax\s+then\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  if (m3) {
+    const a = resolveRow(rows, m3[1]);
+    const b = resolveRow(rows, m3[2]);
+    const tax = Number(m3[3]);
+    const percent = Number(m3[4]);
+    if (!a || !b || a === b || !pctOk(percent) || !taxOk(tax)) return null;
+    return { op: "hop", plan: ["diff", "tax", "pct"], rows, a: a.name, b: b.name, percent, tax };
+  }
+
   // BREADTH BASES: composition over the verified breadth primitives, not only
   // min/max/sum/diff. The base hop recomputes the median/average/top-k in
   // integer cents (the same formula as the extended layer), then the existing
@@ -553,25 +580,28 @@ function recomputeMultiHop(p) {
     }
     default: return null;
   }
-  if (!Number.isFinite(p.percent)) return null;
-  const after = Math.round(base * (100 - p.percent)) / 100;
-  // A three-hop plan applies either a tax or a second discount to the
-  // first-hop price — the same round-half-up-to-the-cent rule, one hop on.
-  // The plan (not the fields) decides which; the verifier enforces that the
-  // certificate carries exactly the one its plan names.
-  if (p.extra !== undefined && p.extra !== null) {
-    if (!Number.isFinite(p.extra) || p.extra < 0 || p.extra > 100) return null;
-    const again = Math.round(after * (100 - p.extra)) / 100;
-    return `The price is ${money(again)} delivered.`;
+  // Walk the plan in order: each hop applies its own round-to-the-cent rule to
+  // the running value. The plan, not the fields, decides the order, so
+  // base→pct→tax and base→tax→pct are different (and can differ by a cent).
+  // The first `pct` hop consumes `percent`, the second consumes `extra`.
+  let value = base;
+  let pctSeen = 0;
+  for (let i = 1; i < p.plan.length; i += 1) {
+    const hop = p.plan[i];
+    if (hop === "pct") {
+      const rate = pctSeen === 0 ? p.percent : (pctSeen === 1 ? p.extra : null);
+      if (!Number.isFinite(rate) || rate < 0 || rate > 100) return null;
+      value = Math.round(value * (100 - rate)) / 100;
+      pctSeen += 1;
+    } else if (hop === "tax") {
+      if (!Number.isFinite(p.tax) || p.tax < 0) return null;
+      value = Math.round(value * (100 + p.tax)) / 100;
+    } else {
+      return null;
+    }
   }
-  // A two-hop plan ends at the discounted price. A three-hop tax plan applies
-  // the tax to THAT price.
-  if (p.tax === undefined || p.tax === null) {
-    return `The price is ${money(after)} delivered.`;
-  }
-  if (!Number.isFinite(p.tax) || p.tax < 0) return null;
-  const taxed = Math.round(after * (100 + p.tax)) / 100;
-  return `The price is ${money(taxed)} delivered.`;
+  if (pctSeen < 1) return null;
+  return `The price is ${money(value)} delivered.`;
 }
 
 /** A certified multi-step answer, or null. The certificate carries the plan so
@@ -619,19 +649,26 @@ function certifiedMultiHop(prompt) {
  * and the plan re-derives from the prompt. */
 function verifyMultiHopCertificate(prompt, proof) {
   if (!proof || proof.v !== 1 || proof.op !== "hop" || !Array.isArray(proof.plan)) return false;
-  // A plan is a chain of hops that ends in the price. Two hops = base → pct;
-  // three hops = base → pct → tax, OR base → pct → pct (stacked discounts).
-  // Anything else is not a shipped plan, and the certificate must carry
-  // exactly the tail operand its plan names.
+  // A plan is a chain of hops that ends in the price. The base is plan[0];
+  // the tail is 1–3 hops drawn from {pct, tax}, with 1–2 discounts and at most
+  // one tax, so both discount→tax (base→pct→tax) and the order-reversed
+  // tax→discount (base→tax→pct) are shippable. There is no 4-hop plan yet, but
+  // the grammar admits it; what must hold is that the certificate carries
+  // exactly the operands the plan names — `percent` always, `extra` iff two
+  // discount hops, `tax` iff one tax hop.
   const hops = proof.plan.length;
-  if (hops !== 2 && hops !== 3) return false;
-  if (proof.plan[1] !== "pct") return false;
-  if (hops === 3 && proof.plan[2] !== "tax" && proof.plan[2] !== "pct") return false;
+  if (hops < 2 || hops > 4) return false;
+  const tail = proof.plan.slice(1);
+  const pctHops = tail.filter((h) => h === "pct").length;
+  const taxHops = tail.filter((h) => h === "tax").length;
+  if (pctHops < 1 || pctHops > 2) return false;
+  if (taxHops > 1) return false;
+  if (pctHops + taxHops !== tail.length) return false;
   const hasTax = (proof.tax ?? null) !== null;
   const hasExtra = (proof.extra ?? null) !== null;
-  if (hops === 2 && (hasTax || hasExtra)) return false;
-  if (hops === 3 && proof.plan[2] === "tax" && (!hasTax || hasExtra)) return false;
-  if (hops === 3 && proof.plan[2] === "pct" && (hasTax || !hasExtra)) return false;
+  if (hasTax !== (taxHops === 1)) return false;
+  if (hasExtra !== (pctHops === 2)) return false;
+  if (!Number.isFinite(proof.percent)) return false;
   if (!Array.isArray(proof.rows) || proof.rows.length === 0) return false;
   if (!proof.rows.every((r) => typeof r?.name === "string" && Number.isFinite(r?.price))) return false;
   if (typeof proof.inputRoot !== "string" || proof.inputRoot !== sha256HexSync(canonicalRows(proof.rows))) return false;
@@ -802,9 +839,10 @@ function proofParamsExtended(prompt) {
   const q = String(prompt).split(/\nq:\s*/i).pop()?.split(/\na:/i)[0]?.trim() ?? "";
   const lower = q.toLowerCase();
 
-  // A "% off" question is a composition (base → pct), owned by the composition
-  // layer. Claiming it as a plain aggregation would be a wrong-family answer.
-  if (/after\s+\d+(?:\.\d+)?\s*%\s*off/i.test(q)) return null;
+  // Any discount clause is a composition, owned by the composition layer.
+  // Claiming it as a plain aggregation would be a wrong-family answer; a
+  // compound tail ("... then 10% off") must refuse, not answer the sub-part.
+  if (/\d+(?:\.\d+)?\s*%\s*off\b/i.test(q)) return null;
 
   // VERIFIED-BREADTH FAMILIES PROMOTED BY THE SELF-EVOLUTION LOOP
   // (scripts/self-evolve.mjs → headless opencode proposer → verified gate)
@@ -868,7 +906,10 @@ function proofParamsExtended(prompt) {
     if (!Number.isInteger(k) || k < 1 || k > rows.length) return null;
     return { op: "ext", family: "topk", rows, k };
   }
-  m = /\b(\d+(?:\.\d+)?)\s*%\s*tax\b/i.exec(q);
+  // The tax family answers "total ... tax", so the word `total` is required.
+  // Measured before this was anchored: "cheapest with 8% tax" matched the tax
+  // family and answered a total, i.e. a different question than asked.
+  m = /\btotal\b[^\n]*?\b(\d+(?:\.\d+)?)\s*%\s*tax\b/i.exec(q);
   if (m) {
     const percent = Number(m[1]);
     if (!Number.isFinite(percent) || percent < 0) return null;

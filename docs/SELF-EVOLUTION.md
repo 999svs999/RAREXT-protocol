@@ -77,14 +77,15 @@ $ npm run eval:multihop
   [ok] generator-alone control: 0/200 — composition lifts the class, again
 ```
 
-Later (2026-12-08) the composition layer gained **three-hop plans** with two
-tails — `cheapest|total|diff → pct → tax` and `cheapest|priciest|total|diff →
-pct → pct` (stacked discounts) — and then **composition over the breadth
-primitives** (`mean|median|top-k → pct`, plus `median → pct → tax`). Depth, the
-tail operand, and the base family are all measured, not asserted: 200/200
-certified across 17 plans, 1,749 mutations rejected (including a dropped tail
-hop, a swapped discount pair, and a tampered top-k), and the neural-alone
-control at 0/200. See the "Composition depth" section in
+Later (2026-12-08) the composition layer gained **three-hop plans** with three
+tails — `cheapest|total|diff → pct → tax`, `cheapest|priciest|total|diff →
+pct → pct` (stacked discounts), and the order-reversed `total|cheapest|diff →
+tax → pct` — and **composition over the breadth primitives** (`mean|median|
+top-k → pct`, plus `median → pct → tax`). Depth, order, the tail operand, and
+the base family are all measured, not asserted: 200/200 certified across 20
+plans, 1,842 mutations rejected (including a dropped tail hop, a swapped
+discount pair, a reversed hop order, and a tampered top-k), and the
+neural-alone control at 0/200. See the "Composition depth" section in
 `docs/VERIFIED-INTELLIGENCE.md`.
 
 **LIVE (deployed bytes):** 8/8 probes certified-correct — 6 new families + 2
