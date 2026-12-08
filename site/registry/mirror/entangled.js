@@ -425,6 +425,18 @@ function proofParamsMultiHop(prompt) {
     return { op: "hop", plan: ["diff", "pct", "tax"], rows, a: a.name, b: b.name, percent, tax };
   }
 
+  // BREADTH BASES: composition over the verified breadth primitives, not only
+  // min/max/sum/diff. The base hop recomputes the median/average/top-k in
+  // integer cents (the same formula as the extended layer), then the existing
+  // discount/tax hops apply. A wrong base or a tampered k cannot certify.
+  m3 = /^(?:what is|what's) the median after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+with\s+(\d+(?:\.\d+)?)\s*%\s*tax\?*$/i.exec(q);
+  if (m3) {
+    const percent = Number(m3[1]);
+    const tax = Number(m3[2]);
+    if (!pctOk(percent) || !taxOk(tax)) return null;
+    return { op: "hop", plan: ["median", "pct", "tax"], rows, percent, tax };
+  }
+
   // STACKED DISCOUNTS: base → pct → pct. A second discount is a distinct plan
   // from discount→tax even though both are three hops: the certificate must
   // carry `extra` (not `tax`), and the verifier rejects a proof that swaps or
@@ -453,7 +465,19 @@ function proofParamsMultiHop(prompt) {
     return { op: "hop", plan: ["diff", "pct", "pct"], rows, a: a.name, b: b.name, percent, extra };
   }
 
-  let m = /^(?:what is|what's) the (cheapest|priciest) after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  // Two-hop breadth composition: base (mean|median|top-k) → pct.
+  let m = /^(?:what is|what's) the (?:average|mean) after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  if (m) return { op: "hop", plan: ["mean", "pct"], rows, percent: Number(m[1]) };
+  m = /^(?:what is|what's) the median after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  if (m) return { op: "hop", plan: ["median", "pct"], rows, percent: Number(m[1]) };
+  m = /^(?:what is|what's) the top\s+(\d+)\s+total after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  if (m) {
+    const k = Number(m[1]);
+    if (!Number.isInteger(k) || k < 1 || k > rows.length) return null;
+    return { op: "hop", plan: ["topk", "pct"], rows, k, percent: Number(m[2]) };
+  }
+
+  m = /^(?:what is|what's) the (cheapest|priciest) after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
   if (m) return { op: "hop", plan: [m[1].toLowerCase(), "pct"], rows, percent: Number(m[2]) };
 
   m = /^(?:what is|what's) the second (?:cheapest|lowest) after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
@@ -490,6 +514,26 @@ function recomputeMultiHop(p) {
     case "cheapest": base = Math.min(...prices); break;
     case "priciest": base = Math.max(...prices); break;
     case "total": base = prices.reduce((s, x) => s + x, 0); break;
+    case "mean": {
+      // Same rounding as the extended layer: the average is computed in
+      // integer cents, rounded to the cent, then expressed in dollars.
+      const cents = prices.map((x) => Math.round(x * 100));
+      base = Math.round(cents.reduce((s, x) => s + x, 0) / cents.length) / 100;
+      break;
+    }
+    case "median": {
+      const cents = prices.map((x) => Math.round(x * 100)).sort((a, b) => a - b);
+      const n = cents.length;
+      const mid = n % 2 ? cents[(n - 1) / 2] : (cents[n / 2 - 1] + cents[n / 2]) / 2;
+      base = Math.round(mid) / 100;
+      break;
+    }
+    case "topk": {
+      if (!Number.isInteger(p.k) || p.k < 1 || p.k > prices.length) return null;
+      const cents = prices.map((x) => Math.round(x * 100)).sort((a, b) => a - b);
+      base = cents.slice(prices.length - p.k).reduce((s, x) => s + x, 0) / 100;
+      break;
+    }
     case "second-min": {
       if (prices.length < 2) return null;
       base = [...prices].sort((a, b) => a - b)[1];
@@ -546,6 +590,7 @@ function certifiedMultiHop(prompt) {
     target: null,
     a: params.a ?? null,
     b: params.b ?? null,
+    k: params.k ?? null,
     percent: params.percent ?? null,
     tax: params.tax ?? null,
     extra: params.extra ?? null,
@@ -563,6 +608,7 @@ function certifiedMultiHop(prompt) {
     && params2.percent === proof.percent
     && (params2.tax ?? null) === (proof.tax ?? null)
     && (params2.extra ?? null) === (proof.extra ?? null)
+    && (params2.k ?? null) === (proof.k ?? null)
     && (params2.a ?? null) === proof.a
     && (params2.b ?? null) === proof.b;
   if (!bound) return null;
@@ -599,6 +645,7 @@ function verifyMultiHopCertificate(prompt, proof) {
     && params.percent === proof.percent
     && (params.tax ?? null) === (proof.tax ?? null)
     && (params.extra ?? null) === (proof.extra ?? null)
+    && (params.k ?? null) === (proof.k ?? null)
     && (params.a ?? null) === proof.a
     && (params.b ?? null) === proof.b;
 }

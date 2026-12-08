@@ -77,27 +77,32 @@ system may ship. What ships instead is the template every future modality
 | trust | each hop is a guess; errors compound silently | every hop recomputes from operands; the plan rides in the proof |
 | metric | % answered | % answered **correctly-or-honestly-refused** (silent errors = 0) |
 
-Multi-step questions now certify as compositions — aggregate → discount → tax,
-or aggregate → discount → **a second discount** — up to **three hops**, with
-the plan carried in the certificate:
+Multi-step questions now certify as compositions — over the breadth primitives
+(mean, median, top-k) as well as min/max/sum/diff, with a tail of tax or a
+second discount — up to **three hops**, with the plan carried in the
+certificate:
 
 ```console
 $ npm run eval:multihop
-  cheapest-pct  14/14 certified-correct
-  cheapest-pct-tax 13/13 certified-correct
-  cheapest-stack 16/16 certified-correct
-  diff-pct      10/10 certified-correct
-  diff-pct-tax  18/18 certified-correct
-  diff-stack    25/25 certified-correct
-  priciest-pct  15/15 certified-correct
-  priciest-stack 22/22 certified-correct
-  second-max-pct 9/9 certified-correct
-  second-min-pct 15/15 certified-correct
-  total-pct     17/17 certified-correct
-  total-pct-tax 13/13 certified-correct
-  total-stack   13/13 certified-correct
+  cheapest-pct       8/8 certified-correct
+  cheapest-pct-tax  14/14 certified-correct
+  cheapest-stack    11/11 certified-correct
+  diff-pct           7/7 certified-correct
+  diff-pct-tax      19/19 certified-correct
+  diff-stack         7/7 certified-correct
+  mean-pct          20/20 certified-correct
+  median-pct        13/13 certified-correct
+  median-pct-tax    10/10 certified-correct
+  priciest-pct      13/13 certified-correct
+  priciest-stack    12/12 certified-correct
+  second-max-pct    11/11 certified-correct
+  second-min-pct    10/10 certified-correct
+  topk-pct           9/9 certified-correct
+  total-pct         11/11 certified-correct
+  total-pct-tax     13/13 certified-correct
+  total-stack       12/12 certified-correct
   [ok] 200/200 multi-hop answers certified-correct
-  [ok] 1796 mutations rejected — 0 false accepts
+  [ok] 1749 mutations rejected — 0 false accepts
 
 GENERATOR-ALONE CONTROL — the neural model, free decoding, same 200 tasks:
   neural alone: 0/200 exact

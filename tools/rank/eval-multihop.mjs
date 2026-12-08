@@ -9,18 +9,20 @@
  * step recomputes from the base, and the certificate carries the whole plan so
  * an independent verifier can walk it. Measured here:
  *
- *   1. COMPOSITION SUITE — 200 generated multi-hop tasks across thirteen plans:
- *      six two-hop (cheapest/priciest/total/diff/second-min/second-max → pct),
- *      three three-hop with tax (cheapest/total/diff → pct → tax), and four
- *      three-hop with a second discount (cheapest/priciest/total/diff →
- *      pct → pct). The three-hop plans apply two independent rounding rules in
- *      sequence, so depth is measured, not asserted. Every answer must be
- *      certified-correct and verify; the NEURAL MODEL ALONE answers the same
- *      200 freely (temperature 0) as the generator-alone control.
+ *   1. COMPOSITION SUITE — 200 generated multi-hop tasks across seventeen
+ *      plans: six two-hop over min/max/sum/diff (cheapest/priciest/total/diff/
+ *      second-min/second-max → pct), four three-hop over the breadth primitives
+ *      (mean/median/top-k → pct, and median → pct → tax), three three-hop with
+ *      tax (cheapest/total/diff → pct → tax), and four three-hop with a second
+ *      discount (cheapest/priciest/total/diff → pct → pct). The three-hop plans
+ *      apply two independent rounding rules in sequence, so depth is measured,
+ *      not asserted. Every answer must be certified-correct and verify; the
+ *      NEURAL MODEL ALONE answers the same 200 freely (temperature 0) as the
+ *      generator-alone control.
  *
- *   2. MUTATIONS — answer digit, percent, tax, extra discount, plan, operand
- *      row, promptRoot, a dropped tail hop, a swapped discount pair, and a
- *      prompt with one extra byte: all must be rejected. 0 false accepts.
+ *   2. MUTATIONS — answer digit, percent, tax, extra discount, top-k, plan,
+ *      operand row, promptRoot, a dropped tail hop, a swapped discount pair,
+ *      and a prompt with one extra byte: all must be rejected. 0 false accepts.
  *
  *   3. ABSTENTION — ambiguity (duplicate names) and out-of-algebra prompts
  *      must return null, never a guess.
@@ -84,6 +86,26 @@ const afterTwoPct = (v, p1, p2) => {
   const after = Math.round(v * (100 - p1)) / 100;
   return money(Math.round(after * (100 - p2)) / 100);
 };
+// Independent gold for breadth bases: mean/median/top-k computed in integer
+// cents (never from the page's code), then discounted/taxed with the same
+// round-to-the-cent-per-hop rule.
+const centsOf = (xs) => xs.map((x) => Math.round(x * 100)).sort((a, b) => a - b);
+const meanCents = (xs) => {
+  const c = centsOf(xs);
+  return Math.round(c.reduce((s, x) => s + x, 0) / c.length);
+};
+const medianCents = (xs) => {
+  const c = centsOf(xs);
+  const n = c.length;
+  return Math.round(n % 2 ? c[(n - 1) / 2] : (c[n / 2 - 1] + c[n / 2]) / 2);
+};
+const topCents = (xs, k) => {
+  const c = centsOf(xs);
+  return c.slice(c.length - k).reduce((s, x) => s + x, 0);
+};
+const pctOfCents = (c, pct) => Math.round(c * (100 - pct) / 100);
+const taxOnCents = (c, tax) => Math.round(c * (100 + tax) / 100);
+const moneyCents = (c) => `$${c / 100}`;
 
 const PLANS = [
   { key: "cheapest-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the cheapest after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${afterPct(Math.min(...prices), pct)} delivered.` },
@@ -102,6 +124,11 @@ const PLANS = [
   { key: "priciest-stack", rows: () => ri(2, 6), ask: (names, prices, pct, tax, extra) => `what is the priciest after ${pct}% off then an extra ${extra}% off?`, gold: (names, prices, pct, tax, extra) => `The price is ${afterTwoPct(Math.max(...prices), pct, extra)} delivered.` },
   { key: "total-stack", rows: () => ri(2, 6), ask: (names, prices, pct, tax, extra) => `what is the total after ${pct}% off then an extra ${extra}% off?`, gold: (names, prices, pct, tax, extra) => `The price is ${afterTwoPct(prices.reduce((s, x) => s + x, 0), pct, extra)} delivered.` },
   { key: "diff-stack", rows: () => 2, ask: (names, prices, pct, tax, extra) => `how much more is ${names[0]} than ${names[1]} after ${pct}% off then an extra ${extra}% off?`, gold: (names, prices, pct, tax, extra) => `The price is ${afterTwoPct(Math.abs(prices[0] - prices[1]), pct, extra)} delivered.` },
+  // Breadth bases composed with the discount/tax engine: mean, median, top-k.
+  { key: "mean-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the average after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(meanCents(prices), pct))} delivered.` },
+  { key: "median-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the median after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(medianCents(prices), pct))} delivered.` },
+  { key: "topk-pct", rows: () => ri(3, 6), ask: (names, prices, pct) => `what is the top 2 total after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(topCents(prices, 2), pct))} delivered.` },
+  { key: "median-pct-tax", rows: () => ri(2, 6), ask: (names, prices, pct, tax) => `what is the median after ${pct}% off with ${tax}% tax?`, gold: (names, prices, pct, tax) => `The price is ${moneyCents(taxOnCents(pctOfCents(medianCents(prices), pct), tax))} delivered.` },
 ];
 
 function example() {
@@ -221,6 +248,10 @@ for (const t of tasks) {
     () => { const x = structuredClone(c.proof); x.promptRoot = "0".repeat(64); return [t.prompt, x]; },
     () => [`${t.prompt} `, c.proof],
   ];
+  // A top-k proof must bind k: changing it is a different base (or invalid).
+  if (c.proof.plan[0] === "topk") {
+    muts.push(() => { const x = structuredClone(c.proof); x.k = x.k === 1 ? 2 : x.k - 1; return [t.prompt, x]; });
+  }
   // A three-hop proof dropped to two hops is a different (rejected) claim.
   if (c.proof.plan.length === 3) {
     muts.push(() => { const x = structuredClone(c.proof); x.plan = x.plan.slice(0, 2); x.tax = null; x.extra = null; return [t.prompt, x]; });
@@ -267,6 +298,8 @@ const ooc = [
   "rows: -a|$100\nq: what is the cheapest after 20% off with 8% tax next week?\na: ", // trailing words
   "rows: -a|$100\nq: what is the total after 10% off then an extra -5% off?\na: ", // negative second discount
   "rows: -a|$100\nq: what is the total after 10% off then an extra 5% off next week?\na: ", // trailing words
+  "rows: -a|$100\n-b|$300\nq: what is the top 3 total after 10% off?\na: ", // k > rows
+  "rows: -a|$100\n-b|$300\nq: what is the top 0 total after 10% off?\na: ", // k < 1
 ];
 let refused = 0;
 for (const p of ooc) if (certifiedMultiHop(p) === null) refused += 1;
@@ -303,9 +336,30 @@ if (!stackCert || stackCert.text !== "The price is $288 delivered.") {
   fail(`the stacked certificate should carry total→pct→pct with extra 10: ${JSON.stringify(stackCert.proof.plan)} / ${stackCert.proof.extra}`);
 } else ok("stacked total→pct→pct certifies ($400 → $320 → $288) and verifies");
 
+// Breadth bases compose: median→pct and topk→pct, with k bound in the proof.
+const medianPrompt = "rows: -a|$100\n-b|$300\n-c|$200\nq: what is the median after 20% off?\na: ";
+const medianCert = certifiedMultiHop(medianPrompt);
+if (!medianCert || medianCert.text !== "The price is $160 delivered.") {
+  fail(`median→pct should be $160: ${JSON.stringify(medianCert?.text)}`);
+} else if (!verifyMultiHopCertificate(medianPrompt, medianCert.proof)) {
+  fail("the median→pct certificate does not verify");
+} else if (medianCert.proof.plan.join("→") !== "median→pct") {
+  fail(`the median certificate should carry median→pct: ${JSON.stringify(medianCert.proof.plan)}`);
+} else ok("median→pct certifies ($200 → $160) and verifies");
+
+const topPrompt = "rows: -a|$100\n-b|$300\n-c|$200\nq: what is the top 2 total after 10% off?\na: ";
+const topCert = certifiedMultiHop(topPrompt);
+if (!topCert || topCert.text !== "The price is $450 delivered.") {
+  fail(`topk→pct should be $450: ${JSON.stringify(topCert?.text)}`);
+} else if (!verifyMultiHopCertificate(topPrompt, topCert.proof)) {
+  fail("the topk→pct certificate does not verify");
+} else if (topCert.proof.plan.join("→") !== "topk→pct" || topCert.proof.k !== 2) {
+  fail(`the topk certificate should carry topk→pct with k=2: ${JSON.stringify(topCert.proof.plan)} / ${topCert.proof.k}`);
+} else ok("topk→pct certifies ($500 → $450, k=2) and verifies");
+
 console.log(
   failures === 0
-    ? `\nCOMPOSITION: ${good}/${N} certified-correct · ${verified}/${good} verify · ${mutations} mutations rejected · neural alone ${neuralExact}/${N} — reasoning as verified chains, depth 2 and 3 hops (tax and stacked discounts)`
+    ? `\nCOMPOSITION: ${good}/${N} certified-correct · ${verified}/${good} verify · ${mutations} mutations rejected · neural alone ${neuralExact}/${N} — reasoning as verified chains over breadth bases, depth 2 and 3 hops (tax and stacked discounts)`
     : `\nFAILED: ${failures} check(s)`
 );
 process.exit(failures === 0 ? 0 : 1);
