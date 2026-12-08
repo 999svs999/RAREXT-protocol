@@ -9,17 +9,18 @@
  * step recomputes from the base, and the certificate carries the whole plan so
  * an independent verifier can walk it. Measured here:
  *
- *   1. COMPOSITION SUITE — 200 generated multi-hop tasks across twenty plans:
- *      six two-hop over min/max/sum/diff (cheapest/priciest/total/diff/
+ *   1. COMPOSITION SUITE — 200 generated multi-hop tasks across twenty-three
+ *      plans: six two-hop over min/max/sum/diff (cheapest/priciest/total/diff/
  *      second-min/second-max → pct), four three-hop over the breadth primitives
  *      (mean/median/top-k → pct, and median → pct → tax), three three-hop with
  *      tax (cheapest/total/diff → pct → tax), four three-hop with a second
- *      discount (cheapest/priciest/total/diff → pct → pct), and three
- *      order-reversed three-hop plans (total/cheapest/diff → tax → pct). The
- *      three-hop plans apply two independent rounding rules in sequence, so
- *      depth and order are measured, not asserted. Every answer must be
- *      certified-correct and verify; the NEURAL MODEL ALONE answers the same
- *      200 freely (temperature 0) as the generator-alone control.
+ *      discount (cheapest/priciest/total/diff → pct → pct), three order-
+ *      reversed three-hop plans (total/cheapest/diff → tax → pct), and three
+ *      named-item plans (one row resolved exactly → pct → tax | pct → pct |
+ *      tax → pct). The three-hop plans apply two independent rounding rules in
+ *      sequence, so depth and order are measured, not asserted. Every answer
+ *      must be certified-correct and verify; the NEURAL MODEL ALONE answers the
+ *      same 200 freely (temperature 0) as the generator-alone control.
  *
  *   2. MUTATIONS — answer digit, percent, tax, extra discount, top-k, plan,
  *      operand row, promptRoot, a dropped tail hop, a swapped discount pair,
@@ -141,6 +142,11 @@ const PLANS = [
   { key: "total-tax-pct", rows: () => ri(2, 6), ask: (names, prices, pct, tax) => `what is the total with ${tax}% tax then ${pct}% off?`, gold: (names, prices, pct, tax) => `The price is ${taxThenPct(prices.reduce((s, x) => s + x, 0), tax, pct)} delivered.` },
   { key: "cheapest-tax-pct", rows: () => ri(2, 6), ask: (names, prices, pct, tax) => `what is the cheapest with ${tax}% tax then ${pct}% off?`, gold: (names, prices, pct, tax) => `The price is ${taxThenPct(Math.min(...prices), tax, pct)} delivered.` },
   { key: "diff-tax-pct", rows: () => 2, ask: (names, prices, pct, tax) => `how much more is ${names[0]} than ${names[1]} with ${tax}% tax then ${pct}% off?`, gold: (names, prices, pct, tax) => `The price is ${taxThenPct(Math.abs(prices[0] - prices[1]), tax, pct)} delivered.` },
+  // Named-item bases: one row resolved EXACTLY, then the same ordered tails.
+  // Extra rows are present, so this exercises exact lookup, not position.
+  { key: "name-pct-tax", rows: () => ri(1, 4), ask: (names, prices, pct, tax) => `what is the price of ${names[0]} after ${pct}% off with ${tax}% tax?`, gold: (names, prices, pct, tax) => `The price is ${afterPctTax(prices[0], pct, tax)} delivered.` },
+  { key: "name-stack", rows: () => ri(1, 4), ask: (names, prices, pct, tax, extra) => `what is the price of ${names[0]} after ${pct}% off then an extra ${extra}% off?`, gold: (names, prices, pct, tax, extra) => `The price is ${afterTwoPct(prices[0], pct, extra)} delivered.` },
+  { key: "name-tax-pct", rows: () => ri(1, 4), ask: (names, prices, pct, tax) => `what is the price of ${names[0]} with ${tax}% tax then ${pct}% off?`, gold: (names, prices, pct, tax) => `The price is ${taxThenPct(prices[0], tax, pct)} delivered.` },
 ];
 
 function example() {
@@ -242,6 +248,17 @@ if (certifiedAnswer(subPartTax) !== null || certifiedMultiHop(subPartTax) !== nu
   fail("a sub-part tax prompt was answered by some layer instead of refused");
 } else ok("a sub-part tax prompt is refused by every layer — no silent sub-answer");
 
+// Named-item composition closes the same shape at the base hop. Measured
+// before this fix, the flat layer answered $80 (the first discount) instead
+// of $72 for "price of alpha after 20% off then an extra 10% off".
+const namedStack = "rows: -alpha|$100\nq: what is the price of alpha after 20% off then an extra 10% off?\na: ";
+const namedStackRoute = route(namedStack);
+if (!namedStackRoute || namedStackRoute.text !== "The price is $72 delivered.") {
+  fail(`named stacked discount should route to $72, got ${JSON.stringify(namedStackRoute?.text)}`);
+} else if (certifiedAnswer(namedStack) !== null) {
+  fail("the flat layer still claims a named stacked-discount prompt");
+} else ok("named stacked discount routes to $72 ($100 → $80 → $72) — flat layer refuses it");
+
 // A single named item's discount is NOT a composition: the flat layer must
 // still own it, so the routing split is exact in both directions.
 const flatPct = "rows: -a|$100\nq: what is the price after 25% off?\na: ";
@@ -285,6 +302,10 @@ for (const t of tasks) {
   // A top-k proof must bind k: changing it is a different base (or invalid).
   if (c.proof.plan[0] === "topk") {
     muts.push(() => { const x = structuredClone(c.proof); x.k = x.k === 1 ? 2 : x.k - 1; return [t.prompt, x]; });
+  }
+  // A named base must bind the exact row it resolved; any other name refuses.
+  if (c.proof.plan[0] === "name") {
+    muts.push(() => { const x = structuredClone(c.proof); x.a = `${x.a}zz`; return [t.prompt, x]; });
   }
   // A three-hop proof dropped to two hops is a different (rejected) claim.
   if (c.proof.plan.length === 3) {
@@ -344,6 +365,8 @@ const ooc = [
   "rows: -a|$100\nq: what is the total with -5% tax then 10% off?\na: ", // negative first-hop tax
   "rows: -a|$100\nq: what is the total with 8% tax then 110% off?\na: ", // discount outside 0–100%
   "rows: -a|$100\nq: what is the total with 8% tax then 10% off next week?\na: ", // trailing words
+  "rows: -a|$100\n-a|$200\nq: what is the price of a after 10% off with 8% tax?\na: ", // ambiguous named base
+  "rows: -a|$100\nq: what is the price of z after 10% off with 8% tax?\na: ", // missing named base
 ];
 let refused = 0;
 for (const p of ooc) if (certifiedMultiHop(p) === null) refused += 1;
@@ -417,9 +440,25 @@ if (!topCert || topCert.text !== "The price is $450 delivered.") {
   fail(`the topk certificate should carry topk→pct with k=2: ${JSON.stringify(topCert.proof.plan)} / ${topCert.proof.k}`);
 } else ok("topk→pct certifies ($500 → $450, k=2) and verifies");
 
+// A named base resolves exactly: "a" and "aa" are different rows, and a row
+// literally named "total" is a row, not the aggregate keyword.
+const substr = "rows: -a|$100\n-aa|$200\nq: what is the price of aa after 10% off with 8% tax?\na: ";
+const substrCert = certifiedMultiHop(substr);
+if (!substrCert || substrCert.text !== "The price is $194.4 delivered." || substrCert.proof.a !== "aa") {
+  fail(`the exact name "aa" should resolve to $194.4: ${JSON.stringify(substrCert?.text)} / ${substrCert?.proof.a}`);
+} else if (certifiedMultiHop(substr.replace("-aa|$200", "-a|$200")) !== null) {
+  fail("duplicate names must refuse, not pick one");
+} else ok('named base resolves exactly: "aa" ≠ "a", and a duplicate name refuses');
+
+const totalRow = "rows: -total|$50\n-a|$100\nq: what is the price of total after 10% off with 8% tax?\na: ";
+const totalCert = certifiedMultiHop(totalRow);
+if (!totalCert || totalCert.text !== "The price is $48.6 delivered." || totalCert.proof.a !== "total") {
+  fail(`a row named "total" should resolve exactly: ${JSON.stringify(totalCert?.text)} / ${totalCert?.proof.a}`);
+} else ok('a row named "total" resolves exactly ($50 → $48.6) — no keyword/fuzzy confusion');
+
 console.log(
   failures === 0
-    ? `\nCOMPOSITION: ${good}/${N} certified-correct · ${verified}/${good} verify · ${mutations} mutations rejected · neural alone ${neuralExact}/${N} — reasoning as verified chains over breadth bases, depth 2 and 3 hops, with hop order bound (tax, stacked discounts, tax-first)`
+    ? `\nCOMPOSITION: ${good}/${N} certified-correct · ${verified}/${good} verify · ${mutations} mutations rejected · neural alone ${neuralExact}/${N} — reasoning as verified chains over breadth and named bases, depth 2 and 3 hops, with hop order bound (tax, stacked discounts, tax-first)`
     : `\nFAILED: ${failures} check(s)`
 );
 process.exit(failures === 0 ? 0 : 1);

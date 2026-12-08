@@ -112,41 +112,45 @@ Note what this does **not** measure: the neural model alone is 107/200. The
 certified path is 200/200 because it refuses what it cannot prove. Both numbers
 are always reported together — that is the whole point.
 
-## Composition depth: three-hop plans and hop order (2026-12-08)
+## Composition depth: three-hop plans, hop order, and named bases (2026-12-08)
 
 Two-hop composition (base → pct) proved the shape. The measurement now covers
 **three-hop plans with three different tails** — aggregate → discount → tax,
 aggregate → discount → **a second discount**, and the **order-reversed**
 aggregate → tax → discount — plus **composition over the breadth primitives**
-(mean, median, top-k) rather than only min/max/sum/diff. Two independent
-round-to-the-cent rules apply in sequence, and **order is part of the claim**:
-at $5.00, `7% tax then 10% off` is **$4.81** while `10% off with 7% tax` is
-**$4.82**. So the certificate binds the ordered plan, and a proof that drops,
-swaps, reverses, or rebases a hop is a different (rejected) proof:
+(mean, median, top-k) and **over a named-item base** (one row resolved
+exactly), rather than only min/max/sum/diff. Two independent round-to-the-cent
+rules apply in sequence, and **order is part of the claim**: at $5.00, `7% tax
+then 10% off` is **$4.81** while `10% off with 7% tax` is **$4.82**. So the
+certificate binds the ordered plan, and a proof that drops, swaps, reverses,
+rebases, or renames a hop is a different (rejected) proof:
 
 ```console
 $ npm run eval:multihop
 COMPOSITION SUITE — multi-hop answers certified, plan in the proof
   cheapest-pct       7/7 certified-correct
-  cheapest-pct-tax  11/11 certified-correct
-  cheapest-stack     8/8 certified-correct
-  cheapest-tax-pct  10/10 certified-correct
-  diff-pct          13/13 certified-correct
-  diff-pct-tax       8/8 certified-correct
-  diff-stack        17/17 certified-correct
-  diff-tax-pct      11/11 certified-correct
-  mean-pct          11/11 certified-correct
-  median-pct        10/10 certified-correct
-  median-pct-tax    10/10 certified-correct
-  priciest-pct       8/8 certified-correct
-  priciest-stack     7/7 certified-correct
-  second-max-pct    16/16 certified-correct
-  second-min-pct    12/12 certified-correct
-  topk-pct          15/15 certified-correct
-  total-pct          7/7 certified-correct
-  total-pct-tax      4/4 certified-correct
-  total-stack       11/11 certified-correct
-  total-tax-pct      4/4 certified-correct
+  cheapest-pct-tax   7/7 certified-correct
+  cheapest-stack     9/9 certified-correct
+  cheapest-tax-pct   6/6 certified-correct
+  diff-pct          11/11 certified-correct
+  diff-pct-tax       6/6 certified-correct
+  diff-stack         8/8 certified-correct
+  diff-tax-pct       9/9 certified-correct
+  mean-pct          10/10 certified-correct
+  median-pct         7/7 certified-correct
+  median-pct-tax     8/8 certified-correct
+  name-pct-tax       7/7 certified-correct
+  name-stack        14/14 certified-correct
+  name-tax-pct      11/11 certified-correct
+  priciest-pct       7/7 certified-correct
+  priciest-stack     9/9 certified-correct
+  second-max-pct     7/7 certified-correct
+  second-min-pct     9/9 certified-correct
+  topk-pct          12/12 certified-correct
+  total-pct         10/10 certified-correct
+  total-pct-tax      6/6 certified-correct
+  total-stack       10/10 certified-correct
+  total-tax-pct     10/10 certified-correct
   [ok] 200/200 multi-hop answers certified-correct
   [ok] 200/200 composition certificates verify
   neural alone: 0/200 exact
@@ -155,42 +159,48 @@ COMPOSITION SUITE — multi-hop answers certified, plan in the proof
   [ok] 3-hop total after 10% off with 8% tax routes to $388.8 — flat layer refuses it
   [ok] 3-hop total with 8% tax then 10% off routes to $388.8 — flat and extended layers refuse it
   [ok] a sub-part tax prompt is refused by every layer — no silent sub-answer
-  [ok] 1842 mutations rejected — 0 false accepts
-  [ok] 14/14 out-of-algebra prompts refused (never guessed)
+  [ok] named stacked discount routes to $72 ($100 → $80 → $72) — flat layer refuses it
+  [ok] 1920 mutations rejected — 0 false accepts
+  [ok] 16/16 out-of-algebra prompts refused (never guessed)
   [ok] a 0% tax hop certifies and carries cheapest→pct→tax
   [ok] 3-hop total→pct→tax certifies ($400 → $360 → $388.8) and verifies
   [ok] stacked total→pct→pct certifies ($400 → $320 → $288) and verifies
   [ok] hop order is bound: $5 at 7% tax then 10% off is $4.81; the reverse order is $4.82
   [ok] median→pct certifies ($200 → $160) and verifies
   [ok] topk→pct certifies ($500 → $450, k=2) and verifies
+  [ok] named base resolves exactly: "aa" ≠ "a", and a duplicate name refuses
+  [ok] a row named "total" resolves exactly ($50 → $48.6) — no keyword/fuzzy confusion
 ```
 
 The routing lines matter as much as the suite: the page tries the flat layer
 first, so a composition prompt the flat layer claims would be shadowed and
 answered one hop deep. The measurement now runs the real order and asserts
-0 shadowed. Two defects it caught were real and deployed before their fixes:
+0 shadowed. Three defects it caught were real and deployed before their fixes:
 `total after 10% off` over `$100`/`$300` answered **$90** (the first row's
-discount) instead of **$360**, because the flat layer's fuzzy resolver read the
-word "total" as a row named "a"; and `total with 8% tax then 10% off` answered
-**$432** from the extended layer (tax only, ignoring the trailing discount)
-while `cheapest with 8% tax then 10% off` answered a bare **$100** from the flat
-layer. Both now refuse, and the composition layer answers the ordered plan.
+discount) instead of **$360**; `total with 8% tax then 10% off` answered
+**$432** from the extended layer (tax only) while `cheapest with 8% tax then
+10% off` answered a bare **$100** from the flat layer; and `price of alpha after
+20% off then an extra 10% off` answered **$80** from the flat layer (the first
+discount) instead of **$72**. All now refuse, and the composition layer answers
+the ordered plan, resolving a named base exactly (so a row named "total" is a
+row, and "aa" is not "a").
 
 The mutations that must fail now include a changed tax, a changed second
-discount, a changed first discount, a changed **top-k**, a changed base plan
-(including rebasing a median proof to total), a changed operand, a changed
-commitment, an extra prompt byte, and — for every three-hop proof — **dropping
-the tail hop**, for stacked discounts **swapping the two discounts**, and for
-mixed tails **reversing the hop order**. A dropped, swapped, reversed, or
-rebased hop recomputes to a different price or no longer matches the plan
-derived from the prompt, so it is refused, not silently reinterpreted.
+discount, a changed first discount, a changed **top-k**, a changed **named
+target**, a changed base plan (including rebasing a median proof to total), a
+changed operand, a changed commitment, an extra prompt byte, and — for every
+three-hop proof — **dropping the tail hop**, for stacked discounts **swapping
+the two discounts**, and for mixed tails **reversing the hop order**. A
+dropped, swapped, reversed, rebased, or renamed hop recomputes to a different
+price or no longer matches the plan derived from the prompt, so it is refused,
+not silently reinterpreted.
 
 The boundary is exact in both directions: `0% tax` is a legitimate hop and
 certifies; a negative tax (in either position), a discount outside 0–100%, a
-top-k outside 1…rows, a tax-only sub-part prompt, or trailing words are
-refused. Depth and order are measured, not asserted — the neural model alone
-answers **0/200** of this class and the certified composition answers
-**200/200** with zero silent errors.
+top-k outside 1…rows, a tax-only sub-part prompt, an ambiguous or missing named
+base, or trailing words are refused. Depth, order, and base identity are
+measured, not asserted — the neural model alone answers **0/200** of this class
+and the certified composition answers **200/200** with zero silent errors.
 
 ## The verifier at the generator, and inside the decode loop
 

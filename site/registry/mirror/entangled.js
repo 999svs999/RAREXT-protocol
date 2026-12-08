@@ -196,6 +196,10 @@ function proofParams(prompt) {
   // sub-part: measured before this guard, "cheapest with 8% tax then 10% off"
   // answered the bare cheapest price, ignoring both hops.
   if (/%\s*(?:off|tax)\b/i.test(q) && !/after\s+\d+(?:\.\d+)?\s*%\s*off\b/i.test(q)) return null;
+  // A compound tail ("... then 10% off") is a multi-hop plan. Measured before
+  // this guard: "price of alpha after 20% off then an extra 10% off" answered
+  // $80 (the first discount) instead of $72 — a silent sub-part answer.
+  if (/\bthen\b[^\n]*?\d+(?:\.\d+)?\s*%/i.test(q)) return null;
 
   // A discount clause makes the question a COMPOSITION when its base is an
   // aggregate/ranked family or when a tax hop follows. The composition layer
@@ -390,6 +394,16 @@ function proofParamsMultiHop(prompt) {
   // proof. This is composition DEPTH, not another flat family.
   const pctOk = (n) => Number.isFinite(n) && n >= 0 && n <= 100;
   const taxOk = (n) => Number.isFinite(n) && n >= 0;
+  // A named base resolves EXACTLY (case-insensitive, no fuzzy substring): an
+  // ambiguous or missing name refuses rather than guesses. The flat layer's
+  // fuzzy resolver once read the word "total" as a row named "a"; this path
+  // never repeats that.
+  const matchName = (phrase) => {
+    const want = String(phrase).trim().replace(/^the\s+/i, "");
+    if (!want) return null;
+    const hits = rows.filter((r) => r.name.toLowerCase() === want.toLowerCase());
+    return hits.length === 1 ? hits[0] : null;
+  };
 
   let m3 = /^(?:what is|what's) the (cheapest|priciest) after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+with\s+(\d+(?:\.\d+)?)\s*%\s*tax\?*$/i.exec(q);
   if (m3) {
@@ -450,6 +464,35 @@ function proofParamsMultiHop(prompt) {
     const percent = Number(m3[4]);
     if (!a || !b || a === b || !pctOk(percent) || !taxOk(tax)) return null;
     return { op: "hop", plan: ["diff", "tax", "pct"], rows, a: a.name, b: b.name, percent, tax };
+  }
+
+  // NAMED-ITEM PLANS: the base is a single row resolved exactly, then the
+  // ordered tail applies. This closes the same silent-error shape at the base
+  // hop: measured before this, "price of alpha after 20% off then an extra 10%
+  // off" answered $80 (the first discount) instead of $72.
+  m3 = /^what is the price of (?:the )?(.+?) after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+with\s+(\d+(?:\.\d+)?)\s*%\s*tax\?*$/i.exec(q);
+  if (m3) {
+    const target = matchName(m3[1]);
+    const percent = Number(m3[2]);
+    const tax = Number(m3[3]);
+    if (!target || !pctOk(percent) || !taxOk(tax)) return null;
+    return { op: "hop", plan: ["name", "pct", "tax"], rows, a: target.name, percent, tax };
+  }
+  m3 = /^what is the price of (?:the )?(.+?) after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+then\s+(?:an\s+)?extra\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  if (m3) {
+    const target = matchName(m3[1]);
+    const percent = Number(m3[2]);
+    const extra = Number(m3[3]);
+    if (!target || !pctOk(percent) || !pctOk(extra)) return null;
+    return { op: "hop", plan: ["name", "pct", "pct"], rows, a: target.name, percent, extra };
+  }
+  m3 = /^what is the price of (?:the )?(.+?) with\s+(\d+(?:\.\d+)?)\s*%\s*tax\s+then\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  if (m3) {
+    const target = matchName(m3[1]);
+    const tax = Number(m3[2]);
+    const percent = Number(m3[3]);
+    if (!target || !pctOk(percent) || !taxOk(tax)) return null;
+    return { op: "hop", plan: ["name", "tax", "pct"], rows, a: target.name, percent, tax };
   }
 
   // BREADTH BASES: composition over the verified breadth primitives, not only
@@ -576,6 +619,13 @@ function recomputeMultiHop(p) {
       const b = p.rows.find((r) => r.name === p.b);
       if (!a || !b) return null;
       base = Math.abs(a.price - b.price);
+      break;
+    }
+    case "name": {
+      // Exactly one row must carry this exact name; ambiguity refuses.
+      const hits = p.rows.filter((r) => r.name === p.a);
+      if (hits.length !== 1) return null;
+      base = hits[0].price;
       break;
     }
     default: return null;

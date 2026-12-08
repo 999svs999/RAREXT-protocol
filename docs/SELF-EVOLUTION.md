@@ -80,13 +80,14 @@ $ npm run eval:multihop
 Later (2026-12-08) the composition layer gained **three-hop plans** with three
 tails — `cheapest|total|diff → pct → tax`, `cheapest|priciest|total|diff →
 pct → pct` (stacked discounts), and the order-reversed `total|cheapest|diff →
-tax → pct` — and **composition over the breadth primitives** (`mean|median|
-top-k → pct`, plus `median → pct → tax`). Depth, order, the tail operand, and
-the base family are all measured, not asserted: 200/200 certified across 20
-plans, 1,842 mutations rejected (including a dropped tail hop, a swapped
-discount pair, a reversed hop order, and a tampered top-k), and the
-neural-alone control at 0/200. See the "Composition depth" section in
-`docs/VERIFIED-INTELLIGENCE.md`.
+tax → pct` — **composition over the breadth primitives** (`mean|median|top-k →
+pct`, plus `median → pct → tax`), and **named-item bases** (one row resolved
+exactly → `pct → tax`, `pct → pct`, `tax → pct`). Depth, order, base identity,
+the tail operand, and the base family are all measured, not asserted: 200/200
+certified across 23 plans, 1,920 mutations rejected (including a dropped tail
+hop, a swapped discount pair, a reversed hop order, a renamed target, and a
+tampered top-k), and the neural-alone control at 0/200. See the "Composition
+depth" section in `docs/VERIFIED-INTELLIGENCE.md`.
 
 **LIVE (deployed bytes):** 8/8 probes certified-correct — 6 new families + 2
 self-evolved compositions, every answer carrying its certificate.
