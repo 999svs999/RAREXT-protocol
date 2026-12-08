@@ -425,6 +425,34 @@ function proofParamsMultiHop(prompt) {
     return { op: "hop", plan: ["diff", "pct", "tax"], rows, a: a.name, b: b.name, percent, tax };
   }
 
+  // STACKED DISCOUNTS: base → pct → pct. A second discount is a distinct plan
+  // from discount→tax even though both are three hops: the certificate must
+  // carry `extra` (not `tax`), and the verifier rejects a proof that swaps or
+  // drops a hop. Two roundings in sequence, so order and operands are bound.
+  m3 = /^(?:what is|what's) the (cheapest|priciest) after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+then\s+(?:an\s+)?extra\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  if (m3) {
+    const percent = Number(m3[2]);
+    const extra = Number(m3[3]);
+    if (!pctOk(percent) || !pctOk(extra)) return null;
+    return { op: "hop", plan: [m3[1].toLowerCase(), "pct", "pct"], rows, percent, extra };
+  }
+  m3 = /^what is the total after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+then\s+(?:an\s+)?extra\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  if (m3) {
+    const percent = Number(m3[1]);
+    const extra = Number(m3[2]);
+    if (!pctOk(percent) || !pctOk(extra)) return null;
+    return { op: "hop", plan: ["total", "pct", "pct"], rows, percent, extra };
+  }
+  m3 = /^how much more is (?:the )?(.+?) than (?:the )?(.+?) after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+then\s+(?:an\s+)?extra\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  if (m3) {
+    const a = resolveRow(rows, m3[1]);
+    const b = resolveRow(rows, m3[2]);
+    const percent = Number(m3[3]);
+    const extra = Number(m3[4]);
+    if (!a || !b || a === b || !pctOk(percent) || !pctOk(extra)) return null;
+    return { op: "hop", plan: ["diff", "pct", "pct"], rows, a: a.name, b: b.name, percent, extra };
+  }
+
   let m = /^(?:what is|what's) the (cheapest|priciest) after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
   if (m) return { op: "hop", plan: [m[1].toLowerCase(), "pct"], rows, percent: Number(m[2]) };
 
@@ -483,8 +511,17 @@ function recomputeMultiHop(p) {
   }
   if (!Number.isFinite(p.percent)) return null;
   const after = Math.round(base * (100 - p.percent)) / 100;
-  // A two-hop plan ends at the discounted price. A three-hop plan applies the
-  // tax to THAT price — the same round-half-up-to-the-cent rule, one hop on.
+  // A three-hop plan applies either a tax or a second discount to the
+  // first-hop price — the same round-half-up-to-the-cent rule, one hop on.
+  // The plan (not the fields) decides which; the verifier enforces that the
+  // certificate carries exactly the one its plan names.
+  if (p.extra !== undefined && p.extra !== null) {
+    if (!Number.isFinite(p.extra) || p.extra < 0 || p.extra > 100) return null;
+    const again = Math.round(after * (100 - p.extra)) / 100;
+    return `The price is ${money(again)} delivered.`;
+  }
+  // A two-hop plan ends at the discounted price. A three-hop tax plan applies
+  // the tax to THAT price.
   if (p.tax === undefined || p.tax === null) {
     return `The price is ${money(after)} delivered.`;
   }
@@ -511,6 +548,7 @@ function certifiedMultiHop(prompt) {
     b: params.b ?? null,
     percent: params.percent ?? null,
     tax: params.tax ?? null,
+    extra: params.extra ?? null,
     answer,
     inputRoot: sha256HexSync(canonicalRows(rows)),
     promptRoot: sha256HexSync(canonicalPrompt(prompt)),
@@ -524,6 +562,7 @@ function certifiedMultiHop(prompt) {
     && JSON.stringify(params2.plan) === JSON.stringify(proof.plan)
     && params2.percent === proof.percent
     && (params2.tax ?? null) === (proof.tax ?? null)
+    && (params2.extra ?? null) === (proof.extra ?? null)
     && (params2.a ?? null) === proof.a
     && (params2.b ?? null) === proof.b;
   if (!bound) return null;
@@ -535,13 +574,18 @@ function certifiedMultiHop(prompt) {
 function verifyMultiHopCertificate(prompt, proof) {
   if (!proof || proof.v !== 1 || proof.op !== "hop" || !Array.isArray(proof.plan)) return false;
   // A plan is a chain of hops that ends in the price. Two hops = base → pct;
-  // three hops = base → pct → tax. Anything else is not a shipped plan.
+  // three hops = base → pct → tax, OR base → pct → pct (stacked discounts).
+  // Anything else is not a shipped plan, and the certificate must carry
+  // exactly the tail operand its plan names.
   const hops = proof.plan.length;
   if (hops !== 2 && hops !== 3) return false;
   if (proof.plan[1] !== "pct") return false;
-  if (hops === 3 && proof.plan[2] !== "tax") return false;
-  if (hops === 2 && (proof.tax ?? null) !== null) return false;
-  if (hops === 3 && (proof.tax ?? null) === null) return false;
+  if (hops === 3 && proof.plan[2] !== "tax" && proof.plan[2] !== "pct") return false;
+  const hasTax = (proof.tax ?? null) !== null;
+  const hasExtra = (proof.extra ?? null) !== null;
+  if (hops === 2 && (hasTax || hasExtra)) return false;
+  if (hops === 3 && proof.plan[2] === "tax" && (!hasTax || hasExtra)) return false;
+  if (hops === 3 && proof.plan[2] === "pct" && (hasTax || !hasExtra)) return false;
   if (!Array.isArray(proof.rows) || proof.rows.length === 0) return false;
   if (!proof.rows.every((r) => typeof r?.name === "string" && Number.isFinite(r?.price))) return false;
   if (typeof proof.inputRoot !== "string" || proof.inputRoot !== sha256HexSync(canonicalRows(proof.rows))) return false;
@@ -554,6 +598,7 @@ function verifyMultiHopCertificate(prompt, proof) {
     && JSON.stringify(params.plan) === JSON.stringify(proof.plan)
     && params.percent === proof.percent
     && (params.tax ?? null) === (proof.tax ?? null)
+    && (params.extra ?? null) === (proof.extra ?? null)
     && (params.a ?? null) === proof.a
     && (params.b ?? null) === proof.b;
 }

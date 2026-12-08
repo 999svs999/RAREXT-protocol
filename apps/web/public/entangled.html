@@ -226,16 +226,23 @@ a: </textarea>
               for (let i = 0; i < 40; i += 1) {
                 const a = int(5, 9999), b = int(5, 9999), c = int(5, 9999);
                 let prompt, gold, hop = false;
-                if (i % 6 === 0) { prompt = `rows: -alpha|$${a}\nq: how much is the alpha?\na: `; gold = `The price is $${a} delivered.`; }
-                else if (i % 6 === 1) { prompt = `rows: -alpha|$${a}\n-beta|$${b}\nq: which is cheapest?\na: `; gold = `The price is $${Math.min(a, b)} delivered.`; }
-                else if (i % 6 === 2) { prompt = `rows: -alpha|$${a}\n-beta|$${b}\nq: how much more is the alpha than the beta?\na: `; gold = `$${Math.abs(a - b)} more`; }
-                else if (i % 6 === 3) { prompt = `rows: -alpha|$${a}\n-beta|$${b}\n-gamma|$${c}\nq: what is the total of all items?\na: `; gold = `The total is $${a + b + c} delivered.`; }
-                else if (i % 6 === 4) { prompt = `rows: -alpha|$${a}\nq: what is the price after 25% off?\na: `; gold = `The price is $${Math.round(a * 75) / 100} delivered.`; }
-                else {
+                if (i % 7 === 0) { prompt = `rows: -alpha|$${a}\nq: how much is the alpha?\na: `; gold = `The price is $${a} delivered.`; }
+                else if (i % 7 === 1) { prompt = `rows: -alpha|$${a}\n-beta|$${b}\nq: which is cheapest?\na: `; gold = `The price is $${Math.min(a, b)} delivered.`; }
+                else if (i % 7 === 2) { prompt = `rows: -alpha|$${a}\n-beta|$${b}\nq: how much more is the alpha than the beta?\na: `; gold = `$${Math.abs(a - b)} more`; }
+                else if (i % 7 === 3) { prompt = `rows: -alpha|$${a}\n-beta|$${b}\n-gamma|$${c}\nq: what is the total of all items?\na: `; gold = `The total is $${a + b + c} delivered.`; }
+                else if (i % 7 === 4) { prompt = `rows: -alpha|$${a}\nq: what is the price after 25% off?\na: `; gold = `The price is $${Math.round(a * 75) / 100} delivered.`; }
+                else if (i % 7 === 5) {
                   // three-hop verified composition: total → discount → tax
                   const after = Math.round((a + b + c) * 90) / 100;
                   prompt = `rows: -alpha|$${a}\n-beta|$${b}\n-gamma|$${c}\nq: what is the total after 10% off with 8% tax?\na: `;
                   gold = `The price is $${Math.round(after * 108) / 100} delivered.`;
+                  hop = true;
+                }
+                else {
+                  // three-hop verified composition: total → discount → extra discount
+                  const after = Math.round((a + b + c) * 80) / 100;
+                  prompt = `rows: -alpha|$${a}\n-beta|$${b}\n-gamma|$${c}\nq: what is the total after 20% off then an extra 10% off?\na: `;
+                  gold = `The price is $${Math.round(after * 90) / 100} delivered.`;
                   hop = true;
                 }
                 const r = hop ? certifiedMultiHop(prompt) : answerExact(prompt);
