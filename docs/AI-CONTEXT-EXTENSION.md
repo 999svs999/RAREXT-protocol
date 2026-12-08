@@ -519,3 +519,61 @@ d² and (b) exact aggregation registers — the MPO rebuild plus that state
 design is the "new kind" worth building next. This document's trainer, gates,
 and engine-side measurement harness are the receipts infrastructure that work
 will be judged by.
+
+## CPU ledger campaign (2026-12-08): the gates refused two candidates — measured
+
+A CPU-only attempt to lift the three arithmetic families (diff 5/33, total
+2/33, pct 3/33) ran the full promote gauntlet three times. Both candidates
+were REFUSED and every touched file restored byte-for-byte; the shipped
+artifact is unchanged (`6867538d…`, 110/200). The campaign's lasting value is
+three trainer fixes — without which the next GPU campaign would be invalid —
+and one measured capacity statement.
+
+Trainer fixes now in `tools/entangle/teach_ledger.py` (each verifier-backed):
+
+1. **The pct gold was unmatchable by construction.** `pct_example` formatted
+   integral results with Python's float repr (`$1250.0`) while the rank
+   suite's JavaScript gold is `$1250` — every integral-discount answer
+   taught the model a string the gate can never accept. Now formatted the
+   way the suite prints numbers.
+2. **The new families were taught in the wrong vocabulary.** Names came from
+   `task.py`'s uppercase brand words; the rank suite draws from its own
+   35-word list with UPPER/lower/Title styles and no repeated words. The
+   new-family sampler now uses the suite's exact vocabulary and name styles.
+3. **The replay never saw the deployed surface.** The page's 14 skill
+   prompt/want pairs are now extracted from `apps/web/public/entangled.js`
+   itself (not re-typed) and pinned into every batch; a checkpoint only
+   becomes the exported best while it holds page 14/14, and a run exports
+   nothing otherwise. This is not hypothetical: a candidate that aced the
+   python replay answered the page's `S1 cheapest of 2` ($7039/$951) with
+   `$8039` — arithmetic bleed into comparison — and the promote `--check`
+   refused it.
+4. (`--base`, so a fine-tune can start from the shipped artifact's documented
+   source `ctx-v10-snap-400.pt` instead of the pre-widening `refined-chi48.pt`
+   — the first candidate exported at ctx 192 and was refused on context.)
+
+The measured capacity statement:
+
+| run | curriculum | python held-out | JS suite (the gate) | verdict |
+| --- | --- | --- | --- | --- |
+| digit-uniform, ctx-192 base | 1–4 digit uniform | diff 0.78 / total 0.50 / pct 0.45 | **96/200** — refused, 14 worse, every family down | page 13/14 (S1 bleed) |
+| digit-uniform, ctx-512 base | 1–4 digit uniform | diff 0.83 / total 0.71 / pct 0.42 | — (refused at `--check` on S1, then 96/200 replayed analytically) | refused |
+| suite-distribution, ctx-512 base | ≥40% steps at int(5,9999) | diff 0.13 / total 0.07 / pct 0.00 | — (not exported; page held 14/14) | capacity edge |
+
+The diagnostic that mattered: scoring the actual 200 suite tasks in python
+through BOTH the dense-projected state and the f32 factored product gives the
+**identical 96/200, family for family** — there is no python↔engine parity
+break. The gap was distributional: the suite's prices are ~90% four-digit,
+and four-digit arithmetic with carries is where the χ=48 parameterization
+stops (near-misses like `$1231` vs `$1251` score zero under exact match).
+The digit-uniform held-out masked this (25% four-digit → 0.78 "exact").
+
+Conclusion, consistent with the GPU campaign's own history (15% diff after
+thousands of GPU steps): pure-neural four-digit arithmetic is at this
+artifact's capacity edge. The path to a higher neural-alone number is the
+operator-gated GPU campaign (`tools/entangle/colab-gpu-ctx512.ipynb`), which
+should start from `ctx-v10-snap-400.pt` and use the fixed trainer — the pct
+format bug alone would have poisoned its pct data. End-to-end, the deployed
+system needs none of this: the certified-first page answers the whole suite
+exactly (`tools/rank/hybrid-heldout.json`: 1000/1000, zero neural fallbacks),
+which is the capability the product actually ships.

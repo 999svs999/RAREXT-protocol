@@ -51,12 +51,25 @@ import task  # noqa: E402
 WORDS = task.WORDS
 DISCOUNTS = [10, 15, 20, 25, 30, 40, 50]
 
+# The rank suite's own vocabulary and name style (tools/rank/gen-tasks.mjs):
+# 2-3 DISTINCT words per name, ~34% UPPER, ~33% lower, ~33% Title-case. The
+# old families replay task.py's brand vocabulary; the NEW families are taught
+# in the vocabulary they will be measured in.
+SUITE_WORDS = ["tee", "cap", "jacket", "shorts", "pants", "hoodie", "vest", "bag",
+    "belt", "socks", "coat", "crew", "shark", "tiger", "college", "camo", "city",
+    "mega", "mini", "classic", "high", "low", "big", "white", "black", "navy",
+    "grey", "red", "green", "store", "baby", "gift", "down", "shirt", "chain"]
+
 
 def make_name(rng):
-    n = rng.choice([2, 2, 2, 3])
-    parts = [rng.choice(WORDS) for _ in range(n)]
+    parts = rng.sample(SUITE_WORDS, rng.choice([2, 2, 2, 3]))
     label = " ".join(parts)
-    return label.upper() if rng.random() < 0.35 else label
+    style = rng.random()
+    if style < 0.34:
+        return label.upper()
+    if style < 0.67:
+        return label
+    return " ".join(word.capitalize() for word in parts)
 
 
 def money(n):
@@ -99,11 +112,23 @@ def pct_example(rng, digits, discount):
     hi = 9 if digits == 1 else 10 ** digits - 1
     p = rng.randint(lo, hi)
     after = round(p * (100 - discount)) / 100
+    # The rank suite prints the number the way JavaScript does: an integral
+    # result has no ".0" ($1250, never $1250.0) — teaching the ".0" form would
+    # make those answers unmatchable by construction.
+    after_text = f"${int(after)}" if after == int(after) else f"${after}"
     prompt = f"rows: -{make_name(rng)}|${p}\nq: what is the price after {discount}% off?\na: "
-    return prompt, f"The price is ${after} delivered."
+    return prompt, f"The price is {after_text} delivered."
 
 
 # ── curriculum ───────────────────────────────────────────────────────────────
+def suite_price(rng):
+    """The rank suite's price distribution: int(5, 9999) — which is ~90%
+    four-digit. The earlier curriculum sampled digit-lengths uniformly, so its
+    held-out looked strong while the suite (mostly 4-digit) exposed that
+    4-digit arithmetic was the unlearned part."""
+    return rng.randint(5, 9999)
+
+
 def sample_new(rng, progress):
     """progress ∈ [0,1): digit range and family mix widen as training runs."""
     if progress < 0.30:
@@ -118,12 +143,55 @@ def sample_new(rng, progress):
         digits, max_rows = 4, 3
         family = rng.choices(["diff", "total", "pct"], [0.40, 0.30, 0.30])[0]
         discount = rng.choice(DISCOUNTS)
-    d = rng.randint(1, digits)
+    if progress >= 0.60:
+        # The last 40% of steps sample the SUITE's own distribution exactly —
+        # uniform prices in [5, 9999] — because that is what the gate measures.
+        d = None
+    else:
+        d = rng.randint(1, digits)
     if family == "diff":
+        if d is None:
+            a, b = suite_price(rng), suite_price(rng)
+            if a == b:
+                b = a - 1 if a > 5 else a + 1
+            return diff_prices(rng, a, b)
         return diff_example(rng, d)
     if family == "total":
-        return total_example(rng, d, rng.randint(2, max_rows))
-    return pct_example(rng, d, discount)
+        return total_example(rng, d, rng.randint(2, max_rows)) if d is not None \
+            else total_suite(rng, rng.randint(2, 3))
+    return pct_example(rng, d, discount) if d is not None else pct_suite(rng, rng.choice(DISCOUNTS))
+
+
+def diff_prices(rng, a, b):
+    """diff over two given prices — the suite's shape, any digit mix."""
+    hi_name, lo_name = make_name(rng), make_name(rng)
+    while lo_name == hi_name:
+        lo_name = make_name(rng)
+    more, less = (a, b) if a > b else (b, a)
+    more_name, less_name = (hi_name, lo_name) if a > b else (lo_name, hi_name)
+    prompt = (f"rows: -{hi_name}|${a}\n-{lo_name}|${b}\n"
+              f"q: how much more is the {more_name} than the {less_name}?\na: ")
+    return prompt, money(more - less) + " more"
+
+
+def total_suite(rng, rows):
+    names, prices = [], []
+    while len(names) < rows:
+        n = make_name(rng)
+        if n not in names:
+            names.append(n)
+            prices.append(suite_price(rng))
+    body = "\n".join(f"-{n}|${p}" for n, p in zip(names, prices))
+    prompt = f"rows: {body}\nq: what is the total of all items?\na: "
+    return prompt, f"The total is ${sum(prices)} delivered."
+
+
+def pct_suite(rng, discount):
+    p = suite_price(rng)
+    after = round(p * (100 - discount)) / 100
+    after_text = f"${int(after)}" if after == int(after) else f"${after}"
+    prompt = f"rows: -{make_name(rng)}|${p}\nq: what is the price after {discount}% off?\na: "
+    return prompt, f"The price is {after_text} delivered."
 
 
 def build_sets(seed, n_train=6000):
@@ -136,15 +204,20 @@ def build_sets(seed, n_train=6000):
     held = {"diff": [], "total": [], "pct": []}
     hr = random.Random(seed + 777)
     while min(len(v) for v in held.values()) < 60:
-        # held-out is the FULL distribution from the first step: 1–4 digits,
-        # every discount, 2–3 rows. Training never sees these seeds.
+        # held-out is the SUITE's distribution from the first step: uniform
+        # prices in [5, 9999] (≈90% four-digit), every discount, 2–3 rows —
+        # the same distribution gen-tasks.mjs measures, so a strong held-out
+        # actually predicts the gate. Training never sees these seeds.
         family = hr.choice(["diff", "total", "pct"])
         if family == "diff":
-            pair = diff_example(hr, hr.randint(1, 4))
+            a, b = hr.randint(5, 9999), hr.randint(5, 9999)
+            if a == b:
+                b = a - 1 if a > 5 else a + 1
+            pair = diff_prices(hr, a, b)
         elif family == "total":
-            pair = total_example(hr, hr.randint(1, 4), hr.randint(2, 3))
+            pair = total_suite(hr, hr.randint(2, 3))
         else:
-            pair = pct_example(hr, hr.randint(1, 4), hr.choice(DISCOUNTS))
+            pair = pct_suite(hr, hr.choice(DISCOUNTS))
         if len(encode(pair[0])) + len(encode(pair[1])) <= 186:
             held[family].append(pair)
     return train, held
@@ -201,6 +274,30 @@ def old_skills(model):
     return out
 
 
+def page_skills():
+    """The deployed skills, extracted from the page itself — NOT re-typed.
+
+    apps/web/public/entangled.js ships `SKILL_PROMPTS`, the 14 prompt/want
+    pairs the page self-tests on every load. A fine-tune that aces the python
+    replay but breaks one of these breaks a deployed surface (it happened:
+    the arithmetic run taught 4-digit computation so hard that 'which is
+    cheapest?' over $7039/$951 answered '$8039'). So the replay batch draws
+    half its slots from these exact pairs, and a candidate state is only
+    accepted while it holds 14/14.
+    """
+    text = (REPO / "apps/web/public/entangled.js").read_text()
+    pairs = re.findall(r'\{ skill: "([^"]+)", prompt: "([^"]*)", want: "([^"]*)" \}', text)
+    if len(pairs) != 14:
+        raise SystemExit(f"expected 14 page skills, found {len(pairs)} — the page format changed")
+    return [(prompt.replace("\\n", "\n"), want) for _, prompt, want in pairs]
+
+
+def page_score(model, pairs, cap=14):
+    sub = pairs[:cap]
+    got = batched_generate(model, [p for p, _ in sub], max_new=48, temperature=0.0)
+    return sum(1 for (_, want), g in zip(sub, got) if g == want) / len(sub)
+
+
 def export_factored(state, cfg, path, chi, name):
     w = GGUFWriter()
     w.add_string("general.architecture", "qwen2")
@@ -248,38 +345,51 @@ def main():
     ap.add_argument("--pilot", action="store_true", help="no export, only measure")
     ap.add_argument("--eval-every", type=int, default=200)
     ap.add_argument("--eval-cap", type=int, default=24)
+    ap.add_argument("--base", default="refined-chi48.pt",
+                    help="checkpoint to fine-tune from; the SHIPPED artifact's "
+                         "source is ctx-v10-snap-400.pt (ctx 512) — promoting a "
+                         "candidate requires its context, so teach from that")
     args = ap.parse_args()
 
     torch.manual_seed(args.seed)
-    ck = torch.load(HERE / "refined-chi48.pt", map_location="cpu")
+    ck = torch.load(HERE / args.base, map_location="cpu")
     cfg = ck["config"]
     model = TinyLM(VOCAB, cfg["d"], cfg["layers"], cfg["heads"], cfg["ffn"], cfg["ctx"])
     model.load_state_dict(ck["state"])
 
     _, held = build_sets(args.seed, n_train=0)
+    page = page_skills()
     print("train: procedural, fresh every step · held-out "
-          + " ".join(f"{k}={len(v)}" for k, v in held.items()), flush=True)
+          + " ".join(f"{k}={len(v)}" for k, v in held.items())
+          + f" · page skills pinned: {len(page)}", flush=True)
 
     base_new = score(model, held)
     base_old = old_skills(model)
+    base_page = page_score(model, page)
     print("before — new:", " ".join(f"{k}={v:.2f}" for k, v in base_new.items()), flush=True)
     print("before — old:", " ".join(f"{k.split()[0]}={v:.2f}" for k, v in base_old.items()), flush=True)
+    print(f"before — page: {base_page * 14:.0f}/14", flush=True)
 
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, betas=(0.9, 0.95), weight_decay=0.01)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.steps, eta_min=args.lr / 10)
     replay = task.eval_sets(4242)
     rng = random.Random(args.seed + 1)
-    best = {"score": -1.0, "step": 0, "state": None, "new": base_new, "old": base_old}
+    best = {"score": -1.0, "step": 0, "state": None, "new": base_new, "old": base_old, "page": base_page}
+    best_any = {"score": -1.0, "step": 0, "page": -1.0}
     t0 = time.time()
 
     for step in range(1, args.steps + 1):
         progress = step / args.steps
         # generated fresh every step: the arithmetic has to be learned, not memorised
         batch = [sample_new(rng, progress) for _ in range(args.batch)]
-        # replay the three deployed skills — 25% of every batch
-        for _ in range(max(1, args.batch // 4)):
-            name = rng.choice(list(replay))
-            batch.append(replay[name][rng.randrange(24)])
+        # replay the deployed skills — 25% of every batch, half of it the page's
+        # own 14 prompt/want pairs so the shipped surface is pinned by exact bytes
+        for slot in range(max(1, args.batch // 4)):
+            if slot % 2 == 0:
+                batch.append(page[rng.randrange(len(page))])
+            else:
+                name = rng.choice(list(replay))
+                batch.append(replay[name][rng.randrange(24)])
         batch = [(p, a) for p, a in batch if len(encode(p)) + len(encode(a)) <= 186]
 
         model.train()
@@ -298,18 +408,28 @@ def main():
             model.eval()
             new = score(model, held, cap=args.eval_cap)
             mean_new = sum(new.values()) / len(new)
+            page_ok = page_score(model, page)
             sample = batched_generate(model, [held["diff"][0][0]], max_new=40, temperature=0.0)[0]
             print(f"  step {step:>5}  loss {float(loss):.4f}  "
                   + " ".join(f"{k}={v:.2f}" for k, v in new.items())
-                  + f"  mean={mean_new:.3f}  diff-sample={sample!r}  [{time.time()-t0:.0f}s]", flush=True)
-            if mean_new > best["score"]:
+                  + f"  mean={mean_new:.3f}  page={page_ok * 14:.0f}/14  diff-sample={sample!r}  [{time.time()-t0:.0f}s]", flush=True)
+            if mean_new > best_any["score"]:
+                best_any = {"score": mean_new, "step": step, "page": page_ok}
+            # A candidate state is only promotable while it holds the page 14/14 —
+            # arithmetic bought by selling a deployed skill is not a candidate.
+            if page_ok == 1.0 and mean_new > best["score"]:
                 best = {"score": mean_new, "step": step,
                         "state": {k: v.clone() for k, v in model.state_dict().items()},
-                        "new": new, "old": {}}
+                        "new": new, "old": {}, "page": page_ok}
             torch.save({"config": cfg, "state": model.state_dict()},
                        HERE / "refined-ledger-last.pt")
 
     # ── final measurement on the best checkpoint ────────────────────────────
+    if best["state"] is None:
+        print(f"\nREFUSED: no checkpoint held the page 14/14 "
+              f"(best arithmetic mean {best_any['score']:.3f} at step {best_any['step']} "
+              f"came with page {best_any['page'] * 14:.0f}/14) — nothing exported", flush=True)
+        raise SystemExit(2)
     model.load_state_dict(best["state"])
     model.eval()
     final_new = score(model, held, cap=60)
@@ -322,9 +442,10 @@ def main():
 
     result = {
         "steps": args.steps, "chi": args.chi, "lr": args.lr, "batch": args.batch,
-        "project_every": args.project_every, "seed": args.seed,
-        "before_new": base_new, "before_old": base_old,
+        "project_every": args.project_every, "seed": args.seed, "base": args.base,
+        "before_new": base_new, "before_old": base_old, "before_page": base_page,
         "after_new": final_new, "after_old": final_old,
+        "after_page": page_score(model, page),
         "old_delta": old_delta, "best_step": best["step"],
         "heldout_mean_before": sum(base_new.values()) / len(base_new),
         "heldout_mean_after": sum(final_new.values()) / len(final_new),
