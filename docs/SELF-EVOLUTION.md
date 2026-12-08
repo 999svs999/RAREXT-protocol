@@ -81,11 +81,12 @@ Later (2026-12-08) the composition layer gained **three-hop plans** with three
 tails — `cheapest|total|diff → pct → tax`, `cheapest|priciest|total|diff →
 pct → pct` (stacked discounts), and the order-reversed `total|cheapest|diff →
 tax → pct` — **composition over the breadth primitives** (`mean|median|top-k →
-pct`, plus `median → pct → tax`), **named-item bases** (one row resolved
-exactly → `pct → tax`, `pct → pct`, `tax → pct`), and **four-hop plans**
+pct`, `two/three cheapest`, `two priciest`, `first+last`, `range`, plus
+`median → pct → tax`), **named-item bases** (one row resolved exactly →
+`pct → tax`, `pct → pct`, `tax → pct`), and **four-hop plans**
 (`total|cheapest|diff → pct → tax → pct` and `→ pct → pct → tax`). Depth,
 order, base identity, the tail operand, and the base family are all measured,
-not asserted: 200/200 certified across 29 plans, 1,923 mutations rejected
+not asserted: 200/200 certified across 34 plans, 1,873 mutations rejected
 (including a dropped tail hop, a swapped discount pair, a reversed hop order,
 a renamed target, and a tampered top-k), and the neural-alone control at
 0/200. See the "Composition depth" section in

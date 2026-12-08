@@ -587,6 +587,24 @@ function proofParamsMultiHop(prompt) {
     return { op: "hop", plan: ["topk", "pct"], rows, k, percent: Number(m[2]) };
   }
 
+  // RANKED-SUBSET AND RANGE BASES: the remaining verified breadth primitives as
+  // the first hop, then pct — two/three cheapest, two priciest, first+last,
+  // and range. Each base recomputes in integer cents; a short ledger refuses.
+  m = /^(?:what is|what's) the total of the (two cheapest|two most expensive|three cheapest|first and last) after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  if (m) {
+    const family = {
+      "two cheapest": "two-cheapest",
+      "two most expensive": "two-priciest",
+      "three cheapest": "three-cheapest",
+      "first and last": "first-last",
+    }[m[1].toLowerCase()];
+    const need = family === "three-cheapest" ? 3 : 2;
+    if (rows.length < need) return null;
+    return { op: "hop", plan: [family, "pct"], rows, percent: Number(m[2]) };
+  }
+  m = /^(?:what is|what's) the range after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  if (m) return { op: "hop", plan: ["range", "pct"], rows, percent: Number(m[1]) };
+
   m = /^(?:what is|what's) the (cheapest|priciest) after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
   if (m) return { op: "hop", plan: [m[1].toLowerCase(), "pct"], rows, percent: Number(m[2]) };
 
@@ -642,6 +660,35 @@ function recomputeMultiHop(p) {
       if (!Number.isInteger(p.k) || p.k < 1 || p.k > prices.length) return null;
       const cents = prices.map((x) => Math.round(x * 100)).sort((a, b) => a - b);
       base = cents.slice(prices.length - p.k).reduce((s, x) => s + x, 0) / 100;
+      break;
+    }
+    case "two-cheapest": {
+      if (prices.length < 2) return null;
+      const cents = prices.map((x) => Math.round(x * 100)).sort((a, b) => a - b);
+      base = (cents[0] + cents[1]) / 100;
+      break;
+    }
+    case "two-priciest": {
+      if (prices.length < 2) return null;
+      const cents = prices.map((x) => Math.round(x * 100)).sort((a, b) => a - b);
+      base = (cents[cents.length - 1] + cents[cents.length - 2]) / 100;
+      break;
+    }
+    case "three-cheapest": {
+      if (prices.length < 3) return null;
+      const cents = prices.map((x) => Math.round(x * 100)).sort((a, b) => a - b);
+      base = (cents[0] + cents[1] + cents[2]) / 100;
+      break;
+    }
+    case "first-last": {
+      if (prices.length < 2) return null;
+      const cents = prices.map((x) => Math.round(x * 100));
+      base = (cents[0] + cents[cents.length - 1]) / 100;
+      break;
+    }
+    case "range": {
+      const cents = prices.map((x) => Math.round(x * 100));
+      base = (Math.max(...cents) - Math.min(...cents)) / 100;
       break;
     }
     case "second-min": {

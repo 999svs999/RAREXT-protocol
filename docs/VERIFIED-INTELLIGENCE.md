@@ -119,8 +119,9 @@ Two-hop composition (base → pct) proved the shape. The measurement now covers
 aggregate → discount → **a second discount**, and the **order-reversed**
 aggregate → tax → discount — **four-hop plans** with two discounts and one tax
 in both orders, **composition over the breadth primitives** (mean, median,
-top-k), and **over a named-item base** (one row resolved exactly), rather than
-only min/max/sum/diff. Two or three independent round-to-the-cent rules apply
+top-k, two/three cheapest, two priciest, first+last, range), and **over a
+named-item base** (one row resolved exactly), rather than only
+min/max/sum/diff. Two or three independent round-to-the-cent rules apply
 in sequence, and **order is part of the claim**: at $5.00, `7% tax then 10%
 off` is **$4.81** while `10% off with 7% tax` is **$4.82**; at $0.05,
 `pct→tax→pct` is **$0.05** while `pct→pct→tax` is **$0.06**. So the certificate
@@ -130,35 +131,40 @@ renames a hop is a different (rejected) proof:
 ```console
 $ npm run eval:multihop
 COMPOSITION SUITE — multi-hop answers certified, plan in the proof
-  cheapest-4hop-a    7/7 certified-correct
-  cheapest-4hop-b    6/6 certified-correct
-  cheapest-pct       7/7 certified-correct
-  cheapest-pct-tax   7/7 certified-correct
-  cheapest-stack     7/7 certified-correct
-  cheapest-tax-pct   7/7 certified-correct
-  diff-4hop-a        7/7 certified-correct
-  diff-4hop-b        6/6 certified-correct
-  diff-pct           7/7 certified-correct
-  diff-pct-tax       7/7 certified-correct
-  diff-stack         7/7 certified-correct
-  diff-tax-pct       7/7 certified-correct
-  mean-pct           7/7 certified-correct
-  median-pct         7/7 certified-correct
-  median-pct-tax     7/7 certified-correct
-  name-pct-tax       7/7 certified-correct
-  name-stack         7/7 certified-correct
-  name-tax-pct       7/7 certified-correct
-  priciest-pct       7/7 certified-correct
-  priciest-stack     7/7 certified-correct
-  second-max-pct     7/7 certified-correct
-  second-min-pct     7/7 certified-correct
-  topk-pct           7/7 certified-correct
-  total-4hop-a       7/7 certified-correct
-  total-4hop-b       6/6 certified-correct
-  total-pct          7/7 certified-correct
-  total-pct-tax      7/7 certified-correct
-  total-stack        7/7 certified-correct
-  total-tax-pct      7/7 certified-correct
+  cheapest-4hop-a    6/6 certified-correct
+  cheapest-4hop-b    5/5 certified-correct
+  cheapest-pct       6/6 certified-correct
+  cheapest-pct-tax   6/6 certified-correct
+  cheapest-stack     6/6 certified-correct
+  cheapest-tax-pct   6/6 certified-correct
+  diff-4hop-a        5/5 certified-correct
+  diff-4hop-b        5/5 certified-correct
+  diff-pct           6/6 certified-correct
+  diff-pct-tax       6/6 certified-correct
+  diff-stack         6/6 certified-correct
+  diff-tax-pct       6/6 certified-correct
+  first-last-pct     6/6 certified-correct
+  mean-pct           6/6 certified-correct
+  median-pct         6/6 certified-correct
+  median-pct-tax     6/6 certified-correct
+  name-pct-tax       6/6 certified-correct
+  name-stack         6/6 certified-correct
+  name-tax-pct       6/6 certified-correct
+  priciest-pct       6/6 certified-correct
+  priciest-stack     6/6 certified-correct
+  range-pct          6/6 certified-correct
+  second-max-pct     6/6 certified-correct
+  second-min-pct     6/6 certified-correct
+  three-cheapest-pct 6/6 certified-correct
+  topk-pct           6/6 certified-correct
+  total-4hop-a       6/6 certified-correct
+  total-4hop-b       5/5 certified-correct
+  total-pct          6/6 certified-correct
+  total-pct-tax      6/6 certified-correct
+  total-stack        6/6 certified-correct
+  total-tax-pct      6/6 certified-correct
+  two-cheapest-pct   6/6 certified-correct
+  two-priciest-pct   6/6 certified-correct
   [ok] 200/200 multi-hop answers certified-correct
   [ok] 200/200 composition certificates verify
   neural alone: 0/200 exact
@@ -169,8 +175,9 @@ COMPOSITION SUITE — multi-hop answers certified, plan in the proof
   [ok] a sub-part tax prompt is refused by every layer — no silent sub-answer
   [ok] named stacked discount routes to $72 ($100 → $80 → $72) — flat layer refuses it
   [ok] 4-hop total→pct→tax→pct routes to $311.04 — flat and extended layers refuse it
-  [ok] 1923 mutations rejected — 0 false accepts
-  [ok] 18/18 out-of-algebra prompts refused (never guessed)
+  [ok] two-cheapest→pct routes to $270 ($100 + $200, then 10% off) — flat layer refuses it
+  [ok] 1873 mutations rejected — 0 false accepts
+  [ok] 20/20 out-of-algebra prompts refused (never guessed)
   [ok] a 0% tax hop certifies and carries cheapest→pct→tax
   [ok] 3-hop total→pct→tax certifies ($400 → $360 → $388.8) and verifies
   [ok] stacked total→pct→pct certifies ($400 → $320 → $288) and verifies
@@ -180,6 +187,7 @@ COMPOSITION SUITE — multi-hop answers certified, plan in the proof
   [ok] named base resolves exactly: "aa" ≠ "a", and a duplicate name refuses
   [ok] a row named "total" resolves exactly ($50 → $48.6) — no keyword/fuzzy confusion
   [ok] depth 4 is ordered: $0.05 at pct→tax→pct is $0.05; pct→pct→tax is $0.06
+  [ok] ranked-subset and range bases certify exactly: $270 / $450 / $540 / $270 / $180
 ```
 
 The routing lines matter as much as the suite: the page tries the flat layer
@@ -207,10 +215,11 @@ not silently reinterpreted.
 
 The boundary is exact in both directions: `0% tax` is a legitimate hop and
 certifies; a negative tax (in either position), a discount outside 0–100%, a
-top-k outside 1…rows, a tax-only sub-part prompt, an ambiguous or missing named
-base, or trailing words are refused. Depth, order, and base identity are
-measured, not asserted — the neural model alone answers **0/200** of this class
-and the certified composition answers **200/200** with zero silent errors.
+top-k outside 1…rows, a two- or three-cheapest base on a shorter ledger, a
+tax-only sub-part prompt, an ambiguous or missing named base, or trailing words
+are refused. Depth, order, and base identity are measured, not asserted — the
+neural model alone answers **0/200** of this class and the certified composition
+answers **200/200** with zero silent errors.
 
 ## The verifier at the generator, and inside the decode loop
 

@@ -78,44 +78,49 @@ system may ship. What ships instead is the template every future modality
 | metric | % answered | % answered **correctly-or-honestly-refused** (silent errors = 0) |
 
 Multi-step questions now certify as compositions — over the breadth primitives
-(mean, median, top-k), over a named-item base, as well as over min/max/sum/diff,
-with a tail of tax, a second discount, the order-reversed tax-then-discount, or
-a four-hop mix of all three — up to **four hops**, with the ordered plan carried
-in the certificate:
+(mean, median, top-k, two/three cheapest, two priciest, first+last, range), over
+a named-item base, as well as over min/max/sum/diff, with a tail of tax, a
+second discount, the order-reversed tax-then-discount, or a four-hop mix of all
+three — up to **four hops**, with the ordered plan carried in the certificate:
 
 ```console
 $ npm run eval:multihop
-  cheapest-4hop-a    7/7 certified-correct
-  cheapest-4hop-b    6/6 certified-correct
-  cheapest-pct       7/7 certified-correct
-  cheapest-pct-tax   7/7 certified-correct
-  cheapest-stack     7/7 certified-correct
-  cheapest-tax-pct   7/7 certified-correct
-  diff-4hop-a        7/7 certified-correct
-  diff-4hop-b        6/6 certified-correct
-  diff-pct           7/7 certified-correct
-  diff-pct-tax       7/7 certified-correct
-  diff-stack         7/7 certified-correct
-  diff-tax-pct       7/7 certified-correct
-  mean-pct           7/7 certified-correct
-  median-pct         7/7 certified-correct
-  median-pct-tax     7/7 certified-correct
-  name-pct-tax       7/7 certified-correct
-  name-stack         7/7 certified-correct
-  name-tax-pct       7/7 certified-correct
-  priciest-pct       7/7 certified-correct
-  priciest-stack     7/7 certified-correct
-  second-max-pct     7/7 certified-correct
-  second-min-pct     7/7 certified-correct
-  topk-pct           7/7 certified-correct
-  total-4hop-a       7/7 certified-correct
-  total-4hop-b       6/6 certified-correct
-  total-pct          7/7 certified-correct
-  total-pct-tax      7/7 certified-correct
-  total-stack        7/7 certified-correct
-  total-tax-pct      7/7 certified-correct
+  cheapest-4hop-a    6/6 certified-correct
+  cheapest-4hop-b    5/5 certified-correct
+  cheapest-pct       6/6 certified-correct
+  cheapest-pct-tax   6/6 certified-correct
+  cheapest-stack     6/6 certified-correct
+  cheapest-tax-pct   6/6 certified-correct
+  diff-4hop-a        5/5 certified-correct
+  diff-4hop-b        5/5 certified-correct
+  diff-pct           6/6 certified-correct
+  diff-pct-tax       6/6 certified-correct
+  diff-stack         6/6 certified-correct
+  diff-tax-pct       6/6 certified-correct
+  first-last-pct     6/6 certified-correct
+  mean-pct           6/6 certified-correct
+  median-pct         6/6 certified-correct
+  median-pct-tax     6/6 certified-correct
+  name-pct-tax       6/6 certified-correct
+  name-stack         6/6 certified-correct
+  name-tax-pct       6/6 certified-correct
+  priciest-pct       6/6 certified-correct
+  priciest-stack     6/6 certified-correct
+  range-pct          6/6 certified-correct
+  second-max-pct     6/6 certified-correct
+  second-min-pct     6/6 certified-correct
+  three-cheapest-pct 6/6 certified-correct
+  topk-pct           6/6 certified-correct
+  total-4hop-a       6/6 certified-correct
+  total-4hop-b       5/5 certified-correct
+  total-pct          6/6 certified-correct
+  total-pct-tax      6/6 certified-correct
+  total-stack        6/6 certified-correct
+  total-tax-pct      6/6 certified-correct
+  two-cheapest-pct   6/6 certified-correct
+  two-priciest-pct   6/6 certified-correct
   [ok] 200/200 multi-hop answers certified-correct
-  [ok] 1923 mutations rejected — 0 false accepts
+  [ok] 1873 mutations rejected — 0 false accepts
 
 GENERATOR-ALONE CONTROL — the neural model, free decoding, same 200 tasks:
   neural alone: 0/200 exact

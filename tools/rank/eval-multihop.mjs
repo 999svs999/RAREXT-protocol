@@ -9,20 +9,20 @@
  * step recomputes from the base, and the certificate carries the whole plan so
  * an independent verifier can walk it. Measured here:
  *
- *   1. COMPOSITION SUITE — 200 generated multi-hop tasks across twenty-nine
+ *   1. COMPOSITION SUITE — 200 generated multi-hop tasks across thirty-four
  *      plans: six two-hop over min/max/sum/diff (cheapest/priciest/total/diff/
- *      second-min/second-max → pct), four three-hop over the breadth primitives
- *      (mean/median/top-k → pct, and median → pct → tax), three three-hop with
- *      tax (cheapest/total/diff → pct → tax), four three-hop with a second
- *      discount (cheapest/priciest/total/diff → pct → pct), three order-
- *      reversed three-hop plans (total/cheapest/diff → tax → pct), three
- *      named-item plans (one row resolved exactly → pct → tax | pct → pct |
- *      tax → pct), and six four-hop plans (total/cheapest/diff → pct → tax →
- *      pct and → pct → pct → tax). The three- and four-hop plans apply two or
- *      three independent rounding rules in sequence, so depth and order are
- *      measured, not asserted. Every answer must be certified-correct and
- *      verify; the NEURAL MODEL ALONE answers the same 200 freely (temperature
- *      0) as the generator-alone control.
+ *      second-min/second-max → pct), nine two-hop over the breadth primitives
+ *      (mean/median/top-k, two/three cheapest, two priciest, first+last, range
+ *      → pct, with median → pct → tax), three three-hop with tax
+ *      (cheapest/total/diff → pct → tax), four three-hop with a second discount
+ *      (cheapest/priciest/total/diff → pct → pct), three order-reversed
+ *      three-hop plans (total/cheapest/diff → tax → pct), three named-item
+ *      plans (one row resolved exactly → pct → tax | pct → pct | tax → pct),
+ *      and six four-hop plans (total/cheapest/diff → pct → tax → pct and →
+ *      pct → pct → tax). The multi-hop plans apply independent rounding rules
+ *      in sequence, so depth and order are measured, not asserted. Every answer
+ *      must be certified-correct and verify; the NEURAL MODEL ALONE answers the
+ *      same 200 freely (temperature 0) as the generator-alone control.
  *
  *   2. MUTATIONS — answer digit, percent, tax, extra discount, top-k, plan,
  *      operand row, promptRoot, a dropped tail hop, a swapped discount pair,
@@ -127,6 +127,12 @@ const topCents = (xs, k) => {
 const pctOfCents = (c, pct) => Math.round(c * (100 - pct) / 100);
 const taxOnCents = (c, tax) => Math.round(c * (100 + tax) / 100);
 const moneyCents = (c) => `$${c / 100}`;
+// Ranked-subset and range bases, in integer cents (never from the page).
+const twoCheapestCents = (xs) => { const c = centsOf(xs); return c[0] + c[1]; };
+const twoPriciestCents = (xs) => { const c = centsOf(xs); return c[c.length - 1] + c[c.length - 2]; };
+const threeCheapestCents = (xs) => { const c = centsOf(xs); return c[0] + c[1] + c[2]; };
+const firstLastCents = (xs) => { const c = xs.map((x) => Math.round(x * 100)); return c[0] + c[c.length - 1]; };
+const rangeCents = (xs) => { const c = centsOf(xs); return c[c.length - 1] - c[0]; };
 
 const PLANS = [
   { key: "cheapest-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the cheapest after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${afterPct(Math.min(...prices), pct)} delivered.` },
@@ -150,6 +156,13 @@ const PLANS = [
   { key: "median-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the median after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(medianCents(prices), pct))} delivered.` },
   { key: "topk-pct", rows: () => ri(3, 6), ask: (names, prices, pct) => `what is the top 2 total after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(topCents(prices, 2), pct))} delivered.` },
   { key: "median-pct-tax", rows: () => ri(2, 6), ask: (names, prices, pct, tax) => `what is the median after ${pct}% off with ${tax}% tax?`, gold: (names, prices, pct, tax) => `The price is ${moneyCents(taxOnCents(pctOfCents(medianCents(prices), pct), tax))} delivered.` },
+  // Ranked-subset and range bases — the remaining breadth primitives as the
+  // first hop, then pct.
+  { key: "two-cheapest-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the total of the two cheapest after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(twoCheapestCents(prices), pct))} delivered.` },
+  { key: "two-priciest-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the total of the two most expensive after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(twoPriciestCents(prices), pct))} delivered.` },
+  { key: "three-cheapest-pct", rows: () => ri(3, 6), ask: (names, prices, pct) => `what is the total of the three cheapest after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(threeCheapestCents(prices), pct))} delivered.` },
+  { key: "first-last-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the total of the first and last after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(firstLastCents(prices), pct))} delivered.` },
+  { key: "range-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the range after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(rangeCents(prices), pct))} delivered.` },
   // Tax-first plans: base → tax → pct. The order is bound in the plan, so a
   // proof that reverses the tail is rejected even though both operands match.
   { key: "total-tax-pct", rows: () => ri(2, 6), ask: (names, prices, pct, tax) => `what is the total with ${tax}% tax then ${pct}% off?`, gold: (names, prices, pct, tax) => `The price is ${taxThenPct(prices.reduce((s, x) => s + x, 0), tax, pct)} delivered.` },
@@ -291,6 +304,16 @@ if (!fourHopRoute || fourHopRoute.text !== "The price is $311.04 delivered.") {
   fail("an earlier layer still claims a 4-hop composition prompt");
 } else ok("4-hop total→pct→tax→pct routes to $311.04 — flat and extended layers refuse it");
 
+// The remaining breadth primitives compose too: two/three cheapest, two
+// priciest, first+last, and range, then pct.
+const subsetHop = "rows: -a|$100\n-b|$300\n-c|$200\nq: what is the total of the two cheapest after 10% off?\na: ";
+const subsetRoute = route(subsetHop);
+if (!subsetRoute || subsetRoute.text !== "The price is $270 delivered.") {
+  fail(`two-cheapest→pct should route to $270, got ${JSON.stringify(subsetRoute?.text)}`);
+} else if (certifiedAnswer(subsetHop) !== null) {
+  fail("the flat layer still claims a ranked-subset composition prompt");
+} else ok("two-cheapest→pct routes to $270 ($100 + $200, then 10% off) — flat layer refuses it");
+
 // A single named item's discount is NOT a composition: the flat layer must
 // still own it, so the routing split is exact in both directions.
 const flatPct = "rows: -a|$100\nq: what is the price after 25% off?\na: ";
@@ -401,6 +424,8 @@ const ooc = [
   "rows: -a|$100\nq: what is the price of z after 10% off with 8% tax?\na: ", // missing named base
   "rows: -a|$100\nq: what is the total after 20% off with 8% tax then an extra 110% off?\na: ", // 4-hop discount > 100%
   "rows: -a|$100\nq: what is the total after 20% off with 8% tax then an extra 10% off next week?\na: ", // 4-hop trailing words
+  "rows: -a|$100\nq: what is the total of the two cheapest after 10% off?\na: ", // needs 2 rows
+  "rows: -a|$100\n-b|$200\nq: what is the total of the three cheapest after 10% off?\na: ", // needs 3 rows
 ];
 let refused = 0;
 for (const p of ooc) if (certifiedMultiHop(p) === null) refused += 1;
@@ -507,9 +532,29 @@ if (!certA || certA.text !== "The price is $0.05 delivered.") {
   fail("a depth-4 certificate does not verify");
 } else ok("depth 4 is ordered: $0.05 at pct→tax→pct is $0.05; pct→pct→tax is $0.06");
 
+// Ranked-subset and range bases, with known numbers over $100/$300/$200.
+const subsetRows = "rows: -a|$100\n-b|$300\n-c|$200";
+const subsetCases = [
+  ["what is the total of the two cheapest after 10% off?", "two-cheapest→pct", "$270"],
+  ["what is the total of the two most expensive after 10% off?", "two-priciest→pct", "$450"],
+  ["what is the total of the three cheapest after 10% off?", "three-cheapest→pct", "$540"],
+  ["what is the total of the first and last after 10% off?", "first-last→pct", "$270"],
+  ["what is the range after 10% off?", "range→pct", "$180"],
+];
+let subsetBad = 0;
+for (const [q, plan, text] of subsetCases) {
+  const prompt = `${subsetRows}\nq: ${q}\na: `;
+  const c = certifiedMultiHop(prompt);
+  if (!c || c.text !== `The price is ${text} delivered.` || c.proof.plan.join("→") !== plan || !verifyMultiHopCertificate(prompt, c.proof)) {
+    subsetBad += 1;
+    fail(`subset/range base failed: ${q} → ${JSON.stringify(c?.text)} / ${c?.proof.plan.join("→")}`);
+  }
+}
+if (subsetBad === 0) ok("ranked-subset and range bases certify exactly: $270 / $450 / $540 / $270 / $180");
+
 console.log(
   failures === 0
-    ? `\nCOMPOSITION: ${good}/${N} certified-correct · ${verified}/${good} verify · ${mutations} mutations rejected · neural alone ${neuralExact}/${N} — reasoning as verified chains over breadth and named bases, depth 2–4 hops, with hop order bound (tax, stacked discounts, tax-first)`
+    ? `\nCOMPOSITION: ${good}/${N} certified-correct · ${verified}/${good} verify · ${mutations} mutations rejected · neural alone ${neuralExact}/${N} — reasoning as verified chains over breadth (incl. ranked subsets and range) and named bases, depth 2–4 hops, with hop order bound (tax, stacked discounts, tax-first)`
     : `\nFAILED: ${failures} check(s)`
 );
 process.exit(failures === 0 ? 0 : 1);
