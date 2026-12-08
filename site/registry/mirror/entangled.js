@@ -495,6 +495,46 @@ function proofParamsMultiHop(prompt) {
     return { op: "hop", plan: ["name", "tax", "pct"], rows, a: target.name, percent, tax };
   }
 
+  // FOUR-HOP PLANS: three tail hops with two discount nodes and one tax node,
+  // in both orders. The verifier grammar already admits depth 4; these prompts
+  // make it reachable and measured, with a rounding rule at each hop.
+  m3 = /^what is the (total|cheapest) after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+with\s+(\d+(?:\.\d+)?)\s*%\s*tax\s+then\s+(?:an\s+)?extra\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  if (m3) {
+    const percent = Number(m3[2]);
+    const tax = Number(m3[3]);
+    const extra = Number(m3[4]);
+    if (!pctOk(percent) || !taxOk(tax) || !pctOk(extra)) return null;
+    return { op: "hop", plan: [m3[1].toLowerCase(), "pct", "tax", "pct"], rows, percent, tax, extra };
+  }
+  m3 = /^how much more is (?:the )?(.+?) than (?:the )?(.+?) after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+with\s+(\d+(?:\.\d+)?)\s*%\s*tax\s+then\s+(?:an\s+)?extra\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  if (m3) {
+    const a = resolveRow(rows, m3[1]);
+    const b = resolveRow(rows, m3[2]);
+    const percent = Number(m3[3]);
+    const tax = Number(m3[4]);
+    const extra = Number(m3[5]);
+    if (!a || !b || a === b || !pctOk(percent) || !taxOk(tax) || !pctOk(extra)) return null;
+    return { op: "hop", plan: ["diff", "pct", "tax", "pct"], rows, a: a.name, b: b.name, percent, tax, extra };
+  }
+  m3 = /^what is the (total|cheapest) after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+then\s+(?:an\s+)?extra\s+(\d+(?:\.\d+)?)\s*%\s*off\s+with\s+(\d+(?:\.\d+)?)\s*%\s*tax\?*$/i.exec(q);
+  if (m3) {
+    const percent = Number(m3[2]);
+    const extra = Number(m3[3]);
+    const tax = Number(m3[4]);
+    if (!pctOk(percent) || !pctOk(extra) || !taxOk(tax)) return null;
+    return { op: "hop", plan: [m3[1].toLowerCase(), "pct", "pct", "tax"], rows, percent, extra, tax };
+  }
+  m3 = /^how much more is (?:the )?(.+?) than (?:the )?(.+?) after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+then\s+(?:an\s+)?extra\s+(\d+(?:\.\d+)?)\s*%\s*off\s+with\s+(\d+(?:\.\d+)?)\s*%\s*tax\?*$/i.exec(q);
+  if (m3) {
+    const a = resolveRow(rows, m3[1]);
+    const b = resolveRow(rows, m3[2]);
+    const percent = Number(m3[3]);
+    const extra = Number(m3[4]);
+    const tax = Number(m3[5]);
+    if (!a || !b || a === b || !pctOk(percent) || !pctOk(extra) || !taxOk(tax)) return null;
+    return { op: "hop", plan: ["diff", "pct", "pct", "tax"], rows, a: a.name, b: b.name, percent, extra, tax };
+  }
+
   // BREADTH BASES: composition over the verified breadth primitives, not only
   // min/max/sum/diff. The base hop recomputes the median/average/top-k in
   // integer cents (the same formula as the extended layer), then the existing

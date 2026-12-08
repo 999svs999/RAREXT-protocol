@@ -112,45 +112,53 @@ Note what this does **not** measure: the neural model alone is 107/200. The
 certified path is 200/200 because it refuses what it cannot prove. Both numbers
 are always reported together — that is the whole point.
 
-## Composition depth: three-hop plans, hop order, and named bases (2026-12-08)
+## Composition depth: two to four hops, hop order, and named bases (2026-12-08)
 
 Two-hop composition (base → pct) proved the shape. The measurement now covers
 **three-hop plans with three different tails** — aggregate → discount → tax,
 aggregate → discount → **a second discount**, and the **order-reversed**
-aggregate → tax → discount — plus **composition over the breadth primitives**
-(mean, median, top-k) and **over a named-item base** (one row resolved
-exactly), rather than only min/max/sum/diff. Two independent round-to-the-cent
-rules apply in sequence, and **order is part of the claim**: at $5.00, `7% tax
-then 10% off` is **$4.81** while `10% off with 7% tax` is **$4.82**. So the
-certificate binds the ordered plan, and a proof that drops, swaps, reverses,
-rebases, or renames a hop is a different (rejected) proof:
+aggregate → tax → discount — **four-hop plans** with two discounts and one tax
+in both orders, **composition over the breadth primitives** (mean, median,
+top-k), and **over a named-item base** (one row resolved exactly), rather than
+only min/max/sum/diff. Two or three independent round-to-the-cent rules apply
+in sequence, and **order is part of the claim**: at $5.00, `7% tax then 10%
+off` is **$4.81** while `10% off with 7% tax` is **$4.82**; at $0.05,
+`pct→tax→pct` is **$0.05** while `pct→pct→tax` is **$0.06**. So the certificate
+binds the ordered plan, and a proof that drops, swaps, reverses, rebases, or
+renames a hop is a different (rejected) proof:
 
 ```console
 $ npm run eval:multihop
 COMPOSITION SUITE — multi-hop answers certified, plan in the proof
+  cheapest-4hop-a    7/7 certified-correct
+  cheapest-4hop-b    6/6 certified-correct
   cheapest-pct       7/7 certified-correct
   cheapest-pct-tax   7/7 certified-correct
-  cheapest-stack     9/9 certified-correct
-  cheapest-tax-pct   6/6 certified-correct
-  diff-pct          11/11 certified-correct
-  diff-pct-tax       6/6 certified-correct
-  diff-stack         8/8 certified-correct
-  diff-tax-pct       9/9 certified-correct
-  mean-pct          10/10 certified-correct
+  cheapest-stack     7/7 certified-correct
+  cheapest-tax-pct   7/7 certified-correct
+  diff-4hop-a        7/7 certified-correct
+  diff-4hop-b        6/6 certified-correct
+  diff-pct           7/7 certified-correct
+  diff-pct-tax       7/7 certified-correct
+  diff-stack         7/7 certified-correct
+  diff-tax-pct       7/7 certified-correct
+  mean-pct           7/7 certified-correct
   median-pct         7/7 certified-correct
-  median-pct-tax     8/8 certified-correct
+  median-pct-tax     7/7 certified-correct
   name-pct-tax       7/7 certified-correct
-  name-stack        14/14 certified-correct
-  name-tax-pct      11/11 certified-correct
+  name-stack         7/7 certified-correct
+  name-tax-pct       7/7 certified-correct
   priciest-pct       7/7 certified-correct
-  priciest-stack     9/9 certified-correct
+  priciest-stack     7/7 certified-correct
   second-max-pct     7/7 certified-correct
-  second-min-pct     9/9 certified-correct
-  topk-pct          12/12 certified-correct
-  total-pct         10/10 certified-correct
-  total-pct-tax      6/6 certified-correct
-  total-stack       10/10 certified-correct
-  total-tax-pct     10/10 certified-correct
+  second-min-pct     7/7 certified-correct
+  topk-pct           7/7 certified-correct
+  total-4hop-a       7/7 certified-correct
+  total-4hop-b       6/6 certified-correct
+  total-pct          7/7 certified-correct
+  total-pct-tax      7/7 certified-correct
+  total-stack        7/7 certified-correct
+  total-tax-pct      7/7 certified-correct
   [ok] 200/200 multi-hop answers certified-correct
   [ok] 200/200 composition certificates verify
   neural alone: 0/200 exact
@@ -160,8 +168,9 @@ COMPOSITION SUITE — multi-hop answers certified, plan in the proof
   [ok] 3-hop total with 8% tax then 10% off routes to $388.8 — flat and extended layers refuse it
   [ok] a sub-part tax prompt is refused by every layer — no silent sub-answer
   [ok] named stacked discount routes to $72 ($100 → $80 → $72) — flat layer refuses it
-  [ok] 1920 mutations rejected — 0 false accepts
-  [ok] 16/16 out-of-algebra prompts refused (never guessed)
+  [ok] 4-hop total→pct→tax→pct routes to $311.04 — flat and extended layers refuse it
+  [ok] 1923 mutations rejected — 0 false accepts
+  [ok] 18/18 out-of-algebra prompts refused (never guessed)
   [ok] a 0% tax hop certifies and carries cheapest→pct→tax
   [ok] 3-hop total→pct→tax certifies ($400 → $360 → $388.8) and verifies
   [ok] stacked total→pct→pct certifies ($400 → $320 → $288) and verifies
@@ -170,6 +179,7 @@ COMPOSITION SUITE — multi-hop answers certified, plan in the proof
   [ok] topk→pct certifies ($500 → $450, k=2) and verifies
   [ok] named base resolves exactly: "aa" ≠ "a", and a duplicate name refuses
   [ok] a row named "total" resolves exactly ($50 → $48.6) — no keyword/fuzzy confusion
+  [ok] depth 4 is ordered: $0.05 at pct→tax→pct is $0.05; pct→pct→tax is $0.06
 ```
 
 The routing lines matter as much as the suite: the page tries the flat layer
@@ -189,9 +199,9 @@ The mutations that must fail now include a changed tax, a changed second
 discount, a changed first discount, a changed **top-k**, a changed **named
 target**, a changed base plan (including rebasing a median proof to total), a
 changed operand, a changed commitment, an extra prompt byte, and — for every
-three-hop proof — **dropping the tail hop**, for stacked discounts **swapping
-the two discounts**, and for mixed tails **reversing the hop order**. A
-dropped, swapped, reversed, rebased, or renamed hop recomputes to a different
+three- or four-hop proof — **dropping the tail hop**, for two-discount plans
+**swapping the two discounts**, and for mixed tails **reversing the hop order**.
+A dropped, swapped, reversed, rebased, or renamed hop recomputes to a different
 price or no longer matches the plan derived from the prompt, so it is refused,
 not silently reinterpreted.
 
