@@ -9,13 +9,17 @@
  * step recomputes from the base, and the certificate carries the whole plan so
  * an independent verifier can walk it. Measured here:
  *
- *   1. COMPOSITION SUITE — 200 generated multi-hop tasks across 4 plans
- *      (cheapest→pct, priciest→pct, total→pct, diff→pct). Every answer must be
- *      certified-correct and verify; the NEURAL MODEL ALONE answers the same
- *      200 freely (temperature 0) as the generator-alone control.
+ *   1. COMPOSITION SUITE — 200 generated multi-hop tasks across nine plans:
+ *      six two-hop (cheapest/priciest/total/diff/second-min/second-max → pct)
+ *      and three three-hop (cheapest/total/diff → pct → tax). The three-hop
+ *      plans apply two independent rounding rules in sequence, so depth is
+ *      measured, not asserted. Every answer must be certified-correct and
+ *      verify; the NEURAL MODEL ALONE answers the same 200 freely (temperature
+ *      0) as the generator-alone control.
  *
- *   2. MUTATIONS — answer digit, percent, plan, operand row, promptRoot, and
- *      a prompt with one extra byte: all must be rejected. 0 false accepts.
+ *   2. MUTATIONS — answer digit, percent, tax, plan, operand row, promptRoot,
+ *      a dropped tax hop, and a prompt with one extra byte: all must be
+ *      rejected. 0 false accepts.
  *
  *   3. ABSTENTION — ambiguity (duplicate names) and out-of-algebra prompts
  *      must return null, never a guess.
@@ -31,7 +35,12 @@ const REPO = join(HERE, "..", "..");
 const WEB = join(REPO, "apps", "web", "public");
 
 const m = await import(pathToFileURL(join(WEB, "entangled.js")).href);
-const { certifiedMultiHop, verifyMultiHopCertificate } = m;
+const { certifiedAnswer, certifiedMultiHop, certifiedExtended, verifyMultiHopCertificate } = m;
+
+// The order the deployed page uses. The measurement must exercise THIS order,
+// because a layer that wins in isolation can still be shadowed by an earlier
+// layer that (wrongly) claims the same prompt.
+const route = (prompt) => certifiedAnswer(prompt) ?? certifiedMultiHop(prompt) ?? certifiedExtended(prompt);
 
 let failures = 0;
 const fail = (msg) => { failures += 1; console.log(`  [FAIL] ${msg}`); };
@@ -61,6 +70,13 @@ function uniqueNames(n) {
 }
 const money = (n) => `$${Math.round(n * 100) / 100}`;
 const afterPct = (v, pct) => money(Math.round(v * (100 - pct)) / 100);
+// Independent gold for the three-hop plan: discount one hop, then tax the
+// result — round to the cent after each hop, computed here from the
+// generator's own numbers (never from the page's code).
+const afterPctTax = (v, pct, tax) => {
+  const after = Math.round(v * (100 - pct)) / 100;
+  return money(Math.round(after * (100 + tax)) / 100);
+};
 
 const PLANS = [
   { key: "cheapest-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the cheapest after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${afterPct(Math.min(...prices), pct)} delivered.` },
@@ -69,6 +85,10 @@ const PLANS = [
   { key: "diff-pct", rows: () => 2, ask: (names, prices, pct) => `how much more is ${names[0]} than ${names[1]} after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${afterPct(Math.abs(prices[0] - prices[1]), pct)} delivered.` },
   { key: "second-min-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the second cheapest after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${afterPct([...prices].sort((a, b) => a - b)[1], pct)} delivered.` },
   { key: "second-max-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the second most expensive after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${afterPct([...prices].sort((a, b) => b - a)[1], pct)} delivered.` },
+  // Three-hop plans: aggregate → discount → tax. Depth, not another flat family.
+  { key: "cheapest-pct-tax", rows: () => ri(2, 6), ask: (names, prices, pct, tax) => `what is the cheapest after ${pct}% off with ${tax}% tax?`, gold: (names, prices, pct, tax) => `The price is ${afterPctTax(Math.min(...prices), pct, tax)} delivered.` },
+  { key: "total-pct-tax", rows: () => ri(2, 6), ask: (names, prices, pct, tax) => `what is the total after ${pct}% off with ${tax}% tax?`, gold: (names, prices, pct, tax) => `The price is ${afterPctTax(prices.reduce((s, x) => s + x, 0), pct, tax)} delivered.` },
+  { key: "diff-pct-tax", rows: () => 2, ask: (names, prices, pct, tax) => `how much more is ${names[0]} than ${names[1]} after ${pct}% off with ${tax}% tax?`, gold: (names, prices, pct, tax) => `The price is ${afterPctTax(Math.abs(prices[0] - prices[1]), pct, tax)} delivered.` },
 ];
 
 function example() {
@@ -77,11 +97,12 @@ function example() {
   const names = uniqueNames(n);
   const prices = names.map(() => ri(5, 9999));
   const pct = pick([10, 20, 25, 30, 40, 50, 60, 75]);
+  const tax = pick([5, 6, 8, 10, 12, 15, 20]);
   const body = names.map((name, i) => `-${name}|$${prices[i]}`).join("\n");
   return {
     plan: plan.key,
-    prompt: `rows: ${body}\nq: ${plan.ask(names, prices, pct)}\na: `,
-    gold: plan.gold(names, prices, pct),
+    prompt: `rows: ${body}\nq: ${plan.ask(names, prices, pct, tax)}\na: `,
+    gold: plan.gold(names, prices, pct, tax),
   };
 }
 
@@ -109,6 +130,49 @@ else ok(`${good}/${N} multi-hop answers certified-correct`);
 if (verified !== good) fail(`${good - verified} composition certificate(s) failed verification`);
 else ok(`${verified}/${good} composition certificates verify`);
 
+// ── 1b. deployed routing order ──────────────────────────────────────────────
+// The page tries the flat certified layer first, then composition, then the
+// extended breadth layer. Earlier layers must REFUSE composition prompts, or
+// they shadow the correct answer. This section runs the real order.
+console.log("\nDEPLOYED ROUTING ORDER — certifiedAnswer ?? certifiedMultiHop ?? certifiedExtended");
+let routed = 0, shadowed = 0;
+for (const t of tasks) {
+  const r = route(t.prompt);
+  if (!r) { fail(`the deployed order answered nothing for: ${t.prompt.split("\n").pop()}`); continue; }
+  if (r.text !== t.gold) { fail(`the deployed order answered ${JSON.stringify(r.text)} vs ${JSON.stringify(t.gold)}`); continue; }
+  if (r.method !== "composition") { shadowed += 1; fail(`a non-composition layer shadowed a composition prompt: ${t.prompt.split("\n").pop()}`); continue; }
+  routed += 1;
+}
+if (routed === N && shadowed === 0) ok(`${routed}/${N} composition prompts win through the deployed order — 0 shadowed`);
+else fail(`${routed}/${N} routed, ${shadowed} shadowed by an earlier layer`);
+
+// The exact two-hop defect this check was written to catch: the flat layer
+// used to read "total" as a row name (fuzzy substring) and answer one hop.
+const twoHopRegression = "rows: -a|$100\n-b|$300\nq: what is the total after 10% off?\na: ";
+const twoHopRoute = route(twoHopRegression);
+if (!twoHopRoute || twoHopRoute.text !== "The price is $360 delivered.") {
+  fail(`2-hop total after 10% off should route to $360, got ${JSON.stringify(twoHopRoute?.text)}`);
+} else if (certifiedAnswer(twoHopRegression) !== null) {
+  fail("the flat layer still claims a 2-hop composition prompt");
+} else ok("2-hop total after 10% off routes to $360 — flat layer refuses it");
+
+// And the same shape at depth three.
+const threeHopRegression = "rows: -a|$100\n-b|$300\nq: what is the total after 10% off with 8% tax?\na: ";
+const threeHopRoute = route(threeHopRegression);
+if (!threeHopRoute || threeHopRoute.text !== "The price is $388.8 delivered.") {
+  fail(`3-hop total after 10% off with 8% tax should route to $388.8, got ${JSON.stringify(threeHopRoute?.text)}`);
+} else if (certifiedAnswer(threeHopRegression) !== null) {
+  fail("the flat layer still claims a 3-hop composition prompt");
+} else ok("3-hop total after 10% off with 8% tax routes to $388.8 — flat layer refuses it");
+
+// A single named item's discount is NOT a composition: the flat layer must
+// still own it, so the routing split is exact in both directions.
+const flatPct = "rows: -a|$100\nq: what is the price after 25% off?\na: ";
+const flatRoute = route(flatPct);
+if (!flatRoute || flatRoute.text !== "The price is $75 delivered." || flatRoute.method === "composition") {
+  fail(`a flat single-item discount should stay flat: ${JSON.stringify(flatRoute?.text)} / ${flatRoute?.method}`);
+} else ok("a flat single-item discount stays in the flat layer ($75)");
+
 // the control: the neural model alone, free decoding, on the SAME tasks
 console.log("\nGENERATOR-ALONE CONTROL — the neural model, free decoding, same 200 tasks");
 const engineSource = readFileSync(join(WEB, "entangled-engine.js"), "utf8");
@@ -126,7 +190,7 @@ for (const g of neuralSample) console.log(`    e.g. ${JSON.stringify(g.slice(0, 
 ok(`composition lifts this class ${neuralExact}/${N} → ${good}/${N} with 0 silent errors`);
 
 // ── 2. mutations ─────────────────────────────────────────────────────────────
-console.log("\nMUTATIONS — 6 per case, all must be rejected");
+console.log("\nMUTATIONS — answer, percent, tax, plan, operand, commitment, extra byte — all must be rejected");
 let mutations = 0, falseAccepts = 0;
 for (const t of tasks) {
   const c = certifiedMultiHop(t.prompt);
@@ -134,11 +198,17 @@ for (const t of tasks) {
   const muts = [
     () => { const x = structuredClone(c.proof); x.answer = x.answer.replace(/\d/, (d) => String((Number(d) + 1) % 10)); return [t.prompt, x]; },
     () => { const x = structuredClone(c.proof); x.percent = (x.percent + 1) % 101; return [t.prompt, x]; },
-    () => { const x = structuredClone(c.proof); x.plan = [x.plan[0] === "cheapest" ? "priciest" : "cheapest", "pct"]; return [t.prompt, x]; },
+    () => { const x = structuredClone(c.proof); x.tax = x.tax === null || x.tax === undefined ? 7 : (x.tax + 1) % 41; return [t.prompt, x]; },
+    () => { const x = structuredClone(c.proof); x.plan = [x.plan[0] === "cheapest" ? "priciest" : "cheapest", ...x.plan.slice(1)]; return [t.prompt, x]; },
     () => { const x = structuredClone(c.proof); x.rows[x.rows.length - 1].price += 1; return [t.prompt, x]; },
     () => { const x = structuredClone(c.proof); x.promptRoot = "0".repeat(64); return [t.prompt, x]; },
     () => [`${t.prompt} `, c.proof],
   ];
+  // Dropping a hop is a different claim: only meaningful for three-hop plans
+  // (for a two-hop proof this would be a no-op, not a mutation).
+  if (c.proof.plan.length === 3) {
+    muts.push(() => { const x = structuredClone(c.proof); x.plan = x.plan.slice(0, 2); x.tax = null; return [t.prompt, x]; });
+  }
   for (const make of muts) {
     mutations += 1;
     const [p, x] = make();
@@ -172,15 +242,35 @@ const ooc = [
   "q: what is the total after 10% off?\na: ",                       // no rows
   "rows: -a|$100\nq: what is the cheapest after 30% off next week?\na: ", // out of algebra
   "rows: -a|$100\n-b|$200\nq: which is cheaper after 30% off: a or b?\na: ", // not yet a shipped plan
+  "rows: -a|$100\nq: what is the cheapest after 20% off with -5% tax?\na: ", // negative tax
+  "rows: -a|$100\nq: what is the cheapest after 20% off with 8% tax next week?\na: ", // trailing words
 ];
 let refused = 0;
 for (const p of ooc) if (certifiedMultiHop(p) === null) refused += 1;
 if (refused !== ooc.length) fail(`only ${refused}/${ooc.length} out-of-algebra prompts refused`);
 else ok(`${refused}/${ooc.length} out-of-algebra prompts refused (never guessed)`);
 
+// The three-hop boundary, both directions: 0% tax is a legitimate hop and must
+// certify; the certificate must carry all three hops and verify.
+const zeroTax = "rows: -a|$100\nq: what is the cheapest after 20% off with 0% tax?\na: ";
+const zeroCert = certifiedMultiHop(zeroTax);
+if (!zeroCert || zeroCert.text !== "The price is $80 delivered.") {
+  fail(`a 0% tax hop should certify at $80: ${JSON.stringify(zeroCert?.text)}`);
+} else if (zeroCert.proof.plan.join("→") !== "cheapest→pct→tax") {
+  fail(`the certificate should carry three hops: ${JSON.stringify(zeroCert.proof.plan)}`);
+} else ok("a 0% tax hop certifies and carries cheapest→pct→tax");
+
+const depthPrompt = "rows: -a|$100\n-b|$300\nq: what is the total after 10% off with 8% tax?\na: ";
+const depthCert = certifiedMultiHop(depthPrompt);
+if (!depthCert || depthCert.text !== "The price is $388.8 delivered.") {
+  fail(`3-hop total→pct→tax should be $388.8: ${JSON.stringify(depthCert?.text)}`);
+} else if (!verifyMultiHopCertificate(depthPrompt, depthCert.proof)) {
+  fail("the three-hop certificate does not verify");
+} else ok("3-hop total→pct→tax certifies ($400 → $360 → $388.8) and verifies");
+
 console.log(
   failures === 0
-    ? `\nCOMPOSITION: ${good}/${N} certified-correct · ${verified}/${good} verify · ${mutations} mutations rejected · neural alone ${neuralExact}/${N} — reasoning as verified chains`
+    ? `\nCOMPOSITION: ${good}/${N} certified-correct · ${verified}/${good} verify · ${mutations} mutations rejected · neural alone ${neuralExact}/${N} — reasoning as verified chains, depth 2 and 3 hops`
     : `\nFAILED: ${failures} check(s)`
 );
 process.exit(failures === 0 ? 0 : 1);

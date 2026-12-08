@@ -191,6 +191,33 @@ function proofParams(prompt) {
   const q = String(prompt).split(/\nq:\s*/i).pop()?.split(/\na:/i)[0]?.trim() ?? "";
   const lower = q.toLowerCase();
 
+  // A discount clause makes the question a COMPOSITION when its base is an
+  // aggregate/ranked family or when a tax hop follows. The composition layer
+  // owns those; if the flat pct family claimed one it would answer a single
+  // hop. Measured before this guard: "what is the total after 10% off?" over
+  // $100/$300 answered $90 — the first row's discount — instead of $360, and
+  // "cheapest after 25% off" over $400/$100 answered $300 instead of $75.
+  const discount = /after\s+(\d+(?:\.\d+)?)\s*%\s*off/i.exec(q);
+  if (discount) {
+    if (/\bwith\s+\d+(?:\.\d+)?\s*%\s*tax\b/i.test(q)) return null;
+    if (/\b(?:total|sum|cheapest|priciest|most expensive|least expensive|average|mean|median|second)\b/i.test(lower)) return null;
+    // Otherwise it is a single NAMED item's discounted price. Resolve the name
+    // EXACTLY (the fuzzy resolver reads the word "total" as a row named "a",
+    // because "total" contains "a"); one sole row is unambiguous and keeps
+    // working, and anything else refuses rather than guessing.
+    const phrase = q
+      .replace(/\s*after\s+.*$/i, "")
+      .replace(/^(?:what is|what's|how much is|what does|what is the price of|what's the price of)\s+/i, "")
+      .replace(/^the\s+(?:price\s+of\s+)?/i, "")
+      .replace(/^(?:price|cost)\s+of\s+(?:the\s+)?/i, "")
+      .replace(/\s+cost$/i, "")
+      .trim();
+    const named = rows.filter((r) => r.name.toLowerCase() === phrase.toLowerCase());
+    const target = named.length === 1 ? named[0] : (rows.length === 1 ? rows[0] : null);
+    if (!target) return null;
+    return { op: "pct", rows, target: target.name, percent: Number(discount[1]) };
+  }
+
   let m = /how much more is (?:the )?(.+?) than (?:the )?(.+?)\?*$/i.exec(q);
   if (m) {
     const a = resolveRow(rows, m[1]);
@@ -351,6 +378,53 @@ function proofParamsMultiHop(prompt) {
   if (!rows.length) return null;
   const q = String(prompt).split(/\nq:\s*/i).pop()?.split(/\na:/i)[0]?.trim() ?? "";
 
+  // THREE-HOP PLANS: a base family, then a discount, then a tax. Two
+  // independent rounding rules applied in sequence, so the certificate must
+  // carry both, and a proof that drops either hop is a different (rejected)
+  // proof. This is composition DEPTH, not another flat family.
+  const pctOk = (n) => Number.isFinite(n) && n >= 0 && n <= 100;
+  const taxOk = (n) => Number.isFinite(n) && n >= 0;
+
+  let m3 = /^(?:what is|what's) the (cheapest|priciest) after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+with\s+(\d+(?:\.\d+)?)\s*%\s*tax\?*$/i.exec(q);
+  if (m3) {
+    const percent = Number(m3[2]);
+    const tax = Number(m3[3]);
+    if (!pctOk(percent) || !taxOk(tax)) return null;
+    return { op: "hop", plan: [m3[1].toLowerCase(), "pct", "tax"], rows, percent, tax };
+  }
+  m3 = /^(?:what is|what's) the second (?:cheapest|lowest) after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+with\s+(\d+(?:\.\d+)?)\s*%\s*tax\?*$/i.exec(q);
+  if (m3) {
+    if (rows.length < 2) return null;
+    const percent = Number(m3[1]);
+    const tax = Number(m3[2]);
+    if (!pctOk(percent) || !taxOk(tax)) return null;
+    return { op: "hop", plan: ["second-min", "pct", "tax"], rows, percent, tax };
+  }
+  m3 = /^(?:what is|what's) the second (?:most expensive|priciest|highest) after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+with\s+(\d+(?:\.\d+)?)\s*%\s*tax\?*$/i.exec(q);
+  if (m3) {
+    if (rows.length < 2) return null;
+    const percent = Number(m3[1]);
+    const tax = Number(m3[2]);
+    if (!pctOk(percent) || !taxOk(tax)) return null;
+    return { op: "hop", plan: ["second-max", "pct", "tax"], rows, percent, tax };
+  }
+  m3 = /^what is the total after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+with\s+(\d+(?:\.\d+)?)\s*%\s*tax\?*$/i.exec(q);
+  if (m3) {
+    const percent = Number(m3[1]);
+    const tax = Number(m3[2]);
+    if (!pctOk(percent) || !taxOk(tax)) return null;
+    return { op: "hop", plan: ["total", "pct", "tax"], rows, percent, tax };
+  }
+  m3 = /^how much more is (?:the )?(.+?) than (?:the )?(.+?) after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+with\s+(\d+(?:\.\d+)?)\s*%\s*tax\?*$/i.exec(q);
+  if (m3) {
+    const a = resolveRow(rows, m3[1]);
+    const b = resolveRow(rows, m3[2]);
+    const percent = Number(m3[3]);
+    const tax = Number(m3[4]);
+    if (!a || !b || a === b || !pctOk(percent) || !taxOk(tax)) return null;
+    return { op: "hop", plan: ["diff", "pct", "tax"], rows, a: a.name, b: b.name, percent, tax };
+  }
+
   let m = /^(?:what is|what's) the (cheapest|priciest) after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
   if (m) return { op: "hop", plan: [m[1].toLowerCase(), "pct"], rows, percent: Number(m[2]) };
 
@@ -408,7 +482,15 @@ function recomputeMultiHop(p) {
     default: return null;
   }
   if (!Number.isFinite(p.percent)) return null;
-  return `The price is ${money(Math.round(base * (100 - p.percent)) / 100)} delivered.`;
+  const after = Math.round(base * (100 - p.percent)) / 100;
+  // A two-hop plan ends at the discounted price. A three-hop plan applies the
+  // tax to THAT price — the same round-half-up-to-the-cent rule, one hop on.
+  if (p.tax === undefined || p.tax === null) {
+    return `The price is ${money(after)} delivered.`;
+  }
+  if (!Number.isFinite(p.tax) || p.tax < 0) return null;
+  const taxed = Math.round(after * (100 + p.tax)) / 100;
+  return `The price is ${money(taxed)} delivered.`;
 }
 
 /** A certified multi-step answer, or null. The certificate carries the plan so
@@ -428,6 +510,7 @@ function certifiedMultiHop(prompt) {
     a: params.a ?? null,
     b: params.b ?? null,
     percent: params.percent ?? null,
+    tax: params.tax ?? null,
     answer,
     inputRoot: sha256HexSync(canonicalRows(rows)),
     promptRoot: sha256HexSync(canonicalPrompt(prompt)),
@@ -440,6 +523,7 @@ function certifiedMultiHop(prompt) {
     && canonicalRows(params2.rows) === canonicalRows(proof.rows)
     && JSON.stringify(params2.plan) === JSON.stringify(proof.plan)
     && params2.percent === proof.percent
+    && (params2.tax ?? null) === (proof.tax ?? null)
     && (params2.a ?? null) === proof.a
     && (params2.b ?? null) === proof.b;
   if (!bound) return null;
@@ -449,7 +533,15 @@ function certifiedMultiHop(prompt) {
 /** Verify a composition certificate: arithmetic recomputes, commitments hold,
  * and the plan re-derives from the prompt. */
 function verifyMultiHopCertificate(prompt, proof) {
-  if (!proof || proof.v !== 1 || proof.op !== "hop" || !Array.isArray(proof.plan) || proof.plan.length !== 2) return false;
+  if (!proof || proof.v !== 1 || proof.op !== "hop" || !Array.isArray(proof.plan)) return false;
+  // A plan is a chain of hops that ends in the price. Two hops = base → pct;
+  // three hops = base → pct → tax. Anything else is not a shipped plan.
+  const hops = proof.plan.length;
+  if (hops !== 2 && hops !== 3) return false;
+  if (proof.plan[1] !== "pct") return false;
+  if (hops === 3 && proof.plan[2] !== "tax") return false;
+  if (hops === 2 && (proof.tax ?? null) !== null) return false;
+  if (hops === 3 && (proof.tax ?? null) === null) return false;
   if (!Array.isArray(proof.rows) || proof.rows.length === 0) return false;
   if (!proof.rows.every((r) => typeof r?.name === "string" && Number.isFinite(r?.price))) return false;
   if (typeof proof.inputRoot !== "string" || proof.inputRoot !== sha256HexSync(canonicalRows(proof.rows))) return false;
@@ -461,6 +553,7 @@ function verifyMultiHopCertificate(prompt, proof) {
     && canonicalRows(params.rows) === canonicalRows(proof.rows)
     && JSON.stringify(params.plan) === JSON.stringify(proof.plan)
     && params.percent === proof.percent
+    && (params.tax ?? null) === (proof.tax ?? null)
     && (params.a ?? null) === proof.a
     && (params.b ?? null) === proof.b;
 }

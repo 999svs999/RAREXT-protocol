@@ -77,17 +77,22 @@ system may ship. What ships instead is the template every future modality
 | trust | each hop is a guess; errors compound silently | every hop recomputes from operands; the plan rides in the proof |
 | metric | % answered | % answered **correctly-or-honestly-refused** (silent errors = 0) |
 
-Multi-step questions now certify as compositions — base family → pct — with
-the plan carried in the certificate:
+Multi-step questions now certify as compositions — aggregate → discount → tax,
+up to **three hops**, with the plan carried in the certificate:
 
 ```console
 $ npm run eval:multihop
-  cheapest-pct  42/42 certified-correct
-  diff-pct      64/64 certified-correct
-  priciest-pct  53/53 certified-correct
-  total-pct     41/41 certified-correct
+  cheapest-pct  26/26 certified-correct
+  cheapest-pct-tax 22/22 certified-correct
+  diff-pct      21/21 certified-correct
+  diff-pct-tax  18/18 certified-correct
+  priciest-pct  14/14 certified-correct
+  second-max-pct 28/28 certified-correct
+  second-min-pct 23/23 certified-correct
+  total-pct     20/20 certified-correct
+  total-pct-tax 28/28 certified-correct
   [ok] 200/200 multi-hop answers certified-correct
-  [ok] 1200 mutations rejected — 0 false accepts
+  [ok] 1468 mutations rejected — 0 false accepts
 
 GENERATOR-ALONE CONTROL — the neural model, free decoding, same 200 tasks:
   neural alone: 0/200 exact

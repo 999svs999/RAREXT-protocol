@@ -112,6 +112,57 @@ Note what this does **not** measure: the neural model alone is 107/200. The
 certified path is 200/200 because it refuses what it cannot prove. Both numbers
 are always reported together — that is the whole point.
 
+## Composition depth: three-hop plans (2026-12-08)
+
+Two-hop composition (base → pct) proved the shape. The measurement now also
+covers **three-hop plans** — aggregate → discount → tax — where two independent
+round-to-the-cent rules apply in sequence, so the certificate must carry both
+and a proof that drops either hop is a different (rejected) proof:
+
+```console
+$ npm run eval:multihop
+COMPOSITION SUITE — multi-hop answers certified, plan in the proof
+  cheapest-pct      26/26 certified-correct
+  cheapest-pct-tax  22/22 certified-correct
+  diff-pct          21/21 certified-correct
+  diff-pct-tax      18/18 certified-correct
+  priciest-pct      14/14 certified-correct
+  second-max-pct    28/28 certified-correct
+  second-min-pct    23/23 certified-correct
+  total-pct         20/20 certified-correct
+  total-pct-tax     28/28 certified-correct
+  [ok] 200/200 multi-hop answers certified-correct
+  [ok] 200/200 composition certificates verify
+  neural alone: 0/200 exact
+  [ok] 200/200 composition prompts win through the deployed order — 0 shadowed
+  [ok] 2-hop total after 10% off routes to $360 — flat layer refuses it
+  [ok] 3-hop total after 10% off with 8% tax routes to $388.8 — flat layer refuses it
+  [ok] 1468 mutations rejected — 0 false accepts
+  [ok] 6/6 out-of-algebra prompts refused (never guessed)
+  [ok] a 0% tax hop certifies and carries cheapest→pct→tax
+  [ok] 3-hop total→pct→tax certifies ($400 → $360 → $388.8) and verifies
+```
+
+The routing lines matter as much as the suite: the page tries the flat layer
+first, so a composition prompt the flat layer claims would be shadowed and
+answered one hop deep. The measurement now runs the real order and asserts
+0 shadowed. The defect it caught was real and deployed before this fix:
+`total after 10% off` over `$100`/`$300` answered **$90** (the first row's
+discount) instead of **$360**, because the flat layer's fuzzy resolver read the
+word "total" as a row named "a".
+
+The mutations that must fail now include a changed tax, a changed discount, a
+changed base plan, a changed operand, a changed commitment, an extra prompt
+byte, and — for every three-hop proof — **dropping the tax hop**. A dropped hop
+recomputes to a different price and no longer matches the plan derived from the
+prompt, so it is refused, not silently reinterpreted.
+
+The boundary is exact in both directions: `0% tax` is a legitimate hop and
+certifies; a negative tax, a discount above 100%, or trailing words are refused.
+Depth is measured, not asserted — the neural model alone answers **0/200** of
+this class and the certified composition answers **200/200** with zero silent
+errors.
+
 ## The verifier at the generator, and inside the decode loop
 
 `tools/rank/eval-verifier-gate.mjs` measures the architecture against the

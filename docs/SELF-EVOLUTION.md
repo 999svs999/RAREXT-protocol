@@ -75,10 +75,16 @@ $ npm run eval:multihop
   second-min-pct and second-max-pct join cheapest/priciest/total/diff → pct
   [ok] 200/200 compositions certified-correct · 1200 mutations rejected
   [ok] generator-alone control: 0/200 — composition lifts the class, again
-
-LIVE (deployed bytes): 8/8 probes certified-correct — 6 new families + 2
-self-evolved compositions, every answer carrying its certificate
 ```
+
+Later (2026-12-08) the composition layer gained **three-hop plans** —
+`cheapest|total|diff → pct → tax` — so depth is measured, not asserted:
+200/200 certified, 1,468 mutations rejected (including a dropped tax hop), and
+the neural-alone control at 0/200. See the "Composition depth" section in
+`docs/VERIFIED-INTELLIGENCE.md`.
+
+**LIVE (deployed bytes):** 8/8 probes certified-correct — 6 new families + 2
+self-evolved compositions, every answer carrying its certificate.
 
 The gate also forced one interaction fix before shipping: the flat layer's
 `cheapest`/`most expensive` patterns would have claimed "second cheapest" and
