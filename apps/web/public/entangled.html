@@ -233,16 +233,17 @@ a: </textarea>
                 else if (i % 10 === 4) { prompt = `rows: -alpha|$${a}\nq: what is the price after 25% off?\na: `; gold = `The price is $${Math.round(a * 75) / 100} delivered.`; }
                 else if (i % 10 === 5) {
                   // three-hop verified composition: total → discount → tax
-                  const after = Math.round((a + b + c) * 90) / 100;
+                  // (integer cents at every hop — never float dollars)
+                  const c1 = (a + b + c) * 90;
                   prompt = `rows: -alpha|$${a}\n-beta|$${b}\n-gamma|$${c}\nq: what is the total after 10% off with 8% tax?\na: `;
-                  gold = `The price is $${Math.round(after * 108) / 100} delivered.`;
+                  gold = `The price is $${Math.round((c1 * 108) / 100) / 100} delivered.`;
                   hop = true;
                 }
                 else if (i % 10 === 6) {
                   // three-hop verified composition: total → discount → extra discount
-                  const after = Math.round((a + b + c) * 80) / 100;
+                  const c1 = (a + b + c) * 80;
                   prompt = `rows: -alpha|$${a}\n-beta|$${b}\n-gamma|$${c}\nq: what is the total after 20% off then an extra 10% off?\na: `;
-                  gold = `The price is $${Math.round(after * 90) / 100} delivered.`;
+                  gold = `The price is $${Math.round((c1 * 90) / 100) / 100} delivered.`;
                   hop = true;
                 }
                 else if (i % 10 === 7) {
@@ -255,16 +256,16 @@ a: </textarea>
                 }
                 else if (i % 10 === 8) {
                   // order-bound three-hop composition: total → tax → discount
-                  const taxed = Math.round((a + b + c) * 108) / 100;
+                  const c1 = (a + b + c) * 108;
                   prompt = `rows: -alpha|$${a}\n-beta|$${b}\n-gamma|$${c}\nq: what is the total with 8% tax then 10% off?\na: `;
-                  gold = `The price is $${Math.round(taxed * 90) / 100} delivered.`;
+                  gold = `The price is $${Math.round((c1 * 90) / 100) / 100} delivered.`;
                   hop = true;
                 }
                 else {
                   // named-item composition: one row resolved exactly, then two hops
-                  const afterFirst = Math.round(a * 80) / 100;
+                  const c1 = a * 80;
                   prompt = `rows: -alpha|$${a}\n-beta|$${b}\n-gamma|$${c}\nq: what is the price of alpha after 20% off then an extra 10% off?\na: `;
-                  gold = `The price is $${Math.round(afterFirst * 90) / 100} delivered.`;
+                  gold = `The price is $${Math.round((c1 * 90) / 100) / 100} delivered.`;
                   hop = true;
                 }
                 const r = hop ? certifiedMultiHop(prompt) : answerExact(prompt);

@@ -112,59 +112,74 @@ Note what this does **not** measure: the neural model alone is 107/200. The
 certified path is 200/200 because it refuses what it cannot prove. Both numbers
 are always reported together — that is the whole point.
 
-## Composition depth: two to four hops, hop order, and named bases (2026-12-08)
+## Composition depth: two to four hops, ordered tails, and named bases (2026-12-08)
 
 Two-hop composition (base → pct) proved the shape. The measurement now covers
-**three-hop plans with three different tails** — aggregate → discount → tax,
-aggregate → discount → **a second discount**, and the **order-reversed**
-aggregate → tax → discount — **four-hop plans** with two discounts and one tax
-in both orders, **composition over the breadth primitives** (mean, median,
-top-k, two/three cheapest, two priciest, first+last, range), and **over a
-named-item base** (one row resolved exactly), rather than only
-min/max/sum/diff. Two or three independent round-to-the-cent rules apply
-in sequence, and **order is part of the claim**: at $5.00, `7% tax then 10%
-off` is **$4.81** while `10% off with 7% tax` is **$4.82**; at $0.05,
-`pct→tax→pct` is **$0.05** while `pct→pct→tax` is **$0.06**. So the certificate
+**three-hop plans with four different tails** — aggregate → discount → tax,
+aggregate → discount → **a second discount**, the **order-reversed**
+aggregate → tax → discount, and the **convert operator** (aggregate →
+discount → ×rate, plus the order-reversed ×rate → discount) — **four-hop
+plans** with two discounts and one tax in both orders, **composition over the
+breadth primitives** (mean, median, top-k, two/three cheapest, two priciest,
+first+last, range), and **over a named-item base** (one row resolved exactly),
+rather than only min/max/sum/diff. Two or three independent round-to-the-cent
+rules apply in sequence, and **order is part of the claim**: at $0.83, `5% tax
+then 10% off` is **$0.78** while `10% off with 5% tax` is **$0.79**; at $0.05,
+`pct→tax→pct` is **$0.05** while `pct→pct→tax` is **$0.06**; at $0.01,
+`pct→rate` is **$0.02** while `rate→pct` is **$0.01**. So the certificate
 binds the ordered plan, and a proof that drops, swaps, reverses, rebases, or
-renames a hop is a different (rejected) proof:
+renames a hop is a different (rejected) proof.
+
+The walker recomputes in **integer cents end to end** — never float dollars
+between hops. Measured before this was fixed: a two-step float chain lands an
+ulp below `.5` and rounds the wrong way on **0.31%** of the eval's operand
+combinations (e.g. rate→pct at pct=75 turns 231232.5¢ into 231232¢ because
+9249.3 is binary-inexact). The independent gold rounds in cents at every hop
+too, so page and gold agree to the cent on every plan.
 
 ```console
 $ npm run eval:multihop
 COMPOSITION SUITE — multi-hop answers certified, plan in the proof
-  cheapest-4hop-a    6/6 certified-correct
+  cheapest-4hop-a    5/5 certified-correct
   cheapest-4hop-b    5/5 certified-correct
-  cheapest-pct       6/6 certified-correct
-  cheapest-pct-tax   6/6 certified-correct
-  cheapest-stack     6/6 certified-correct
-  cheapest-tax-pct   6/6 certified-correct
+  cheapest-pct       5/5 certified-correct
+  cheapest-pct-rate  5/5 certified-correct
+  cheapest-pct-tax   5/5 certified-correct
+  cheapest-rate-pct  5/5 certified-correct
+  cheapest-stack     5/5 certified-correct
+  cheapest-tax-pct   5/5 certified-correct
   diff-4hop-a        5/5 certified-correct
   diff-4hop-b        5/5 certified-correct
-  diff-pct           6/6 certified-correct
-  diff-pct-tax       6/6 certified-correct
-  diff-stack         6/6 certified-correct
-  diff-tax-pct       6/6 certified-correct
-  first-last-pct     6/6 certified-correct
-  mean-pct           6/6 certified-correct
-  median-pct         6/6 certified-correct
-  median-pct-tax     6/6 certified-correct
-  name-pct-tax       6/6 certified-correct
-  name-stack         6/6 certified-correct
-  name-tax-pct       6/6 certified-correct
-  priciest-pct       6/6 certified-correct
-  priciest-stack     6/6 certified-correct
-  range-pct          6/6 certified-correct
-  second-max-pct     6/6 certified-correct
-  second-min-pct     6/6 certified-correct
-  three-cheapest-pct 6/6 certified-correct
-  topk-pct           6/6 certified-correct
-  total-4hop-a       6/6 certified-correct
+  diff-pct           5/5 certified-correct
+  diff-pct-rate      5/5 certified-correct
+  diff-pct-tax       5/5 certified-correct
+  diff-rate-pct      5/5 certified-correct
+  diff-stack         5/5 certified-correct
+  diff-tax-pct       5/5 certified-correct
+  first-last-pct     5/5 certified-correct
+  mean-pct           5/5 certified-correct
+  median-pct         5/5 certified-correct
+  median-pct-tax     5/5 certified-correct
+  name-pct-tax       5/5 certified-correct
+  name-stack         5/5 certified-correct
+  name-tax-pct       5/5 certified-correct
+  priciest-pct       5/5 certified-correct
+  priciest-stack     5/5 certified-correct
+  range-pct          5/5 certified-correct
+  second-max-pct     5/5 certified-correct
+  second-min-pct     5/5 certified-correct
+  three-cheapest-pct 5/5 certified-correct
+  topk-pct           5/5 certified-correct
+  total-4hop-a       5/5 certified-correct
   total-4hop-b       5/5 certified-correct
-  total-pct          6/6 certified-correct
-  total-pct-tax      6/6 certified-correct
-  total-stack        6/6 certified-correct
-  total-tax-pct      6/6 certified-correct
-  two-cheapest-pct   6/6 certified-correct
-  two-priciest-pct   6/6 certified-correct
+  total-pct          5/5 certified-correct
+  total-pct-rate     5/5 certified-correct
+  total-pct-tax      5/5 certified-correct
+  total-rate-pct     5/5 certified-correct
+  total-stack        5/5 certified-correct
+  total-tax-pct      5/5 certified-correct
+  two-cheapest-pct   5/5 certified-correct
+  two-priciest-pct   5/5 certified-correct
   [ok] 200/200 multi-hop answers certified-correct
   [ok] 200/200 composition certificates verify
   neural alone: 0/200 exact
@@ -176,18 +191,20 @@ COMPOSITION SUITE — multi-hop answers certified, plan in the proof
   [ok] named stacked discount routes to $72 ($100 → $80 → $72) — flat layer refuses it
   [ok] 4-hop total→pct→tax→pct routes to $311.04 — flat and extended layers refuse it
   [ok] two-cheapest→pct routes to $270 ($100 + $200, then 10% off) — flat layer refuses it
-  [ok] 1873 mutations rejected — 0 false accepts
-  [ok] 20/20 out-of-algebra prompts refused (never guessed)
+  [ok] total→pct→rate routes to $324 ($400 → $360 → ×0.9) — flat and extended layers refuse it
+  [ok] 2095 mutations rejected — 0 false accepts
+  [ok] 22/22 out-of-algebra prompts refused (never guessed)
   [ok] a 0% tax hop certifies and carries cheapest→pct→tax
   [ok] 3-hop total→pct→tax certifies ($400 → $360 → $388.8) and verifies
   [ok] stacked total→pct→pct certifies ($400 → $320 → $288) and verifies
-  [ok] hop order is bound: $5 at 7% tax then 10% off is $4.81; the reverse order is $4.82
+  [ok] hop order is bound: $0.83 at 5% tax then 10% off is $0.78; the reverse order is $0.79
   [ok] median→pct certifies ($200 → $160) and verifies
   [ok] topk→pct certifies ($500 → $450, k=2) and verifies
   [ok] named base resolves exactly: "aa" ≠ "a", and a duplicate name refuses
   [ok] a row named "total" resolves exactly ($50 → $48.6) — no keyword/fuzzy confusion
   [ok] depth 4 is ordered: $0.05 at pct→tax→pct is $0.05; pct→pct→tax is $0.06
   [ok] ranked-subset and range bases certify exactly: $270 / $450 / $540 / $270 / $180
+  [ok] rate order is bound: $0.01 at pct→rate is $0.02; rate→pct is $0.01
 ```
 
 The routing lines matter as much as the suite: the page tries the flat layer
@@ -204,22 +221,23 @@ the ordered plan, resolving a named base exactly (so a row named "total" is a
 row, and "aa" is not "a").
 
 The mutations that must fail now include a changed tax, a changed second
-discount, a changed first discount, a changed **top-k**, a changed **named
-target**, a changed base plan (including rebasing a median proof to total), a
-changed operand, a changed commitment, an extra prompt byte, and — for every
-three- or four-hop proof — **dropping the tail hop**, for two-discount plans
-**swapping the two discounts**, and for mixed tails **reversing the hop order**.
-A dropped, swapped, reversed, rebased, or renamed hop recomputes to a different
-price or no longer matches the plan derived from the prompt, so it is refused,
-not silently reinterpreted.
+discount, a changed first discount, a changed **exchange rate**, a changed
+**top-k**, a changed **named target**, a changed base plan (including rebasing
+a median proof to total), a changed operand, a changed commitment, an extra
+prompt byte, and — for every three- or four-hop proof — **dropping the tail
+hop**, for two-discount plans **swapping the two discounts**, and for mixed
+tails **reversing the hop order**. A dropped, swapped, reversed, rebased, or
+renamed hop recomputes to a different price or no longer matches the plan
+derived from the prompt, so it is refused, not silently reinterpreted.
 
 The boundary is exact in both directions: `0% tax` is a legitimate hop and
-certifies; a negative tax (in either position), a discount outside 0–100%, a
-top-k outside 1…rows, a two- or three-cheapest base on a shorter ledger, a
-tax-only sub-part prompt, an ambiguous or missing named base, or trailing words
-are refused. Depth, order, and base identity are measured, not asserted — the
-neural model alone answers **0/200** of this class and the certified composition
-answers **200/200** with zero silent errors.
+certifies; a negative tax (in either position), a discount outside 0–100%, an
+exchange rate of zero or below, a top-k outside 1…rows, a two- or
+three-cheapest base on a shorter ledger, a tax-only sub-part prompt, an
+ambiguous or missing named base, or trailing words are refused. Depth, order,
+and base identity are measured, not asserted — the neural model alone answers
+**0/200** of this class and the certified composition answers **200/200** with
+zero silent errors.
 
 ## The verifier at the generator, and inside the decode loop
 

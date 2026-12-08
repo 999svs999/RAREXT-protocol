@@ -83,13 +83,16 @@ pct → pct` (stacked discounts), and the order-reversed `total|cheapest|diff �
 tax → pct` — **composition over the breadth primitives** (`mean|median|top-k →
 pct`, `two/three cheapest`, `two priciest`, `first+last`, `range`, plus
 `median → pct → tax`), **named-item bases** (one row resolved exactly →
-`pct → tax`, `pct → pct`, `tax → pct`), and **four-hop plans**
-(`total|cheapest|diff → pct → tax → pct` and `→ pct → pct → tax`). Depth,
-order, base identity, the tail operand, and the base family are all measured,
-not asserted: 200/200 certified across 34 plans, 1,873 mutations rejected
-(including a dropped tail hop, a swapped discount pair, a reversed hop order,
-a renamed target, and a tampered top-k), and the neural-alone control at
-0/200. See the "Composition depth" section in
+`pct → tax`, `pct → pct`, `tax → pct`), **four-hop plans**
+(`total|cheapest|diff → pct → tax → pct` and `→ pct → pct → tax`), and the
+**convert operator** as a tail (`total|cheapest|diff → pct → rate` and
+`→ rate → pct`). Depth, order, base identity, the tail operand, and the base
+family are all measured, not asserted: 200/200 certified across 40 plans,
+2,095 mutations rejected (including a dropped tail hop, a swapped discount
+pair, a reversed hop order, a renamed target, a changed rate, and a tampered
+top-k), and the neural-alone control at 0/200. The walker also moved to
+integer-cents arithmetic at every hop after a measured 0.31% one-cent drift in
+the float two-step it replaced. See the "Composition depth" section in
 `docs/VERIFIED-INTELLIGENCE.md`.
 
 **LIVE (deployed bytes):** 8/8 probes certified-correct — 6 new families + 2

@@ -9,8 +9,8 @@
  * step recomputes from the base, and the certificate carries the whole plan so
  * an independent verifier can walk it. Measured here:
  *
- *   1. COMPOSITION SUITE — 200 generated multi-hop tasks across thirty-four
- *      plans: six two-hop over min/max/sum/diff (cheapest/priciest/total/diff/
+ *   1. COMPOSITION SUITE — 200 generated multi-hop tasks across forty plans:
+ *      six two-hop over min/max/sum/diff (cheapest/priciest/total/diff/
  *      second-min/second-max → pct), nine two-hop over the breadth primitives
  *      (mean/median/top-k, two/three cheapest, two priciest, first+last, range
  *      → pct, with median → pct → tax), three three-hop with tax
@@ -18,9 +18,11 @@
  *      (cheapest/priciest/total/diff → pct → pct), three order-reversed
  *      three-hop plans (total/cheapest/diff → tax → pct), three named-item
  *      plans (one row resolved exactly → pct → tax | pct → pct | tax → pct),
- *      and six four-hop plans (total/cheapest/diff → pct → tax → pct and →
- *      pct → pct → tax). The multi-hop plans apply independent rounding rules
- *      in sequence, so depth and order are measured, not asserted. Every answer
+ *      six four-hop plans (total/cheapest/diff → pct → tax → pct and →
+ *      pct → pct → tax), and six rate-tail plans (total/cheapest/diff →
+ *      pct → rate and → rate → pct, the convert operator composed in both
+ *      orders). The multi-hop plans apply independent rounding rules in
+ *      sequence, so depth and order are measured, not asserted. Every answer
  *      must be certified-correct and verify; the NEURAL MODEL ALONE answers the
  *      same 200 freely (temperature 0) as the generator-alone control.
  *
@@ -76,37 +78,28 @@ function uniqueNames(n) {
   return out;
 }
 const money = (n) => `$${Math.round(n * 100) / 100}`;
-const afterPct = (v, pct) => money(Math.round(v * (100 - pct)) / 100);
+// Integer-cents hop arithmetic, shared by every multi-hop gold: round half-up
+// to the cent at each hop, NEVER float dollars between hops — a two-step float
+// chain drifts by a cent on ~0.31% of operand combinations (e.g. rate→pct at
+// pct=75 rounds 231232.5 down because 9249.3 is binary-inexact). The gold and
+// the page's plan walker must agree to the cent on every hop.
+const pctOfCents = (c, pct) => Math.round((c * (100 - pct)) / 100);
+const taxOnCents = (c, tax) => Math.round((c * (100 + tax)) / 100);
+const convertOfCents = (c, rate) => Math.round(c * rate);
+const moneyCents = (c) => `$${c / 100}`;
+const afterPct = (v, pct) => moneyCents(pctOfCents(v * 100, pct));
 // Independent gold for the three-hop plan: discount one hop, then tax the
-// result — round to the cent after each hop, computed here from the
-// generator's own numbers (never from the page's code).
-const afterPctTax = (v, pct, tax) => {
-  const after = Math.round(v * (100 - pct)) / 100;
-  return money(Math.round(after * (100 + tax)) / 100);
-};
-// Independent gold for stacked discounts: two discount hops, rounded to the
-// cent at each hop, from the generator's own numbers.
-const afterTwoPct = (v, p1, p2) => {
-  const after = Math.round(v * (100 - p1)) / 100;
-  return money(Math.round(after * (100 - p2)) / 100);
-};
+// result — computed here from the generator's own numbers (never from the
+// page's code).
+const afterPctTax = (v, pct, tax) => moneyCents(taxOnCents(pctOfCents(v * 100, pct), tax));
+// Independent gold for stacked discounts: two discount hops, one rounding each.
+const afterTwoPct = (v, p1, p2) => moneyCents(pctOfCents(pctOfCents(v * 100, p1), p2));
 // Independent gold for the order-reversed plan: tax one hop, then discount the
-// result — round to the cent after each hop. Order is part of the claim.
-const taxThenPct = (v, tax, pct) => {
-  const taxed = Math.round(v * (100 + tax)) / 100;
-  return money(Math.round(taxed * (100 - pct)) / 100);
-};
-// Independent gold for depth-4 plans: three tail hops, rounded at each hop.
-const afterPctTaxPct = (v, p1, tax, p2) => {
-  const a = Math.round(v * (100 - p1)) / 100;
-  const b = Math.round(a * (100 + tax)) / 100;
-  return money(Math.round(b * (100 - p2)) / 100);
-};
-const afterTwoPctTax = (v, p1, p2, tax) => {
-  const a = Math.round(v * (100 - p1)) / 100;
-  const b = Math.round(a * (100 - p2)) / 100;
-  return money(Math.round(b * (100 + tax)) / 100);
-};
+// result. Order is part of the claim.
+const taxThenPct = (v, tax, pct) => moneyCents(pctOfCents(taxOnCents(v * 100, tax), pct));
+// Independent gold for depth-4 plans: three tail hops, one rounding each.
+const afterPctTaxPct = (v, p1, tax, p2) => moneyCents(pctOfCents(taxOnCents(pctOfCents(v * 100, p1), tax), p2));
+const afterTwoPctTax = (v, p1, p2, tax) => moneyCents(taxOnCents(pctOfCents(pctOfCents(v * 100, p1), p2), tax));
 // Independent gold for breadth bases: mean/median/top-k computed in integer
 // cents (never from the page's code), then discounted/taxed with the same
 // round-to-the-cent-per-hop rule.
@@ -124,9 +117,6 @@ const topCents = (xs, k) => {
   const c = centsOf(xs);
   return c.slice(c.length - k).reduce((s, x) => s + x, 0);
 };
-const pctOfCents = (c, pct) => Math.round(c * (100 - pct) / 100);
-const taxOnCents = (c, tax) => Math.round(c * (100 + tax) / 100);
-const moneyCents = (c) => `$${c / 100}`;
 // Ranked-subset and range bases, in integer cents (never from the page).
 const twoCheapestCents = (xs) => { const c = centsOf(xs); return c[0] + c[1]; };
 const twoPriciestCents = (xs) => { const c = centsOf(xs); return c[c.length - 1] + c[c.length - 2]; };
@@ -163,6 +153,13 @@ const PLANS = [
   { key: "three-cheapest-pct", rows: () => ri(3, 6), ask: (names, prices, pct) => `what is the total of the three cheapest after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(threeCheapestCents(prices), pct))} delivered.` },
   { key: "first-last-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the total of the first and last after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(firstLastCents(prices), pct))} delivered.` },
   { key: "range-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the range after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(rangeCents(prices), pct))} delivered.` },
+  // Rate tails: the convert operator joins composition, in both orders.
+  { key: "total-pct-rate", rows: () => ri(2, 6), ask: (names, prices, pct, tax, extra, rate) => `what is the total after ${pct}% off at a rate of ${rate}?`, gold: (names, prices, pct, tax, extra, rate) => `The price is ${moneyCents(convertOfCents(pctOfCents(prices.reduce((s, x) => s + x, 0) * 100, pct), rate))} delivered.` },
+  { key: "cheapest-pct-rate", rows: () => ri(2, 6), ask: (names, prices, pct, tax, extra, rate) => `what is the cheapest after ${pct}% off at a rate of ${rate}?`, gold: (names, prices, pct, tax, extra, rate) => `The price is ${moneyCents(convertOfCents(pctOfCents(Math.min(...prices) * 100, pct), rate))} delivered.` },
+  { key: "diff-pct-rate", rows: () => 2, ask: (names, prices, pct, tax, extra, rate) => `how much more is ${names[0]} than ${names[1]} after ${pct}% off at a rate of ${rate}?`, gold: (names, prices, pct, tax, extra, rate) => `The price is ${moneyCents(convertOfCents(pctOfCents(Math.abs(prices[0] - prices[1]) * 100, pct), rate))} delivered.` },
+  { key: "total-rate-pct", rows: () => ri(2, 6), ask: (names, prices, pct, tax, extra, rate) => `what is the total at a rate of ${rate} then ${pct}% off?`, gold: (names, prices, pct, tax, extra, rate) => `The price is ${moneyCents(pctOfCents(convertOfCents(prices.reduce((s, x) => s + x, 0) * 100, rate), pct))} delivered.` },
+  { key: "cheapest-rate-pct", rows: () => ri(2, 6), ask: (names, prices, pct, tax, extra, rate) => `what is the cheapest at a rate of ${rate} then ${pct}% off?`, gold: (names, prices, pct, tax, extra, rate) => `The price is ${moneyCents(pctOfCents(convertOfCents(Math.min(...prices) * 100, rate), pct))} delivered.` },
+  { key: "diff-rate-pct", rows: () => 2, ask: (names, prices, pct, tax, extra, rate) => `how much more is ${names[0]} than ${names[1]} at a rate of ${rate} then ${pct}% off?`, gold: (names, prices, pct, tax, extra, rate) => `The price is ${moneyCents(pctOfCents(convertOfCents(Math.abs(prices[0] - prices[1]) * 100, rate), pct))} delivered.` },
   // Tax-first plans: base → tax → pct. The order is bound in the plan, so a
   // proof that reverses the tail is rejected even though both operands match.
   { key: "total-tax-pct", rows: () => ri(2, 6), ask: (names, prices, pct, tax) => `what is the total with ${tax}% tax then ${pct}% off?`, gold: (names, prices, pct, tax) => `The price is ${taxThenPct(prices.reduce((s, x) => s + x, 0), tax, pct)} delivered.` },
@@ -195,11 +192,12 @@ function example(index = 0) {
   // Keep the second discount different from the first so a swap is a real
   // mutation, not an identity.
   const extra = pct === 10 ? 15 : 10;
+  const rate = pick([0.5, 0.75, 0.9, 1.1, 1.25, 1.5]);
   const body = names.map((name, i) => `-${name}|$${prices[i]}`).join("\n");
   return {
     plan: plan.key,
-    prompt: `rows: ${body}\nq: ${plan.ask(names, prices, pct, tax, extra)}\na: `,
-    gold: plan.gold(names, prices, pct, tax, extra),
+    prompt: `rows: ${body}\nq: ${plan.ask(names, prices, pct, tax, extra, rate)}\na: `,
+    gold: plan.gold(names, prices, pct, tax, extra, rate),
   };
 }
 
@@ -314,6 +312,15 @@ if (!subsetRoute || subsetRoute.text !== "The price is $270 delivered.") {
   fail("the flat layer still claims a ranked-subset composition prompt");
 } else ok("two-cheapest→pct routes to $270 ($100 + $200, then 10% off) — flat layer refuses it");
 
+// The convert operator composes too, in both orders; both earlier layers refuse.
+const rateHop = "rows: -a|$100\n-b|$300\nq: what is the total after 10% off at a rate of 0.9?\na: ";
+const rateRoute = route(rateHop);
+if (!rateRoute || rateRoute.text !== "The price is $324 delivered.") {
+  fail(`total→pct→rate should route to $324, got ${JSON.stringify(rateRoute?.text)}`);
+} else if (certifiedAnswer(rateHop) !== null || certifiedExtended(rateHop) !== null) {
+  fail("an earlier layer still claims a rate-tail composition prompt");
+} else ok("total→pct→rate routes to $324 ($400 → $360 → ×0.9) — flat and extended layers refuse it");
+
 // A single named item's discount is NOT a composition: the flat layer must
 // still own it, so the routing split is exact in both directions.
 const flatPct = "rows: -a|$100\nq: what is the price after 25% off?\na: ";
@@ -349,6 +356,7 @@ for (const t of tasks) {
     () => { const x = structuredClone(c.proof); x.percent = (x.percent + 1) % 101; return [t.prompt, x]; },
     () => { const x = structuredClone(c.proof); x.tax = x.tax === null || x.tax === undefined ? 7 : (x.tax + 1) % 41; return [t.prompt, x]; },
     () => { const x = structuredClone(c.proof); x.extra = x.extra === null || x.extra === undefined ? 7 : (x.extra + 1) % 101; return [t.prompt, x]; },
+    () => { const x = structuredClone(c.proof); x.rate = (x.rate ?? 1) + 0.15; return [t.prompt, x]; },
     () => { const x = structuredClone(c.proof); x.plan = [x.plan[0] === "cheapest" ? "priciest" : "cheapest", ...x.plan.slice(1)]; return [t.prompt, x]; },
     () => { const x = structuredClone(c.proof); x.rows[x.rows.length - 1].price += 1; return [t.prompt, x]; },
     () => { const x = structuredClone(c.proof); x.promptRoot = "0".repeat(64); return [t.prompt, x]; },
@@ -426,6 +434,8 @@ const ooc = [
   "rows: -a|$100\nq: what is the total after 20% off with 8% tax then an extra 10% off next week?\na: ", // 4-hop trailing words
   "rows: -a|$100\nq: what is the total of the two cheapest after 10% off?\na: ", // needs 2 rows
   "rows: -a|$100\n-b|$200\nq: what is the total of the three cheapest after 10% off?\na: ", // needs 3 rows
+  "rows: -a|$100\nq: what is the total after 10% off at a rate of 0?\na: ", // rate must be > 0
+  "rows: -a|$100\nq: what is the total at a rate of -0.5 then 10% off?\na: ", // negative rate
 ];
 let refused = 0;
 for (const p of ooc) if (certifiedMultiHop(p) === null) refused += 1;
@@ -462,21 +472,21 @@ if (!stackCert || stackCert.text !== "The price is $288 delivered.") {
   fail(`the stacked certificate should carry total→pct→pct with extra 10: ${JSON.stringify(stackCert.proof.plan)} / ${stackCert.proof.extra}`);
 } else ok("stacked total→pct→pct certifies ($400 → $320 → $288) and verifies");
 
-// Hop order is part of the claim: at $5.00, 7% tax then 10% off is $4.81,
-// while discount-then-tax is $4.82. Both certify, each with its own plan.
-const orderTaxFirst = "rows: -a|$5\nq: what is the total with 7% tax then 10% off?\na: ";
-const orderPctFirst = "rows: -a|$5\nq: what is the total after 10% off with 7% tax?\na: ";
+// Hop order is part of the claim: at $0.83, 5% tax then 10% off is $0.78,
+// while discount-then-tax is $0.79. Both certify, each with its own plan.
+const orderTaxFirst = "rows: -a|$0.83\nq: what is the total with 5% tax then 10% off?\na: ";
+const orderPctFirst = "rows: -a|$0.83\nq: what is the total after 10% off with 5% tax?\na: ";
 const orderA = certifiedMultiHop(orderTaxFirst);
 const orderB = certifiedMultiHop(orderPctFirst);
-if (!orderA || orderA.text !== "The price is $4.81 delivered.") {
-  fail(`tax-then-pct should be $4.81: ${JSON.stringify(orderA?.text)}`);
-} else if (!orderB || orderB.text !== "The price is $4.82 delivered.") {
-  fail(`pct-then-tax should be $4.82: ${JSON.stringify(orderB?.text)}`);
+if (!orderA || orderA.text !== "The price is $0.78 delivered.") {
+  fail(`tax-then-pct should be $0.78: ${JSON.stringify(orderA?.text)}`);
+} else if (!orderB || orderB.text !== "The price is $0.79 delivered.") {
+  fail(`pct-then-tax should be $0.79: ${JSON.stringify(orderB?.text)}`);
 } else if (orderA.proof.plan.join("→") !== "total→tax→pct" || orderB.proof.plan.join("→") !== "total→pct→tax") {
   fail(`hop order must be bound: ${JSON.stringify(orderA.proof.plan)} / ${JSON.stringify(orderB.proof.plan)}`);
 } else if (!verifyMultiHopCertificate(orderTaxFirst, orderA.proof) || !verifyMultiHopCertificate(orderPctFirst, orderB.proof)) {
   fail("an order-bound certificate does not verify");
-} else ok("hop order is bound: $5 at 7% tax then 10% off is $4.81; the reverse order is $4.82");
+} else ok("hop order is bound: $0.83 at 5% tax then 10% off is $0.78; the reverse order is $0.79");
 
 // Breadth bases compose: median→pct and topk→pct, with k bound in the proof.
 const medianPrompt = "rows: -a|$100\n-b|$300\n-c|$200\nq: what is the median after 20% off?\na: ";
@@ -552,9 +562,25 @@ for (const [q, plan, text] of subsetCases) {
 }
 if (subsetBad === 0) ok("ranked-subset and range bases certify exactly: $270 / $450 / $540 / $270 / $180");
 
+// The rate tail is order-bound: at $0.01, 30% off then ×1.5 is $0.02, while
+// ×1.5 then 30% off is $0.01. Each certificate names its own order.
+const rateA = "rows: -a|$0.01\nq: what is the total after 30% off at a rate of 1.5?\na: ";
+const rateB = "rows: -a|$0.01\nq: what is the total at a rate of 1.5 then 30% off?\na: ";
+const rateCertA = certifiedMultiHop(rateA);
+const rateCertB = certifiedMultiHop(rateB);
+if (!rateCertA || rateCertA.text !== "The price is $0.02 delivered.") {
+  fail(`pct→rate should be $0.02: ${JSON.stringify(rateCertA?.text)}`);
+} else if (!rateCertB || rateCertB.text !== "The price is $0.01 delivered.") {
+  fail(`rate→pct should be $0.01: ${JSON.stringify(rateCertB?.text)}`);
+} else if (rateCertA.proof.plan.join("→") !== "total→pct→rate" || rateCertB.proof.plan.join("→") !== "total→rate→pct") {
+  fail(`rate order must be bound: ${JSON.stringify(rateCertA.proof.plan)} / ${JSON.stringify(rateCertB.proof.plan)}`);
+} else if (!verifyMultiHopCertificate(rateA, rateCertA.proof) || !verifyMultiHopCertificate(rateB, rateCertB.proof)) {
+  fail("a rate-tail certificate does not verify");
+} else ok("rate order is bound: $0.01 at pct→rate is $0.02; rate→pct is $0.01");
+
 console.log(
   failures === 0
-    ? `\nCOMPOSITION: ${good}/${N} certified-correct · ${verified}/${good} verify · ${mutations} mutations rejected · neural alone ${neuralExact}/${N} — reasoning as verified chains over breadth (incl. ranked subsets and range) and named bases, depth 2–4 hops, with hop order bound (tax, stacked discounts, tax-first)`
+    ? `\nCOMPOSITION: ${good}/${N} certified-correct · ${verified}/${good} verify · ${mutations} mutations rejected · neural alone ${neuralExact}/${N} — reasoning as verified chains over breadth (incl. ranked subsets and range) and named bases, depth 2–4 hops, with hop order bound (tax, stacked discounts, tax-first, convert)`
     : `\nFAILED: ${failures} check(s)`
 );
 process.exit(failures === 0 ? 0 : 1);

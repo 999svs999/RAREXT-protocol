@@ -80,57 +80,68 @@ system may ship. What ships instead is the template every future modality
 Multi-step questions now certify as compositions — over the breadth primitives
 (mean, median, top-k, two/three cheapest, two priciest, first+last, range), over
 a named-item base, as well as over min/max/sum/diff, with a tail of tax, a
-second discount, the order-reversed tax-then-discount, or a four-hop mix of all
-three — up to **four hops**, with the ordered plan carried in the certificate:
+second discount, the order-reversed tax-then-discount, the convert operator
+(×rate, in both orders), or a four-hop mix — up to **four hops**, with the
+ordered plan carried in the certificate:
 
 ```console
 $ npm run eval:multihop
-  cheapest-4hop-a    6/6 certified-correct
+  cheapest-4hop-a    5/5 certified-correct
   cheapest-4hop-b    5/5 certified-correct
-  cheapest-pct       6/6 certified-correct
-  cheapest-pct-tax   6/6 certified-correct
-  cheapest-stack     6/6 certified-correct
-  cheapest-tax-pct   6/6 certified-correct
+  cheapest-pct       5/5 certified-correct
+  cheapest-pct-rate  5/5 certified-correct
+  cheapest-pct-tax   5/5 certified-correct
+  cheapest-rate-pct  5/5 certified-correct
+  cheapest-stack     5/5 certified-correct
+  cheapest-tax-pct   5/5 certified-correct
   diff-4hop-a        5/5 certified-correct
   diff-4hop-b        5/5 certified-correct
-  diff-pct           6/6 certified-correct
-  diff-pct-tax       6/6 certified-correct
-  diff-stack         6/6 certified-correct
-  diff-tax-pct       6/6 certified-correct
-  first-last-pct     6/6 certified-correct
-  mean-pct           6/6 certified-correct
-  median-pct         6/6 certified-correct
-  median-pct-tax     6/6 certified-correct
-  name-pct-tax       6/6 certified-correct
-  name-stack         6/6 certified-correct
-  name-tax-pct       6/6 certified-correct
-  priciest-pct       6/6 certified-correct
-  priciest-stack     6/6 certified-correct
-  range-pct          6/6 certified-correct
-  second-max-pct     6/6 certified-correct
-  second-min-pct     6/6 certified-correct
-  three-cheapest-pct 6/6 certified-correct
-  topk-pct           6/6 certified-correct
-  total-4hop-a       6/6 certified-correct
+  diff-pct           5/5 certified-correct
+  diff-pct-rate      5/5 certified-correct
+  diff-pct-tax       5/5 certified-correct
+  diff-rate-pct      5/5 certified-correct
+  diff-stack         5/5 certified-correct
+  diff-tax-pct       5/5 certified-correct
+  first-last-pct     5/5 certified-correct
+  mean-pct           5/5 certified-correct
+  median-pct         5/5 certified-correct
+  median-pct-tax     5/5 certified-correct
+  name-pct-tax       5/5 certified-correct
+  name-stack         5/5 certified-correct
+  name-tax-pct       5/5 certified-correct
+  priciest-pct       5/5 certified-correct
+  priciest-stack     5/5 certified-correct
+  range-pct          5/5 certified-correct
+  second-max-pct     5/5 certified-correct
+  second-min-pct     5/5 certified-correct
+  three-cheapest-pct 5/5 certified-correct
+  topk-pct           5/5 certified-correct
+  total-4hop-a       5/5 certified-correct
   total-4hop-b       5/5 certified-correct
-  total-pct          6/6 certified-correct
-  total-pct-tax      6/6 certified-correct
-  total-stack        6/6 certified-correct
-  total-tax-pct      6/6 certified-correct
-  two-cheapest-pct   6/6 certified-correct
-  two-priciest-pct   6/6 certified-correct
+  total-pct          5/5 certified-correct
+  total-pct-rate     5/5 certified-correct
+  total-pct-tax      5/5 certified-correct
+  total-rate-pct     5/5 certified-correct
+  total-stack        5/5 certified-correct
+  total-tax-pct      5/5 certified-correct
+  two-cheapest-pct   5/5 certified-correct
+  two-priciest-pct   5/5 certified-correct
   [ok] 200/200 multi-hop answers certified-correct
-  [ok] 1873 mutations rejected — 0 false accepts
+  [ok] 2095 mutations rejected — 0 false accepts
 
 GENERATOR-ALONE CONTROL — the neural model, free decoding, same 200 tasks:
   neural alone: 0/200 exact
 ```
 
-Order is part of the proof: $5.00 at 7% tax then 10% off is $4.81, the reverse
-order is $4.82; at depth four, $0.05 through `pct→tax→pct` is $0.05 while
-`pct→pct→tax` is $0.06. Each certificate binds the order its prompt names. A
-named base resolves exactly, so `aa` is never read as `a`, and a row literally
-named `total` is a row, not the aggregate keyword.
+Order is part of the proof: $0.83 at 5% tax then 10% off is $0.78, the reverse
+order is $0.79; at depth four, $0.05 through `pct→tax→pct` is $0.05 while
+`pct→pct→tax` is $0.06; through the convert operator, $0.01 at `pct→rate` is
+$0.02 while `rate→pct` is $0.01. Each certificate binds the order its prompt
+names. Every hop rounds in integer cents — a float two-step chain drifts by a
+cent on 0.31% of operand combinations, so the walker and the independent gold
+both round in cents at every hop. A named base resolves exactly, so `aa` is
+never read as `a`, and a row literally named `total` is a row, not the
+aggregate keyword.
 
 **Composition lifts this class 0/200 → 200/200 with zero silent errors** — no
 new parameters, no new training, an architectural rule. Ambiguity is refused,
