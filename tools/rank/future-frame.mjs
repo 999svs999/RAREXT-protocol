@@ -30,6 +30,7 @@ export const SUITE_SCRIPTS = [
   "tools/rank/eval-visual.mjs",
   "tools/rank/eval-multihop.mjs",
   "tools/rank/eval-extended.mjs",
+  "tools/rank/independent-multihop-verifier.mjs",
   "tools/rank/eval-formal.mjs",
   "tools/rank/eval-world-model.mjs",
 ];
@@ -62,6 +63,16 @@ export const FUTURE_AXES = [
   { id: "safe-growth", match: "safe growth —", scarcity: "capability added never silently costs capability shipped" },
   { id: "self-auditing-claims", match: "claim-check.mjs --self-test", scarcity: "the gate that holds the published claims is itself adversarially tested" },
   { id: "today-frame-holds", match: "verify-world-best.mjs exits 0", scarcity: "the future frame never hides today's losses" },
+  // The comparison's own integrity: a published score is only worth something
+  // if the numbers behind it can be re-derived by somebody else's code.
+  { id: "rivals-columns-re-derive", match: "the rivals' columns re-derive", scarcity: "a second implementation re-derives the rivals' columns from the receipt's own raw text — the comparison cannot be edited into a better result" },
+  { id: "pacing-rules-hold", match: "the pacing rules hold", scarcity: "no rival is handicapped by the harness's own accounting — pacing measured against the provider, not assumed" },
+  { id: "scoring-rules-hold", match: "the scoring rules hold", scarcity: "formatting is not wrong, one cent is its own bar, an item is not a price — the rules that score the rivals are pinned" },
+  { id: "ledger-parser-holds", match: "the ledger's parser holds", scarcity: "the committed raw logs parse, and a rival that answered some rows is never read as one that answered none" },
+  { id: "second-scorer-rules-hold", match: "the second scorer's rules hold", scarcity: "the second scorer's rules are pinned independently of the runner that produced the numbers" },
+  { id: "docs-numbers-generated", match: "the documents' numbers are generated", scarcity: "the documents quote the published receipt — no hand-typed measurement can drift from the artifact it describes" },
+  { id: "receipt-derived-fields-rederive", match: "the receipt's derived fields re-derive", scarcity: "the receipt's own raw rows derive its published numbers — and a measured value is never changed to make a claim pass" },
+  { id: "run-index-derived", match: "the run index is derived", scarcity: "the committed raw logs say how many runs of the comparison exist and which one the receipt came from — a later provider outage is visible, not hidden" },
   ...SUITE_SCRIPTS.map((s) => ({
     id: `suite-${s.replace(/^tools\/rank\//, "").replace(/\.mjs$/, "")}`,
     match: `${s} exits 0`,

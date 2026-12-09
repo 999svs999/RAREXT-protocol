@@ -1,0 +1,102 @@
+FRONTIER HEAD-TO-HEAD — 40 composition tasks (the same set the suite certifies), 40 plans
+rivals: gpt-oss-120b (120B) @ groq, gpt-oss-20b (20B) @ groq, qwen3.8-27b (27B) @ groq, agnes-3.0-pro @ agnes, agnes-2.5-pro @ agnes, agnes-3.0-flash @ agnes, nemotron-3-ultra-550b (550B) @ openrouter:free, nemotron-3.5-super-vl (vision) @ openrouter:free, gemini-2.5-pro @ google
+  rarext certified  exact 40/40 · semantic 40/40 · within1c 40/40 · independently certified 40/40
+  rarext neural     exact 0/40 · semantic 0/40 · within1c 0/40 (the weights alone, free decoding)
+  gpt-oss-120b (120B) @ groq             ok · answered 40/40 · exact 0 · semantic 31 · within1c 32 · named the item 15/15 · certified 0
+  gpt-oss-20b (20B) @ groq               ok · answered 40/40 · exact 0 · semantic 20 · within1c 21 · named the item 14/15 · certified 0
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 0 spent, asking 1024; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 262 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 238 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 444 spent, asking 900; waiting 60s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 439 spent, asking 900; waiting 60s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 370 spent, asking 900; waiting 60s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 333 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 234 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 277 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 418 spent, asking 900; waiting 60s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 402 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 571 spent, asking 900; waiting 60s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 388 spent, asking 900; waiting 60s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 467 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 326 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 413 spent, asking 900; waiting 60s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 285 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 757 spent, asking 900; waiting 60s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 246 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 338 spent, asking 900; waiting 60s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 281 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 167 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 345 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 418 spent, asking 900; waiting 60s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 376 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 900 spent, asking 900; waiting 59s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 305 spent, asking 900; waiting 60s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 363 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 900 spent, asking 900; waiting 60s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 223 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 359 spent, asking 900; waiting 60s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 517 spent, asking 900; waiting 60s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 249 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 246 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 237 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 379 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 581 spent, asking 900; waiting 60s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 797 spent, asking 900; waiting 60s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 311 spent, asking 900; waiting 61s for the window
+  qwen3.8-27b (27B) @ groq — output budget 1000/min: 596 spent, asking 900; waiting 60s for the window
+  qwen3.8-27b (27B) @ groq               ok · answered 38/40 · exact 0 · semantic 33 · within1c 35 · named the item 15/15 · certified 0 · truncated 2 (excluded from the score)
+  agnes-3.0-pro @ agnes                  BLOCKED (credentials-rejected) · answered 0/40 · exact 0 · semantic 0 · within1c 0 · named the item 0/0 · certified 0
+  agnes-2.5-pro @ agnes                  BLOCKED (credentials-rejected) · answered 0/40 · exact 0 · semantic 0 · within1c 0 · named the item 0/0 · certified 0
+  agnes-3.0-flash @ agnes                BLOCKED (provider-quota-exhausted) · answered 0/40 · exact 0 · semantic 0 · within1c 0 · named the item 0/0 · certified 0
+  nemotron-3-ultra-550b (550B) @ openrouter:free BLOCKED (provider-daily-free-cap) · answered 0/40 · exact 0 · semantic 0 · within1c 0 · named the item 0/0 · certified 0
+  nemotron-3.5-super-vl (vision) @ openrouter:free BLOCKED (provider-daily-free-cap) · answered 0/40 · exact 0 · semantic 0 · within1c 0 · named the item 0/0 · certified 0
+  gemini-2.5-pro @ google                BLOCKED (provider-quota-exhausted) · answered 0/40 · exact 0 · semantic 0 · within1c 0 · named the item 0/0 · certified 0
+
+THE THREE NAMED LOSSES — measured against the same rivals (RAREXT loses all three)
+  rarext open-ended: 0/4 correct (it refuses these — the named loss)
+  gpt-oss-120b (120B) @ groq             open-ended: 4/4 correct (this is where the rival beats RAREXT)
+  gpt-oss-20b (20B) @ groq               open-ended: 4/4 correct (this is where the rival beats RAREXT)
+  qwen3.8-27b (27B) @ groq — answer truncated; asking for 400 tokens
+  qwen3.8-27b (27B) @ groq               open-ended: 4/4 correct (this is where the rival beats RAREXT)
+  agnes-3.0-pro @ agnes                  open-ended: 0/4 correct (this is where the rival beats RAREXT)
+  agnes-2.5-pro @ agnes                  open-ended: 0/4 correct (this is where the rival beats RAREXT)
+  agnes-3.0-flash @ agnes                open-ended: 0/4 correct (this is where the rival beats RAREXT)
+  nemotron-3-ultra-550b (550B) @ openrouter:free open-ended: 0/4 correct (this is where the rival beats RAREXT)
+  nemotron-3.5-super-vl (vision) @ openrouter:free open-ended: 0/4 correct (this is where the rival beats RAREXT)
+  gemini-2.5-pro @ google                open-ended: 0/4 correct (this is where the rival beats RAREXT)
+
+  context: rarext model-alone 512/512 truncated=true; deployed path "The price is $10 delivered."
+  gpt-oss-120b (120B) @ groq             context: held the prompt · named $10 = false
+  gpt-oss-20b (20B) @ groq               context: held the prompt · named $10 = false
+  qwen3.8-27b (27B) @ groq               context: held the prompt · named $10 = false
+  agnes-3.0-pro @ agnes                  context: ERROR credentials-rejected — HTTP 403: {"error":{"message":"Insuff
+  agnes-2.5-pro @ agnes                  context: ERROR credentials-rejected — HTTP 403: {"error":{"message":"Insuff
+  agnes-3.0-flash @ agnes                context: ERROR provider-quota-exhausted — HTTP 429: {"error":{"message":"Yo
+  nemotron-3-ultra-550b (550B) @ openrouter:free context: ERROR provider-daily-free-cap — HTTP 429: {"error":{"message":"Rat
+  nemotron-3.5-super-vl (vision) @ openrouter:free context: ERROR provider-daily-free-cap — HTTP 429: {"error":{"message":"Rat
+  gemini-2.5-pro @ google                context: ERROR provider-quota-exhausted — HTTP 429: [{
+  "error": {
+    "co
+  multimodal: rarext null (no tower — the named loss)
+  gpt-oss-120b (120B) @ groq             multimodal: HTTP 400 ""
+  gpt-oss-20b (20B) @ groq               multimodal: HTTP 400 ""
+  qwen3.8-27b (27B) @ groq               multimodal: HTTP 400 ""
+  agnes-3.0-pro @ agnes                  multimodal: HTTP 403 ""
+  agnes-2.5-pro @ agnes                  multimodal: HTTP 403 ""
+  agnes-3.0-flash @ agnes                multimodal: HTTP 429 ""
+  nemotron-3-ultra-550b (550B) @ openrouter:free multimodal: HTTP 404 ""
+  nemotron-3.5-super-vl (vision) @ openrouter:free multimodal: HTTP 429 ""
+  gemini-2.5-pro @ google                multimodal: HTTP 429 ""
+
+VERDICT: on the composition class, RAREXT certified = 40/40 exact · 40/40 independently certified
+         gpt-oss-120b (120B) @ groq             = 0 exact · 31 semantic · 32 within1c · 0 certified  (answered 40/40, ok)
+         gpt-oss-20b (20B) @ groq               = 0 exact · 20 semantic · 21 within1c · 0 certified  (answered 40/40, ok)
+         qwen3.8-27b (27B) @ groq               = 0 exact · 33 semantic · 35 within1c · 0 certified  (answered 38/40, ok)
+         agnes-3.0-pro @ agnes                  = 0 exact · 0 semantic · 0 within1c · 0 certified  (answered 0/40, blocked: credentials-rejected)
+         agnes-2.5-pro @ agnes                  = 0 exact · 0 semantic · 0 within1c · 0 certified  (answered 0/40, blocked: credentials-rejected)
+         agnes-3.0-flash @ agnes                = 0 exact · 0 semantic · 0 within1c · 0 certified  (answered 0/40, blocked: provider-quota-exhausted)
+         nemotron-3-ultra-550b (550B) @ openrouter:free = 0 exact · 0 semantic · 0 within1c · 0 certified  (answered 0/40, blocked: provider-daily-free-cap)
+         nemotron-3.5-super-vl (vision) @ openrouter:free = 0 exact · 0 semantic · 0 within1c · 0 certified  (answered 0/40, blocked: provider-daily-free-cap)
+         gemini-2.5-pro @ google                = 0 exact · 0 semantic · 0 within1c · 0 certified  (answered 0/40, blocked: provider-quota-exhausted)
+         the three losses stay named and are now measured against the same rivals.
+wrote /Users/r/rarext-protocol/tools/rank/frontier-head-to-head.json

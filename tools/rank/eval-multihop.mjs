@@ -38,6 +38,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
+import { compositionTasks, COMPOSITION_PLAN_COUNT } from "./composition-tasks.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..", "..");
@@ -55,156 +56,15 @@ let failures = 0;
 const fail = (msg) => { failures += 1; console.log(`  [FAIL] ${msg}`); };
 const ok = (msg) => console.log(`  [ok] ${msg}`);
 
-let seed = 0x10f1aa55;
-const rnd = () => {
-  seed ^= seed << 13; seed >>>= 0;
-  seed ^= seed >> 17;
-  seed ^= seed << 5; seed >>>= 0;
-  return seed / 0x100000000;
-};
-const ri = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
-const pick = (xs) => xs[Math.floor(rnd() * xs.length)];
-
-const ADJ = ["classic", "mega", "mini", "high", "low", "black", "white", "navy", "camo", "grey", "red", "big"];
-const NOUN = ["tee", "hoodie", "shorts", "cap", "belt", "bag", "jacket", "vest", "pants", "socks", "crew", "down"];
-let nameCounter = 0;
-function uniqueNames(n) {
-  const seen = new Set();
-  const out = [];
-  while (out.length < n) {
-    const s = `${pick(ADJ)} ${pick(NOUN)} ${nameCounter++}`;
-    if (!seen.has(s)) { seen.add(s); out.push(s); }
-  }
-  return out;
-}
-const money = (n) => `$${Math.round(n * 100) / 100}`;
-// Integer-cents hop arithmetic, shared by every multi-hop gold: round half-up
-// to the cent at each hop, NEVER float dollars between hops — a two-step float
-// chain drifts by a cent on ~0.31% of operand combinations (e.g. rate→pct at
-// pct=75 rounds 231232.5 down because 9249.3 is binary-inexact). The gold and
-// the page's plan walker must agree to the cent on every hop.
-const pctOfCents = (c, pct) => Math.round((c * (100 - pct)) / 100);
-const taxOnCents = (c, tax) => Math.round((c * (100 + tax)) / 100);
-const convertOfCents = (c, rate) => Math.round(c * rate);
-const moneyCents = (c) => `$${c / 100}`;
-const afterPct = (v, pct) => moneyCents(pctOfCents(v * 100, pct));
-// Independent gold for the three-hop plan: discount one hop, then tax the
-// result — computed here from the generator's own numbers (never from the
-// page's code).
-const afterPctTax = (v, pct, tax) => moneyCents(taxOnCents(pctOfCents(v * 100, pct), tax));
-// Independent gold for stacked discounts: two discount hops, one rounding each.
-const afterTwoPct = (v, p1, p2) => moneyCents(pctOfCents(pctOfCents(v * 100, p1), p2));
-// Independent gold for the order-reversed plan: tax one hop, then discount the
-// result. Order is part of the claim.
-const taxThenPct = (v, tax, pct) => moneyCents(pctOfCents(taxOnCents(v * 100, tax), pct));
-// Independent gold for depth-4 plans: three tail hops, one rounding each.
-const afterPctTaxPct = (v, p1, tax, p2) => moneyCents(pctOfCents(taxOnCents(pctOfCents(v * 100, p1), tax), p2));
-const afterTwoPctTax = (v, p1, p2, tax) => moneyCents(taxOnCents(pctOfCents(pctOfCents(v * 100, p1), p2), tax));
-// Independent gold for breadth bases: mean/median/top-k computed in integer
-// cents (never from the page's code), then discounted/taxed with the same
-// round-to-the-cent-per-hop rule.
-const centsOf = (xs) => xs.map((x) => Math.round(x * 100)).sort((a, b) => a - b);
-const meanCents = (xs) => {
-  const c = centsOf(xs);
-  return Math.round(c.reduce((s, x) => s + x, 0) / c.length);
-};
-const medianCents = (xs) => {
-  const c = centsOf(xs);
-  const n = c.length;
-  return Math.round(n % 2 ? c[(n - 1) / 2] : (c[n / 2 - 1] + c[n / 2]) / 2);
-};
-const topCents = (xs, k) => {
-  const c = centsOf(xs);
-  return c.slice(c.length - k).reduce((s, x) => s + x, 0);
-};
-// Ranked-subset and range bases, in integer cents (never from the page).
-const twoCheapestCents = (xs) => { const c = centsOf(xs); return c[0] + c[1]; };
-const twoPriciestCents = (xs) => { const c = centsOf(xs); return c[c.length - 1] + c[c.length - 2]; };
-const threeCheapestCents = (xs) => { const c = centsOf(xs); return c[0] + c[1] + c[2]; };
-const firstLastCents = (xs) => { const c = xs.map((x) => Math.round(x * 100)); return c[0] + c[c.length - 1]; };
-const rangeCents = (xs) => { const c = centsOf(xs); return c[c.length - 1] - c[0]; };
-
-const PLANS = [
-  { key: "cheapest-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the cheapest after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${afterPct(Math.min(...prices), pct)} delivered.` },
-  { key: "priciest-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the priciest after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${afterPct(Math.max(...prices), pct)} delivered.` },
-  { key: "total-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the total after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${afterPct(prices.reduce((s, x) => s + x, 0), pct)} delivered.` },
-  { key: "diff-pct", rows: () => 2, ask: (names, prices, pct) => `how much more is ${names[0]} than ${names[1]} after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${afterPct(Math.abs(prices[0] - prices[1]), pct)} delivered.` },
-  { key: "second-min-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the second cheapest after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${afterPct([...prices].sort((a, b) => a - b)[1], pct)} delivered.` },
-  { key: "second-max-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the second most expensive after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${afterPct([...prices].sort((a, b) => b - a)[1], pct)} delivered.` },
-  // Three-hop plans: aggregate → discount → tax. Depth, not another flat family.
-  { key: "cheapest-pct-tax", rows: () => ri(2, 6), ask: (names, prices, pct, tax) => `what is the cheapest after ${pct}% off with ${tax}% tax?`, gold: (names, prices, pct, tax) => `The price is ${afterPctTax(Math.min(...prices), pct, tax)} delivered.` },
-  { key: "total-pct-tax", rows: () => ri(2, 6), ask: (names, prices, pct, tax) => `what is the total after ${pct}% off with ${tax}% tax?`, gold: (names, prices, pct, tax) => `The price is ${afterPctTax(prices.reduce((s, x) => s + x, 0), pct, tax)} delivered.` },
-  { key: "diff-pct-tax", rows: () => 2, ask: (names, prices, pct, tax) => `how much more is ${names[0]} than ${names[1]} after ${pct}% off with ${tax}% tax?`, gold: (names, prices, pct, tax) => `The price is ${afterPctTax(Math.abs(prices[0] - prices[1]), pct, tax)} delivered.` },
-  // Stacked discounts: aggregate → discount → discount. A second discount is
-  // a distinct plan from discount→tax; the certificate carries `extra`.
-  { key: "cheapest-stack", rows: () => ri(2, 6), ask: (names, prices, pct, tax, extra) => `what is the cheapest after ${pct}% off then an extra ${extra}% off?`, gold: (names, prices, pct, tax, extra) => `The price is ${afterTwoPct(Math.min(...prices), pct, extra)} delivered.` },
-  { key: "priciest-stack", rows: () => ri(2, 6), ask: (names, prices, pct, tax, extra) => `what is the priciest after ${pct}% off then an extra ${extra}% off?`, gold: (names, prices, pct, tax, extra) => `The price is ${afterTwoPct(Math.max(...prices), pct, extra)} delivered.` },
-  { key: "total-stack", rows: () => ri(2, 6), ask: (names, prices, pct, tax, extra) => `what is the total after ${pct}% off then an extra ${extra}% off?`, gold: (names, prices, pct, tax, extra) => `The price is ${afterTwoPct(prices.reduce((s, x) => s + x, 0), pct, extra)} delivered.` },
-  { key: "diff-stack", rows: () => 2, ask: (names, prices, pct, tax, extra) => `how much more is ${names[0]} than ${names[1]} after ${pct}% off then an extra ${extra}% off?`, gold: (names, prices, pct, tax, extra) => `The price is ${afterTwoPct(Math.abs(prices[0] - prices[1]), pct, extra)} delivered.` },
-  // Breadth bases composed with the discount/tax engine: mean, median, top-k.
-  { key: "mean-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the average after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(meanCents(prices), pct))} delivered.` },
-  { key: "median-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the median after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(medianCents(prices), pct))} delivered.` },
-  { key: "topk-pct", rows: () => ri(3, 6), ask: (names, prices, pct) => `what is the top 2 total after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(topCents(prices, 2), pct))} delivered.` },
-  { key: "median-pct-tax", rows: () => ri(2, 6), ask: (names, prices, pct, tax) => `what is the median after ${pct}% off with ${tax}% tax?`, gold: (names, prices, pct, tax) => `The price is ${moneyCents(taxOnCents(pctOfCents(medianCents(prices), pct), tax))} delivered.` },
-  // Ranked-subset and range bases — the remaining breadth primitives as the
-  // first hop, then pct.
-  { key: "two-cheapest-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the total of the two cheapest after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(twoCheapestCents(prices), pct))} delivered.` },
-  { key: "two-priciest-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the total of the two most expensive after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(twoPriciestCents(prices), pct))} delivered.` },
-  { key: "three-cheapest-pct", rows: () => ri(3, 6), ask: (names, prices, pct) => `what is the total of the three cheapest after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(threeCheapestCents(prices), pct))} delivered.` },
-  { key: "first-last-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the total of the first and last after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(firstLastCents(prices), pct))} delivered.` },
-  { key: "range-pct", rows: () => ri(2, 6), ask: (names, prices, pct) => `what is the range after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(rangeCents(prices), pct))} delivered.` },
-  // Rate tails: the convert operator joins composition, in both orders.
-  { key: "total-pct-rate", rows: () => ri(2, 6), ask: (names, prices, pct, tax, extra, rate) => `what is the total after ${pct}% off at a rate of ${rate}?`, gold: (names, prices, pct, tax, extra, rate) => `The price is ${moneyCents(convertOfCents(pctOfCents(prices.reduce((s, x) => s + x, 0) * 100, pct), rate))} delivered.` },
-  { key: "cheapest-pct-rate", rows: () => ri(2, 6), ask: (names, prices, pct, tax, extra, rate) => `what is the cheapest after ${pct}% off at a rate of ${rate}?`, gold: (names, prices, pct, tax, extra, rate) => `The price is ${moneyCents(convertOfCents(pctOfCents(Math.min(...prices) * 100, pct), rate))} delivered.` },
-  { key: "diff-pct-rate", rows: () => 2, ask: (names, prices, pct, tax, extra, rate) => `how much more is ${names[0]} than ${names[1]} after ${pct}% off at a rate of ${rate}?`, gold: (names, prices, pct, tax, extra, rate) => `The price is ${moneyCents(convertOfCents(pctOfCents(Math.abs(prices[0] - prices[1]) * 100, pct), rate))} delivered.` },
-  { key: "total-rate-pct", rows: () => ri(2, 6), ask: (names, prices, pct, tax, extra, rate) => `what is the total at a rate of ${rate} then ${pct}% off?`, gold: (names, prices, pct, tax, extra, rate) => `The price is ${moneyCents(pctOfCents(convertOfCents(prices.reduce((s, x) => s + x, 0) * 100, rate), pct))} delivered.` },
-  { key: "cheapest-rate-pct", rows: () => ri(2, 6), ask: (names, prices, pct, tax, extra, rate) => `what is the cheapest at a rate of ${rate} then ${pct}% off?`, gold: (names, prices, pct, tax, extra, rate) => `The price is ${moneyCents(pctOfCents(convertOfCents(Math.min(...prices) * 100, rate), pct))} delivered.` },
-  { key: "diff-rate-pct", rows: () => 2, ask: (names, prices, pct, tax, extra, rate) => `how much more is ${names[0]} than ${names[1]} at a rate of ${rate} then ${pct}% off?`, gold: (names, prices, pct, tax, extra, rate) => `The price is ${moneyCents(pctOfCents(convertOfCents(Math.abs(prices[0] - prices[1]) * 100, rate), pct))} delivered.` },
-  // Tax-first plans: base → tax → pct. The order is bound in the plan, so a
-  // proof that reverses the tail is rejected even though both operands match.
-  { key: "total-tax-pct", rows: () => ri(2, 6), ask: (names, prices, pct, tax) => `what is the total with ${tax}% tax then ${pct}% off?`, gold: (names, prices, pct, tax) => `The price is ${taxThenPct(prices.reduce((s, x) => s + x, 0), tax, pct)} delivered.` },
-  { key: "cheapest-tax-pct", rows: () => ri(2, 6), ask: (names, prices, pct, tax) => `what is the cheapest with ${tax}% tax then ${pct}% off?`, gold: (names, prices, pct, tax) => `The price is ${taxThenPct(Math.min(...prices), tax, pct)} delivered.` },
-  { key: "diff-tax-pct", rows: () => 2, ask: (names, prices, pct, tax) => `how much more is ${names[0]} than ${names[1]} with ${tax}% tax then ${pct}% off?`, gold: (names, prices, pct, tax) => `The price is ${taxThenPct(Math.abs(prices[0] - prices[1]), tax, pct)} delivered.` },
-  // Named-item bases: one row resolved EXACTLY, then the same ordered tails.
-  // Extra rows are present, so this exercises exact lookup, not position.
-  { key: "name-pct-tax", rows: () => ri(1, 4), ask: (names, prices, pct, tax) => `what is the price of ${names[0]} after ${pct}% off with ${tax}% tax?`, gold: (names, prices, pct, tax) => `The price is ${afterPctTax(prices[0], pct, tax)} delivered.` },
-  { key: "name-stack", rows: () => ri(1, 4), ask: (names, prices, pct, tax, extra) => `what is the price of ${names[0]} after ${pct}% off then an extra ${extra}% off?`, gold: (names, prices, pct, tax, extra) => `The price is ${afterTwoPct(prices[0], pct, extra)} delivered.` },
-  { key: "name-tax-pct", rows: () => ri(1, 4), ask: (names, prices, pct, tax) => `what is the price of ${names[0]} with ${tax}% tax then ${pct}% off?`, gold: (names, prices, pct, tax) => `The price is ${taxThenPct(prices[0], tax, pct)} delivered.` },
-  // Four-hop plans: three tail hops — two discounts and one tax — in both
-  // orders, so depth 4 and hop order are both measured.
-  { key: "total-4hop-a", rows: () => ri(2, 6), ask: (names, prices, pct, tax, extra) => `what is the total after ${pct}% off with ${tax}% tax then an extra ${extra}% off?`, gold: (names, prices, pct, tax, extra) => `The price is ${afterPctTaxPct(prices.reduce((s, x) => s + x, 0), pct, tax, extra)} delivered.` },
-  { key: "cheapest-4hop-a", rows: () => ri(2, 6), ask: (names, prices, pct, tax, extra) => `what is the cheapest after ${pct}% off with ${tax}% tax then an extra ${extra}% off?`, gold: (names, prices, pct, tax, extra) => `The price is ${afterPctTaxPct(Math.min(...prices), pct, tax, extra)} delivered.` },
-  { key: "diff-4hop-a", rows: () => 2, ask: (names, prices, pct, tax, extra) => `how much more is ${names[0]} than ${names[1]} after ${pct}% off with ${tax}% tax then an extra ${extra}% off?`, gold: (names, prices, pct, tax, extra) => `The price is ${afterPctTaxPct(Math.abs(prices[0] - prices[1]), pct, tax, extra)} delivered.` },
-  { key: "total-4hop-b", rows: () => ri(2, 6), ask: (names, prices, pct, tax, extra) => `what is the total after ${pct}% off then an extra ${extra}% off with ${tax}% tax?`, gold: (names, prices, pct, tax, extra) => `The price is ${afterTwoPctTax(prices.reduce((s, x) => s + x, 0), pct, extra, tax)} delivered.` },
-  { key: "cheapest-4hop-b", rows: () => ri(2, 6), ask: (names, prices, pct, tax, extra) => `what is the cheapest after ${pct}% off then an extra ${extra}% off with ${tax}% tax?`, gold: (names, prices, pct, tax, extra) => `The price is ${afterTwoPctTax(Math.min(...prices), pct, extra, tax)} delivered.` },
-  { key: "diff-4hop-b", rows: () => 2, ask: (names, prices, pct, tax, extra) => `how much more is ${names[0]} than ${names[1]} after ${pct}% off then an extra ${extra}% off with ${tax}% tax?`, gold: (names, prices, pct, tax, extra) => `The price is ${afterTwoPctTax(Math.abs(prices[0] - prices[1]), pct, extra, tax)} delivered.` },
-];
-
-function example(index = 0) {
-  // Round-robin across plans so every shipped plan is measured on every run,
-  // not left to chance. Rows, prices, and rates stay seeded-random.
-  const plan = PLANS[index % PLANS.length];
-  const n = plan.rows();
-  const names = uniqueNames(n);
-  const prices = names.map(() => ri(5, 9999));
-  const pct = pick([10, 20, 25, 30, 40, 50, 60, 75]);
-  const tax = pick([5, 6, 8, 10, 12, 15, 20]);
-  // Keep the second discount different from the first so a swap is a real
-  // mutation, not an identity.
-  const extra = pct === 10 ? 15 : 10;
-  const rate = pick([0.5, 0.75, 0.9, 1.1, 1.25, 1.5]);
-  const body = names.map((name, i) => `-${name}|$${prices[i]}`).join("\n");
-  return {
-    plan: plan.key,
-    prompt: `rows: ${body}\nq: ${plan.ask(names, prices, pct, tax, extra, rate)}\na: `,
-    gold: plan.gold(names, prices, pct, tax, extra, rate),
-  };
-}
+// The task set lives in ONE file (tools/rank/composition-tasks.mjs) so the
+// live frontier head-to-head (tools/rank/eval-frontier-head-to-head.mjs) asks
+// the SAME prompts. A generator forked into two files is two measuring sticks,
+// and a comparison between two different sticks proves nothing.
 
 // ── 1. composition suite + the generator-alone control ──────────────────────
 console.log("COMPOSITION SUITE — multi-hop answers certified, plan in the proof");
 const N = 200;
-const tasks = Array.from({ length: N }, (_, i) => example(i));
+const tasks = compositionTasks(N);
 const byPlan = new Map();
 let good = 0, verified = 0, wrong = 0;
 for (const t of tasks) {

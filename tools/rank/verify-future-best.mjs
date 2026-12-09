@@ -324,7 +324,7 @@ check(/per-family floors/.test(gateSrc) && /regressed/.test(gateSrc) && /(restor
 console.log("\nCOMMITTED SUITES — the adversarial evidence, re-run");
 for (const script of ["tools/rank/eval-certified.mjs", "tools/rank/independent-verifier.mjs",
   "tools/rank/eval-visual.mjs", "tools/rank/eval-multihop.mjs", "tools/rank/eval-extended.mjs",
-  "tools/rank/eval-formal.mjs", "tools/rank/eval-world-model.mjs"]) {
+  "tools/rank/independent-multihop-verifier.mjs", "tools/rank/eval-formal.mjs", "tools/rank/eval-world-model.mjs"]) {
   const r = spawnSync(process.execPath, [join(REPO, script)], { cwd: REPO, encoding: "utf8" });
   const tail = (r.stdout ?? "").trim().split("\n").filter(Boolean).pop() ?? "";
   check(r.status === 0, `${script} exits 0`, tail.slice(0, 140));
@@ -333,6 +333,38 @@ for (const script of ["tools/rank/eval-certified.mjs", "tools/rank/independent-v
   const r = spawnSync(process.execPath, [join(REPO, "tools/rank/verify-world-best.mjs")], { cwd: REPO, encoding: "utf8" });
   const tail = (r.stdout ?? "").trim().split("\n").filter(Boolean).pop() ?? "";
   check(r.status === 0, "tools/rank/verify-world-best.mjs exits 0 — the 8 wins hold AND the 3 losses remain losses", tail.slice(0, 140));
+}
+{
+  // The second scorer re-derives the published rivals' columns from the
+  // receipt's own raw text. If it ever disagrees, the published comparison
+  // is not what the runner measured.
+  const r = spawnSync(process.execPath, [join(REPO, "tools/rank/independent-frontier-scorer.mjs")], { cwd: REPO, encoding: "utf8" });
+  const tail = (r.stdout ?? "").trim().split("\n").filter(Boolean).pop() ?? "";
+  check(r.status === 0, "tools/rank/independent-frontier-scorer.mjs exits 0 — the rivals' columns re-derive", tail.slice(0, 140));
+}
+{
+  // The pinned rule set. These files are the rules that decide whether a
+  // rival is treated fairly — the ask fits the model's budget, the window is
+  // charged for what the model PRODUCED (measured, not assumed), every
+  // provider window is a WAIT rather than a failure, a rival that answered
+  // some rows is `partial` and never `blocked`, a truncated answer is
+  // excluded rather than counted as a miss, and the ledger's parser reads
+  // both log formats. They are all run here, so a change that breaks any of
+  // them fails the gate.
+  const rules = [
+    ["tools/rank/test/frontier-budget.test.mjs", "the pacing rules hold — no rival is handicapped by the harness's own accounting"],
+    ["tools/rank/test/frontier-scoring.test.mjs", "the scoring rules hold — formatting is not wrong, one cent is its own bar, an item is not a price"],
+    ["tools/rank/test/frontier-run-log.test.mjs", "the ledger's parser holds — both log formats read, a partial rival is not a blocked one"],
+    ["tools/rank/test/independent-frontier-scorer.test.mjs", "the second scorer's rules hold — it re-derives the rivals' columns independently"],
+    ["tools/rank/test/sync-frontier-docs.test.mjs", "the documents' numbers are generated from the receipt — no hand-typed measurement can drift"],
+    ["tools/rank/test/frontier-rescore.test.mjs", "the receipt's derived fields re-derive from its own raw rows — and a measured value is never changed"],
+    ["tools/rank/test/frontier-run-index.test.mjs", "the run index is derived — the committed logs say how many runs there are and which one this is"],
+  ];
+  for (const [script, what] of rules) {
+    const r = spawnSync(process.execPath, [join(REPO, script)], { cwd: REPO, encoding: "utf8" });
+    const tail = (r.stdout ?? "").trim().split("\n").filter(Boolean).pop() ?? "";
+    check(r.status === 0, what, tail.slice(0, 140));
+  }
 }
 
 // ── the claims are held by a checker that must prove it bites ───────────────

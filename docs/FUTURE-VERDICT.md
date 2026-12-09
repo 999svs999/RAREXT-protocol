@@ -70,8 +70,8 @@ $ npm run verify:future-best          # exit 0
 ### The receipt, and the page that renders it
 
 The same run writes the frame as **data** — `apps/web/public/future-frame.json`
-(28 axes, each with its scarcity, its measured value and its command, and the
-TODAY frame printed beside it: 8 wins, 1 tie, the 3 named losses). The
+(the axes below, each with its scarcity, its measured value and its command,
+and the TODAY frame printed beside it: 8 wins, 1 tie, the 3 named losses). The
 published page **`/mirror/future.html`** renders that receipt and re-measures
 the browser-measurable half *in the reader's own tab*: digest pin, the 14-skill
 self-test, determinism (5 runs → 1 distinct), refusal on out-of-class prompts,
@@ -80,6 +80,52 @@ weights byte refused. Those seven checks are one function
 (`apps/web/public/future-frame-measure.js`) called by the page **and** by
 `apps/web/test/future-frame.test.ts` — a page that claims seven checks has to
 pass seven checks in a test nobody can edit away from the page.
+
+<!-- future-frame:axes -->
+The frame is **37 axes**, each with its scarcity, its measured value and its
+command. They are defined once, in `tools/rank/future-frame.mjs`, and the receipt
+**refuses to be written** unless every axis matches exactly one check and every check
+matches exactly one axis — so a new check with nobody to name it, or a named axis with
+nobody measuring it, fails the gate instead of quietly becoming one thing or the other.
+
+- `proof-carrying` — answers you can check without trusting the answerer
+- `durable` — a second implementation can re-verify years later, from the spec alone
+- `sovereign` — nothing leaves the device: no account, no quota, no meter
+- `deterministic` — the same prompt produces the same bytes, forever
+- `tamper-evident` — a flipped byte is refused, not quietly served
+- `cheap-fast-latency` — intelligence that costs nothing to call
+- `cheap-fast-footprint` — a deployable artifact small enough to own
+- `refuses-never-guesses` — zero silent errors: the 1% that is wrong says so
+- `enforced-decode-pinned` — the model is bound to the answer, not trusted with it
+- `enforced-decode-agreement` — the verifier is also the teacher
+- `context-by-shape` — length is a shape, not a window you rent
+- `perception-by-shape` — a modality can ship as (decoder, verifier) without a tower
+- `reasoning-by-shape` — multi-step answers certify as a chain
+- `breadth-by-shape` — new families are additive and self-measuring
+- `formal-by-shape` — soundness AND completeness inside decidable fragments
+- `memory-by-shape` — storage does not grow with content
+- `device-attested` — sovereignty at the hardware level: the device signs which bytes it runs
+- `device-tamper` — a tampered device refuses to boot, on its own
+- `safe-growth` — capability added never silently costs capability shipped
+- `self-auditing-claims` — the gate that holds the published claims is itself adversarially tested
+- `today-frame-holds` — the future frame never hides today's losses
+- `rivals-columns-re-derive` — a second implementation re-derives the rivals' columns from the receipt's own raw text — the comparison cannot be edited into a better result
+- `pacing-rules-hold` — no rival is handicapped by the harness's own accounting — pacing measured against the provider, not assumed
+- `scoring-rules-hold` — formatting is not wrong, one cent is its own bar, an item is not a price — the rules that score the rivals are pinned
+- `ledger-parser-holds` — the committed raw logs parse, and a rival that answered some rows is never read as one that answered none
+- `second-scorer-rules-hold` — the second scorer's rules are pinned independently of the runner that produced the numbers
+- `docs-numbers-generated` — the documents quote the published receipt — no hand-typed measurement can drift from the artifact it describes
+- `receipt-derived-fields-rederive` — the receipt's own raw rows derive its published numbers — and a measured value is never changed to make a claim pass
+- `run-index-derived` — the committed raw logs say how many runs of the comparison exist and which one the receipt came from — a later provider outage is visible, not hidden
+- `suite-eval-certified` — the committed adversarial suite still passes
+- `suite-independent-verifier` — the committed adversarial suite still passes
+- `suite-eval-visual` — the committed adversarial suite still passes
+- `suite-eval-multihop` — the committed adversarial suite still passes
+- `suite-eval-extended` — the committed adversarial suite still passes
+- `suite-independent-multihop-verifier` — the committed adversarial suite still passes
+- `suite-eval-formal` — the committed adversarial suite still passes
+- `suite-eval-world-model` — the committed adversarial suite still passes
+<!-- /future-frame:axes -->
 
 ### The drift this frame caught
 

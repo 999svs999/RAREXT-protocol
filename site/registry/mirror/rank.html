@@ -50,6 +50,21 @@
         number appears. The model-alone row is shown too, because it is the honest floor.
       </p>
       <div id="h2h">loading head-to-head.json…</div>
+      <h2>Head-to-head against live frontier models, on the certified composition class</h2>
+      <p class="sub">
+        The scorecard above is structural; this is the capability comparison. The SAME forty
+        ordered multi-hop composition plans that certify RAREXT are put in front of live
+        frontier models at their own endpoints, with the same prompts.
+        <strong>exact</strong> is byte-identical to the answer contract;
+        <strong>semantic</strong> is the correct number present in the answer;
+        <strong>within 1¢</strong> allows a rounding-convention difference;
+        <strong>certified</strong> means an independent verifier — a second implementation,
+        no shared code with the page — accepts a proof attached to the answer.
+        Every score is shown with its coverage, because a rate-limited model is not a model
+        that got the answers wrong. The three losses are measured against the same rivals,
+        and they stay named.
+      </p>
+      <div id="frontier">loading frontier-head-to-head.json…</div>
       <h2>What this does not say</h2>
       <p class="sub">
         It does not say RAREXT writes better prose, knows more, reads images, or holds a long
@@ -66,7 +81,10 @@
       <div id="stamp" class="stamp"></div>
     </main>
     <script type="module">
+      import { frontierRunIndexSentence } from "./frontier-run-index-view.js";
       const $ = (id) => document.getElementById(id);
+      const ESC = { "&": "&#38;", "<": "&#60;", ">": "&#62;", '"': "&#34;", "'": "'" };
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
       try {
         const data = await (await fetch("./rank.json", { cache: "no-cache" })).json();
         const t = data.totals;
@@ -123,6 +141,115 @@
             (h.note ? ` <em>${h.note}</em>` : "") + `</p>`;
         } catch {
           $("h2h").textContent = "no head-to-head receipt published yet — run node tools/rank/eval-head-to-head.mjs";
+        }
+
+        // The live frontier comparison is another receipt, measured by
+        // `tools/rank/eval-frontier-head-to-head.mjs` on the same composition
+        // plans the certification suite certifies. It needs live endpoints, so
+        // it is published rather than recomputed on load.
+        try {
+          const f = await (await fetch("./frontier-head-to-head.json", { cache: "no-cache" })).json();
+          const r = f.rarext.certified;
+          // A rival's score is over the rows it ANSWERED. A row that was cut
+          // off or never reached is not in the denominator either — otherwise a
+          // harness-caused truncation would count as a wrong answer. The
+          // coverage column says how many of the forty that is.
+          const rows = [
+            ["RAREXT deployed (certified path)", f.n, f.n, r.exact, r.semantic, r.within1c, r.certified, "win"],
+            ["RAREXT model alone (χ=48 weights)", f.n, f.n, f.rarext.neural.exact, f.rarext.neural.semantic ?? 0, f.rarext.neural.within1c ?? 0, 0, ""],
+            ...f.rivals.map((v) => [
+              // A rival that answered SOME rows is `partial`, never `blocked`:
+              // it was reachable, and publishing it as blocked would hide the
+              // answers it actually gave.
+              `${v.label}${v.status === "ok" ? "" : " — " + v.status + (v.status === "partial" ? ` (${v.errors} failed)` : "")}`,
+              v.answered, v.scored ?? v.answered,
+              v.exact, v.semantic, v.within1c, v.certified, "",
+            ]),
+          ];
+          const losses = f.losses;
+          // The loss probes are a LEDGER, not a snapshot: the best measurement
+          // each rival ever gave, so a later provider outage never erases an
+          // earlier successful answer. The ledger is re-derived from the
+          // committed raw run logs, and every entry names its source.
+          const history = losses.history ?? {};
+          const best = (probe, okOf) => {
+            const out = new Map();
+            for (const e of history[probe] ?? []) {
+              if (!okOf(e)) continue;
+              const prev = out.get(e.id);
+              if (!prev || (e.correct ?? 0) > (prev.correct ?? 0)) out.set(e.id, e);
+            }
+            return [...out.values()];
+          };
+          const cite = (e) => (e.source ? ` (${esc(e.source)}${e.at ? ", " + esc(e.at) : ""})` : "");
+          const openEndedBest = best("openEnded", (e) => e.answered === true && !e.blocked);
+          // the open-ended score is over the rows the rival ANSWERED — a
+          // truncated answer is incomplete, not wrong, so it is not in the
+          // denominator. The same rule the composition class uses, and it
+          // matters here because this is an axis RAREXT loses.
+          const openEnded = openEndedBest.length
+            ? openEndedBest.map((e) => `${esc(e.id)}: ${e.correct}/${e.scored ?? e.n}${e.truncated ? ` (${e.truncated} truncated, excluded)` : ""}`).join(" · ")
+            : (losses.openEnded.rivals ?? []).map((v) => `${esc(v.id)}: ${v.openEndedCorrect}/${v.scored ?? v.n}${v.truncated ? ` (${v.truncated} truncated, excluded)` : ""}`).join(" · ");
+          const sawImage = best("multimodal", (e) => e.answered === true);
+          const imageLine = sawImage.length
+            ? sawImage.map((e) => `${esc(e.id)} answered the image — "${esc(String(e.text ?? "").trim().slice(0, 60))}"${cite(e)}`).join("; ")
+            : "no rival that could see images was reachable in this run — each is recorded as blocked or vision-less below";
+          // context: which rivals HELD the 400-row prompt, and whether they got
+          // the right answer. Holding it is the win; answering it wrong is not.
+          const heldContext = best("context", (e) => e.held === true);
+          const contextLine = heldContext.length
+            ? heldContext.map((e) => `${esc(e.id)} held the prompt and answered ${e.correct ? "correctly" : "wrongly"}`).join("; ")
+            : "no rival held the 400-row prompt in this run";
+          $("frontier").innerHTML =
+            `<table><tr><th>answer path</th><th>answered</th><th>exact</th><th>semantic</th><th>within 1¢</th><th>certified</th></tr>` +
+            rows.map(([label, answered, scored, exact, semantic, within, certified, cls]) =>
+              `<tr><td>${esc(label)}</td>` +
+              `<td>${answered}/${f.n}</td>` +
+              `<td class="${cls}">${exact}/${scored}</td>` +
+              `<td>${semantic}/${scored}</td>` +
+              `<td>${within}/${scored}</td>` +
+              `<td class="${cls}">${certified}/${scored}</td></tr>`).join("") +
+            `</table>` +
+            // the harness's own accounting is published, so a reader can
+            // confirm that no rival was handicapped by it
+            `<p class="sub"><strong>How each rival was reached:</strong> ` +
+            (f.rivals.map((v) => {
+              const bits = [`${esc(v.label)} — asked ${esc(v.coverage)}`];
+              if (v.maxTokens) bits.push(`ask ${esc(v.maxTokens)} tokens`);
+              if (v.truncated) bits.push(`${esc(v.truncated)} truncated (excluded from the score, not counted as misses)`);
+              if (v.errors) bits.push(`${esc(v.errors)} failed (the provider refused them — excluded from the score, not counted as misses)`);
+              return bits.join(", ");
+            }).join(" · ")) +
+            `</p>` +
+            `<p class="sub">Each rival's score is over the rows it <strong>answered</strong>: a row that was cut off ` +
+            `or never reached is not in the denominator, so a harness-caused truncation is never counted as a wrong answer.</p>` +
+            `<p class="sub">Measured ${esc(f.generatedAt)} · ${f.n} composition tasks across ${f.plans} plans · ` +
+            `weights ${esc(f.weights.digest.slice(0, 12))}… · every rival is named with the endpoint it was ` +
+            `actually reached at, and every score is shown with its coverage.</p>` +
+            // Which runs of this comparison exist, and which one this is.
+            //
+            // A date alone does not answer "is this the latest run?" — a
+            // provider can run out of budget the next day. So the receipt
+            // carries an index of the committed raw run logs, and the page
+            // identifies the published run by its rivals' scores rather than
+            // by its date. The sentence is rendered by a published module so
+            // a command can assert on it.
+            (() => {
+              const sentence = frontierRunIndexSentence(f);
+              return sentence ? `<p class="sub"><strong>How many runs of this comparison exist:</strong> ${esc(sentence)}</p>` : "";
+            })() +
+            `<p class="sub"><strong>The three named losses, measured against the same rivals:</strong> ` +
+            `open-ended reasoning — RAREXT ${losses.openEnded.rarextCorrect}/${losses.openEnded.n}, ` +
+            `${esc(openEnded || "no rival answered")}; ` +
+            `context — RAREXT's model truncates at ${esc(losses.context.rarext.modelContext)} tokens ` +
+            `(measured ${esc(losses.context.rarext.modelTokens)}), its deployed path answers ` +
+            `${esc(losses.context.rarext.deployedExact)}; ${esc(contextLine)}; ` +
+            `multimodal — RAREXT has no tower, and ${esc(imageLine)}.</p>` +
+            `<p class="sub">This is not a claim that RAREXT knows more. On this class the rivals are ` +
+            `often right too; what RAREXT adds is the contract-exact answer and a proof a third party ` +
+            `can re-derive — and the rivals still win the open-ended, context and multimodal rows.</p>`;
+        } catch {
+          $("frontier").textContent = "no frontier head-to-head receipt published yet — run node tools/rank/eval-frontier-head-to-head.mjs";
         }
       } catch (error) {
         $("verdict").textContent = `could not load rank.json: ${error instanceof Error ? error.message : String(error)}`;

@@ -9,6 +9,11 @@ apps/web/public/verify.js.map
 out/
 coverage/
 *.log
+# …except the frontier run logs, which are the durable EVIDENCE. The loss
+# ledger is re-derived from them, and the page's run index is derived from
+# them: without them in the tree, the published comparison's history cannot
+# be re-derived by anybody.
+!tools/rank/frontier-runs/*.log
 *.tgz
 .DS_Store
 .env

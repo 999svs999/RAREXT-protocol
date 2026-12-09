@@ -149,6 +149,96 @@ not guessed (duplicate-name operands fail closed; aggregations certify because
 min/max/sum stay well-defined under duplicates — the same semantics as the
 flat families).
 
+### The same class, in front of live frontier models
+
+The certified composition class had never met a frontier model — the evidence
+was a hole, not a result. It is now closed on the identical prompts, with one
+shared task generator (`tools/rank/composition-tasks.mjs`) and a second,
+independent verifier (`tools/rank/independent-multihop-verifier.mjs`, 200/200
+certificates, 2,535 mutations rejected, 0 false accepts):
+
+```console
+$ node tools/rank/eval-frontier-head-to-head.mjs --n 40
+FRONTIER HEAD-TO-HEAD — 40 composition tasks (the same set the suite certifies), 40 plans
+rivals: gpt-oss-120b (120B) @ groq, gpt-oss-20b (20B) @ groq, qwen3.8-27b (27B) @ groq, agnes-3.0-pro @ agnes, agnes-2.5-pro @ agnes, agnes-3.0-flash @ agnes, nemotron-3-ultra-550b (550B) @ openrouter:free, nemotron-3.5-super-vl (vision) @ openrouter:free, gemini-2.5-pro @ google
+  rarext certified  exact 40/40 · semantic 40/40 · within1c 40/40 · independently certified 40/40
+  rarext neural     exact 0/40 · semantic 0/40 · within1c 0/40 (the weights alone, free decoding)
+  gpt-oss-120b (120B) @ groq             ok · answered 40/40 · exact 0/40 · semantic 31/40 · within1c 32/40 · named the item 15/15 · certified 0
+  gpt-oss-20b (20B) @ groq               ok · answered 40/40 · exact 0/40 · semantic 20/40 · within1c 21/40 · named the item 14/15 · certified 0
+  qwen3.8-27b (27B) @ groq               ok · answered 38/40 · exact 0/38 · semantic 33/38 · within1c 35/38 · named the item 15/15 · certified 0 · truncated 2 (excluded from the score, not counted as misses)
+  agnes-3.0-pro @ agnes                  BLOCKED (credentials-rejected) · answered 0/40 · exact 0/0 · semantic 0/0 · within1c 0/0 · named the item 0/0 · certified 0
+  agnes-2.5-pro @ agnes                  BLOCKED (credentials-rejected) · answered 0/40 · exact 0/0 · semantic 0/0 · within1c 0/0 · named the item 0/0 · certified 0
+  agnes-3.0-flash @ agnes                BLOCKED (provider-quota-exhausted) · answered 0/40 · exact 0/0 · semantic 0/0 · within1c 0/0 · named the item 0/0 · certified 0
+  nemotron-3-ultra-550b (550B) @ openrouter:free BLOCKED (provider-daily-free-cap) · answered 0/40 · exact 0/0 · semantic 0/0 · within1c 0/0 · named the item 0/0 · certified 0
+  nemotron-3.5-super-vl (vision) @ openrouter:free BLOCKED (provider-daily-free-cap) · answered 0/40 · exact 0/0 · semantic 0/0 · within1c 0/0 · named the item 0/0 · certified 0
+  gemini-2.5-pro @ google                BLOCKED (provider-quota-exhausted) · answered 0/40 · exact 0/0 · semantic 0/0 · within1c 0/0 · named the item 0/0 · certified 0
+```
+
+Rivals answer this class **semantically** and never byte-exactly: none emits
+the contract string, and none ships a proof — the independent verifier rejects
+every rival answer it is handed. The `mean` plan is reported on its own bar
+because the difference is a real rule difference (average-then-discount
+$5,265.06 vs discount-then-average $5,265.07), and blocked rivals are recorded
+with the provider's own words instead of being replaced by a proxy. Each
+rival's score is over the rows it **actually answered** — a cut-off or
+unreachable row is not in the denominator, so a harness-caused truncation is
+never quietly counted as a wrong answer — and the coverage (*answered/asked*)
+is printed beside every score. The rivals' columns are re-derived from the
+receipt's own raw text by a **second implementation**
+(`tools/rank/independent-frontier-scorer.mjs`), so a doctored receipt fails
+the gate.
+
+The three limits of this document are **measured against the same rivals**, and
+they stay limits: RAREXT answers **0/4** open-ended questions where the rivals
+answer 4/4; RAREXT's model window truncates at 512 tokens (its deployed path
+still answers the 400-row ledger exactly, at $10 — where all three Groq rivals
+answered $18, wrong); and RAREXT sees nothing, while `agnes-3.0-pro` described
+the image ("A solid red square."). That measurement is kept in an append-only
+ledger re-derived from the committed raw run logs, so the provider running out
+of credit later the same day does not erase it. Full detail:
+`docs/VERIFIED-INTELLIGENCE.md`.
+
+Those three probes are measured **as fairly as the win**, because they are the
+axes RAREXT loses: the open-ended probe asks for the same `MAX_TOKENS` the
+composition class gets (a tighter ask would clip a reasoning model's answer
+and make RAREXT look better on exactly the axis where the rival is supposed to
+win), and a truncated answer is excluded from that probe's denominator rather
+than counted as a miss.
+
+The runner's pacing rule is measured against the provider too. The per-minute
+output window is charged for what the model **produced**, not for what the
+harness asked for, and over-pacing a rival is a handicap as surely as
+under-pacing it. And all three of the provider's windows — the per-model
+output window (`OTPM`), the organisation's per-minute window (`TPM`) and the
+organisation's per-day window (`TPD`) — are **waits, not failures**: the
+runner reads the window out of the provider's own message and waits the
+provider's own stated time. An unrecognised window used to look like a failed
+request, and a rival that had answered 35 of the 40 questions was published
+as `BLOCKED`. It is now published as `partial (5 failed)` — reachable, with
+the coverage and the provider's words beside it.
+
+The provider's **daily** window was measured as well, and it is the reason
+the published comparison is the run that reached the rivals rather than the
+one that followed it: that window *reserves* rather than charging for
+production, it refills at about **141 tokens a minute**, and a full-budget
+(1024-token) ask is admitted only once roughly **600 tokens are free**. A
+forty-task comparison against three rivals is about 120 requests, so on a
+spent day it needs eight to fifteen hours of waiting. The runner does not
+shrink the ask to get through — a smaller ask would clip a rival's answer,
+which is a handicap on the axis where the rival is supposed to win. So that
+run ends with **no measurement recorded**, the provider's own words in the
+committed log, and the published comparison stays the run that *did* reach
+the rivals. A provider running out of budget later does not erase the
+measurement it gave while it was reachable.
+
+And the page says so itself, from the committed logs rather than from a
+sentence someone wrote: the receipt carries a **run index** of every
+committed run of the identical prompts — how many there are, how many
+reached a rival, and that a run which reached none carries the provider's
+own words. The published run is identified by **what it measured** (each
+entry carries its rivals' scores as a signature), not by its date, because
+four of the five committed runs share the same day.
+
 ## 4. Breadth — from one frozen benchmark to additive verified families
 
 The 200-task benchmark is frozen: adding families there would move a published

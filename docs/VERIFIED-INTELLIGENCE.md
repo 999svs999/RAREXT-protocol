@@ -239,6 +239,344 @@ and base identity are measured, not asserted — the neural model alone answers
 **0/200** of this class and the certified composition answers **200/200** with
 zero silent errors.
 
+## The live frontier head-to-head: the same plans, in front of live models (2026-12-08)
+
+The scorecard's capability row had been measured against **one** hosted endpoint,
+on the **flat** suite. RAREXT's strongest capability — certified multi-hop
+composition over forty plans — had never met a frontier model at all. That was a
+hole in the evidence, not a result, and it is now closed.
+
+**One measuring stick.** `tools/rank/composition-tasks.mjs` generates the tasks,
+and BOTH the certifying suite (`npm run eval:multihop`) and the live comparison
+(`npm run eval:frontier`) import it. A generator forked into two files is two
+measuring sticks, and a comparison between them would mean nothing. The 200
+prompts and golds are byte-identical before and after the extraction.
+
+**A second verifier.** `tools/rank/independent-multihop-verifier.mjs` is a
+separate implementation — Node's crypto, its own ledger parser, its own question
+parser, its own plan derivation, its own cents walker, **no shared code** with
+the page. It verifies **200/200** composition certificates across all 40 plans
+and rejects **2,535** mutations with **0 false accepts**. It is now in the
+committed-suite list of `verify:future-best`, so "the certificate is a protocol,
+not self-attestation" covers composition too.
+
+```console
+$ node tools/rank/independent-multihop-verifier.mjs
+  [ok] 200/200 composition certificates verified by the independent implementation (40/40 plans)
+  [ok] 2535 mutations rejected — 0 false accepts
+```
+
+**A second scorer for the rivals' columns.** The certificate verifier proves
+RAREXT's column. It does not prove the rivals' — and a comparison that is
+honest about RAREXT's wins has to be honest about the rivals' losses too.
+`tools/rank/independent-frontier-scorer.mjs` is a second implementation of the
+scoring rules (a character scan for numbers rather than a regex; its own
+normalisation; no shared code with the runner). It re-scores every rival from
+the receipt's **own raw text**, so a doctored receipt — one claiming a rival
+answered 30/40 when its raw text supports 34/40 — fails the gate.
+
+```console
+$ node tools/rank/independent-frontier-scorer.mjs apps/web/public/frontier-head-to-head.json
+  openai/gpt-oss-120b                    ok
+  openai/gpt-oss-20b                     ok
+  qwen/qwen3.8-27b                       ok
+  …
+  [ok] every published rival column re-derives from the receipt's own raw text
+```
+
+Two implementations that agree are evidence. One implementation that agrees
+with itself is a tautology.
+
+**And the receipt's own derived fields re-derive from its raw rows.** A
+receipt holds a *measurement* (the rivals' raw answers) and *numbers derived
+from it* (the scores, the denominator, the status). The numbers are what the
+page publishes, so they are derived from the raw text by
+`tools/rank/frontier-rescore.mjs` — which can **only add or correct a derived
+field** (`scored`, `coverage`, `status`) and **refuses to change a measured
+value**. That matters when the provider will not let the comparison run again:
+the measurement is kept, the missing denominator is derived from the answers
+that were actually given, and nothing is hand-edited.
+
+```console
+$ node tools/rank/eval-frontier-head-to-head.mjs --rescore tools/rank/frontier-head-to-head.json
+  openai/gpt-oss-120b.scored: (absent) → 40
+  openai/gpt-oss-20b.scored: (absent) → 40
+  qwen/qwen3.8-27b.scored: (absent) → 38
+  …
+
+$ node tools/rank/eval-frontier-head-to-head.mjs --rescore doctored.json
+  [REFUSED] the receipt's measured values do not re-derive from its own rows:
+    openai/gpt-oss-120b.semantic: receipt says 30, re-derivation says 31
+  nothing was written — a receipt that disagrees with its own raw text is not a receipt to publish
+```
+
+The status is derived on the same terms: a rival that answered some rows was
+**reachable**, so it is `partial`, never `blocked`. Publishing a rival that
+answered 35 of the 40 questions as one that answered none is a handicap in
+the direction that flatters RAREXT, and a receipt that claims `blocked` for a
+rival whose own rows show answers is refused outright.
+
+**And the receipt says which run it is.** A page that prints a date invites
+the question *"is that the latest run?"* — and the honest answer is sometimes
+**no**, because a provider can run out of budget the next day. So the receipt
+carries a **run index**, derived from the committed raw run logs rather than
+typed by anyone: how many runs of the identical prompts exist, how many of
+them reached a rival, and — for a run that reached none — that the
+provider's own words are in its log. The published run is identified by
+**what it measured**, not by its date: four of the five committed runs share
+the same day, so each entry carries its rivals' scores as a signature and the
+page matches the receipt's own scores against it. The rule is pinned by
+`tools/rank/test/frontier-run-index.test.mjs`, which fails if a run that
+reached nothing is indexed without the provider saying why.
+
+Then the live comparison, on the identical prompts:
+
+```console
+$ node tools/rank/eval-frontier-head-to-head.mjs --n 40
+FRONTIER HEAD-TO-HEAD — 40 composition tasks (the same set the suite certifies), 40 plans
+rivals: gpt-oss-120b (120B) @ groq, gpt-oss-20b (20B) @ groq, qwen3.8-27b (27B) @ groq, agnes-3.0-pro @ agnes, agnes-2.5-pro @ agnes, agnes-3.0-flash @ agnes, nemotron-3-ultra-550b (550B) @ openrouter:free, nemotron-3.5-super-vl (vision) @ openrouter:free, gemini-2.5-pro @ google
+  rarext certified  exact 40/40 · semantic 40/40 · within1c 40/40 · independently certified 40/40
+  rarext neural     exact 0/40 · semantic 0/40 · within1c 0/40 (the weights alone, free decoding)
+  gpt-oss-120b (120B) @ groq             ok · answered 40/40 · exact 0/40 · semantic 31/40 · within1c 32/40 · named the item 15/15 · certified 0
+  gpt-oss-20b (20B) @ groq               ok · answered 40/40 · exact 0/40 · semantic 20/40 · within1c 21/40 · named the item 14/15 · certified 0
+  qwen3.8-27b (27B) @ groq               ok · answered 38/40 · exact 0/38 · semantic 33/38 · within1c 35/38 · named the item 15/15 · certified 0 · truncated 2 (excluded from the score, not counted as misses)
+  agnes-3.0-pro @ agnes                  BLOCKED (credentials-rejected) · answered 0/40 · exact 0/0 · semantic 0/0 · within1c 0/0 · named the item 0/0 · certified 0
+  agnes-2.5-pro @ agnes                  BLOCKED (credentials-rejected) · answered 0/40 · exact 0/0 · semantic 0/0 · within1c 0/0 · named the item 0/0 · certified 0
+  agnes-3.0-flash @ agnes                BLOCKED (provider-quota-exhausted) · answered 0/40 · exact 0/0 · semantic 0/0 · within1c 0/0 · named the item 0/0 · certified 0
+  nemotron-3-ultra-550b (550B) @ openrouter:free BLOCKED (provider-daily-free-cap) · answered 0/40 · exact 0/0 · semantic 0/0 · within1c 0/0 · named the item 0/0 · certified 0
+  nemotron-3.5-super-vl (vision) @ openrouter:free BLOCKED (provider-daily-free-cap) · answered 0/40 · exact 0/0 · semantic 0/0 · within1c 0/0 · named the item 0/0 · certified 0
+  gemini-2.5-pro @ google                BLOCKED (provider-quota-exhausted) · answered 0/40 · exact 0/0 · semantic 0/0 · within1c 0/0 · named the item 0/0 · certified 0
+```
+
+**What that says, read carefully.**
+
+- RAREXT is exact **40/40**, and every one of those 40 answers carries a
+  certificate the independent implementation accepts. **No rival emitted the
+  contract string** (0 exact), and **no rival's answer can be independently
+  re-derived**: the same independent verifier was handed every rival answer and
+  rejected every one of them — a bare string carries no proof, so nobody can
+  re-derive the arithmetic from the answer alone. That bar is measured, not
+  asserted.
+<!-- frontier:rivals-are-good -->
+- The rivals are good, and the record says so: **qwen3.8-27b (27B) 33/38**, **gpt-oss-120b (120B) 31/40**, **gpt-oss-20b (20B) 20/40** on the semantic bar.
+  On this class RAREXT is right where they are wrong — 5 wrong answers for the
+  best rival, 20 for the weakest. The asymmetry is real and it is named:
+  RAREXT's 40/40 comes from a hand-built **verified grammar** for this class,
+  not from general intelligence.
+<!-- /frontier:rivals-are-good -->
+<!-- frontier:determinism -->
+- **The rivals' score moves between runs; RAREXT's does not.** Across the 5 committed runs of the identical prompts
+  (2026-12-08-run-a.log, 2026-12-08-run-b.log, 2026-12-08-run-c.log, 2026-12-08-run-d.log, 2026-12-09-run-e.log), RAREXT's certified column was
+  **40/40, 40/40, 40/40, 40/40, 40/40 — the same every time**.
+  4 of those runs reached the rivals; the rest were cut short by the provider's own budget.
+  `gpt-oss-120b` measured 31 → 31 → 30 → 31 semantic (of 40); `gpt-oss-20b`
+  measured 21 → 20 → 21 → 20 semantic (of 40); `qwen3.8-27b` measured 34/40 →
+  34/40 → 34/40 → 33/38 semantic. That is the determinism claim, measured
+  where it matters: a reasoning model samples its way to a slightly different
+  answer, a certified composition does not.
+  `agnes-3.0-pro` held 31 of 40, `agnes-2.5-pro` held 31 of 36.
+<!-- /frontier:determinism -->
+- The scoring rule has five bars, and each one exists because a stricter
+  matcher would have flattered RAREXT:
+  - **exact** — byte-identical to `The price is $X delivered.`
+  - **semantic** — the correct number is present (thousand separators are
+    formatting: "$4 549.20" and "$29{,}706" are read as the numbers they are).
+  - **within 1¢** — a real rule difference, reported instead of hidden: on the
+    `mean` plan the certificate's rule is *average in cents, then discount*
+    ($5,265.06) while every rival *discounts each price, then averages*
+    ($5,265.07). One cent, and it is a rule difference, not a scoring artifact.
+  - **item named** — a rival that answers "grey cap" instead of "$10.80" did not
+    answer the price question, so it is not credited as a price answer — but it
+    is reported rather than dropped.
+  - **certified** — the independent verifier accepts a proof for this answer.
+- **A blocked rival is recorded as blocked, with the provider's own words.** It
+  is never replaced by a proxy and never counted as a rival that got the answers
+  wrong:
+  - `nemotron-3-ultra-550b-a55b:free` and `nemotron-3.5-super-vl:free` →
+    HTTP 429 *"Rate limit exceeded: free-models-per-day. Add 10 credits to
+    unlock 1000 free model requests per day"* (the OpenRouter account holds
+    0 credits; the paid frontier models on that account return HTTP 402).
+  - `gemini-2.5-pro` → HTTP 429 *"Quota exceeded for quota metric 'Generate
+    Content API requests per minute'"*.
+  - `agnes-3.0-flash` → HTTP 429 *"You have used up today's text quota … 1
+    request every 5 minutes"*.
+  - `agnes-3.0-pro` and `agnes-2.5-pro` → HTTP 403 *"Insufficient user quota,
+    remaining: ＄-0.000484"* — the account's balance had gone negative later
+    the same day. Earlier the same day it answered **40/40** with 31/40
+    semantic; that measurement is kept, not erased (see the ledger below).
+- **The harness never handicaps a rival.** Five ways a live comparison
+  usually flatters the home system, and what this runner does about each:
+  - *An oversized ask* — `qwen3.8-27b` publishes a **1000-token/minute output
+    budget** on Groq. Asking for 1024 tokens is refused outright (*"Request too
+    large … OTPM: Limit 1000, Requested 1024"*), which would make the rival
+    look unreachable when it is a budget. The runner asks for the model's
+    **full published budget** — a smaller ask would only buy shorter answers,
+    and a clipped answer is a handicap. The ask each rival actually got is
+    published as `maxTokens`.
+  - *A spent window* — the same model's budget filling up mid-run (*"Rate
+    limit reached … Limit 1000, Used 977"*) is the opposite problem: the ask
+    was fine and the minute was spent. The runner waits for the window to
+    refill and paces the spend against the limit **before** the request that
+    would exceed it, so the rival is never blocked by the harness's own
+    accounting. A window wait is not a failure and does not consume the
+    attempt budget.
+  - *A window the runner did not recognise* — the harder version of the same
+    failure, and it was found by a live run. Groq names **three** windows,
+    and the runner originally handled only the per-model output one:
+
+    ```console
+    Rate limit reached … on output tokens per minute (OTPM): Limit 1000, Used 977, …
+    Rate limit reached … on tokens per minute (TPM): Limit 8000, Used 7704, …
+    Rate limit reached … on tokens per day (TPD): Limit 200000, Used 199465, …
+    ```
+
+    All three arrive as HTTP 429 with the provider's own *"Please try again
+    in X"* and a `retry-after` header. An unrecognised window looked like a
+    **failed request**: the runner spent its attempt budget on a model that
+    was merely waiting, and then wrote the whole rival off as `BLOCKED` —
+    even though it had already answered **35 of the 40 questions**. That is a
+    handicap in the direction that flatters RAREXT: a rival that answered
+    most of the questions was published as one that answered none. The runner
+    now reads the window out of the provider's own message, waits the
+    provider's own stated time, and — if a row still cannot be made — records
+    that **row** as failed, not the rival. A rival that answered 35 of 40 is
+    printed as `partial (5 failed)`, never as `blocked`.
+  - *Over-pacing* — the harder half of the same rule, and the one that is
+    easy to get wrong in the *other* direction. The runner originally
+    **reserved the ask** against the output window (`spent + ask` must fit),
+    which is stricter than the provider's own accounting, and it starved one
+    rival to a task every 2.6 minutes. **Measured against the provider**, the
+    window is charged for what the model actually **produced**, not for what
+    the harness asked for:
+
+    ```console
+    $ node tools/rank/frontier-pacing.mjs   # the probe, as a test
+      request | HTTP | completion | provider
+         0    | 200  |    372     | ok
+         1    | 200  |    372     | ok
+         2    | 200  |    372     | ok
+         3    | 429  |     -      | OTPM: Limit 1000, Used 997
+    ```
+
+    Three consecutive **full-budget** (1000-token) asks were admitted back to
+    back with no wait; the fourth was refused only because 997 output tokens
+    had actually been produced. The runner now waits only when the tokens
+    *produced* have reached the published budget — the measured rule, not the
+    assumed one. Over-pacing a rival is a handicap just as surely as
+    under-pacing it.
+  - *A daily window the provider will not wait out* — the third measurement,
+    and the one that decides whether a comparison can happen at all. The
+    per-minute output window charges for what the model **produced**; the
+    organisation's per-**day** window behaves like the *"ask too large"*
+    case — it reserves. Read from the provider's own refusal message, with
+    the free amount measured over time:
+
+    ```console
+      t(s) | HTTP | used/limit | free | requested | hint
+         0 | 429  | 199736/200000 | 264 |       473 | 1m30.288s
+        61 | 429  | 199595/200000 | 405 |       582 | 1m16.464s
+       122 | 429  | 199455/200000 | 545 |       576 | 13.392s
+       143 | 200  |            - |    |         - | admitted
+    ```
+
+    The budget **refills at about 141 tokens a minute** (47 tokens every
+    20 s), and a full-budget (1024-token) ask is **admitted only once roughly
+    600 tokens are free**. A forty-task comparison against three rivals is
+    about 120 requests, so it needs **eight to fifteen hours** of waiting on
+    a spent day.
+
+    The runner does **not** shrink the ask to get through. A smaller ask
+    would clip a rival's answer, and a clipped answer is a handicap on the
+    axis where the rival is supposed to win — so the ask stays at the
+    model's full published budget, the runner waits the provider's own stated
+    time, and the run ends honestly: **no measurement recorded**, with the
+    provider's own words in the committed log. The published comparison is
+    the run that *did* reach the rivals, and the log that shows the later run
+    was cut short is committed beside it — the same rule the loss ledger
+    already follows: a provider running out of budget later does not erase
+    the measurement it gave while it was reachable.
+  - *A cut-off answer* — an answer clipped at the token ceiling is
+    **incomplete, not wrong**. It is retried with more room (never past the
+    model's own budget); if it still truncates it is reported as `truncated`
+    and **excluded from the score** rather than counted as a miss. Counting a
+    clipped answer as a miss would have flattered RAREXT, which is the one
+    direction this script must never err in.
+  - *The denominator* — a rival's score is over the rows it **actually
+    answered**. A truncated or unreachable row is not in the denominator
+    either: leaving it there would silently turn a harness-caused cut-off
+    into a wrong answer. The receipt publishes `coverage` (*answered/asked*)
+    beside every score, so the reader sees exactly how many of the forty
+    questions each rival was really given.
+  - The rules are pinned by tests: `tools/rank/test/frontier-scoring.test.mjs`
+    (formatting is not wrong, one cent is its own bar, naming an item is not
+    naming a price) and `tools/rank/test/frontier-budget.test.mjs` (the two
+    provider complaints are told apart; the ask is the full published budget;
+    the window is charged for tokens **produced**; **all three provider
+    windows are waits, not failures**; a truncated answer is excluded, not
+    counted as a miss; every wait is bounded and visible).
+  - **Every wait is bounded and logged.** A silent multi-minute sleep is
+    indistinguishable from a hang: an earlier version of this runner sat in
+    an unbounded sleep for 37 minutes and looked like a stalled process. No
+    wait in the runner now exceeds the cap, and every one prints its length
+    and its reason. The bound is on **time**, not on a count of waits — the
+    provider asks for 1s on its per-minute window and for 67s on its per-day
+    one (both measured), so "twelve waits" could mean twelve seconds or
+    thirteen minutes.
+
+**The three named losses, measured against the same rivals** — they are losses,
+and they stay named:
+
+| loss | RAREXT | the same rivals |
+| --- | --- | --- |
+| open-ended reasoning | **0/4** — refuses "the capital of France" | gpt-oss-120b **4/4** ("Paris.", "William Shakespeare…", "391"), gpt-oss-20b 4/4, qwen3.8-27b 4/4, agnes-3.0-pro 4/4 |
+| context | model alone **512/512 tokens, truncated=true**; the deployed path answered the 400-row ledger exactly ($10) | all three Groq rivals held the same 400-row prompt and answered **$18** (wrong) |
+| multimodal | **null** — no tower | agnes-3.0-pro answered the image — *"A solid red square."* (HTTP 200); Groq's models rejected the image payload (HTTP 400) |
+
+**The loss probes are measured as fairly as the win.** This is the direction
+that is easiest to get wrong: these are the axes RAREXT **loses**, so anything
+that makes the rival's answer smaller makes RAREXT look better on exactly the
+axis where the rival is supposed to win. Two rules, both applied:
+
+- **The same ask.** The open-ended probe used to give rivals a 200-token
+  budget while the composition class got the model's full published budget.
+  A reasoning model spends its budget on reasoning before it answers, so the
+  tighter ask clipped the answer — and the rival would have been marked wrong
+  for the harness's own ceiling. The probe now asks for the **same**
+  `MAX_TOKENS` the composition class gets.
+- **A truncated answer is incomplete, not wrong.** On all three probes a
+  clipped answer is excluded from that probe's denominator and reported as
+  `truncated`, exactly as on the composition class. The published open-ended
+  score is `correct/scored` — over the rows the rival actually answered —
+  with the truncated count beside it.
+
+The point is not that RAREXT loses *more* gracefully. It is that the three
+losses are named **without the harness doing the losing for the rivals**.
+
+**The loss ledger — a provider outage never erases a measurement.** The three
+probes are an append-only ledger, not a snapshot, and the ledger is
+**re-derived from the committed raw run logs** rather than living only inside
+the receipt. `tools/rank/frontier-run-log.mjs` parses
+`tools/rank/frontier-runs/*.log` back into structured rows; each row names the
+log it was read from. So the multimodal row still carries agnes-3.0-pro's
+successful image answer from the run before the account ran out of credit,
+while the later outage is recorded as its own dated entry.
+
+```console
+$ node tools/rank/frontier-run-log.mjs tools/rank/frontier-runs/2026-12-08-run-a.log
+  … "multimodal": [{ "id": "agnes-3.0-pro", "status": 200, "answered": true, "text": "\n\nA solid red square." }]
+```
+
+**What this does not say.** RAREXT is not more knowledgeable, writes no better
+prose, and sees nothing. The closed frontier — Claude-class and GPT-class models
+and Gemini 2.5 Pro — could not be reached with the operator's credentials
+(HTTP 402 for credits, HTTP 429 for quota), and that is recorded in the receipt
+rather than papered over with a proxy. The unqualified "best AI in the world"
+claim stays **falsified**; the axis-scoped claim — best on exactness,
+certifiability, cost, privacy, determinism and footprint — is what the receipt
+supports, and the three losses above are printed on the same page as the wins.
+The receipt is `tools/rank/frontier-head-to-head.json`, published on the rank
+page as `frontier-head-to-head.json`.
+
 ## The verifier at the generator, and inside the decode loop
 
 `tools/rank/eval-verifier-gate.mjs` measures the architecture against the
