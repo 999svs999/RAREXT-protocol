@@ -18,6 +18,7 @@ import { boundedVerifier } from "./bounded.ts";
 import { generativeVerifier } from "./generative.ts";
 import { futuristicVideoVerifier } from "./futuristic.ts";
 import { futuristicSiteVerifier } from "./futuristic-site.ts";
+import { bapeclubCommunityVerifier } from "./bapeclub.ts";
 import { ecosystemSiteVerifiers, ECOSYSTEM_SITE_CONFIGS } from "./site-records.ts";
 import { rarextNameVerifier } from "./rarext-name.ts";
 import {
@@ -361,6 +362,9 @@ export function createVerifierRegistry(
 
   const futuristicSite = futuristicSiteVerifier();
   verifiers.set(futuristicSite.id, futuristicSite);
+
+  const bapeclub = bapeclubCommunityVerifier();
+  verifiers.set(bapeclub.id, bapeclub);
 
   // Every brand in the ecosystem anchors its public presence on the protocol,
   // not just FUTURISTIC — one shared structural check, one identity each.
