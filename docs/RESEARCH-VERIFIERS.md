@@ -14,11 +14,13 @@ therefore not the checker — Lean's kernel is sound — but the **translation**
 from natural language into the fragment, which is itself currently checked by
 another heuristic. That translation layer is the real ASI gap.
 
-**Constructive result.** Two decidable fragments now ship with certificates and
-are measured: 200/200 propositional formulas (truth table, ≤ 8 variables) and
-100/100 linear integer equations (interval enumeration), 1,800 mutations
-rejected, 0 false accepts, while the neural generator alone scores 0/100. This
-does not close the gap; it makes its edge exact.
+**Constructive result.** Four decidable shapes now ship with certificates and
+are measured: 200/200 propositional formulas (truth table, ≤ 8 variables),
+100/100 linear integer equations, 100/100 quadratic integer equations and
+100/100 modular integer equations (all over a declared finite interval,
+re-enumerated by the verifier) — 3,500 mutations rejected, 0 false accepts,
+while the neural generator alone scores 0/200. This does not close the gap; it
+makes its edge exact.
 
 ---
 
@@ -95,7 +97,7 @@ full table plus the claim. The verifier re-parses the formula from the
 certificate, re-enumerates every row, and checks that the claim holds. This is
 sound and complete for the fragment: there is no room for a heuristic.
 
-### 3.2 Linear integer equations — interval enumeration
+### 3.2 Integer equations over a declared interval — enumeration
 
 ```
 eq: 3x - 4 = 8
@@ -107,6 +109,23 @@ The certificate carries the equation, the declared interval, and the exact
 solution set. The verifier re-enumerates the interval and compares. Sound and
 complete **within the declared bound**, which is part of the certificate — a
 different bound is a different certificate.
+
+The same certificate covers **three equation shapes**, and the certificate
+**names its shape** (`kind`), so a verifier cannot read a quadratic's
+coefficients as a linear equation's:
+
+| shape | example | operands the certificate carries |
+| --- | --- | --- |
+| `linear` | `eq: 5x+3=13` | `a`, `b`, `c` |
+| `quadratic` | `eq: x^2=16` | `qa`, `qb`, `qc` |
+| `modular` | `eq: x mod 5 = 3` | `mod`, `rem` |
+
+Each shape carries **only** its own operands: a quadratic's coefficients
+inside a linear proof are a **refusal**, not a re-read under another shape.
+The suite's golds are computed by a **different algorithm** from the page's
+enumeration — the quadratic formula's discriminant for quadratics, the
+arithmetic progression for modular — so an enumeration bug cannot agree with
+itself.
 
 ### 3.3 Measurement
 
@@ -120,17 +139,23 @@ LINEAR INTEGER EQUATIONS — 100 equations over declared intervals
   [ok] 0 silent errors on 100 equations
   [ok] 100/100 linear answers certified-correct (interval re-enumerated)
 
+QUADRATIC AND MODULAR INTEGER EQUATIONS — 100 + 100 equations, independent solvers
+  [ok] 0 silent errors on 100 quadratic equations
+  [ok] 100/100 quadratic answers certified-correct (roots from the discriminant)
+  [ok] 0 silent errors on 100 modular equations
+  [ok] 100/100 modular answers certified-correct (the arithmetic progression)
+
 NEGATIVE CLAIMS — a property the formula does not have must be refused
   [ok] 5/5 false claims refused (soundness direction)
   [ok] 5/5 malformed or >8-variable formulas refused
-  [ok] 4/4 malformed or out-of-bound equations refused
+  [ok] 11/11 malformed or out-of-bound equations refused
 
 MUTATIONS — table row, claim, formula, solutions, equation, roots, prompt byte
-  [ok] 1800 mutations rejected — 0 false accepts
+  [ok] 3500 mutations rejected — 0 false accepts
 
-GENERATOR-ALONE CONTROL — the neural model, free decoding, 50 + 50 prompts
-  neural alone: 0/100 exact
-  [ok] formal layer lifts this class 0/100 → 300/300 with 0 silent errors
+GENERATOR-ALONE CONTROL — the neural model, free decoding, 50 + 50 + 50 + 50 prompts
+  neural alone: 0/200 exact
+  [ok] formal layer lifts this class 0/200 → 500/500 with 0 silent errors
 ```
 
 The negative-claim block is the part that matters most: asking a contingency
@@ -171,7 +196,7 @@ format, the composition layer and now the formal fragments already follow.
 
 * The cited FPRs are from different datasets and protocols; they are evidence
   of the *existence* of unsoundness, not a single comparable benchmark.
-* The two shipped fragments are deliberately small. They prove the method, not
+* The shipped fragments are deliberately small. They prove the method, not
   general reasoning.
 * The claim "no verifier for open-ended reasoning exists" is a statement about
   the current literature, not a theorem. A future decidable translation layer
@@ -180,7 +205,7 @@ format, the composition layer and now the formal fragments already follow.
 ## Reproduce
 
 ```console
-npm run eval:formal          # 200 logic + 100 linear + 1,800 mutations + neural control
+npm run eval:formal          # 200 logic + 100 linear + 100 quadratic + 100 modular + 3,500 mutations + neural control
 npm run verify:future-best   # the formal check inside the future frame
 npm run verify:asi-claim     # why the ASI claim stays falsified
 ```

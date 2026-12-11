@@ -1,20 +1,25 @@
 #!/usr/bin/env node
 /**
- * eval-extended.mjs — measure VERIFIED BREADTH: six new question families,
- * each shipped as a (generator, verifier) pair, additive to the frozen
- * 200-task benchmark.
+ * eval-extended.mjs — measure VERIFIED BREADTH: twenty-nine question
+ * families, each shipped as a (generator, verifier) pair, additive to the
+ * frozen 200-task benchmark.
  *
  * The frozen benchmark must not move. New capability is measured here, on its
  * own terms, and it may not ship without a verifier. Every family is computed
  * in integer cents, so a wrong answer cannot be certified.
  *
- *   1. BREADTH SUITE — 300 generated tasks, 50 per family (mean, median,
- *      range, top-k, tax, exchange rate). Gold answers are computed by a THIRD
- *      naive implementation in this file; every answer must be
+ *   1. BREADTH SUITE — 1450 generated tasks, 50 per family. The first six
+ *      (mean, median, range, top-k, tax, exchange rate) came from the
+ *      self-evolution loop; thirteen more (rank-min/max, subset-sum-min/max,
+ *      min-max-sum, two-cheapest-mean, all-but-priciest, rank-diff-min/max,
+ *      count-items, count-distinct, name-of-min/max) came from the gap-map
+ *      campaign (tools/rank/capability-gap-probe.mjs), which measured each of
+ *      them as a silent wrong answer or a named gap. Gold answers are computed
+ *      by a THIRD naive implementation in this file; every answer must be
  *      certified-correct, verify on the page, and re-verify under the
  *      independent implementation (Node crypto, no shared code).
  *
- *   2. GENERATOR-ALONE CONTROL — the neural model answers the same 300
+ *   2. GENERATOR-ALONE CONTROL — the neural model answers the same 1450
  *      prompts freely (temperature 0). Reported, never hidden.
  *
  *   3. MUTATIONS — answer digit, family swap, operand, promptRoot, and a
@@ -66,12 +71,53 @@ function uniqueNames(n) {
 }
 const fmt = (dollars) => `$${Math.round(dollars * 100) / 100}`;
 
-const FAMILIES = ["mean", "median", "range", "topk", "tax", "convert", "second-min", "second-max", "count-above", "count-below", "count-exact", "three-cheapest-sum", "two-cheapest-sum", "two-priciest-sum", "count-between", "first-last-sum"];
-const PCTS = [5, 8, 10, 12.5, 15, 20, 25];
+const FAMILIES = ["mean", "median", "range", "topk", "tax", "convert", "second-min", "second-max", "count-above", "count-below", "count-exact", "three-cheapest-sum", "two-cheapest-sum", "two-priciest-sum", "count-between", "first-last-sum",
+  // Families added by the gap-map campaign (tools/rank/capability-gap-probe.mjs).
+  // Each answers a shape the probe measured as a silent WRONG answer or a
+  // named GAP. They are additive: the sixteen promoted families above keep
+  // their exact questions, answers and certificates.
+  "rank-min", "rank-max", "subset-sum-min", "subset-sum-max", "min-max-sum",
+  "two-cheapest-mean", "all-but-priciest", "rank-diff-min", "rank-diff-max",
+  "count-items", "count-distinct", "name-of-min", "name-of-max"];const PCTS = [5, 8, 10, 12.5, 15, 20, 25];
 const RATES = [0.5, 0.75, 1.1, 1.25, 1.5, 2];
+// The ordinal POSITION words and the cardinal COUNT words, stated here from
+// the family contract (the page and the independent verifier state them
+// separately — three implementations, one contract).
+const ORD = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
+const CARD = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+
+/** Make every price unique — a deterministic nudge, not another random draw.
+ *  The name families need the k-th price to be held by exactly ONE row (a tie
+ *  has no single answer), so the generator removes ties before asking. */
+function uniquePrices(prices) {
+  const seen = new Set();
+  const out = [];
+  for (const p of prices) {
+    let v = p;
+    while (seen.has(v)) v += 1;
+    seen.add(v);
+    out.push(v);
+  }
+  return out;
+}
 
 function example(family) {
-  const n = family === "three-cheapest-sum" ? ri(3, 7) : ri(2, 7);
+  // A family that selects the k-th row needs at least k rows, so the row
+  // count depends on the family. For the sixteen promoted families nothing
+  // changes: kPlan is undefined, so no extra random draw happens and their
+  // 800 tasks stay byte-identical.
+  const kPlan = {
+    "rank-min": () => ri(3, 8),
+    "rank-max": () => ri(3, 8),
+    "subset-sum-min": () => ri(4, 8),
+    "subset-sum-max": () => ri(3, 8),
+    "rank-diff-min": () => ri(2, 8),
+    "rank-diff-max": () => ri(2, 8),
+    "name-of-min": () => ri(1, 5),
+    "name-of-max": () => ri(1, 5),
+  }[family];
+  const k = kPlan ? kPlan() : null;
+  const n = k !== null ? ri(k, 10) : (family === "three-cheapest-sum" ? ri(3, 7) : ri(2, 7));
   const names = uniqueNames(n);
   const prices = names.map(() => ri(5, 9999));
   const cents = prices.map((p) => p * 100);
@@ -93,9 +139,9 @@ function example(family) {
       gold = `The range is ${fmt((sorted[n - 1] - sorted[0]) / 100)} delivered.`;
       break;
     case "topk": {
-      const k = ri(1, n);
-      q = `what is the top ${k} total?`;
-      gold = `The top ${k} total is ${fmt(sorted.slice(n - k).reduce((s, x) => s + x, 0) / 100)} delivered.`;
+      const kk = ri(1, n);
+      q = `what is the top ${kk} total?`;
+      gold = `The top ${kk} total is ${fmt(sorted.slice(n - kk).reduce((s, x) => s + x, 0) / 100)} delivered.`;
       break;
     }
     case "tax": {
@@ -159,13 +205,79 @@ function example(family) {
       q = "what is the total of the first and last items?";
       gold = `The total of the first and last is ${fmt(prices[0] + prices[prices.length - 1])} delivered.`;
       break;
+    // ── the gap-map families ───────────────────────────────────────────────
+    case "rank-min":
+      q = `what is the ${ORD[k - 1]} cheapest price?`;
+      gold = `The ${ORD[k - 1]} cheapest is ${fmt(sorted[k - 1] / 100)} delivered.`;
+      break;
+    case "rank-max":
+      q = `what is the ${ORD[k - 1]} most expensive price?`;
+      gold = `The ${ORD[k - 1]} most expensive is ${fmt(sorted[n - k] / 100)} delivered.`;
+      break;
+    case "subset-sum-min":
+      q = `what is the total of the ${CARD[k]} cheapest prices?`;
+      gold = `The total of the ${CARD[k]} cheapest is ${fmt(sorted.slice(0, k).reduce((s, x) => s + x, 0) / 100)} delivered.`;
+      break;
+    case "subset-sum-max":
+      q = `what is the total of the ${CARD[k]} most expensive prices?`;
+      gold = `The total of the ${CARD[k]} most expensive is ${fmt(sorted.slice(n - k).reduce((s, x) => s + x, 0) / 100)} delivered.`;
+      break;
+    case "min-max-sum":
+      q = "what is the total of the cheapest and the most expensive prices?";
+      gold = `The total of the cheapest and the most expensive is ${fmt((sorted[0] + sorted[n - 1]) / 100)} delivered.`;
+      break;
+    case "two-cheapest-mean":
+      q = "what is the average of the two cheapest prices?";
+      gold = `The average of the two cheapest is ${fmt((sorted[0] + sorted[1]) / 2 / 100)} delivered.`;
+      break;
+    case "all-but-priciest":
+      q = "what is the total of all items except the most expensive?";
+      gold = `The total except the most expensive is ${fmt(sorted.slice(0, n - 1).reduce((s, x) => s + x, 0) / 100)} delivered.`;
+      break;
+    case "rank-diff-min":
+      q = `how much more is the ${ORD[k - 1]} cheapest than the cheapest?`;
+      gold = `${fmt((sorted[k - 1] - sorted[0]) / 100)} more`;
+      break;
+    case "rank-diff-max":
+      q = `how much more is the most expensive than the ${ORD[k - 1]} most expensive?`;
+      gold = `${fmt((sorted[n - 1] - sorted[n - k]) / 100)} more`;
+      break;
+    case "count-items":
+      q = "how many items are there?";
+      gold = `There are ${n} items.`;
+      break;
+    case "count-distinct":
+      q = "how many distinct prices are there?";
+      gold = `There are ${new Set(prices).size} distinct prices.`;
+      break;
+    case "name-of-min": {
+      // The name family refuses a TIE (two items can both be the cheapest, so
+      // the question would have two right answers), so the generator must
+      // produce a ledger whose k-th cheapest price is held by exactly one
+      // row. It does so by nudging duplicate prices — a deterministic
+      // adjustment, not another random draw.
+      const ps = uniquePrices(prices);
+      const sorted = [...ps].sort((a, b) => a - b);
+      const label = k === 1 ? "cheapest" : `${ORD[k - 1]} cheapest`;
+      const rowName = names[ps.indexOf(sorted[k - 1])];
+      const body2 = names.map((name, i) => `-${name}|$${ps[i]}`).join("\n");
+      return { family, prompt: `rows: ${body2}\nq: which item is the ${label}?\na: `, gold: `The ${label} item is ${rowName}.` };
+    }
+    case "name-of-max": {
+      const ps = uniquePrices(prices);
+      const sorted = [...ps].sort((a, b) => a - b);
+      const label = k === 1 ? "most expensive" : `${ORD[k - 1]} most expensive`;
+      const rowName = names[ps.indexOf(sorted[ps.length - k])];
+      const body2 = names.map((name, i) => `-${name}|$${ps[i]}`).join("\n");
+      return { family, prompt: `rows: ${body2}\nq: which item is the ${label}?\na: `, gold: `The ${label} item is ${rowName}.` };
+    }
     default: throw new Error(`unknown family ${family}`);
   }
   return { family, prompt: `rows: ${body}\nq: ${q}\na: `, gold };
 }
 
 // ── 1. breadth suite ─────────────────────────────────────────────────────────
-console.log("BREADTH SUITE — 300 tasks, 50 per family, each with its verifier");
+console.log(`BREADTH SUITE — ${FAMILIES.length} families × 50 tasks = ${FAMILIES.length * 50} tasks, each with its verifier`);
 const PER = 50;
 const tasks = [];
 for (const family of FAMILIES) for (let i = 0; i < PER; i += 1) tasks.push(example(family));
@@ -193,8 +305,48 @@ else ok(`${verified}/${good} extended certificates verify on the page`);
 if (independent !== good) fail(`${good - independent} extended certificate(s) failed INDEPENDENT verification`);
 else ok(`${independent}/${good} re-verified by the independent implementation`);
 
+// ── 1b. deployed routing order ───────────────────────────────────────────────
+// The page tries the flat certified layer first, then composition, then the
+// extended breadth layer. This suite calls certifiedExtended DIRECTLY, so on
+// its own it cannot see a prompt that an EARLIER layer claims first — and that
+// is exactly how a verified family becomes a silent wrong answer on the page.
+//
+// Measured by tools/rank/capability-gap-probe.mjs: the flat layer answered
+// "the total of the two cheapest prices" with the bare cheapest price ($18)
+// instead of the ranked-subset sum ($63) — certified, and false. The family
+// was verified in isolation and shadowed in production.
+//
+// So: for EVERY generated task, the earlier layers must REFUSE, and the
+// deployed order must land on this layer's answer.
+console.log("\nDEPLOYED ROUTING ORDER — certifiedAnswer ?? certifiedMultiHop ?? certifiedExtended");
+const { certifiedAnswer, certifiedMultiHop } = m;
+const pageRoute = (prompt) => certifiedAnswer(prompt) ?? certifiedMultiHop(prompt) ?? certifiedExtended(prompt);
+let routed = 0, shadowed = 0;
+for (const t of tasks) {
+  const r = pageRoute(t.prompt);
+  if (!r) { fail(`the deployed order answered nothing for: ${t.prompt.split("\n").pop()}`); continue; }
+  if (r.text !== t.gold) { fail(`the deployed order answered ${JSON.stringify(r.text)} vs ${JSON.stringify(t.gold)}`); continue; }
+  if (r.method !== "exact" || r.kind !== "ext") {
+    shadowed += 1;
+    fail(`an earlier layer shadowed an extended prompt: ${t.prompt.split("\n").pop()}`);
+    continue;
+  }
+  routed += 1;
+}
+if (routed === tasks.length && shadowed === 0) ok(`${routed}/${tasks.length} extended prompts win through the deployed order — 0 shadowed`);
+else fail(`${routed}/${tasks.length} routed, ${shadowed} shadowed by an earlier layer`);
+
+// The exact defect the gap-map probe measured, pinned as a named regression.
+const shadowRegression = "rows: -alpha tee|$120\n-beta cap|$45\n-gamma hoodie|$230\n-delta socks|$18\nq: what is the total of the two cheapest prices?\na: ";
+const shadowRoute = pageRoute(shadowRegression);
+if (!shadowRoute || shadowRoute.text !== "The total of the two cheapest is $63 delivered.") {
+  fail(`the two-cheapest sum should route to $63, got ${JSON.stringify(shadowRoute?.text)}`);
+} else if (certifiedAnswer(shadowRegression) !== null) {
+  fail("the flat layer still claims the two-cheapest sum (the measured shadow)");
+} else ok("the two-cheapest sum routes to $63 — the flat layer refuses it");
+
 // ── 2. generator-alone control ───────────────────────────────────────────────
-console.log("\nGENERATOR-ALONE CONTROL — the neural model, free decoding, same 300 tasks");
+console.log(`\nGENERATOR-ALONE CONTROL — the neural model, free decoding, same ${FAMILIES.length * 50} tasks`);
 const engineSource = readFileSync(join(WEB, "entangled-engine.js"), "utf8");
 const weightsBytes = new Uint8Array(readFileSync(join(WEB, "rarext-entangled-chi48.gguf")));
 const { engine, model } = await loadEntangledModel({ engineSource, weightsBytes });
@@ -257,7 +409,7 @@ else ok(`${refused}/${refusedCases.length} out-of-algebra prompts refused (never
 
 console.log(
   failures === 0
-    ? `\nBREADTH: ${good}/${tasks.length} certified-correct · ${verified}/${good} verify · ${independent}/${good} independent · ${mutations} mutations rejected · neural alone ${neuralExact}/${tasks.length} — six new families, each with its verifier`
+    ? `\nBREADTH: ${good}/${tasks.length} certified-correct · ${verified}/${good} verify · ${independent}/${good} independent · ${mutations} mutations rejected · neural alone ${neuralExact}/${tasks.length} — ${FAMILIES.length} families, each with its verifier`
     : `\nFAILED: ${failures} check(s)`
 );
 process.exit(failures === 0 ? 0 : 1);

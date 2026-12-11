@@ -95,15 +95,18 @@ function questionOf(prompt) {
 }
 
 /** Resolve a name to exactly one row, or null. Strict: exact (case-folded)
- * match, then the article-stripped form, then a unique substring match. */
+ *  match, then the article-stripped form. There is NO substring fallback: a
+ *  name that is only a substring of a row is not a name, and a certificate that
+ *  binds such a name is answering a question about a row the question did not
+ *  name. */
 function resolve(rows, name) {
-  const q = String(name).trim().toLowerCase().replace(/[?.!]+$/, "");
+  const raw = String(name).trim().toLowerCase().replace(/[?.!]+$/, "");
+  const stripped = raw.replace(/^(the|a|an)\s+/, "");
   const one = (list) => (list.length === 1 ? list[0] : null);
-  let hit = one(rows.filter((r) => r.name.toLowerCase() === q));
-  if (hit) return hit;
-  hit = one(rows.filter((r) => r.name.toLowerCase() === q.replace(/^(the|a|an)\s+/, "")));
-  if (hit) return hit;
-  return one(rows.filter((r) => r.name.toLowerCase().includes(q) || q.includes(r.name.toLowerCase())));
+  return one(rows.filter((r) => {
+    const n = r.name.toLowerCase();
+    return n === raw || n === stripped;
+  }));
 }
 
 /** Recompute the answer text from the certificate's own fields. */
@@ -138,36 +141,89 @@ function recompute(cert) {
   }
 }
 
-/** Derive what the certificate SHOULD say from the prompt alone. */
+/** The shape guards, written from the spec again (not imported from the page).
+ * A layer that does not own a question shape must refuse it; the guard list
+ * here is the independent statement of the same rule, so a certificate for a
+ * refused shape is rejected by BOTH implementations. */
+const G_CHEAPEST = /\b(?:cheapest|lowest|least\s+expensive)\b/i;
+const G_PRICIEST = /\b(?:most\s+expensive|priciest|highest)\b/i;
+const G_ORDINAL_RANK = /\b(?:second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|two|three|four|five|six|seven|eight|nine|ten|\d+(?:st|nd|rd|th)?)\s+(?:cheapest|lowest|least\s+expensive|most\s+expensive|priciest|highest)\b/i;
+const G_RATIO = /\bhow\s+many\s+times\b|\btimes\s+(?:more|as\s+much)\b|\bratio\b/i;
+const G_COMPARISON = /\bhow\s+much\s+(?:more|less|cheaper|more\s+expensive)\b|\bhow\s+many\s+times\b|\btimes\s+(?:more|as\s+much)\b|\bdifference\s+between\b/i;
+const G_TAX = /\d+(?:\.\d+)?\s*%\s*tax\b/i;
+const G_RATE = /\brate(?:\s+of)?\s+\d+(?:\.\d+)?/i;
+const G_INCREASE = /\b\d+(?:\.\d+)?\s*%\s*increase\b|\b(?:increased|increasing)\b|\bprice\s+increase\b/i;
+const G_ASKS_NAME = /\b(?:which|what)\s+(?:item|items|product|products|one|ones)\b|\bname\s+of\s+the\b|\bwhich\b[^\n]*\b(?:item|items|product|products)\b/i;
+const gBothExtremes = (q) => G_CHEAPEST.test(q) && G_PRICIEST.test(q);
+
+/** Resolve a row name EXACTLY (case-folded, article-stripped). A name that is
+ *  only a substring is not a name: a certificate must name one operand. */
+function resolveExact(rows, name) {
+  const raw = String(name).trim().toLowerCase().replace(/[?.!]+$/, "");
+  const stripped = raw.replace(/^(the|a|an)\s+/, "");
+  const hits = rows.filter((r) => {
+    const n = r.name.toLowerCase();
+    return n === raw || n === stripped;
+  });
+  return hits.length === 1 ? hits[0] : null;
+}
+
+/** Derive what the certificate SHOULD say from the prompt alone.
+ *
+ *  The flat layer's grammar is ANCHORED at both ends — the same contract the
+ *  page states, written out again here from the spec. A shape may claim a
+ *  question only when the question IS that shape. */
 function expectFromPrompt(prompt) {
   const rows = ledgerRows(prompt);
   if (!rows.length) return null;
   const q = questionOf(prompt);
-  const lower = q.toLowerCase();
+  const qq = q.replace(/[?!.]+\s*$/, "").trim();
 
-  let hit = /how much more is (?:the )?(.+?) than (?:the )?(.+?)\?*$/i.exec(q);
+  if (G_ORDINAL_RANK.test(q)) return null;
+  if (gBothExtremes(q)) return null;
+  if (/\bexcept\b/i.test(q)) return null;
+  if (G_RATIO.test(q)) return null;
+  if (G_INCREASE.test(q)) return null;
+  if (G_ASKS_NAME.test(q)) return null;
+  // The flat layer has NO tax family, and a discount clause that is not the
+  // flat single-item shape is a composition.
+  if (/\d+(?:\.\d+)?\s*%\s*tax\b/i.test(q)) return null;
+  if (/\d+(?:\.\d+)?\s*%\s*off\b/i.test(qq) && !/after\s+\d+(?:\.\d+)?\s*%\s*off$/i.test(qq)) return null;
+  if (/\bthen\b[^\n]*?\d+(?:\.\d+)?\s*%/i.test(q)) return null;
+
+  let hit = /^how much more is (?:the )?(.+?) than (?:the )?(.+?)$/i.exec(qq);
   if (hit) {
-    const a = resolve(rows, hit[1]), b = resolve(rows, hit[2]);
+    const a = resolveExact(rows, hit[1]), b = resolveExact(rows, hit[2]);
     if (!a || !b || a === b) return null;
     return { op: "diff", rows, a: a.name, b: b.name };
   }
-  if (/total of all|sum of all|total for all/i.test(lower)) return { op: "total", rows };
-  hit = /after\s+(\d+(?:\.\d+)?)\s*%\s*off/i.exec(q);
-  if (hit) {
-    const target = resolve(rows, q.replace(/^.*?(?:the|of)\s+/i, "").replace(/\s+after.*$/i, ""))
-      ?? (rows.length === 1 ? rows[0] : null);
-    if (!target) return null;
-    return { op: "pct", rows, target: target.name, percent: Number(hit[1]) };
+  if (/^(?:what(?: is|'s) the |)?(?:total|sum)(?: of all(?: the)?(?: items?)?| for all)?$/i.test(qq)) {
+    return { op: "total", rows };
   }
-  if (/cheapest|lowest price|least expensive/i.test(lower)) return { op: "cheapest", rows };
-  if (/most expensive|priciest|highest price/i.test(lower)) return { op: "priciest", rows };
-  hit = /(?:how much is|what is the price of|what does)\s+(?:the\s+)?(.+?)(?:\s+cost)?\?*$/i.exec(q);
+  hit = /^(?:what(?: is|'s) the price of|what does|how much is) (.+?) after (\d+(?:\.\d+)?)% off$/i.exec(qq);
   if (hit) {
-    const row = resolve(rows, hit[1]);
+    const target = resolveExact(rows, hit[1]) ?? (rows.length === 1 ? rows[0] : null);
+    if (!target) return null;
+    return { op: "pct", rows, target: target.name, percent: Number(hit[2]) };
+  }
+  hit = /^(?:what(?: is|'s) the price) after (\d+(?:\.\d+)?)% off$/i.exec(qq);
+  if (hit) {
+    if (rows.length !== 1) return null;
+    return { op: "pct", rows, target: rows[0].name, percent: Number(hit[1]) };
+  }
+  if (/^(?:which is|what(?: is|'s) the) (?:the )?(?:cheapest|lowest|least expensive)(?: item)?(?: price)?$/i.test(qq)) {
+    return { op: "cheapest", rows };
+  }
+  if (/^(?:which is|what(?: is|'s) the) (?:the )?(?:most expensive|priciest|highest)(?: item)?(?: price)?$/i.test(qq)) {
+    return { op: "priciest", rows };
+  }
+  hit = /^(?:how much is|what(?: is|'s) the price of|what does)\s+(?:the\s+)?(.+?)(?:\s+cost)?$/i.exec(qq);
+  if (hit) {
+    const row = resolveExact(rows, hit[1]);
     if (!row) return null;
     return { op: "lookup", rows, target: row.name };
   }
-  if (/^price\?*$/i.test(lower) && rows.length === 1) return { op: "lookup", rows, target: rows[0].name };
+  if (/^price$/i.test(qq) && rows.length === 1) return { op: "lookup", rows, target: rows[0].name };
   return null;
 }
 
@@ -207,78 +263,169 @@ function independentVerify(prompt, cert) {
 // the certificate's own operands, and compare. Written independently of the
 // page's implementation (integer cents, its own formatter, Node crypto).
 
-const EXT = new Set(["mean", "median", "range", "topk", "tax", "convert", "second-min", "second-max", "count-above", "count-below", "count-exact", "three-cheapest-sum", "two-cheapest-sum", "two-priciest-sum", "count-between", "first-last-sum"]);
+const EXT = new Set(["mean", "median", "range", "topk", "tax", "convert", "second-min", "second-max", "count-above", "count-below", "count-exact", "three-cheapest-sum", "two-cheapest-sum", "two-priciest-sum", "count-between", "first-last-sum",
+  "rank-min", "rank-max", "subset-sum-min", "subset-sum-max", "min-max-sum",
+  "two-cheapest-mean", "all-but-priciest", "rank-diff-min", "rank-diff-max",
+  "count-items", "count-distinct", "name-of-min", "name-of-max"]);
+
+// The ordinal POSITION words and the cardinal COUNT words, written again from
+// the spec. An ordinal names a place in the ranking ("the third cheapest" —
+// one item, at rank 3); a cardinal names a number of items ("the three
+// cheapest" — the sum of the first three). They are different words for
+// different questions.
+const ORD = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
+const CARD = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
 function extExpect(prompt) {
   const rows = ledgerRows(prompt);
   if (!rows.length) return null;
-  const q = questionOf(prompt).toLowerCase();
-  if (/after\s+\d+(?:\.\d+)?\s*%\s*off/.test(q)) return null;
-  if (/\bsecond\s+(?:cheapest|lowest)\b/.test(q)) {
+  const q = questionOf(prompt);
+  const qq = q.replace(/[?!.]+\s*$/, "").trim();
+  if (/\d+(?:\.\d+)?\s*%\s*off/.test(qq)) return null;
+
+  // The breadth layer's grammar, written out again from the spec: every
+  // pattern is ANCHORED at both ends, so a family may claim a question only
+  // when the question IS that family's shape. The families this layer owns
+  // are matched before the generic guards, because a guard that fires first
+  // refuses a shape it owns.
+
+  // A RANKED DIFFERENCE comes FIRST: its question names a rank ("the third
+  // cheapest"), and the rank family below would otherwise answer the PRICE
+  // instead of the difference.
+  let rm = /^how much more is the (second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) (?:cheapest|lowest) than the (?:cheapest|lowest)$/i.exec(qq);
+  if (rm) {
+    const k = ORD.indexOf(rm[1].toLowerCase()) + 1;
+    if (!k || rows.length < k) return null;
+    return { family: "rank-diff-min", rows, k };
+  }
+  rm = /^how much more is the (?:most expensive|priciest) than the (second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) (?:most expensive|priciest)$/i.exec(qq);
+  if (rm) {
+    const k = ORD.indexOf(rm[1].toLowerCase()) + 1;
+    if (!k || rows.length < k) return null;
+    return { family: "rank-diff-max", rows, k };
+  }
+  rm = /^what(?: is|'s) the (third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) (?:cheapest|lowest) price$/i.exec(qq);
+  if (rm) {
+    const k = ORD.indexOf(rm[1].toLowerCase()) + 1;
+    if (!k || rows.length < k) return null;
+    return { family: "rank-min", rows, k };
+  }
+  rm = /^what(?: is|'s) the (third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) (?:most expensive|priciest|highest) price$/i.exec(qq);
+  if (rm) {
+    const k = ORD.indexOf(rm[1].toLowerCase()) + 1;
+    if (!k || rows.length < k) return null;
+    return { family: "rank-max", rows, k };
+  }
+  rm = /^what(?: is|'s) the total of the (four|five|six|seven|eight|nine|ten) cheapest prices$/i.exec(qq);
+  if (rm) {
+    const k = CARD.indexOf(rm[1].toLowerCase());
+    if (!k || rows.length < k) return null;
+    return { family: "subset-sum-min", rows, k };
+  }
+  rm = /^what(?: is|'s) the total of the (three|four|five|six|seven|eight|nine|ten) (?:most expensive|priciest) prices$/i.exec(qq);
+  if (rm) {
+    const k = CARD.indexOf(rm[1].toLowerCase());
+    if (!k || rows.length < k) return null;
+    return { family: "subset-sum-max", rows, k };
+  }
+  if (/^what(?: is|'s) the total of the cheapest and the (?:most expensive|priciest) prices$/i.test(qq)) {
+    if (rows.length < 2) return null;
+    return { family: "min-max-sum", rows };
+  }
+  if (/^what(?: is|'s) the (?:average|mean) of the two cheapest prices$/i.test(qq)) {
+    if (rows.length < 2) return null;
+    return { family: "two-cheapest-mean", rows };
+  }
+  if (/^what(?: is|'s) the total of all items except the (?:most expensive|priciest)$/i.test(qq)) {
+    if (rows.length < 2) return null;
+    return { family: "all-but-priciest", rows };
+  }
+  if (/^how many items are there$/i.test(qq)) return { family: "count-items", rows };
+  if (/^how many distinct prices are there$/i.test(qq)) return { family: "count-distinct", rows };
+  // WHICH ITEM — the name of the row at a rank. It comes before the price
+  // families: a price family would answer a name question with a price.
+  let nm = /^(?:which (?:item|items|product|products) is the|what(?: is|'s) the name of the) (?:(second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) )?(?:cheapest|lowest)(?: item| items)?$/i.exec(qq);
+  if (nm) {
+    const k = nm[1] ? ORD.indexOf(nm[1].toLowerCase()) + 1 : 1;
+    if (!k || rows.length < k) return null;
+    return { family: "name-of-min", rows, k };
+  }
+  nm = /^(?:which (?:item|items|product|products) is the|what(?: is|'s) the name of the) (?:(second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) )?(?:most expensive|priciest|highest)(?: item| items)?$/i.exec(qq);
+  if (nm) {
+    const k = nm[1] ? ORD.indexOf(nm[1].toLowerCase()) + 1 : 1;
+    if (!k || rows.length < k) return null;
+    return { family: "name-of-max", rows, k };
+  }
+
+  // Any OTHER comparison is out of this layer's algebra: refuse it rather
+  // than answer a neighbouring question.
+  if (G_COMPARISON.test(qq)) return null;
+
+  if (/^what(?: is|'s) the second cheapest price$/i.test(qq)) {
     if (rows.length < 2) return null;
     return { family: "second-min", rows };
   }
-  if (/\bsecond\s+(?:most\s+expensive|priciest|highest)\b/.test(q)) {
+  if (/^what(?: is|'s) the second most expensive price$/i.test(qq)) {
     if (rows.length < 2) return null;
     return { family: "second-max", rows };
   }
-  let m = /\bhow\s+many\s+items\s+cost\s+more\s+than\s+\$(\d+(?:\.\d+)?)\b/.exec(q);
+  let m = /^how many items cost more than \$(\d+(?:\.\d+)?)$/i.exec(qq);
   if (m) {
     const threshold = Number(m[1]);
     if (!Number.isFinite(threshold) || threshold < 0) return null;
     return { family: "count-above", rows, threshold };
   }
-  m = /\bhow\s+many\s+items\s+cost\s+less\s+than\s+\$(\d+(?:\.\d+)?)\b/.exec(q);
+  m = /^how many items cost less than \$(\d+(?:\.\d+)?)$/i.exec(qq);
   if (m) {
     const threshold = Number(m[1]);
     if (!Number.isFinite(threshold) || threshold < 0) return null;
     return { family: "count-below", rows, threshold };
   }
-  m = /\bhow\s+many\s+items\s+cost\s+exactly\s+\$(\d+(?:\.\d+)?)\b/.exec(q);
+  m = /^how many items cost exactly \$(\d+(?:\.\d+)?)$/i.exec(qq);
   if (m) {
     const threshold = Number(m[1]);
     if (!Number.isFinite(threshold) || threshold < 0) return null;
     return { family: "count-exact", rows, threshold };
   }
-  m = /\bhow\s+many\s+items\s+cost\s+between\s+\$(\d+(?:\.\d+)?)\s+and\s+\$(\d+(?:\.\d+)?)\b/.exec(q);
+  m = /^how many items cost between \$(\d+(?:\.\d+)?) and \$(\d+(?:\.\d+)?)$/i.exec(qq);
   if (m) {
     const lo = Number(m[1]);
     const hi = Number(m[2]);
     if (!Number.isFinite(lo) || !Number.isFinite(hi) || lo < 0 || hi < 0) return null;
     return { family: "count-between", rows, lo, hi };
   }
-  if (/\b(?:total|sum)(?:\s+cost)?\s+of\s+the\s+two\s+cheapest\b/.test(q)) {
+  if (/^what(?: is|'s) the total of the two cheapest prices$/i.test(qq)) {
     if (rows.length < 2) return null;
     return { family: "two-cheapest-sum", rows };
   }
-  if (/\b(?:total|sum)\s+of\s+the\s+two\s+(?:most\s+expensive|priciest)\b/.test(q)) {
+  if (/^what(?: is|'s) the total of the two (?:most expensive|priciest) prices$/i.test(qq)) {
     if (rows.length < 2) return null;
     return { family: "two-priciest-sum", rows };
   }
-  if (/\b(?:total|sum)\s+of\s+the\s+three\s+cheapest\b/.test(q)) {
+  if (/^what(?: is|'s) the total of the three cheapest prices$/i.test(qq)) {
     if (rows.length < 3) return null;
     return { family: "three-cheapest-sum", rows };
   }
-  if (/\b(?:total|sum)\s+of\s+the\s+first\s+and\s+last\b/.test(q)) {
+  if (/^what(?: is|'s) the total of the first and last items$/i.test(qq)) {
     if (rows.length < 2) return null;
     return { family: "first-last-sum", rows };
   }
-  if (/\b(?:average|mean)\b/.test(q)) return { family: "mean", rows };
-  if (/\bmedian\b/.test(q)) return { family: "median", rows };
-  if (/\b(?:range|spread)\b/.test(q)) return { family: "range", rows };
-  m = /\btop\s+(\d+)\b/.exec(q);
+  if (/^what(?: is|'s) the (?:average|mean) price$/i.test(qq)) return { family: "mean", rows };
+  if (/^what(?: is|'s) the median price$/i.test(qq)) return { family: "median", rows };
+  if (/^what(?: is|'s) the (?:range|spread) of prices$/i.test(qq)) return { family: "range", rows };
+  m = /^what(?: is|'s) the top (\d+) total$/i.exec(qq);
   if (m) {
     const k = Number(m[1]);
     if (!Number.isInteger(k) || k < 1 || k > rows.length) return null;
     return { family: "topk", rows, k };
   }
-  m = /\b(\d+(?:\.\d+)?)\s*%\s*tax\b/.exec(q);
+  m = /^what(?: is|'s) the total with (\d+(?:\.\d+)?)% tax$/i.exec(qq);
   if (m) {
     const percent = Number(m[1]);
     if (!Number.isFinite(percent) || percent < 0) return null;
     return { family: "tax", rows, percent };
   }
-  m = /\brate(?:\s+of)?\s+(\d+(?:\.\d+)?)/.exec(q);
+  m = /^what(?: is|'s) the total at a rate of (\d+(?:\.\d+)?)$/i.exec(qq);
   if (m) {
     const rate = Number(m[1]);
     if (!Number.isFinite(rate) || rate <= 0) return null;
@@ -351,6 +498,67 @@ function extRecompute(cert) {
     case "first-last-sum":
       if (n < 2) return null;
       return `The total of the first and last is ${money((cents[0] + cents[n - 1]) / 100)} delivered.`;
+    // ── the gap-map families ───────────────────────────────────────────────
+    case "rank-min": {
+      if (!Number.isInteger(cert.k) || cert.k < 1 || cert.k > n) return null;
+      return `The ${ORD[cert.k - 1]} cheapest is ${money(sorted[cert.k - 1] / 100)} delivered.`;
+    }
+    case "rank-max": {
+      if (!Number.isInteger(cert.k) || cert.k < 1 || cert.k > n) return null;
+      return `The ${ORD[cert.k - 1]} most expensive is ${money(sorted[n - cert.k] / 100)} delivered.`;
+    }
+    case "subset-sum-min": {
+      if (!Number.isInteger(cert.k) || cert.k < 1 || cert.k > n) return null;
+      return `The total of the ${CARD[cert.k]} cheapest is ${money(sorted.slice(0, cert.k).reduce((s, x) => s + x, 0) / 100)} delivered.`;
+    }
+    case "subset-sum-max": {
+      if (!Number.isInteger(cert.k) || cert.k < 1 || cert.k > n) return null;
+      return `The total of the ${CARD[cert.k]} most expensive is ${money(sorted.slice(n - cert.k).reduce((s, x) => s + x, 0) / 100)} delivered.`;
+    }
+    case "min-max-sum": {
+      if (n < 2) return null;
+      return `The total of the cheapest and the most expensive is ${money((sorted[0] + sorted[n - 1]) / 100)} delivered.`;
+    }
+    case "two-cheapest-mean": {
+      if (n < 2) return null;
+      return `The average of the two cheapest is ${money((sorted[0] + sorted[1]) / 2 / 100)} delivered.`;
+    }
+    case "all-but-priciest": {
+      if (n < 2) return null;
+      return `The total except the most expensive is ${money(sorted.slice(0, n - 1).reduce((s, x) => s + x, 0) / 100)} delivered.`;
+    }
+    case "rank-diff-min": {
+      if (!Number.isInteger(cert.k) || cert.k < 2 || cert.k > n) return null;
+      return `${money((sorted[cert.k - 1] - sorted[0]) / 100)} more`;
+    }
+    case "rank-diff-max": {
+      if (!Number.isInteger(cert.k) || cert.k < 2 || cert.k > n) return null;
+      return `${money((sorted[n - 1] - sorted[n - cert.k]) / 100)} more`;
+    }
+    case "count-items":
+      return `There are ${n} items.`;
+    case "count-distinct":
+      return `There are ${new Set(cents).size} distinct prices.`;
+    case "name-of-min": {
+      // A TIE has no single answer at ANY rank: the k-th cheapest price must
+      // be held by exactly one row, or the question names two rows.
+      if (!Number.isInteger(cert.k) || cert.k < 1 || cert.k > n) return null;
+      const price = sorted[cert.k - 1];
+      if (cents.filter((x) => x === price).length !== 1) return null;
+      const row = cert.rows.find((r) => Math.round(r.price * 100) === price);
+      if (!row) return null;
+      const label = cert.k === 1 ? "cheapest" : `${ORD[cert.k - 1]} cheapest`;
+      return `The ${label} item is ${row.name}.`;
+    }
+    case "name-of-max": {
+      if (!Number.isInteger(cert.k) || cert.k < 1 || cert.k > n) return null;
+      const price = sorted[n - cert.k];
+      if (cents.filter((x) => x === price).length !== 1) return null;
+      const row = cert.rows.find((r) => Math.round(r.price * 100) === price);
+      if (!row) return null;
+      const label = cert.k === 1 ? "most expensive" : `${ORD[cert.k - 1]} most expensive`;
+      return `The ${label} item is ${row.name}.`;
+    }
     default: return null;
   }
 }

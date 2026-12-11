@@ -171,89 +171,172 @@ function skillSelfTest(engine, model) {
 // system may ship, however impressive its samples look.
 // ---------------------------------------------------------------------------
 
-/** Resolve a row name the way findRow does, but refuse ambiguity: a
- * certificate must name exactly one operand or it is not a certificate. */
+/** Resolve a row name EXACTLY (case-folded, with a leading article ignored),
+ *  and refuse ambiguity: a certificate must name exactly one operand or it is
+ *  not a certificate.
+ *
+ *  There is NO substring fallback here. Measured (tools/rank/capability-gap-
+ *  probe.mjs): a fuzzy match let "the price of alpha tee after 10% off with
+ *  8% tax" resolve to "alpha tee", so the flat layer answered $120 — the bare
+ *  price, ignoring both hops — with a certificate. The same resolver fed the
+ *  composition layer's diff families, so "how much more is alpha te than beta
+ *  cap after 10% off" answered about "alpha tee" when the question named a row
+ *  that does not exist. A name that is only a substring of a row is not a name.
+ *
+ *  Measured over the published 40 plans and the 9 extension plans: every
+ *  certificate's row name appears VERBATIM in its question, so exact
+ *  resolution costs no published capability. */
 function resolveRow(rows, name) {
-  const q = String(name).trim().toLowerCase().replace(/[?.!]+$/, "");
-  const pick = (hits) => (hits.length === 1 ? hits[0] : null);
-  let hit = pick(rows.filter((r) => r.name.toLowerCase() === q));
-  if (hit) return hit;
-  const stripped = q.replace(/^(the|a|an)\s+/, "");
-  hit = pick(rows.filter((r) => r.name.toLowerCase() === stripped));
-  if (hit) return hit;
-  return pick(rows.filter((r) => r.name.toLowerCase().includes(q) || q.includes(r.name.toLowerCase())));
+  const raw = String(name).trim().toLowerCase().replace(/[?.!]+$/, "");
+  const stripped = raw.replace(/^(the|a|an)\s+/, "");
+  const hits = rows.filter((r) => {
+    const n = r.name.toLowerCase();
+    return n === raw || n === stripped;
+  });
+  return hits.length === 1 ? hits[0] : null;
 }
 
-/** The operands a certificate must carry, derived from the prompt alone. */
+// ---------------------------------------------------------------------------
+// SHAPE GUARDS — a layer must refuse a question shape it does not own.
+//
+// Measured by tools/rank/capability-gap-probe.mjs against the DEPLOYED route.
+// Before these guards the flat layer answered a RANKED-SUBSET question with
+// the bare extreme ("the total of the two cheapest" → $18, the cheapest
+// price), the breadth layer answered a weighted question with the plain mean,
+// and the breadth layer answered a COMPOUND tax with its first hop. Every one
+// of those produced a certificate — verifiable, and FALSE. A false
+// certificate is worse than a gap, because it says "you do not need to trust
+// me". So a layer that does not own the shape refuses it, and the refusal
+// shows up as a named gap instead of a wrong answer.
+//
+// These guards only ever turn an answer into a refusal. They never relax a
+// check and never manufacture a capability.
+// ---------------------------------------------------------------------------
+
+/** The "cheap end" rank words. */
+const CHEAPEST_WORD = /\b(?:cheapest|lowest|least\s+expensive)\b/i;
+/** The "expensive end" rank words. */
+const PRICIEST_WORD = /\b(?:most\s+expensive|priciest|highest)\b/i;
+/** An ordinal before a rank word: "the two cheapest", "the third cheapest". */
+const ORDINAL_RANK = /\b(?:second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|two|three|four|five|six|seven|eight|nine|ten|\d+(?:st|nd|rd|th)?)\s+(?:cheapest|lowest|least\s+expensive|most\s+expensive|priciest|highest)\b/i;
+/** A RATIO question — no family answers one, so it must be refused. */
+const RATIO_QUESTION = /\bhow\s+many\s+times\b|\btimes\s+(?:more|as\s+much)\b|\bratio\b/i;
+/** A COMPARISON question ("how much more is X than Y"). The flat layer owns
+ * one comparison family; the breadth layer owns none. */
+const COMPARISON_QUESTION = /\bhow\s+much\s+(?:more|less|cheaper|more\s+expensive)\b|\bhow\s+many\s+times\b|\btimes\s+(?:more|as\s+much)\b|\bdifference\s+between\b/i;
+/** A tax clause — a tail the flat and breadth layers mostly do not own. */
+const TAX_CLAUSE = /\d+(?:\.\d+)?\s*%\s*tax\b/i;
+/** A rate clause — a tail the breadth layer owns only on the total. */
+const RATE_CLAUSE = /\brate(?:\s+of)?\s+\d+(?:\.\d+)?/i;
+/** A percent INCREASE — a different operation from a discount. */
+const INCREASE_CLAUSE = /\b\d+(?:\.\d+)?\s*%\s*increase\b|\b(?:increased|increasing)\b|\bprice\s+increase\b/i;
+/** A question that asks WHICH item, not WHAT price. "which is the cheapest
+ *  item" asks for a name too, so the guard reads the whole question, not just
+ *  its first two words. */
+const ASKS_FOR_NAME = /\b(?:which|what)\s+(?:item|items|product|products|one|ones)\b|\bname\s+of\s+the\b|\bwhich\b[^\n]*\b(?:item|items|product|products)\b/i;
+
+/** True when the question names BOTH ends of the ranking — a combination the
+ * flat layer has no family for ("the cheapest and the most expensive"). */
+function namesBothExtremes(q) {
+  return CHEAPEST_WORD.test(q) && PRICIEST_WORD.test(q);
+}
+
+/** Resolve a row name EXACTLY (case-folded, with a leading article ignored).
+ *  A name that is only a SUBSTRING of a row is not resolved here: a
+ *  certificate must name exactly one operand, and "the red" is not a name. */
+function resolveExact(rows, name) {
+  const raw = String(name).trim().toLowerCase().replace(/[?.!]+$/, "");
+  const stripped = raw.replace(/^(the|a|an)\s+/, "");
+  const hits = rows.filter((r) => {
+    const n = r.name.toLowerCase();
+    return n === raw || n === stripped;
+  });
+  return hits.length === 1 ? hits[0] : null;
+}
+
+/** The operands a certificate must carry, derived from the prompt alone.
+ *
+ *  The flat layer's grammar is ANCHORED: a shape may claim a question only
+ *  when the question IS that shape. Measured before the anchoring (tools/rank/
+ *  capability-gap-probe.mjs): "what is the average price of the cheapest
+ *  item?" was answered with the bare cheapest price ($18), and "what is the
+ *  total of all items and the tax?" was answered with the untaxed total —
+ *  both certified, both false. A keyword match on a longer question is a
+ *  shadow, and a shadow is a false certificate. */
 function proofParams(prompt) {
   const rows = parseLedger(prompt);
   if (!rows.length) return null;
   const q = String(prompt).split(/\nq:\s*/i).pop()?.split(/\na:/i)[0]?.trim() ?? "";
-  const lower = q.toLowerCase();
+  // The question without its trailing punctuation — every anchored pattern
+  // below is written against this form.
+  const qq = q.replace(/[?!.]+\s*$/, "").trim();
 
-  // A percent operation (discount or tax) that is not the flat single-item
-  // discount shape belongs to composition. The flat layer must never claim a
-  // sub-part: measured before this guard, "cheapest with 8% tax then 10% off"
-  // answered the bare cheapest price, ignoring both hops.
-  if (/%\s*(?:off|tax)\b/i.test(q) && !/after\s+\d+(?:\.\d+)?\s*%\s*off\b/i.test(q)) return null;
+  // SHAPE GUARDS — see the block above. Each refuses a shape this layer does
+  // not own, so the question can be answered by the layer that does (or
+  // refused, which is a named gap rather than a false certificate).
+  if (ORDINAL_RANK.test(q)) return null;                 // "the two cheapest"
+  if (namesBothExtremes(q)) return null;                 // "cheapest and priciest"
+  if (/\bexcept\b/i.test(q)) return null;                // "all items except …"
+  if (RATIO_QUESTION.test(q)) return null;               // "how many times more"
+  if (INCREASE_CLAUSE.test(q)) return null;              // "after a 10% increase"
+  if (ASKS_FOR_NAME.test(q)) return null;                // "which ITEM is cheapest"
+
+  // The flat layer has NO tax family at all: a tax clause is a composition.
+  // Measured before this guard (tools/rank/capability-gap-probe.mjs):
+  // "the price of alpha tee after 10% off with 8% tax" was answered by the
+  // FLAT lookup with $120 — the bare price, ignoring BOTH hops — because the
+  // flat lookup's name match was a substring match. A flat shape must name
+  // exactly one operand (resolveExact) and must not claim a tax.
+  if (/\d+(?:\.\d+)?\s*%\s*tax\b/i.test(q)) return null;
+  // A discount clause that is not the flat single-item shape is a
+  // composition. The flat pct shape is "… after N% off" and nothing after it.
+  if (/\d+(?:\.\d+)?\s*%\s*off\b/i.test(qq) && !/after\s+\d+(?:\.\d+)?\s*%\s*off$/i.test(qq)) return null;
   // A compound tail ("... then 10% off") is a multi-hop plan. Measured before
   // this guard: "price of alpha after 20% off then an extra 10% off" answered
   // $80 (the first discount) instead of $72 — a silent sub-part answer.
   if (/\bthen\b[^\n]*?\d+(?:\.\d+)?\s*%/i.test(q)) return null;
 
-  // A discount clause makes the question a COMPOSITION when its base is an
-  // aggregate/ranked family or when a tax hop follows. The composition layer
-  // owns those; if the flat pct family claimed one it would answer a single
-  // hop. Measured before this guard: "what is the total after 10% off?" over
-  // $100/$300 answered $90 — the first row's discount — instead of $360, and
-  // "cheapest after 25% off" over $400/$100 answered $300 instead of $75.
-  const discount = /after\s+(\d+(?:\.\d+)?)\s*%\s*off/i.exec(q);
-  if (discount) {
-    if (/\bwith\s+\d+(?:\.\d+)?\s*%\s*tax\b/i.test(q)) return null;
-    if (/\b(?:total|sum|cheapest|priciest|most expensive|least expensive|average|mean|median|second)\b/i.test(lower)) return null;
-    // Otherwise it is a single NAMED item's discounted price. Resolve the name
-    // EXACTLY (the fuzzy resolver reads the word "total" as a row named "a",
-    // because "total" contains "a"); one sole row is unambiguous and keeps
-    // working, and anything else refuses rather than guessing.
-    const phrase = q
-      .replace(/\s*after\s+.*$/i, "")
-      .replace(/^(?:what is|what's|how much is|what does|what is the price of|what's the price of)\s+/i, "")
-      .replace(/^the\s+(?:price\s+of\s+)?/i, "")
-      .replace(/^(?:price|cost)\s+of\s+(?:the\s+)?/i, "")
-      .replace(/\s+cost$/i, "")
-      .trim();
-    const named = rows.filter((r) => r.name.toLowerCase() === phrase.toLowerCase());
-    const target = named.length === 1 ? named[0] : (rows.length === 1 ? rows[0] : null);
-    if (!target) return null;
-    return { op: "pct", rows, target: target.name, percent: Number(discount[1]) };
-  }
-
-  let m = /how much more is (?:the )?(.+?) than (?:the )?(.+?)\?*$/i.exec(q);
+  // ── the flat layer's six shapes, ANCHORED ────────────────────────────────
+  let m = /^how much more is (?:the )?(.+?) than (?:the )?(.+?)$/i.exec(qq);
   if (m) {
-    const a = resolveRow(rows, m[1]);
-    const b = resolveRow(rows, m[2]);
+    const a = resolveExact(rows, m[1]);
+    const b = resolveExact(rows, m[2]);
     if (!a || !b || a === b) return null;
     return { op: "diff", rows, a: a.name, b: b.name };
   }
-  if (/total of all|sum of all|total for all/i.test(lower)) return { op: "total", rows };
-  m = /after\s+(\d+(?:\.\d+)?)\s*%\s*off/i.exec(q);
+  if (/^(?:what(?: is|'s) the |)?(?:total|sum)(?: of all(?: the)?(?: items?)?| for all)?$/i.test(qq)) {
+    return { op: "total", rows };
+  }
+  // A single item's discounted price: the NAMED form ("the price of the red
+  // shorts college after 10% off") and the single-row form ("the price after
+  // 10% off", unambiguous only when the ledger holds exactly one row).
+  m = /^(?:what(?: is|'s) the price of|what does|how much is) (.+?) after (\d+(?:\.\d+)?)% off$/i.exec(qq);
   if (m) {
-    const target = resolveRow(rows, q.replace(/^.*?(?:the|of)\s+/i, "").replace(/\s+after.*$/i, ""))
-      ?? (rows.length === 1 ? rows[0] : null);
+    const target = resolveExact(rows, m[1]) ?? (rows.length === 1 ? rows[0] : null);
     if (!target) return null;
-    return { op: "pct", rows, target: target.name, percent: Number(m[1]) };
+    return { op: "pct", rows, target: target.name, percent: Number(m[2]) };
+  }
+  m = /^(?:what(?: is|'s) the price) after (\d+(?:\.\d+)?)% off$/i.exec(qq);
+  if (m) {
+    if (rows.length !== 1) return null;
+    return { op: "pct", rows, target: rows[0].name, percent: Number(m[1]) };
   }
   // "second cheapest" / "second most expensive" belong to the extended layer
-  // (promoted by the self-evolution loop) — the flat layer must not claim them
-  if (!/\bsecond\b/i.test(lower) && /cheapest|lowest price|least expensive/i.test(lower)) return { op: "cheapest", rows };
-  if (!/\bsecond\b/i.test(lower) && /most expensive|priciest|highest price/i.test(lower)) return { op: "priciest", rows };
-  m = /(?:how much is|what is the price of|what does)\s+(?:the\s+)?(.+?)(?:\s+cost)?\?*$/i.exec(q);
+  // (promoted by the self-evolution loop) — the ORDINAL_RANK guard above
+  // already refuses those shapes, so the flat layer cannot claim them.
+  if (/^(?:which is|what(?: is|'s) the) (?:the )?(?:cheapest|lowest|least expensive)(?: item)?(?: price)?$/i.test(qq)) {
+    return { op: "cheapest", rows };
+  }
+  if (/^(?:which is|what(?: is|'s) the) (?:the )?(?:most expensive|priciest|highest)(?: item)?(?: price)?$/i.test(qq)) {
+    return { op: "priciest", rows };
+  }
+  m = /^(?:how much is|what(?: is|'s) the price of|what does)\s+(?:the\s+)?(.+?)(?:\s+cost)?$/i.exec(qq);
   if (m) {
-    const row = resolveRow(rows, m[1]);
+    const row = resolveExact(rows, m[1]);
     if (!row) return null;
     return { op: "lookup", rows, target: row.name };
   }
-  if (/^price\?*$/i.test(lower) && rows.length === 1) {
+  if (/^price$/i.test(qq) && rows.length === 1) {
     return { op: "lookup", rows, target: rows[0].name };
   }
   return null;
@@ -496,6 +579,33 @@ function proofParamsMultiHop(prompt) {
     return { op: "hop", plan: ["name", "tax", "pct"], rows, a: target.name, percent, tax };
   }
 
+  // NAMED-ITEM PLANS, ONE HOP DEEPER: name → pct → pct → tax. Measured by the
+  // gap map (tools/rank/capability-gap-probe.mjs): this shape was refused,
+  // while its two-hop and three-hop siblings were answered.
+  m3 = /^what is the price of (?:the )?(.+?) after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+then\s+(?:an\s+)?extra\s+(\d+(?:\.\d+)?)\s*%\s*off\s+with\s+(\d+(?:\.\d+)?)\s*%\s*tax\?*$/i.exec(q);
+  if (m3) {
+    const target = matchName(m3[1]);
+    const percent = Number(m3[2]);
+    const extra = Number(m3[3]);
+    const tax = Number(m3[4]);
+    if (!target || !pctOk(percent) || !pctOk(extra) || !taxOk(tax)) return null;
+    return { op: "hop", plan: ["name", "pct", "pct", "tax"], rows, a: target.name, percent, extra, tax };
+  }
+
+  // FIVE-HOP PLAN: total → pct → tax → pct → rate. Four tail hops and three
+  // roundings. Measured by the gap map: this shape was refused while its
+  // four-hop siblings were answered. The plan — not the fields — decides the
+  // order, so the certificate cannot drop or reorder a hop.
+  m3 = /^what is the total after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+with\s+(\d+(?:\.\d+)?)\s*%\s*tax\s+then\s+(?:an\s+)?extra\s+(\d+(?:\.\d+)?)\s*%\s*off\s+at a rate of\s+(\d+(?:\.\d+)?)\?*$/i.exec(q);
+  if (m3) {
+    const percent = Number(m3[1]);
+    const tax = Number(m3[2]);
+    const extra = Number(m3[3]);
+    const rate = Number(m3[4]);
+    if (!pctOk(percent) || !taxOk(tax) || !pctOk(extra) || !rateOk(rate)) return null;
+    return { op: "hop", plan: ["total", "pct", "tax", "pct", "rate"], rows, percent, extra, tax, rate };
+  }
+
   // RATE TAILS: the convert operator joins composition. The rate hop
   // multiplies the running value in integer cents — the same single rounding
   // as the extended convert family — and the order-reversed plan is distinct:
@@ -625,20 +735,46 @@ function proofParamsMultiHop(prompt) {
     return { op: "hop", plan: ["topk", "pct"], rows, k, percent: Number(m[2]) };
   }
 
+  // A BREADTH BASE with a single tax or rate tail: "the average with 8% tax",
+  // "the median at a rate of 1.25". The breadth layer owns the base but has
+  // no tail for it; the composition layer owns the tail. Measured by the gap
+  // map: both shapes were answered by the breadth layer with the UNTAILED
+  // base ($108 for the mean, $97.50 for the median) — certified, and wrong.
+  m3 = /^what is the (average|mean|median) with\s+(\d+(?:\.\d+)?)\s*%\s*tax\?*$/i.exec(q);
+  if (m3) {
+    const tax = Number(m3[2]);
+    if (!taxOk(tax)) return null;
+    return { op: "hop", plan: [m3[1].toLowerCase() === "median" ? "median" : "mean", "tax"], rows, tax };
+  }
+  m3 = /^what is the (average|mean|median) at a rate of\s+(\d+(?:\.\d+)?)\?*$/i.exec(q);
+  if (m3) {
+    const rate = Number(m3[2]);
+    if (!rateOk(rate)) return null;
+    return { op: "hop", plan: [m3[1].toLowerCase() === "median" ? "median" : "mean", "rate"], rows, rate };
+  }
+
   // RANKED-SUBSET AND RANGE BASES: the remaining verified breadth primitives as
   // the first hop, then pct — two/three cheapest, two priciest, first+last,
   // and range. Each base recomputes in integer cents; a short ledger refuses.
-  m = /^(?:what is|what's) the total of the (two cheapest|two most expensive|three cheapest|first and last) after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  m = /^(?:what is|what's) the total of the (two cheapest|two most expensive|three cheapest|four cheapest|three most expensive|first and last|cheapest and the most expensive) after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
   if (m) {
     const family = {
       "two cheapest": "two-cheapest",
       "two most expensive": "two-priciest",
       "three cheapest": "three-cheapest",
+      "four cheapest": "four-cheapest",
+      "three most expensive": "three-priciest",
       "first and last": "first-last",
+      "cheapest and the most expensive": "min-max",
     }[m[1].toLowerCase()];
-    const need = family === "three-cheapest" ? 3 : 2;
+    const need = { "three-cheapest": 3, "four-cheapest": 4, "three-priciest": 3 }[family] ?? 2;
     if (rows.length < need) return null;
     return { op: "hop", plan: [family, "pct"], rows, percent: Number(m[2]) };
+  }
+  m = /^(?:what is|what's) the third cheapest after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
+  if (m) {
+    if (rows.length < 3) return null;
+    return { op: "hop", plan: ["third-min", "pct"], rows, percent: Number(m[1]) };
   }
   m = /^(?:what is|what's) the range after\s+(\d+(?:\.\d+)?)\s*%\s*off\?*$/i.exec(q);
   if (m) return { op: "hop", plan: ["range", "pct"], rows, percent: Number(m[1]) };
@@ -724,6 +860,30 @@ function recomputeMultiHop(p) {
       base = (cents[0] + cents[cents.length - 1]) / 100;
       break;
     }
+    case "third-min": {
+      if (prices.length < 3) return null;
+      const cents = prices.map((x) => Math.round(x * 100)).sort((a, b) => a - b);
+      base = cents[2] / 100;
+      break;
+    }
+    case "four-cheapest": {
+      if (prices.length < 4) return null;
+      const cents = prices.map((x) => Math.round(x * 100)).sort((a, b) => a - b);
+      base = cents.slice(0, 4).reduce((s, x) => s + x, 0) / 100;
+      break;
+    }
+    case "three-priciest": {
+      if (prices.length < 3) return null;
+      const cents = prices.map((x) => Math.round(x * 100)).sort((a, b) => a - b);
+      base = cents.slice(cents.length - 3).reduce((s, x) => s + x, 0) / 100;
+      break;
+    }
+    case "min-max": {
+      if (prices.length < 2) return null;
+      const cents = prices.map((x) => Math.round(x * 100)).sort((a, b) => a - b);
+      base = (cents[0] + cents[cents.length - 1]) / 100;
+      break;
+    }
     case "range": {
       const cents = prices.map((x) => Math.round(x * 100));
       base = (Math.max(...cents) - Math.min(...cents)) / 100;
@@ -765,6 +925,7 @@ function recomputeMultiHop(p) {
   // `percent`, the second consumes `extra`.
   let value = Math.round(base * 100);
   let pctSeen = 0;
+  let hops = 0;
   for (let i = 1; i < p.plan.length; i += 1) {
     const hop = p.plan[i];
     if (hop === "pct") {
@@ -781,8 +942,12 @@ function recomputeMultiHop(p) {
     } else {
       return null;
     }
+    hops += 1;
   }
-  if (pctSeen < 1) return null;
+  // A composition is a base plus at least ONE tail hop. (The earlier rule
+  // demanded a discount, which made a tax-only or rate-only tail impossible;
+  // the new breadth-base tails — "the average with 8% tax" — need one.)
+  if (hops < 1) return null;
   return `The price is ${money(value / 100)} delivered.`;
 }
 
@@ -818,7 +983,7 @@ function certifiedMultiHop(prompt) {
   const bound = params2
     && canonicalRows(params2.rows) === canonicalRows(proof.rows)
     && JSON.stringify(params2.plan) === JSON.stringify(proof.plan)
-    && params2.percent === proof.percent
+    && (params2.percent ?? null) === proof.percent
     && (params2.tax ?? null) === (proof.tax ?? null)
     && (params2.extra ?? null) === (proof.extra ?? null)
     && (params2.rate ?? null) === (proof.rate ?? null)
@@ -841,22 +1006,26 @@ function verifyMultiHopCertificate(prompt, proof) {
   // operands the plan names — `percent` always, `extra` iff two discount hops,
   // `tax` iff one tax hop, `rate` iff one rate hop.
   const hops = proof.plan.length;
-  if (hops < 2 || hops > 4) return false;
+  if (hops < 2 || hops > 5) return false;
   const tail = proof.plan.slice(1);
   const pctHops = tail.filter((h) => h === "pct").length;
   const taxHops = tail.filter((h) => h === "tax").length;
   const rateHops = tail.filter((h) => h === "rate").length;
-  if (pctHops < 1 || pctHops > 2) return false;
+  if (pctHops > 2) return false;
   if (taxHops > 1) return false;
   if (rateHops > 1) return false;
   if (pctHops + taxHops + rateHops !== tail.length) return false;
+  if (pctHops + taxHops + rateHops < 1) return false;
   const hasTax = (proof.tax ?? null) !== null;
   const hasExtra = (proof.extra ?? null) !== null;
   const hasRate = (proof.rate ?? null) !== null;
   if (hasTax !== (taxHops === 1)) return false;
   if (hasExtra !== (pctHops === 2)) return false;
   if (hasRate !== (rateHops === 1)) return false;
-  if (!Number.isFinite(proof.percent)) return false;
+  // The operands the plan names, and only those: a discount carries a
+  // percent, a second discount carries the extra, and a plan with NO discount
+  // carries no percent at all.
+  if (pctHops >= 1 ? !Number.isFinite(proof.percent) : (proof.percent ?? null) !== null) return false;
   if (!Array.isArray(proof.rows) || proof.rows.length === 0) return false;
   if (!proof.rows.every((r) => typeof r?.name === "string" && Number.isFinite(r?.price))) return false;
   if (typeof proof.inputRoot !== "string" || proof.inputRoot !== sha256HexSync(canonicalRows(proof.rows))) return false;
@@ -867,7 +1036,7 @@ function verifyMultiHopCertificate(prompt, proof) {
   return !!params
     && canonicalRows(params.rows) === canonicalRows(proof.rows)
     && JSON.stringify(params.plan) === JSON.stringify(proof.plan)
-    && params.percent === proof.percent
+    && (params.percent ?? null) === proof.percent
     && (params.tax ?? null) === (proof.tax ?? null)
     && (params.extra ?? null) === (proof.extra ?? null)
     && (params.rate ?? null) === (proof.rate ?? null)
@@ -1018,93 +1187,237 @@ function verifyImageCertificate(image, question, cert) {
 // wrong answer cannot be certified and an ambiguous prompt cannot be guessed.
 // ---------------------------------------------------------------------------
 
-const EXT_FAMILIES = ["mean", "median", "range", "topk", "tax", "convert", "second-min", "second-max", "count-above", "count-below", "count-exact", "three-cheapest-sum", "two-cheapest-sum", "two-priciest-sum", "count-between", "first-last-sum"];
+const EXT_FAMILIES = ["mean", "median", "range", "topk", "tax", "convert", "second-min", "second-max", "count-above", "count-below", "count-exact", "three-cheapest-sum", "two-cheapest-sum", "two-priciest-sum", "count-between", "first-last-sum",
+  // Families added by the gap-map campaign (tools/rank/capability-gap-probe.mjs):
+  // every one of them answers a shape the probe measured as a silent WRONG
+  // answer or a named GAP. They are ADDITIVE — the sixteen promoted families
+  // keep their exact questions, answers and certificates.
+  "rank-min", "rank-max", "subset-sum-min", "subset-sum-max", "min-max-sum",
+  "two-cheapest-mean", "all-but-priciest", "rank-diff-min", "rank-diff-max",
+  "count-items", "count-distinct", "name-of-min", "name-of-max"];
 const toCents = (x) => Math.round(x * 100);
 
-/** Operands for the extended families, derived from the prompt alone. */
+/** Ordinal POSITION words: index 0 = "first". An ordinal names a place in the
+ * ranking ("the third cheapest" — one item, at rank 3). */
+const ORDINAL_WORDS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
+/** Cardinal COUNT words: index 0 = "zero". A cardinal names a number of items
+ * ("the three cheapest" — the sum of the first three). The two never collide:
+ * "third" and "three" are different words for different questions. */
+const CARDINAL_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+
+/** Operands for the extended families, derived from the prompt alone.
+ *
+ *  The breadth layer's grammar is ANCHORED at both ends: a family may claim a
+ *  question only when the question IS that family's shape. Measured before the
+ *  anchoring (tools/rank/capability-gap-probe.mjs), every one of these was a
+ *  certified answer to a DIFFERENT question:
+ *
+ *    "how many items cost more than $100 and less than $200?" → 3 items
+ *    "what is the average price including tax?"              → $108
+ *    "what is the top 2 total including tax?"                → $390
+ *    "what is the total with 8% tax and discount?"            → $699.84
+ *    "which item is the second cheapest?"                    → a PRICE
+ *    "how many items are cheaper than the second cheapest?"  → a PRICE
+ *
+ *  A keyword match on a longer question is a shadow, and a shadow is a false
+ *  certificate — worse than a gap, because it says "you need not trust me".
+ */
 function proofParamsExtended(prompt) {
   const rows = parseLedger(prompt);
   if (!rows.length) return null;
   const q = String(prompt).split(/\nq:\s*/i).pop()?.split(/\na:/i)[0]?.trim() ?? "";
-  const lower = q.toLowerCase();
+  // The question without its trailing punctuation — every anchored pattern
+  // below is written against this form.
+  const qq = q.replace(/[?!.]+\s*$/, "").trim();
 
   // Any discount clause is a composition, owned by the composition layer.
   // Claiming it as a plain aggregation would be a wrong-family answer; a
   // compound tail ("... then 10% off") must refuse, not answer the sub-part.
-  if (/\d+(?:\.\d+)?\s*%\s*off\b/i.test(q)) return null;
+  if (/\d+(?:\.\d+)?\s*%\s*off\b/i.test(qq)) return null;
 
+  // ── the gap-map families ────────────────────────────────────────────────
+  // Each of these answers a shape the gap map measured as a silent WRONG
+  // answer or a named GAP. They are checked BEFORE the promoted families
+  // below, because a family that fires first would answer a shape this layer
+  // owns differently.
+
+  // A RANKED DIFFERENCE comes FIRST: its question names a rank ("the third
+  // cheapest"), and the rank family below would otherwise answer the PRICE
+  // instead of the difference.
+  let rk = /^how much more is the (second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) (?:cheapest|lowest) than the (?:cheapest|lowest)$/i.exec(qq);
+  if (rk) {
+    const k = ORDINAL_WORDS.indexOf(rk[1].toLowerCase()) + 1;
+    if (!k || rows.length < k) return null;
+    return { op: "ext", family: "rank-diff-min", rows, k };
+  }
+  rk = /^how much more is the (?:most expensive|priciest) than the (second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) (?:most expensive|priciest)$/i.exec(qq);
+  if (rk) {
+    const k = ORDINAL_WORDS.indexOf(rk[1].toLowerCase()) + 1;
+    if (!k || rows.length < k) return null;
+    return { op: "ext", family: "rank-diff-max", rows, k };
+  }
+
+  // A RANK POSITION — "the third cheapest price", "the third most expensive".
+  rk = /^what(?: is|'s) the (third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) (?:cheapest|lowest) price$/i.exec(qq);
+  if (rk) {
+    const k = ORDINAL_WORDS.indexOf(rk[1].toLowerCase()) + 1;
+    if (!k || rows.length < k) return null;
+    return { op: "ext", family: "rank-min", rows, k };
+  }
+  rk = /^what(?: is|'s) the (third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) (?:most expensive|priciest|highest) price$/i.exec(qq);
+  if (rk) {
+    const k = ORDINAL_WORDS.indexOf(rk[1].toLowerCase()) + 1;
+    if (!k || rows.length < k) return null;
+    return { op: "ext", family: "rank-max", rows, k };
+  }
+
+  // A RANKED SUBSET SUM — "the total of the four cheapest prices". The
+  // two/three-cheapest sums are owned by the promoted families further down;
+  // this family starts at four cheapest and at three most expensive, so no
+  // promoted family's question changes meaning.
+  rk = /^what(?: is|'s) the total of the (four|five|six|seven|eight|nine|ten) cheapest prices$/i.exec(qq);
+  if (rk) {
+    const k = CARDINAL_WORDS.indexOf(rk[1].toLowerCase());
+    if (!k || rows.length < k) return null;
+    return { op: "ext", family: "subset-sum-min", rows, k };
+  }
+  rk = /^what(?: is|'s) the total of the (three|four|five|six|seven|eight|nine|ten) (?:most expensive|priciest) prices$/i.exec(qq);
+  if (rk) {
+    const k = CARDINAL_WORDS.indexOf(rk[1].toLowerCase());
+    if (!k || rows.length < k) return null;
+    return { op: "ext", family: "subset-sum-max", rows, k };
+  }
+
+  // BOTH ENDS AT ONCE — "the total of the cheapest and the most expensive".
+  if (/^what(?: is|'s) the total of the cheapest and the (?:most expensive|priciest) prices$/i.test(qq)) {
+    if (rows.length < 2) return null;
+    return { op: "ext", family: "min-max-sum", rows };
+  }
+
+  // THE AVERAGE OF A SUBSET — "the average of the two cheapest prices".
+  if (/^what(?: is|'s) the (?:average|mean) of the two cheapest prices$/i.test(qq)) {
+    if (rows.length < 2) return null;
+    return { op: "ext", family: "two-cheapest-mean", rows };
+  }
+
+  // EVERYTHING BUT ONE — "the total of all items except the most expensive".
+  if (/^what(?: is|'s) the total of all items except the (?:most expensive|priciest)$/i.test(qq)) {
+    if (rows.length < 2) return null;
+    return { op: "ext", family: "all-but-priciest", rows };
+  }
+
+  // HOW MANY — the plain row count and the number of distinct prices.
+  if (/^how many items are there$/i.test(qq)) {
+    return { op: "ext", family: "count-items", rows };
+  }
+  if (/^how many distinct prices are there$/i.test(qq)) {
+    return { op: "ext", family: "count-distinct", rows };
+  }
+
+  // WHICH ITEM — the NAME of the row at a rank: "which item is the cheapest?",
+  // "which item is the second cheapest?", "what is the name of the cheapest
+  // item?". A tie has no single answer, so the recompute refuses it (see
+  // recomputeExtended). This family comes BEFORE the price families below,
+  // because a price family would answer a name question with a price.
+  let nm = /^(?:which (?:item|items|product|products) is the|what(?: is|'s) the name of the) (?:(second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) )?(?:cheapest|lowest)(?: item| items)?$/i.exec(qq);
+  if (nm) {
+    const k = nm[1] ? ORDINAL_WORDS.indexOf(nm[1].toLowerCase()) + 1 : 1;
+    if (!k || rows.length < k) return null;
+    return { op: "ext", family: "name-of-min", rows, k };
+  }
+  nm = /^(?:which (?:item|items|product|products) is the|what(?: is|'s) the name of the) (?:(second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) )?(?:most expensive|priciest|highest)(?: item| items)?$/i.exec(qq);
+  if (nm) {
+    const k = nm[1] ? ORDINAL_WORDS.indexOf(nm[1].toLowerCase()) + 1 : 1;
+    if (!k || rows.length < k) return null;
+    return { op: "ext", family: "name-of-max", rows, k };
+  }
+
+  // ── the promoted breadth families ───────────────────────────────────────
   // VERIFIED-BREADTH FAMILIES PROMOTED BY THE SELF-EVOLUTION LOOP
   // (scripts/self-evolve.mjs → headless opencode proposer → verified gate)
-  if (/\bsecond\s+(?:cheapest|lowest)\b/i.test(lower)) {
+  if (/^what(?: is|'s) the second cheapest price$/i.test(qq)) {
     if (rows.length < 2) return null;
     return { op: "ext", family: "second-min", rows };
   }
-  if (/\bsecond\s+(?:most\s+expensive|priciest|highest)\b/i.test(lower)) {
+  if (/^what(?: is|'s) the second most expensive price$/i.test(qq)) {
     if (rows.length < 2) return null;
     return { op: "ext", family: "second-max", rows };
   }
-  let mth = /\bhow\s+many\s+items\s+cost\s+more\s+than\s+\$(\d+(?:\.\d+)?)\b/i.exec(q);
+  let mth = /^how many items cost more than \$(\d+(?:\.\d+)?)$/i.exec(qq);
   if (mth) {
     const threshold = Number(mth[1]);
     if (!Number.isFinite(threshold) || threshold < 0) return null;
     return { op: "ext", family: "count-above", rows, threshold };
   }
-  mth = /\bhow\s+many\s+items\s+cost\s+less\s+than\s+\$(\d+(?:\.\d+)?)\b/i.exec(q);
+  mth = /^how many items cost less than \$(\d+(?:\.\d+)?)$/i.exec(qq);
   if (mth) {
     const threshold = Number(mth[1]);
     if (!Number.isFinite(threshold) || threshold < 0) return null;
     return { op: "ext", family: "count-below", rows, threshold };
   }
-  mth = /\bhow\s+many\s+items\s+cost\s+exactly\s+\$(\d+(?:\.\d+)?)\b/i.exec(q);
+  mth = /^how many items cost exactly \$(\d+(?:\.\d+)?)$/i.exec(qq);
   if (mth) {
     const threshold = Number(mth[1]);
     if (!Number.isFinite(threshold) || threshold < 0) return null;
     return { op: "ext", family: "count-exact", rows, threshold };
   }
-  mth = /\bhow\s+many\s+items\s+cost\s+between\s+\$(\d+(?:\.\d+)?)\s+and\s+\$(\d+(?:\.\d+)?)\b/i.exec(q);
+  mth = /^how many items cost between \$(\d+(?:\.\d+)?) and \$(\d+(?:\.\d+)?)$/i.exec(qq);
   if (mth) {
     const lo = Number(mth[1]);
     const hi = Number(mth[2]);
     if (!Number.isFinite(lo) || !Number.isFinite(hi) || lo < 0 || hi < 0) return null;
     return { op: "ext", family: "count-between", rows, lo, hi };
   }
-  if (/\b(?:total|sum)(?:\s+cost)?\s+of\s+the\s+two\s+cheapest\b/i.test(lower)) {
+  if (/^what(?: is|'s) the total of the two cheapest prices$/i.test(qq)) {
     if (rows.length < 2) return null;
     return { op: "ext", family: "two-cheapest-sum", rows };
   }
-  if (/\b(?:total|sum)\s+of\s+the\s+two\s+(?:most\s+expensive|priciest)\b/i.test(lower)) {
+  if (/^what(?: is|'s) the total of the two (?:most expensive|priciest) prices$/i.test(qq)) {
     if (rows.length < 2) return null;
     return { op: "ext", family: "two-priciest-sum", rows };
   }
-  if (/\b(?:total|sum)\s+of\s+the\s+three\s+cheapest\b/i.test(lower)) {
+  if (/^what(?: is|'s) the total of the three cheapest prices$/i.test(qq)) {
     if (rows.length < 3) return null;
     return { op: "ext", family: "three-cheapest-sum", rows };
   }
-  if (/\b(?:total|sum)\s+of\s+the\s+first\s+and\s+last\b/i.test(lower)) {
+  if (/^what(?: is|'s) the total of the first and last items$/i.test(qq)) {
     if (rows.length < 2) return null;
     return { op: "ext", family: "first-last-sum", rows };
   }
 
-  if (/\b(?:average|mean)\b/i.test(lower)) return { op: "ext", family: "mean", rows };
-  if (/\bmedian\b/i.test(lower)) return { op: "ext", family: "median", rows };
-  if (/\b(?:range|spread)\b/i.test(lower)) return { op: "ext", family: "range", rows };
+  // The plain aggregates. A weighted, geometric or harmonic mean is a
+  // DIFFERENT operation over different operands — measured before the
+  // anchoring, "the geometric mean of the prices" answered the plain
+  // arithmetic mean ($108).
+  if (/^what(?: is|'s) the (?:average|mean) price$/i.test(qq)) {
+    return { op: "ext", family: "mean", rows };
+  }
+  if (/^what(?: is|'s) the median price$/i.test(qq)) {
+    return { op: "ext", family: "median", rows };
+  }
+  if (/^what(?: is|'s) the (?:range|spread) of prices$/i.test(qq)) {
+    return { op: "ext", family: "range", rows };
+  }
 
-  let m = /\btop\s+(\d+)\b/i.exec(q);
+  let m = /^what(?: is|'s) the top (\d+) total$/i.exec(qq);
   if (m) {
     const k = Number(m[1]);
     if (!Number.isInteger(k) || k < 1 || k > rows.length) return null;
     return { op: "ext", family: "topk", rows, k };
   }
-  // The tax family answers "total ... tax", so the word `total` is required.
-  // Measured before this was anchored: "cheapest with 8% tax" matched the tax
-  // family and answered a total, i.e. a different question than asked.
-  m = /\btotal\b[^\n]*?\b(\d+(?:\.\d+)?)\s*%\s*tax\b/i.exec(q);
+  // The tax family answers "the total with N% tax" — the anchored form. A
+  // COMPOUND tax is a composition: "the total with 8% tax then another 8%
+  // tax" answered the FIRST hop ($699.84), a certified answer to a different
+  // question.
+  m = /^what(?: is|'s) the total with (\d+(?:\.\d+)?)% tax$/i.exec(qq);
   if (m) {
     const percent = Number(m[1]);
     if (!Number.isFinite(percent) || percent < 0) return null;
     return { op: "ext", family: "tax", rows, percent };
   }
-  m = /\brate(?:\s+of)?\s+(\d+(?:\.\d+)?)/i.exec(q);
+  // The convert family converts the TOTAL: "the median at a rate of 1.25"
+  // answered the converted total ($810) before the anchoring.
+  m = /^what(?: is|'s) the total at a rate of (\d+(?:\.\d+)?)$/i.exec(qq);
   if (m) {
     const rate = Number(m[1]);
     if (!Number.isFinite(rate) || rate <= 0) return null;
@@ -1185,6 +1498,70 @@ function recomputeExtended(p) {
     case "first-last-sum":
       if (n < 2) return null;
       return `The total of the first and last is ${money((list[0] + list[n - 1]) / 100)} delivered.`;
+    // ── the gap-map families ───────────────────────────────────────────────
+    case "rank-min": {
+      if (!Number.isInteger(p.k) || p.k < 1 || p.k > n) return null;
+      return `The ${ORDINAL_WORDS[p.k - 1]} cheapest is ${money(sorted[p.k - 1] / 100)} delivered.`;
+    }
+    case "rank-max": {
+      if (!Number.isInteger(p.k) || p.k < 1 || p.k > n) return null;
+      return `The ${ORDINAL_WORDS[p.k - 1]} most expensive is ${money(sorted[n - p.k] / 100)} delivered.`;
+    }
+    case "subset-sum-min": {
+      if (!Number.isInteger(p.k) || p.k < 1 || p.k > n) return null;
+      return `The total of the ${CARDINAL_WORDS[p.k]} cheapest is ${money(sorted.slice(0, p.k).reduce((s, x) => s + x, 0) / 100)} delivered.`;
+    }
+    case "subset-sum-max": {
+      if (!Number.isInteger(p.k) || p.k < 1 || p.k > n) return null;
+      return `The total of the ${CARDINAL_WORDS[p.k]} most expensive is ${money(sorted.slice(n - p.k).reduce((s, x) => s + x, 0) / 100)} delivered.`;
+    }
+    case "min-max-sum": {
+      if (n < 2) return null;
+      return `The total of the cheapest and the most expensive is ${money((sorted[0] + sorted[n - 1]) / 100)} delivered.`;
+    }
+    case "two-cheapest-mean": {
+      if (n < 2) return null;
+      return `The average of the two cheapest is ${money((sorted[0] + sorted[1]) / 2 / 100)} delivered.`;
+    }
+    case "all-but-priciest": {
+      if (n < 2) return null;
+      return `The total except the most expensive is ${money(sorted.slice(0, n - 1).reduce((s, x) => s + x, 0) / 100)} delivered.`;
+    }
+    case "rank-diff-min": {
+      if (!Number.isInteger(p.k) || p.k < 2 || p.k > n) return null;
+      return `${money((sorted[p.k - 1] - sorted[0]) / 100)} more`;
+    }
+    case "rank-diff-max": {
+      if (!Number.isInteger(p.k) || p.k < 2 || p.k > n) return null;
+      return `${money((sorted[n - 1] - sorted[n - p.k]) / 100)} more`;
+    }
+    case "count-items":
+      return `There are ${n} items.`;
+    case "count-distinct":
+      return `There are ${new Set(list).size} distinct prices.`;
+    case "name-of-min": {
+      // A TIE has no single answer: the question "which item is cheapest" has
+      // two right answers when two rows share the lowest price, so the family
+      // refuses rather than picking one. The same holds at every rank — the
+      // k-th cheapest price must be held by exactly ONE row, otherwise the
+      // question names two rows and has no single answer.
+      if (!Number.isInteger(p.k) || p.k < 1 || p.k > n) return null;
+      const price = sorted[p.k - 1];
+      if (list.filter((x) => x === price).length !== 1) return null;
+      const row = p.rows.find((r) => toCents(r.price) === price);
+      if (!row) return null;
+      const label = p.k === 1 ? "cheapest" : `${ORDINAL_WORDS[p.k - 1]} cheapest`;
+      return `The ${label} item is ${row.name}.`;
+    }
+    case "name-of-max": {
+      if (!Number.isInteger(p.k) || p.k < 1 || p.k > n) return null;
+      const price = sorted[n - p.k];
+      if (list.filter((x) => x === price).length !== 1) return null;
+      const row = p.rows.find((r) => toCents(r.price) === price);
+      if (!row) return null;
+      const label = p.k === 1 ? "most expensive" : `${ORDINAL_WORDS[p.k - 1]} most expensive`;
+      return `The ${label} item is ${row.name}.`;
+    }
     default:
       return null;
   }
@@ -1452,24 +1829,90 @@ function verifyLogicCertificate(prompt, proof) {
     && JSON.stringify(params.vars) === JSON.stringify(proof.vars);
 }
 
-// --- linear integer equations over a declared finite interval --------------
+// --- integer equations over a declared finite interval -----------------------
+//
+// One enumeration certificate covers THREE equation shapes. Each shape has its
+// own parse, its own operands, and its own grammar in the proof, and the
+// certificate NAMES the shape ("kind"), so a verifier cannot read a
+// quadratic's coefficients as a linear equation's.
+//
+//   linear     a*x + b = c
+//   quadratic  a*x^2 + b*x + c = 0
+//   modular    x mod m = r
+//
+// Soundness AND completeness are both decidable here: the solution set is a
+// finite set over a declared interval, and the verifier RE-ENUMERATES it from
+// the operands rather than trusting the certificate.
 
 const LINEAR_MAX_SPAN = 20000;
+const QUAD_MAX_COEF = 1000;
+const QUAD_MAX_CONST = 1000000;
+const MOD_MAX = 1000000;
+
+/** A coefficient token: "" or "+" means +1, "-" means -1, "3" means 3. */
+function signedCoeff(tok) {
+  if (tok === undefined || tok === null) return null;
+  let t = String(tok);
+  if (t.endsWith("x")) t = t.slice(0, -1);
+  if (t === "" || t === "+") return 1;
+  if (t === "-") return -1;
+  const n = Number(t);
+  return Number.isSafeInteger(n) ? n : null;
+}
 
 function parseLinear(src) {
   const s = String(src).replace(/\s+/g, "");
-  const m = /^([+-]?\d*)x(?:([+-]\d+))?=([+-]?\d+)$/.exec(s);
+
+  // MODULAR — x mod m = r. The remainder is the mathematical one (always in
+  // [0, m)), so the negative interval needs no special case.
+  let m = /^xmod(\d+)=([+-]?\d+)$/.exec(s);
+  if (m) {
+    const mod = Number(m[1]);
+    const rem = Number(m[2]);
+    if (!Number.isSafeInteger(mod) || mod < 1 || mod > MOD_MAX) return null;
+    if (!Number.isSafeInteger(rem)) return null;
+    return { kind: "modular", mod, rem };
+  }
+
+  // QUADRATIC — a?x^2 (+ b?x)? (+ c)? = d, normalised to a*x^2 + b*x + c = 0.
+  m = /^([+-]?\d*)x\^2((?:[+-](?:\d+)?)x)?((?:[+-]\d+))?=([+-]?\d+)$/.exec(s);
+  if (m) {
+    const qa = signedCoeff(m[1]);
+    const qb = m[2] === undefined ? 0 : signedCoeff(m[2]);
+    const qc = m[3] === undefined ? 0 : signedCoeff(m[3]);
+    const d = Number(m[4]);
+    if (qa === null || qb === null || qc === null || !Number.isSafeInteger(d)) return null;
+    if (qa === 0 || Math.abs(qa) > QUAD_MAX_COEF) return null;
+    if (Math.abs(qb) > QUAD_MAX_COEF * 100 || Math.abs(qc - d) > QUAD_MAX_CONST) return null;
+    return { kind: "quadratic", qa, qb, qc: qc - d };
+  }
+
+  // LINEAR — a?x (+ b)? = c.
+  m = /^([+-]?\d*)x(?:([+-]\d+))?=([+-]?\d+)$/.exec(s);
   if (!m) return null;
-  const a = m[1] === "" || m[1] === "+" ? 1 : m[1] === "-" ? -1 : Number(m[1]);
+  const a = signedCoeff(m[1]);
   const b = m[2] ? Number(m[2]) : 0;
   const c = Number(m[3]);
-  if (![a, b, c].every(Number.isFinite)) return null;
-  return { a, b, c };
+  if (a === null || !Number.isFinite(b) || !Number.isFinite(c)) return null;
+  return { kind: "linear", a, b, c };
 }
 
-function linearSolutions({ a, b, c, lo, hi }) {
+function linearSolutions(p) {
   const out = [];
-  for (let x = lo; x <= hi; x += 1) if (a * x + b === c) out.push(x);
+  if (p.kind === "modular") {
+    for (let x = p.lo; x <= p.hi; x += 1) {
+      if (((x % p.mod) + p.mod) % p.mod === p.rem) out.push(x);
+    }
+    return out;
+  }
+  if (p.kind === "quadratic") {
+    for (let x = p.lo; x <= p.hi; x += 1) {
+      const v = p.qa * x * x + p.qb * x + p.qc;
+      if (Number.isSafeInteger(v) && v === 0) out.push(x);
+    }
+    return out;
+  }
+  for (let x = p.lo; x <= p.hi; x += 1) if (p.a * x + p.b === p.c) out.push(x);
   return out;
 }
 
@@ -1480,6 +1923,24 @@ const linearAnswer = (solutions, lo, hi) => (
       ? `Every integer in [${lo}, ${hi}] is a solution.`
       : `x in {${solutions.join(", ")}}`
 );
+
+/** The operands are valid for the shape the proof names, and the interval is
+ *  finite and bounded — the enumeration must terminate. */
+function linearOperandsValid(p) {
+  if (!Number.isInteger(p.lo) || !Number.isInteger(p.hi) || p.hi < p.lo || p.hi - p.lo > LINEAR_MAX_SPAN) return false;
+  if (p.kind === "modular") {
+    return Number.isSafeInteger(p.mod) && p.mod >= 1 && p.mod <= MOD_MAX && Number.isSafeInteger(p.rem);
+  }
+  if (p.kind === "quadratic") {
+    return Number.isSafeInteger(p.qa) && p.qa !== 0 && Math.abs(p.qa) <= QUAD_MAX_COEF
+      && Number.isSafeInteger(p.qb) && Math.abs(p.qb) <= QUAD_MAX_COEF * 100
+      && Number.isSafeInteger(p.qc) && Math.abs(p.qc) <= QUAD_MAX_CONST;
+  }
+  if (p.kind === "linear") {
+    return Number.isFinite(p.a) && Number.isFinite(p.b) && Number.isFinite(p.c);
+  }
+  return false;
+}
 
 function proofParamsLinear(prompt) {
   const m = /^\s*eq:\s*(.+)$/im.exec(String(prompt));
@@ -1493,12 +1954,11 @@ function proofParamsLinear(prompt) {
   const lo = Number(r[1]);
   const hi = Number(r[2]);
   if (!Number.isInteger(lo) || !Number.isInteger(hi) || hi < lo || hi - lo > LINEAR_MAX_SPAN) return null;
-  return { op: "linear", eq, ...parsed, lo, hi };
+  return { op: "linear", kind: parsed.kind, eq, ...parsed, lo, hi };
 }
 
 function recomputeLinear(p) {
-  if (!Number.isFinite(p.a) || !Number.isFinite(p.b) || !Number.isFinite(p.c)) return null;
-  if (!Number.isInteger(p.lo) || !Number.isInteger(p.hi) || p.hi < p.lo || p.hi - p.lo > LINEAR_MAX_SPAN) return null;
+  if (!linearOperandsValid(p)) return null;
   const solutions = linearSolutions(p);
   if (JSON.stringify(solutions) !== JSON.stringify(p.solutions)) return null;
   return linearAnswer(solutions, p.lo, p.hi);
@@ -1511,10 +1971,8 @@ function certifiedLinear(prompt) {
   const proof = {
     v: 1,
     op: "linear",
+    kind: params.kind,
     eq: params.eq,
-    a: params.a,
-    b: params.b,
-    c: params.c,
     lo: params.lo,
     hi: params.hi,
     solutions,
@@ -1524,6 +1982,17 @@ function certifiedLinear(prompt) {
     weights: ENTANGLED_DIGESTS.weights,
     engine: ENTANGLED_DIGESTS.engine,
   };
+  // The operands are named by the shape, and only those: a linear proof
+  // carries a/b/c, a quadratic proof qa/qb/qc, a modular proof mod/rem. The
+  // shape is in the certificate, so a verifier cannot read one shape's
+  // operands as another's.
+  if (params.kind === "linear") {
+    proof.a = params.a; proof.b = params.b; proof.c = params.c;
+  } else if (params.kind === "quadratic") {
+    proof.qa = params.qa; proof.qb = params.qb; proof.qc = params.qc;
+  } else {
+    proof.mod = params.mod; proof.rem = params.rem;
+  }
   if (recomputeLinear(proof) !== proof.answer) return null;
   if (!verifyLinearCertificate(prompt, proof)) return null;
   return { text: proof.answer, kind: "linear", method: "exact", verified: true, proof };
@@ -1532,18 +2001,31 @@ function certifiedLinear(prompt) {
 function verifyLinearCertificate(prompt, proof) {
   if (!proof || proof.v !== 1 || proof.op !== "linear") return false;
   if (typeof proof.eq !== "string") return false;
-  if (![proof.a, proof.b, proof.c, proof.lo, proof.hi].every(Number.isFinite)) return false;
+  if (!["linear", "quadratic", "modular"].includes(proof.kind)) return false;
   if (!Array.isArray(proof.solutions) || !proof.solutions.every(Number.isInteger)) return false;
   if (JSON.stringify([...proof.solutions].sort((x, y) => x - y)) !== JSON.stringify(proof.solutions)) return false;
+  // The operands the shape names, and only those: a quadratic's coefficients
+  // inside a linear proof (or the other way round) are a REFUSAL, not a
+  // re-read under another shape.
+  const all = ["a", "b", "c", "qa", "qb", "qc", "mod", "rem"];
+  const wanted = proof.kind === "linear" ? ["a", "b", "c"]
+    : proof.kind === "quadratic" ? ["qa", "qb", "qc"]
+      : ["mod", "rem"];
+  for (const k of all) {
+    const present = proof[k] !== undefined && proof[k] !== null;
+    if (wanted.includes(k) ? !present : present) return false;
+  }
+  if (!linearOperandsValid(proof)) return false;
   if (typeof proof.inputRoot !== "string" || proof.inputRoot !== sha256HexSync(String(proof.eq))) return false;
   if (typeof proof.promptRoot !== "string" || proof.promptRoot !== sha256HexSync(canonicalPrompt(prompt))) return false;
   if (proof.weights !== ENTANGLED_DIGESTS.weights || proof.engine !== ENTANGLED_DIGESTS.engine) return false;
   if (recomputeLinear(proof) !== proof.answer) return false;
   const params = proofParamsLinear(prompt);
-  return !!params
-    && params.eq === proof.eq
-    && params.a === proof.a && params.b === proof.b && params.c === proof.c
-    && params.lo === proof.lo && params.hi === proof.hi;
+  if (!params || params.kind !== proof.kind || params.eq !== proof.eq) return false;
+  if (params.lo !== proof.lo || params.hi !== proof.hi) return false;
+  if (proof.kind === "linear") return params.a === proof.a && params.b === proof.b && params.c === proof.c;
+  if (proof.kind === "quadratic") return params.qa === proof.qa && params.qb === proof.qb && params.qc === proof.qc;
+  return params.mod === proof.mod && params.rem === proof.rem;
 }
 
 // ---------------------------------------------------------------------------
@@ -1568,15 +2050,21 @@ function parseLedger(prompt) {
   return rows;
 }
 
+/** Resolve a row name EXACTLY (case-folded, with a leading article ignored),
+ *  and refuse ambiguity.
+ *
+ *  There is NO substring fallback. A name that is only a substring of a row
+ *  is not a name, and a certificate that binds one is answering a question
+ *  about a row the question did not name. See resolveRow() for the measurement
+ *  that closed the fuzzy path. */
 function findRow(rows, name) {
-  const q = String(name).trim().toLowerCase().replace(/[?.!]+$/, "");
-  let hit = rows.find((r) => r.name.toLowerCase() === q);
-  if (hit) return hit;
-  // tolerate a definite article or extra whitespace the model was not trained on
-  hit = rows.find((r) => r.name.toLowerCase() === q.replace(/^(the|a|an)\s+/, ""));
-  if (hit) return hit;
-  const cands = rows.filter((r) => r.name.toLowerCase().includes(q) || q.includes(r.name.toLowerCase()));
-  return cands.length === 1 ? cands[0] : null;
+  const raw = String(name).trim().toLowerCase().replace(/[?.!]+$/, "");
+  const stripped = raw.replace(/^(the|a|an)\s+/, "");
+  const hits = rows.filter((r) => {
+    const n = r.name.toLowerCase();
+    return n === raw || n === stripped;
+  });
+  return hits.length === 1 ? hits[0] : null;
 }
 
 const money = (n) => {
@@ -1585,58 +2073,82 @@ const money = (n) => {
 };
 
 /** Exact answer for a ledger question, or null when the question is not one of
- * the deterministic families. Pure function: same prompt → same answer, always. */
+ * the deterministic families. Pure function: same prompt → same answer, always.
+ *
+ *  The grammar here is the SAME anchored grammar as proofParams — see the
+ *  comment there. answerExact is the page's own fallback path
+ *  (apps/web/public/entangled.html), so it must refuse exactly what the
+ *  certificate path refuses: a guard that lives in only one of the two would
+ *  let the unguarded path answer a shape the guarded path calls a gap. */
 function answerExact(prompt) {
   const rows = parseLedger(prompt);
   if (!rows.length) return null;
   const q = String(prompt).split(/\nq:\s*/i).pop()?.split(/\na:/i)[0]?.trim() ?? "";
-  const lower = q.toLowerCase();
+  const qq = q.replace(/[?!.]+\s*$/, "").trim();
+
+  // The same SHAPE GUARDS as proofParams — see the block above.
+  if (ORDINAL_RANK.test(q)) return null;
+  if (namesBothExtremes(q)) return null;
+  if (/\bexcept\b/i.test(q)) return null;
+  if (RATIO_QUESTION.test(q)) return null;
+  if (INCREASE_CLAUSE.test(q)) return null;
+  if (ASKS_FOR_NAME.test(q)) return null;
+  if (/\d+(?:\.\d+)?\s*%\s*tax\b/i.test(q)) return null;
+  if (/\d+(?:\.\d+)?\s*%\s*off\b/i.test(qq) && !/after\s+\d+(?:\.\d+)?\s*%\s*off$/i.test(qq)) return null;
+  if (/\bthen\b[^\n]*?\d+(?:\.\d+)?\s*%/i.test(q)) return null;
 
   // how much more is A than B?
-  let m = /how much more is (?:the )?(.+?) than (?:the )?(.+?)\?*$/i.exec(q);
+  let m = /^how much more is (?:the )?(.+?) than (?:the )?(.+?)$/i.exec(qq);
   if (m) {
-    const a = findRow(rows, m[1]);
-    const b = findRow(rows, m[2]);
+    const a = resolveExact(rows, m[1]);
+    const b = resolveExact(rows, m[2]);
     if (a && b) return { text: `${money(Math.abs(a.price - b.price))} more`, kind: "diff" };
     return null;
   }
 
   // total of all items
-  if (/total of all|sum of all|total for all/i.test(lower)) {
+  if (/^(?:what(?: is|'s) the |)?(?:total|sum)(?: of all(?: the)?(?: items?)?| for all)?$/i.test(qq)) {
     const sum = rows.reduce((s, r) => s + r.price, 0);
     return { text: `The total is ${money(sum)} delivered.`, kind: "total" };
   }
 
-  // price after N% off
-  m = /after\s+(\d+(?:\.\d+)?)\s*%\s*off/i.exec(q);
+  // price after N% off — the named form and the single-row form
+  m = /^(?:what(?: is|'s) the price of|what does|how much is) (.+?) after (\d+(?:\.\d+)?)% off$/i.exec(qq);
   if (m) {
-    const pct = Number(m[1]);
-    const target = findRow(rows, q.replace(/^.*?(?:the|of)\s+/i, "").replace(/\s+after.*$/i, "")) ?? (rows.length === 1 ? rows[0] : null);
+    const pct = Number(m[2]);
+    const target = resolveExact(rows, m[1]) ?? (rows.length === 1 ? rows[0] : null);
     if (target) {
       const after = Math.round(target.price * (100 - pct)) / 100;
       return { text: `The price is ${money(after)} delivered.`, kind: "pct" };
     }
     return null;
   }
+  m = /^(?:what(?: is|'s) the price) after (\d+(?:\.\d+)?)% off$/i.exec(qq);
+  if (m) {
+    if (rows.length !== 1) return null;
+    const pct = Number(m[1]);
+    const after = Math.round(rows[0].price * (100 - pct)) / 100;
+    return { text: `The price is ${money(after)} delivered.`, kind: "pct" };
+  }
 
   // cheapest / most expensive — "second …" belongs to the extended layer
-  if (!/\bsecond\b/i.test(lower) && /cheapest|lowest price|least expensive/i.test(lower)) {
+  if (/^(?:which is|what(?: is|'s) the) (?:the )?(?:cheapest|lowest|least expensive)(?: item)?(?: price)?$/i.test(qq)) {
     const min = rows.reduce((a, b) => (b.price < a.price ? b : a));
     return { text: `The price is ${money(min.price)} delivered.`, kind: "cheapest" };
   }
-  if (!/\bsecond\b/i.test(lower) && /most expensive|priciest|highest price/i.test(lower)) {
+  if (/^(?:which is|what(?: is|'s) the) (?:the )?(?:most expensive|priciest|highest)(?: item)?(?: price)?$/i.test(qq)) {
     const max = rows.reduce((a, b) => (b.price > a.price ? b : a));
     return { text: `The price is ${money(max.price)} delivered.`, kind: "priciest" };
   }
 
   // price of a named item — several phrasings
-  m = /(?:how much is|what is the price of|what does)\s+(?:the\s+)?(.+?)(?:\s+cost)?\?*$/i.exec(q);
+  m = /^(?:how much is|what(?: is|'s) the price of|what does)\s+(?:the\s+)?(.+?)(?:\s+cost)?$/i.exec(qq);
   if (m) {
-    const row = findRow(rows, m[1]);
+    const row = resolveExact(rows, m[1]);
     if (row) return { text: `The price is ${money(row.price)} delivered.`, kind: "lookup" };
     return null;
   }
-  if (/^price\?*$/i.test(lower) && rows.length === 1) {
+  if (/^price$/i.test(qq) && rows.length === 1) {
     return { text: `The price is ${money(rows[0].price)} delivered.`, kind: "lookup" };
   }
   return null;

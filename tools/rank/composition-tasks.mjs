@@ -167,6 +167,121 @@ const PLANS = [
 export const COMPOSITION_PLAN_COUNT = PLANS.length;
 export const COMPOSITION_PLAN_KEYS = PLANS.map((p) => p.key);
 
+// ── the extension plans (ADDITIVE — the published forty do not move) ────────
+//
+// The published comparison set is frozen: the receipt pins it at forty plans,
+// and the live frontier head-to-head asks exactly those prompts. New
+// capability is therefore measured on its OWN plan list, here, in the same
+// file — one measuring stick, two lists.
+//
+// The nine plans below are the ones the gap map measured as REFUSED while
+// their siblings were answered (tools/rank/capability-gap-probe.mjs):
+//
+//   four NEW bases        third-min, four-cheapest, three-priciest, min-max
+//   three NEW tails       tax and rate on the breadth bases (mean, median)
+//   one NEW depth         total → pct → tax → pct → rate  (five hops)
+//   one NEW named plan    name → pct → pct → tax
+//
+// This list has its OWN seed. `compositionTasks()` must return byte-identical
+// prompts whether or not the extension list has been generated first, so the
+// two generators cannot share a PRNG state.
+const EXT_SEED = 0x5eed2a11;
+let extSeed = EXT_SEED;
+const extRnd = () => {
+  extSeed ^= extSeed << 13; extSeed >>>= 0;
+  extSeed ^= extSeed >> 17;
+  extSeed ^= extSeed << 5; extSeed >>>= 0;
+  return extSeed / 0x100000000;
+};
+const extRi = (lo, hi) => lo + Math.floor(extRnd() * (hi - lo + 1));
+const extPick = (xs) => xs[Math.floor(extRnd() * xs.length)];
+let extNameCounter = 0;
+function extUniqueNames(n) {
+  const seen = new Set();
+  const out = [];
+  while (out.length < n) {
+    const s = `${extPick(ADJ)} ${extPick(NOUN)} ${extNameCounter++}`;
+    if (!seen.has(s)) { seen.add(s); out.push(s); }
+  }
+  return out;
+}
+
+// The extension bases, in integer cents, computed here and never from the page.
+const extCentsOf = (xs) => xs.map((x) => Math.round(x * 100)).sort((a, b) => a - b);
+const extMeanCents = (xs) => {
+  const c = extCentsOf(xs);
+  return Math.round(c.reduce((s, x) => s + x, 0) / c.length);
+};
+const extMedianCents = (xs) => {
+  const c = extCentsOf(xs);
+  const n = c.length;
+  return Math.round(n % 2 ? c[(n - 1) / 2] : (c[n / 2 - 1] + c[n / 2]) / 2);
+};
+const extThirdMinCents = (xs) => { const c = extCentsOf(xs); return c.length < 3 ? null : c[2]; };
+const extFourCheapestCents = (xs) => {
+  const c = extCentsOf(xs);
+  return c.length < 4 ? null : c.slice(0, 4).reduce((s, x) => s + x, 0);
+};
+const extThreePriciestCents = (xs) => {
+  const c = extCentsOf(xs);
+  return c.length < 3 ? null : c.slice(c.length - 3).reduce((s, x) => s + x, 0);
+};
+const extMinMaxCents = (xs) => {
+  const c = extCentsOf(xs);
+  return c.length < 2 ? null : c[0] + c[c.length - 1];
+};
+// The five-hop chain: pct → tax → pct → rate, each hop rounding to the cent.
+const extPctTaxPctRate = (c, pct, tax, extra, rate) => Math.round(
+  convertOfCents(pctOfCents(taxOnCents(pctOfCents(c, pct), tax), extra), rate),
+);
+
+const EXT_PLANS = [
+  // ── the four new bases ──
+  { key: "third-min-pct", rows: () => extRi(3, 6), ask: (names, prices, pct) => `what is the third cheapest after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(extThirdMinCents(prices), pct))} delivered.` },
+  { key: "four-cheapest-pct", rows: () => extRi(4, 6), ask: (names, prices, pct) => `what is the total of the four cheapest after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(extFourCheapestCents(prices), pct))} delivered.` },
+  { key: "three-priciest-pct", rows: () => extRi(3, 6), ask: (names, prices, pct) => `what is the total of the three most expensive after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(extThreePriciestCents(prices), pct))} delivered.` },
+  { key: "min-max-pct", rows: () => extRi(2, 6), ask: (names, prices, pct) => `what is the total of the cheapest and the most expensive after ${pct}% off?`, gold: (names, prices, pct) => `The price is ${moneyCents(pctOfCents(extMinMaxCents(prices), pct))} delivered.` },
+  // ── the three new tails: tax and rate on the breadth bases ──
+  { key: "mean-tax", rows: () => extRi(2, 6), ask: (names, prices, pct, tax) => `what is the average with ${tax}% tax?`, gold: (names, prices, pct, tax) => `The price is ${moneyCents(taxOnCents(extMeanCents(prices), tax))} delivered.` },
+  { key: "median-tax", rows: () => extRi(2, 6), ask: (names, prices, pct, tax) => `what is the median with ${tax}% tax?`, gold: (names, prices, pct, tax) => `The price is ${moneyCents(taxOnCents(extMedianCents(prices), tax))} delivered.` },
+  { key: "median-rate", rows: () => extRi(2, 6), ask: (names, prices, pct, tax, extra, rate) => `what is the median at a rate of ${rate}?`, gold: (names, prices, pct, tax, extra, rate) => `The price is ${moneyCents(convertOfCents(extMedianCents(prices), rate))} delivered.` },
+  // ── the new depth: five hops, four tail hops, three roundings ──
+  { key: "total-5hop", rows: () => extRi(2, 6), ask: (names, prices, pct, tax, extra, rate) => `what is the total after ${pct}% off with ${tax}% tax then an extra ${extra}% off at a rate of ${rate}?`, gold: (names, prices, pct, tax, extra, rate) => `The price is ${moneyCents(extPctTaxPctRate(prices.reduce((s, x) => s + x, 0) * 100, pct, tax, extra, rate))} delivered.` },
+  // ── the new named plan: one row resolved exactly, then three tail hops ──
+  { key: "name-pct-pct-tax", rows: () => extRi(1, 4), ask: (names, prices, pct, tax, extra) => `what is the price of ${names[0]} after ${pct}% off then an extra ${extra}% off with ${tax}% tax?`, gold: (names, prices, pct, tax, extra) => `The price is ${moneyCents(taxOnCents(pctOfCents(pctOfCents(prices[0] * 100, pct), extra), tax))} delivered.` },
+];
+
+export const COMPOSITION_EXTENSION_PLAN_COUNT = EXT_PLANS.length;
+export const COMPOSITION_EXTENSION_PLAN_KEYS = EXT_PLANS.map((p) => p.key);
+
+/**
+ * Build `n` tasks from the EXTENSION plans. Round-robin, so every extension
+ * plan is measured on every run. The seed is this list's own, so the
+ * published forty are unaffected by whether this function has been called.
+ */
+export function compositionExtensionTasks(n) {
+  const out = [];
+  for (let index = 0; index < n; index += 1) {
+    const plan = EXT_PLANS[index % EXT_PLANS.length];
+    const count = plan.rows();
+    const names = extUniqueNames(count);
+    const prices = names.map(() => extRi(5, 9999));
+    const pct = extPick([10, 20, 25, 30, 40, 50, 60, 75]);
+    const tax = extPick([5, 6, 8, 10, 12, 15, 20]);
+    // Keep the second discount different from the first so a swap is a real
+    // mutation, not an identity.
+    const extra = pct === 10 ? 15 : 10;
+    const rate = extPick([0.5, 0.75, 0.9, 1.1, 1.25, 1.5]);
+    const body = names.map((name, i) => `-${name}|$${prices[i]}`).join("\n");
+    out.push({
+      plan: plan.key,
+      prompt: `rows: ${body}\nq: ${plan.ask(names, prices, pct, tax, extra, rate)}\na: `,
+      gold: plan.gold(names, prices, pct, tax, extra, rate),
+    });
+  }
+  return out;
+}
+
 /**
  * The plans that resolve to ONE named item rather than an aggregate. For these
  * the item's identity is recorded, so a live rival's answer can be scored on

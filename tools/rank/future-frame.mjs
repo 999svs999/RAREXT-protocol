@@ -56,7 +56,7 @@ export const FUTURE_AXES = [
   { id: "perception-by-shape", match: "perception, by shape", scarcity: "a modality can ship as (decoder, verifier) without a tower" },
   { id: "reasoning-by-shape", match: "reasoning, by shape", scarcity: "multi-step answers certify as a chain" },
   { id: "breadth-by-shape", match: "breadth, by shape", scarcity: "new families are additive and self-measuring" },
-  { id: "formal-by-shape", match: "formal, by shape", scarcity: "soundness AND completeness inside decidable fragments" },
+  { id: "formal-by-shape", match: "formal, by shape", scarcity: "soundness AND completeness inside decidable shapes" },
   { id: "memory-by-shape", match: "memory, by shape", scarcity: "storage does not grow with content" },
   { id: "device-attested", match: "device-attested —", scarcity: "sovereignty at the hardware level: the device signs which bytes it runs" },
   { id: "device-tamper", match: "device-tamper —", scarcity: "a tampered device refuses to boot, on its own" },

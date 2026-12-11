@@ -43,7 +43,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
-import { compositionTasks, COMPOSITION_PLAN_COUNT } from "./composition-tasks.mjs";
+import { compositionTasks, compositionExtensionTasks, COMPOSITION_PLAN_COUNT, COMPOSITION_EXTENSION_PLAN_COUNT } from "./composition-tasks.mjs";
 import { PINS } from "./independent-verifier.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -124,6 +124,10 @@ function baseCents(plan, cert) {
     case "three-cheapest": return sorted.length < 3 ? null : sorted[0] + sorted[1] + sorted[2];
     case "first-last": return cents.length < 2 ? null : cents[0] + cents[cents.length - 1];
     case "range": return cents.length < 2 ? null : sorted[sorted.length - 1] - sorted[0];
+    case "third-min": return sorted.length < 3 ? null : sorted[2];
+    case "four-cheapest": return sorted.length < 4 ? null : sorted[0] + sorted[1] + sorted[2] + sorted[3];
+    case "three-priciest": return sorted.length < 3 ? null : sorted[sorted.length - 1] + sorted[sorted.length - 2] + sorted[sorted.length - 3];
+    case "min-max": return sorted.length < 2 ? null : sorted[0] + sorted[sorted.length - 1];
     case "name": {
       const row = exactRow(cert.rows, cert.a);
       return row ? Math.round(row.price * 100) : null;
@@ -137,6 +141,7 @@ function walkCents(cert) {
   let value = baseCents(cert.plan[0], cert);
   if (value === null) return null;
   let discounts = 0;
+  let hops = 0;
   for (let i = 1; i < cert.plan.length; i += 1) {
     const hop = cert.plan[i];
     if (hop === "pct") {
@@ -153,15 +158,20 @@ function walkCents(cert) {
     } else {
       return null;
     }
+    hops += 1;
   }
-  if (discounts < 1) return null;
+  // A composition is a base plus at least ONE tail hop. (The earlier rule
+  // demanded a discount, which made a tax-only or rate-only tail impossible;
+  // the new breadth-base tails — "the average with 8% tax" — need one.)
+  if (hops < 1) return null;
   return value;
 }
 
 const money = (cents) => `$${cents / 100}`;
 
 const BASES = new Set(["cheapest", "priciest", "total", "diff", "second-min", "second-max",
-  "mean", "median", "topk", "two-cheapest", "two-priciest", "three-cheapest", "first-last", "range", "name"]);
+  "mean", "median", "topk", "two-cheapest", "two-priciest", "three-cheapest", "first-last", "range", "name",
+  "third-min", "four-cheapest", "three-priciest", "min-max"]);
 const TAILS = new Set(["pct", "tax", "rate"]);
 
 /**
@@ -171,6 +181,7 @@ const TAILS = new Set(["pct", "tax", "rate"]);
  * refuses — the same boundary the page enforces, reached by a different route.
  */
 const TAIL_PATTERNS = [
+  { hops: ["pct", "tax", "pct", "rate"], fields: { percent: 1, tax: 2, extra: 3, rate: 4 }, re: /^after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+with\s+(\d+(?:\.\d+)?)\s*%\s*tax\s+then\s+(?:an\s+)?extra\s+(\d+(?:\.\d+)?)\s*%\s*off\s+at a rate of\s+(\d+(?:\.\d+)?)$/i },
   { hops: ["pct", "tax", "pct"], fields: { percent: 1, tax: 2, extra: 3 }, re: /^after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+with\s+(\d+(?:\.\d+)?)\s*%\s*tax\s+then\s+(?:an\s+)?extra\s+(\d+(?:\.\d+)?)\s*%\s*off$/i },
   { hops: ["pct", "pct", "tax"], fields: { percent: 1, extra: 2, tax: 3 }, re: /^after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+then\s+(?:an\s+)?extra\s+(\d+(?:\.\d+)?)\s*%\s*off\s+with\s+(\d+(?:\.\d+)?)\s*%\s*tax$/i },
   { hops: ["pct", "tax"], fields: { percent: 1, tax: 2 }, re: /^after\s+(\d+(?:\.\d+)?)\s*%\s*off\s+with\s+(\d+(?:\.\d+)?)\s*%\s*tax$/i },
@@ -179,6 +190,8 @@ const TAIL_PATTERNS = [
   { hops: ["tax", "pct"], fields: { tax: 1, percent: 2 }, re: /^with\s+(\d+(?:\.\d+)?)\s*%\s*tax\s+then\s+(\d+(?:\.\d+)?)\s*%\s*off$/i },
   { hops: ["rate", "pct"], fields: { rate: 1, percent: 2 }, re: /^at a rate of\s+(\d+(?:\.\d+)?)\s+then\s+(\d+(?:\.\d+)?)\s*%\s*off$/i },
   { hops: ["pct"], fields: { percent: 1 }, re: /^after\s+(\d+(?:\.\d+)?)\s*%\s*off$/i },
+  { hops: ["tax"], fields: { tax: 1 }, re: /^with\s+(\d+(?:\.\d+)?)\s*%\s*tax$/i },
+  { hops: ["rate"], fields: { rate: 1 }, re: /^at a rate of\s+(\d+(?:\.\d+)?)$/i },
 ];
 
 /** Split "<base phrase> <tail>" using the tail patterns. The base is the
@@ -207,9 +220,13 @@ const BASE_PATTERNS = [
   [/^total of the two cheapest$/, "two-cheapest", 2],
   [/^total of the two most expensive$/, "two-priciest", 2],
   [/^total of the three cheapest$/, "three-cheapest", 3],
+  [/^total of the four cheapest$/, "four-cheapest", 4],
+  [/^total of the three most expensive$/, "three-priciest", 3],
+  [/^total of the cheapest and the most expensive$/, "min-max", 2],
   [/^total of the first and last$/, "first-last", 2],
   [/^top\s+(\d+)\s+total$/, "topk", null],
   [/^second cheapest$/, "second-min", 2],
+  [/^third cheapest$/, "third-min", 3],
   [/^second most expensive$/, "second-max", 2],
   [/^(?:average|mean)$/, "mean", null],
   [/^median$/, "median", null],
@@ -286,7 +303,7 @@ function independentVerifyMultiHop(prompt, cert) {
   const reject = (why) => { if (debug) console.log(`    reject: ${why}`); return false; };
   if (!cert || cert.v !== 1) return reject("shape: v");
   if (cert.op !== "hop") return reject(`shape: op ${JSON.stringify(cert.op)}`);
-  if (!Array.isArray(cert.plan) || cert.plan.length < 2 || cert.plan.length > 4) return reject("shape: plan length");
+  if (!Array.isArray(cert.plan) || cert.plan.length < 2 || cert.plan.length > 5) return reject("shape: plan length");
   if (!BASES.has(cert.plan[0])) return reject(`grammar: base ${JSON.stringify(cert.plan[0])}`);
   for (const h of cert.plan.slice(1)) if (!TAILS.has(h)) return reject(`grammar: hop ${JSON.stringify(h)}`);
   if (!Array.isArray(cert.rows) || cert.rows.length === 0) return reject("shape: rows");
@@ -302,13 +319,16 @@ function independentVerifyMultiHop(prompt, cert) {
   const discounts = tail.filter((h) => h === "pct").length;
   const taxes = tail.filter((h) => h === "tax").length;
   const rates = tail.filter((h) => h === "rate").length;
-  if (discounts < 1 || discounts > 2) return reject("grammar: discount count");
+  if (discounts > 2) return reject("grammar: discount count");
+  if (discounts + taxes + rates < 1) return reject("grammar: no tail hop");
   if (taxes > 1) return reject("grammar: tax count");
   if (rates > 1) return reject("grammar: rate count");
   if ((cert.tax ?? null) !== null !== (taxes === 1)) return reject("operands: tax presence");
   if ((cert.extra ?? null) !== null !== (discounts === 2)) return reject("operands: extra presence");
   if ((cert.rate ?? null) !== null !== (rates === 1)) return reject("operands: rate presence");
-  if (!Number.isFinite(cert.percent)) return reject("operands: percent");
+  // The operands the plan names, and only those: a plan with NO discount
+  // carries no percent at all.
+  if (discounts >= 1 ? !Number.isFinite(cert.percent) : (cert.percent ?? null) !== null) return reject("operands: percent");
 
   // the arithmetic, recomputed from the certificate's OWN operands
   const cents = walkCents(cert);
@@ -371,6 +391,37 @@ if (isMain) {
   if (bad === 0) ok(`${good}/${tasks.length} composition certificates verified by the independent implementation (${byPlan.size}/${COMPOSITION_PLAN_COUNT} plans)`);
   else ok(`${good}/${tasks.length} composition certificates verified`);
 
+  // ── the EXTENSION plans ──────────────────────────────────────────────────
+  // Nine additive plans (four new bases, three new tails, one five-hop chain,
+  // one new named plan). They are verified by the SAME independent
+  // implementation — a new plan is not a new capability until a second
+  // implementation re-derives its plan and walks its arithmetic.
+  console.log(`\nINDEPENDENT VERIFICATION OF THE EXTENSION PLANS — ${COMPOSITION_EXTENSION_PLAN_COUNT} additive plans`);
+  const extTasks = compositionExtensionTasks(COMPOSITION_EXTENSION_PLAN_COUNT * 10);
+  const extByPlan = new Map();
+  let extGood = 0, extBad = 0;
+  const extCerts = [];
+  for (const t of extTasks) {
+    const cert = gen.certifiedMultiHop(t.prompt);
+    if (!cert) { extBad += 1; fail(`extension: no certificate for ${t.plan}`); continue; }
+    if (cert.text !== t.gold) { extBad += 1; fail(`extension: wrong answer for ${t.plan}: ${JSON.stringify(cert.text)} vs ${JSON.stringify(t.gold)}`); continue; }
+    if (!independentVerifyMultiHop(t.prompt, cert.proof)) {
+      extBad += 1;
+      fail(`the independent verifier rejected a good extension certificate (${t.plan}): ${t.prompt.split("\n").pop()}`);
+      continue;
+    }
+    extGood += 1;
+    const s = extByPlan.get(t.plan) ?? { n: 0, ok: 0 };
+    s.n += 1; s.ok += 1;
+    extByPlan.set(t.plan, s);
+    extCerts.push({ prompt: t.prompt, proof: cert.proof, plan: t.plan });
+  }
+  for (const [plan, s] of [...extByPlan.entries()].sort()) {
+    console.log(`  ${plan.padEnd(18)} ${s.ok}/${s.n} verified independently`);
+  }
+  if (extBad === 0) ok(`${extGood}/${extTasks.length} extension certificates verified by the independent implementation (${extByPlan.size}/${COMPOSITION_EXTENSION_PLAN_COUNT} plans)`);
+  else ok(`${extGood}/${extTasks.length} extension certificates verified`);
+
   console.log("\nINDEPENDENT MUTATION REJECTION — every hop, operand, order and binding must be refused");
   let mutations = 0, falseAccepts = 0;
   const mutate = (cert, kind) => {
@@ -415,9 +466,25 @@ if (isMain) {
   if (falseAccepts !== 0) fail(`${falseAccepts} mutated composition(s) still verified`);
   else ok(`${mutations} mutations rejected — 0 false accepts`);
 
+  // The extension certificates get the same treatment.
+  let extMutations = 0, extFalseAccepts = 0;
+  for (const { prompt, proof } of extCerts) {
+    for (const kind of KINDS) {
+      const before = JSON.stringify(proof);
+      const after = JSON.stringify(mutate(proof, kind));
+      if (before === after) continue;
+      extMutations += 1;
+      if (independentVerifyMultiHop(prompt, mutate(proof, kind))) extFalseAccepts += 1;
+    }
+    extMutations += 1;
+    if (independentVerifyMultiHop(`${prompt} `, proof)) extFalseAccepts += 1;
+  }
+  if (extFalseAccepts !== 0) fail(`${extFalseAccepts} mutated extension composition(s) still verified`);
+  else ok(`${extMutations} extension mutations rejected — 0 false accepts`);
+
   console.log(
     failures === 0
-      ? `\nINDEPENDENT MULTI-HOP: ${good}/${tasks.length} verified · ${mutations} mutations rejected · 0 false accepts — the composition certificate is a protocol, not self-attestation`
+      ? `\nINDEPENDENT MULTI-HOP: ${good}/${tasks.length} verified · ${mutations} mutations rejected · 0 false accepts — the composition certificate is a protocol, not self-attestation\nEXTENSION: ${extGood}/${extTasks.length} verified · ${extMutations} mutations rejected · 0 false accepts — ${COMPOSITION_EXTENSION_PLAN_COUNT} additive plans, independently re-derived`
       : `\nFAILED: ${failures} check(s)`
   );
   process.exit(failures === 0 ? 0 : 1);

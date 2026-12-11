@@ -27,8 +27,8 @@
  *        context    — certified grammar at 10,000 rows (no window)
  *        perception — bounded visual format + round-trip verifier (no tower)
  *        reasoning  — multi-hop certified composition (no chain-of-thought)
- *        breadth    — six new families, each additive and verifier-backed
- *        formal     — two decidable fragments, sound AND complete
+ *        breadth    — twenty-nine families, each additive and verifier-backed
+ *        formal     — four decidable shapes, sound AND complete
  *        memory     — a fixed-size holographic trace, instant acquisition
  *   8c. device-attested sovereignty — the pocket device boots only the
  *        published bytes, writes the attestation, and refuses a flipped byte
@@ -234,13 +234,43 @@ check(
 
 // breadth: new families are additive, self-measuring, and each ships with its
 // verifier — the frozen 200-task benchmark is not touched
+//
+// One case per family, all on ONE ledger, so the count in the label below is
+// MEASURED (29 cases in, 29 certified out) and not a claim about a number
+// typed into a label. The families are the sixteen promoted by the
+// self-evolution loop plus the thirteen added by the gap-map campaign.
 const extCases = [
-  ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the average price?\na: ", "The average is $116.67 delivered."],
+  // ── the sixteen promoted families ──
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the average price?\na: ", "The average is $106.25 delivered."],
   ["rows: -a|$100\n-b|$201\n-c|$50\nq: what is the median price?\na: ", "The median is $100 delivered."],
   ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the range of prices?\na: ", "The range is $150 delivered."],
   ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the top 2 total?\na: ", "The top 2 total is $300 delivered."],
   ["rows: -a|$100\n-b|$200\nq: what is the total with 10% tax?\na: ", "The total with 10% tax is $330 delivered."],
   ["rows: -a|$100\n-b|$200\nq: what is the total at a rate of 1.25?\na: ", "The converted total is $375 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the second cheapest price?\na: ", "The second cheapest is $100 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the second most expensive price?\na: ", "The second most expensive is $100 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: how many items cost more than $75?\na: ", "2 items cost more than $75."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: how many items cost less than $100?\na: ", "1 items cost less than $100."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: how many items cost exactly $100?\na: ", "1 items cost exactly $100."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: how many items cost between $50 and $100?\na: ", "2 items cost between $50 and $100."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the total of the three cheapest prices?\na: ", "The total of the three cheapest is $350 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the total of the two cheapest prices?\na: ", "The total of the two cheapest is $150 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the total of the two most expensive prices?\na: ", "The total of the two most expensive is $300 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the total of the first and last items?\na: ", "The total of the first and last is $150 delivered."],
+  // ── the thirteen gap-map families ──
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the third cheapest price?\na: ", "The third cheapest is $100 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the third most expensive price?\na: ", "The third most expensive is $75 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the total of the four cheapest prices?\na: ", "The total of the four cheapest is $425 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the total of the three most expensive prices?\na: ", "The total of the three most expensive is $375 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the total of the cheapest and the most expensive prices?\na: ", "The total of the cheapest and the most expensive is $250 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the average of the two cheapest prices?\na: ", "The average of the two cheapest is $62.5 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the total of all items except the most expensive?\na: ", "The total except the most expensive is $225 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: how much more is the third cheapest than the cheapest?\na: ", "$50 more"],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: how much more is the most expensive than the second most expensive?\na: ", "$100 more"],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: how many items are there?\na: ", "There are 4 items."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: how many distinct prices are there?\na: ", "There are 4 distinct prices."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: which item is the second cheapest?\na: ", "The second cheapest item is d."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: which item is the second most expensive?\na: ", "The second most expensive item is a."],
 ];
 let extOk = 0;
 for (const [p, gold] of extCases) {
@@ -248,19 +278,29 @@ for (const [p, gold] of extCases) {
   if (c && c.text === gold && verifyExtendedCertificate(p, c.proof)) extOk += 1;
 }
 check(extOk === extCases.length,
-  "breadth, by shape — six new families certify, each with its verifier (additive to the frozen benchmark)",
+  `breadth, by shape — ${extCases.length} families certify, each with its verifier (additive to the frozen benchmark)`,
   `${extOk}/${extCases.length} certified-correct`);
 
-// formal reasoning: soundness AND completeness inside two decidable fragments
+// formal reasoning: soundness AND completeness inside four decidable shapes —
+// propositional logic (truth table) and integer equations over a declared
+// interval, whose certificate NAMES its shape: linear, quadratic, modular.
 const logicPrompt = "formula: (p -> q) & p -> q\nq: is it a tautology?\na: ";
 const logicCert = certifiedLogic(logicPrompt);
 const linPrompt = "eq: 3x - 4 = 8\nq: solve for integer x in [-50, 50]\na: ";
 const linCert = certifiedLinear(linPrompt);
+const quadPrompt = "eq: x^2=16\nq: solve for integer x in [-10, 10]\na: ";
+const quadCert = certifiedLinear(quadPrompt);
+const modPrompt = "eq: x mod 5 = 3\nq: solve for integer x in [0, 20]\na: ";
+const modCert = certifiedLinear(modPrompt);
 check(
   !!logicCert && logicCert.text === "The formula is a tautology." && verifyLogicCertificate(logicPrompt, logicCert.proof)
-    && !!linCert && linCert.text === "x in {4}" && verifyLinearCertificate(linPrompt, linCert.proof),
-  "formal, by shape — sound and complete inside two decidable fragments (truth table, interval enumeration)",
-  "tautology certified · 3x − 4 = 8 → x in {4}"
+    && !!linCert && linCert.text === "x in {4}" && verifyLinearCertificate(linPrompt, linCert.proof)
+    && !!quadCert && quadCert.text === "x in {-4, 4}" && quadCert.proof.kind === "quadratic"
+    && verifyLinearCertificate(quadPrompt, quadCert.proof)
+    && !!modCert && modCert.text === "x in {3, 8, 13, 18}" && modCert.proof.kind === "modular"
+    && verifyLinearCertificate(modPrompt, modCert.proof),
+  "formal, by shape — sound and complete inside four decidable shapes (truth table; linear, quadratic, modular interval enumeration)",
+  "tautology certified · 3x − 4 = 8 → x in {4} · x² = 16 → x in {-4, 4} · x mod 5 = 3 → x in {3, 8, 13, 18}"
 );
 
 // memory: a fixed-size holographic trace — storage does not grow with content,

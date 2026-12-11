@@ -59,7 +59,7 @@ run were such validator-rejections before fallback; all recorded.
 
 **Promoted into the shipped artifact** (additive, verified three ways — page,
 independent implementation, mutation fuzz). After the sustained campaign the
-extended layer carries **16 families** and the multi-hop layer gained the
+extended layer carried **16 families** and the multi-hop layer gained the
 first **self-evolved compositions** — the promoted second-min/second-max
 primitives composed with the pct step:
 
@@ -76,6 +76,52 @@ $ npm run eval:multihop
   [ok] 200/200 compositions certified-correct · 1200 mutations rejected
   [ok] generator-alone control: 0/200 — composition lifts the class, again
 ```
+
+**The gap-map campaign (2026-12-11) grew the same layers, additively.** The
+capability-gap probe (`tools/rank/capability-gap-probe.mjs`) asked the
+DEPLOYED path 106 question shapes and recorded, for each, whether it certified
+a correct answer, refused, or certified something **false**. Measured against
+the module as it stood (`--at HEAD`), it found **39 silent wrong answers** —
+every one a layer claiming a question that was not its shape — and it found
+the gaps. The same shapes measured against the module now: **0 wrong, 70
+certified**. Each wrong answer was fixed by **refusing first** and then adding
+the capability with a generator AND an independent verifier:
+
+- the extended layer grew from **16 families to 29** — the thirteen new
+  families (rank-min/max, subset-sum-min/max, min-max-sum, two-cheapest-mean,
+  all-but-priciest, rank-diff-min/max, count-items, count-distinct,
+  name-of-min/max) answer shapes the probe had measured as wrong or absent:
+
+```
+$ npm run eval:extended
+  29 families × 50 tasks: 1450/1450 certified-correct (third-party gold)
+  [ok] 1450/1450 extended certificates verify on the page
+  [ok] 1450/1450 re-verified by the independent implementation
+  [ok] 7250 mutations rejected by BOTH verifiers — 0 false accepts
+  [ok] extended layer lifts this breadth 0/1450 → 1450/1450 with 0 silent errors
+```
+
+- the composition layer grew by **nine additive plans** on their own list —
+  four new bases (`third-min`, `four-cheapest`, `three-priciest`, `min-max`),
+  three new tails (tax and rate on the breadth bases), one five-hop chain
+  (`total → pct → tax → pct → rate`) and one new named plan
+  (`name → pct → pct → tax`). The **published forty plans did not move**: the
+  extension list has its own seed, and the same forty prompts certify
+  identically whether or not the extension list has been generated first.
+
+```
+$ npm run eval:multihop
+  [ok] 90/90 extension compositions certified-correct
+  [ok] 90/90 extension certificates verify
+  [ok] the published 40 plans are unchanged — 200 compositions still certify
+  [ok] 90/90 extension prompts win through the deployed order — 0 shadowed
+  [ok] 870 extension mutations rejected — 0 false accepts
+```
+
+- the **name families became ranked**: `name-of-min` / `name-of-max` carry
+  `k` (1 = cheapest / most expensive), refuse a tie at that rank (the k-th
+  price must be held by exactly one row), and answer "The second cheapest item
+  is beta cap." — a name, never a price.
 
 Later (2026-12-08) the composition layer gained **three-hop plans** with three
 tails — `cheapest|total|diff → pct → tax`, `cheapest|priciest|total|diff →

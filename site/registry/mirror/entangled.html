@@ -164,7 +164,7 @@ a: </textarea>
             if (linear) {
               answerBox.textContent =
                 JSON.stringify(linear.text) + "\n" +
-                `✓ certified linear · [${linear.proof.lo}, ${linear.proof.hi}] re-enumerated · ` +
+                `✓ certified ${linear.proof.kind} · [${linear.proof.lo}, ${linear.proof.hi}] re-enumerated · ` +
                 `${linear.proof.solutions.length} solution(s) · ` +
                 `eq sha256:${linear.proof.inputRoot.slice(0, 16)}… · 0 model compute`;
               return;

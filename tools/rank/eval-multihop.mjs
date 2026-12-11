@@ -38,7 +38,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
-import { compositionTasks, COMPOSITION_PLAN_COUNT } from "./composition-tasks.mjs";
+import { compositionTasks, compositionExtensionTasks, COMPOSITION_PLAN_COUNT, COMPOSITION_EXTENSION_PLAN_COUNT } from "./composition-tasks.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..", "..");
@@ -205,6 +205,65 @@ console.log(`  neural alone: ${neuralExact}/${N} exact`);
 for (const g of neuralSample) console.log(`    e.g. ${JSON.stringify(g.slice(0, 60))}`);
 ok(`composition lifts this class ${neuralExact}/${N} → ${good}/${N} with 0 silent errors`);
 
+// ── 1c. the EXTENSION plans (additive — the published forty do not move) ───
+//
+// Nine plans the gap map measured as REFUSED while their siblings were
+// answered: four new bases (third-min, four-cheapest, three-priciest,
+// min-max), three new tails (tax and rate on the breadth bases), one new
+// depth (total → pct → tax → pct → rate, five hops) and one new named plan
+// (name → pct → pct → tax).
+//
+// They live on their OWN plan list in the same shared generator file, with
+// their own seed, so the published forty — which the live receipt pins — are
+// byte-identical whether or not this section has run.
+console.log(`\nEXTENSION PLANS — ${COMPOSITION_EXTENSION_PLAN_COUNT} additive plans, the published ${COMPOSITION_PLAN_COUNT} unchanged`);
+const EXT_N = COMPOSITION_EXTENSION_PLAN_COUNT * 10;
+const extTasks = compositionExtensionTasks(EXT_N);
+const extByPlan = new Map();
+let extGood = 0, extVerified = 0, extWrong = 0;
+for (const t of extTasks) {
+  const c = certifiedMultiHop(t.prompt);
+  if (!c) { extWrong += 1; fail(`extension: no certificate: ${t.prompt.split("\n").pop()}`); continue; }
+  if (c.text !== t.gold) { extWrong += 1; fail(`extension: wrong: ${JSON.stringify(c.text)} vs ${JSON.stringify(t.gold)}`); continue; }
+  extGood += 1;
+  if (verifyMultiHopCertificate(t.prompt, c.proof)) extVerified += 1;
+  const s = extByPlan.get(t.plan) ?? { n: 0, ok: 0 };
+  s.n += 1; s.ok += 1;
+  extByPlan.set(t.plan, s);
+}
+for (const [plan, s] of [...extByPlan.entries()].sort()) {
+  console.log(`  ${plan.padEnd(18)} ${s.ok}/${s.n} certified-correct`);
+}
+if (extGood !== EXT_N || extWrong !== 0) fail(`only ${extGood}/${EXT_N} extension compositions certified-correct`);
+else ok(`${extGood}/${EXT_N} extension compositions certified-correct`);
+if (extVerified !== extGood) fail(`${extGood - extVerified} extension certificate(s) failed verification`);
+else ok(`${extVerified}/${extGood} extension certificates verify`);
+
+// The published set must not have moved: the same forty plans, the same
+// prompts, and the same answers as the section above measured.
+const publishedStill = compositionTasks(N);
+let publishedMoved = 0;
+for (const t of publishedStill) {
+  const c = certifiedMultiHop(t.prompt);
+  if (!c || c.text !== t.gold) publishedMoved += 1;
+}
+if (publishedMoved !== 0) fail(`${publishedMoved} published composition(s) regressed after the extension section`);
+else ok(`the published ${COMPOSITION_PLAN_COUNT} plans are unchanged — ${publishedStill.length} compositions still certify`);
+
+// The extension prompts must also win through the DEPLOYED order, and the
+// earlier layers must refuse them (a shadowed extension prompt is a silent
+// wrong answer, not a gap).
+let extRouted = 0, extShadowed = 0;
+for (const t of extTasks) {
+  const r = route(t.prompt);
+  if (!r) { fail(`the deployed order answered nothing for an extension prompt: ${t.prompt.split("\n").pop()}`); continue; }
+  if (r.text !== t.gold) { fail(`the deployed order answered ${JSON.stringify(r.text)} vs ${JSON.stringify(t.gold)}`); continue; }
+  if (r.method !== "composition") { extShadowed += 1; fail(`a non-composition layer shadowed an extension prompt: ${t.prompt.split("\n").pop()}`); continue; }
+  extRouted += 1;
+}
+if (extRouted === EXT_N && extShadowed === 0) ok(`${extRouted}/${EXT_N} extension prompts win through the deployed order — 0 shadowed`);
+else fail(`${extRouted}/${EXT_N} extension prompts routed, ${extShadowed} shadowed`);
+
 // ── 2. mutations ─────────────────────────────────────────────────────────────
 console.log("\nMUTATIONS — answer, percent, tax, extra, plan, operand, commitment, extra byte — all must be rejected");
 let mutations = 0, falseAccepts = 0;
@@ -253,6 +312,44 @@ for (const t of tasks) {
 }
 if (falseAccepts !== 0) fail(`${falseAccepts} mutated composition(s) still verified`);
 else ok(`${mutations} mutations rejected — 0 false accepts`);
+
+// The extension certificates get the same mutation treatment — a new plan is
+// not a new capability until its certificate can be tampered with.
+let extMutations = 0, extFalseAccepts = 0;
+for (const t of extTasks) {
+  const c = certifiedMultiHop(t.prompt);
+  if (!c) continue;
+  const muts = [
+    () => { const x = structuredClone(c.proof); x.answer = x.answer.replace(/\d/, (d) => String((Number(d) + 1) % 10)); return [t.prompt, x]; },
+    () => { const x = structuredClone(c.proof); x.percent = (x.percent + 1) % 101; return [t.prompt, x]; },
+    () => { const x = structuredClone(c.proof); x.tax = x.tax === null || x.tax === undefined ? 7 : (x.tax + 1) % 41; return [t.prompt, x]; },
+    () => { const x = structuredClone(c.proof); x.extra = x.extra === null || x.extra === undefined ? 7 : (x.extra + 1) % 101; return [t.prompt, x]; },
+    () => { const x = structuredClone(c.proof); x.rate = (x.rate ?? 1) + 0.15; return [t.prompt, x]; },
+    () => { const x = structuredClone(c.proof); x.plan = [x.plan[0] === "cheapest" ? "priciest" : "cheapest", ...x.plan.slice(1)]; return [t.prompt, x]; },
+    () => { const x = structuredClone(c.proof); x.rows[x.rows.length - 1].price += 1; return [t.prompt, x]; },
+    () => { const x = structuredClone(c.proof); x.promptRoot = "0".repeat(64); return [t.prompt, x]; },
+    () => [`${t.prompt} `, c.proof],
+  ];
+  if (c.proof.plan[0] === "name") {
+    muts.push(() => { const x = structuredClone(c.proof); x.a = `${x.a}zz`; return [t.prompt, x]; });
+  }
+  if (c.proof.plan.length >= 3) {
+    muts.push(() => { const x = structuredClone(c.proof); x.plan = x.plan.slice(0, -1); x.tax = null; x.extra = null; x.rate = null; return [t.prompt, x]; });
+    if (c.proof.plan.filter((h) => h === "pct").length === 2) {
+      muts.push(() => { const x = structuredClone(c.proof); [x.percent, x.extra] = [x.extra, x.percent]; return [t.prompt, x]; });
+    }
+    if (c.proof.plan[1] !== c.proof.plan[2]) {
+      muts.push(() => { const x = structuredClone(c.proof); x.plan = [x.plan[0], x.plan[2], x.plan[1], ...x.plan.slice(3)]; return [t.prompt, x]; });
+    }
+  }
+  for (const make of muts) {
+    extMutations += 1;
+    const [p, x] = make();
+    if (verifyMultiHopCertificate(p, x)) extFalseAccepts += 1;
+  }
+}
+if (extFalseAccepts !== 0) fail(`${extFalseAccepts} mutated extension composition(s) still verified`);
+else ok(`${extMutations} extension mutations rejected — 0 false accepts`);
 
 // ── 3. abstention ────────────────────────────────────────────────────────────
 console.log("\nABSTENTION — ambiguity refused, well-defined answers certified");
@@ -440,7 +537,7 @@ if (!rateCertA || rateCertA.text !== "The price is $0.02 delivered.") {
 
 console.log(
   failures === 0
-    ? `\nCOMPOSITION: ${good}/${N} certified-correct · ${verified}/${good} verify · ${mutations} mutations rejected · neural alone ${neuralExact}/${N} — reasoning as verified chains over breadth (incl. ranked subsets and range) and named bases, depth 2–4 hops, with hop order bound (tax, stacked discounts, tax-first, convert)`
+    ? `\nCOMPOSITION: ${good}/${N} certified-correct · ${verified}/${good} verify · ${mutations} mutations rejected · neural alone ${neuralExact}/${N} — reasoning as verified chains over breadth (incl. ranked subsets and range) and named bases, depth 2–5 hops, with hop order bound (tax, stacked discounts, tax-first, convert)\nEXTENSION: ${extGood}/${EXT_N} certified-correct · ${extVerified}/${extGood} verify · ${extMutations} mutations rejected — ${COMPOSITION_EXTENSION_PLAN_COUNT} additive plans, the published ${COMPOSITION_PLAN_COUNT} unchanged`
     : `\nFAILED: ${failures} check(s)`
 );
 process.exit(failures === 0 ? 0 : 1);

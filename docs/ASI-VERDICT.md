@@ -68,21 +68,22 @@ there the record keeps improving without touching the frozen benchmark:
 | context | 192 free-form tokens | **10,000 rows / 222 KiB** (100,000 / 2.3 MB measured) | `inputRoot` over every row |
 | perception | none | **200/200 from pixels**, 1,472 tampered pixels refused | image digest + byte-exact round trip |
 | composition | 0/200 model-alone | **200/200 certified**, plan in the proof | per-hop recomputation |
-| breadth (new) | — | **300/300 across 6 new families**, 1,500 mutations rejected | page + independent implementation |
-| formal reasoning (new) | — | **200/200 logic + 100/100 linear**, 1,800 mutations rejected | exhaustive truth table / interval enumeration |
+| breadth (new) | — | **1450/1450 across 29 families**, 7,250 mutations rejected | page + independent implementation |
+| formal reasoning (new) | — | **200/200 logic + 100/100 linear + 100/100 quadratic + 100/100 modular**, 3,500 mutations rejected | exhaustive truth table / interval enumeration |
 | silent errors | — | **0** across every suite | adversarial, both directions |
 
-The new breadth layer adds six families — mean, median, range, top-k, tax,
+The breadth layer started as six families — mean, median, range, top-k, tax,
 exchange rate — each as a (generator, verifier) pair over integer cents, and
-each measured against a third-party gold:
+each measured against a third-party gold. The gap-map campaign (2026-12-11)
+grew it to **29 families** by first refusing every shape it did not own and
+then adding each capability with its own verifier:
 
 ```
 $ npm run eval:extended
-  convert 50/50 · mean 50/50 · median 50/50 · range 50/50 · tax 50/50 · topk 50/50
-  [ok] 300/300 extended answers certified-correct (third-party gold)
-  [ok] 300/300 re-verified by the independent implementation
-  [ok] 1500 mutations rejected by BOTH verifiers — 0 false accepts
-  neural alone: 0/300 exact
+  [ok] 1450/1450 extended answers certified-correct (third-party gold)
+  [ok] 1450/1450 re-verified by the independent implementation
+  [ok] 7250 mutations rejected by BOTH verifiers — 0 false accepts
+  neural alone: 0/1450 exact
 ```
 
 This is additive by design. The 200-task benchmark and the 12-axis record are
@@ -108,8 +109,9 @@ the user's to move:
    `docs/RESEARCH-VERIFIERS.md`: every natural-language verifier in the
    literature (PRMs, LLM judges, self-consistency, debate) has a measured
    false-accept rate, while formal checkers are sound only inside a decidable
-   fragment. Two such fragments now ship — propositional logic (200/200) and
-   linear integer equations (100/100), 1,800 mutations rejected — so the open
+   fragment. Four such shapes now ship — propositional logic (200/200) and
+   integer equations over a declared interval (linear 100/100, quadratic
+   100/100, modular 100/100), 3,500 mutations rejected — so the open
    problem is narrowed to one thing: a *decidable* natural-language→formal
    translation, where faithfulness is a total function rather than a model's
    opinion.
@@ -125,7 +127,7 @@ same page.
 npm run verify:asi-claim      # this record: three claims, three verdicts, exit 0
 npm run verify:world-best     # 8 wins, 1 tie, 3 named losses
 npm run verify:future-best    # the future frame, including the three "by shape" checks
-npm run eval:extended         # 300/300 breadth + 1,500 mutations + neural control
+npm run eval:extended         # 1450/1450 breadth + 7,250 mutations + neural control
 npm run eval:certified        # 200 + 10,000 fuzz + 40,000 mutations + 1,000 refusals
 npm run verify:independent    # a second implementation checks the protocol
 ```

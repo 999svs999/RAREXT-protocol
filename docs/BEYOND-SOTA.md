@@ -255,20 +255,32 @@ over integer cents, each re-verified by a second implementation:
 | tax | "what is the total with 8% tax?" | total × (100 + pct) / 100, cents-exact |
 | rate | "what is the total at a rate of 1.25?" | total × rate, cents-exact |
 
+**The gap-map campaign added thirteen more (2026-12-11).** The capability-gap
+probe asked the DEPLOYED path 106 question shapes and recorded, for each,
+whether it certified a correct answer, refused, or certified something false.
+Measured against the module as it stood, it found **39 silent wrong answers** —
+every one a layer claiming a question that was not its shape — and it found
+the gaps; measured against the module now, the same shapes give **0 wrong**.
+Each was fixed by **refusing first** and then adding the capability with a
+generator AND an independent verifier:
+rank-min/max, subset-sum-min/max, min-max-sum, two-cheapest-mean,
+all-but-priciest, rank-diff-min/max, count-items, count-distinct, and the
+ranked name families (`name-of-min` / `name-of-max`, which answer with a NAME
+and refuse a tie at the rank). The layer now carries **29 families**:
+
 ```console
 $ npm run eval:extended
-  convert 50/50 · mean 50/50 · median 50/50 · range 50/50 · tax 50/50 · topk 50/50
-  [ok] 300/300 extended answers certified-correct (third-party gold)
-  [ok] 300/300 extended certificates verify on the page
-  [ok] 300/300 re-verified by the independent implementation
-  [ok] 1500 mutations rejected by BOTH verifiers — 0 false accepts
+  [ok] 1450/1450 extended answers certified-correct (third-party gold)
+  [ok] 1450/1450 extended certificates verify on the page
+  [ok] 1450/1450 re-verified by the independent implementation
+  [ok] 7250 mutations rejected by BOTH verifiers — 0 false accepts
 
-GENERATOR-ALONE CONTROL — the neural model, free decoding, same 300 tasks
-  neural alone: 0/300 exact
+GENERATOR-ALONE CONTROL — the neural model, free decoding, same 1450 tasks
+  neural alone: 0/1450 exact
 ```
 
-The pattern repeats: where the neural generator alone is at 0/300, the
-verifier-backed layer is at 300/300 with zero silent errors. Ambiguity and
+The pattern repeats: where the neural generator alone is at 0/1450, the
+verifier-backed layer is at 1450/1450 with zero silent errors. Ambiguity and
 out-of-range operands are refused, never guessed; `k > rows`, a non-positive
 rate, and a "% off" question (owned by the composition layer) all return null.
 

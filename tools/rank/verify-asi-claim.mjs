@@ -168,13 +168,42 @@ for (const t of published) {
 if (publishedGood !== published.length) fail(`published certificates: ${publishedGood}/${published.length}`);
 else ok(`published: ${publishedGood}/${published.length} certified and verified`);
 
+// The extended layer's breadth: ONE case per family, all on ONE ledger, so the
+// number printed below is MEASURED over the whole surface (29 families) rather
+// than a six-case sample that could hide a family. Each case is certified on
+// the page AND re-verified by the independent implementation.
 const extCases = [
-  ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the average price?\na: ", "The average is $116.67 delivered."],
+  // ── the sixteen promoted families ──
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the average price?\na: ", "The average is $106.25 delivered."],
   ["rows: -a|$100\n-b|$201\n-c|$50\nq: what is the median price?\na: ", "The median is $100 delivered."],
   ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the range of prices?\na: ", "The range is $150 delivered."],
   ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the top 2 total?\na: ", "The top 2 total is $300 delivered."],
   ["rows: -a|$100\n-b|$200\nq: what is the total with 10% tax?\na: ", "The total with 10% tax is $330 delivered."],
   ["rows: -a|$100\n-b|$200\nq: what is the total at a rate of 1.25?\na: ", "The converted total is $375 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the second cheapest price?\na: ", "The second cheapest is $100 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the second most expensive price?\na: ", "The second most expensive is $100 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: how many items cost more than $75?\na: ", "2 items cost more than $75."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: how many items cost less than $100?\na: ", "1 items cost less than $100."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: how many items cost exactly $100?\na: ", "1 items cost exactly $100."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: how many items cost between $50 and $100?\na: ", "2 items cost between $50 and $100."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the total of the three cheapest prices?\na: ", "The total of the three cheapest is $350 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the total of the two cheapest prices?\na: ", "The total of the two cheapest is $150 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the total of the two most expensive prices?\na: ", "The total of the two most expensive is $300 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the total of the first and last items?\na: ", "The total of the first and last is $150 delivered."],
+  // ── the thirteen gap-map families ──
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the third cheapest price?\na: ", "The third cheapest is $100 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the third most expensive price?\na: ", "The third most expensive is $75 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the total of the four cheapest prices?\na: ", "The total of the four cheapest is $425 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the total of the three most expensive prices?\na: ", "The total of the three most expensive is $375 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the total of the cheapest and the most expensive prices?\na: ", "The total of the cheapest and the most expensive is $250 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the average of the two cheapest prices?\na: ", "The average of the two cheapest is $62.5 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the total of all items except the most expensive?\na: ", "The total except the most expensive is $225 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: how much more is the third cheapest than the cheapest?\na: ", "$50 more"],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: how much more is the most expensive than the second most expensive?\na: ", "$100 more"],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: how many items are there?\na: ", "There are 4 items."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: how many distinct prices are there?\na: ", "There are 4 distinct prices."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: which item is the second cheapest?\na: ", "The second cheapest item is d."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: which item is the second most expensive?\na: ", "The second most expensive item is a."],
 ];
 let extGood = 0, extIndependent = 0;
 for (const [prompt, gold] of extCases) {

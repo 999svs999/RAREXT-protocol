@@ -102,7 +102,7 @@ nobody measuring it, fails the gate instead of quietly becoming one thing or the
 - `perception-by-shape` — a modality can ship as (decoder, verifier) without a tower
 - `reasoning-by-shape` — multi-step answers certify as a chain
 - `breadth-by-shape` — new families are additive and self-measuring
-- `formal-by-shape` — soundness AND completeness inside decidable fragments
+- `formal-by-shape` — soundness AND completeness inside decidable shapes
 - `memory-by-shape` — storage does not grow with content
 - `device-attested` — sovereignty at the hardware level: the device signs which bytes it runs
 - `device-tamper` — a tampered device refuses to boot, on its own
@@ -149,9 +149,9 @@ Supporting records, each with its own command:
   no window (100,000 rows / 2.3 MB measured), a bounded visual format makes
   perception a stream of verified claims (200/200 from pixels, 1,472 tampered
   pixels all refused), multi-step reasoning certifies as a composition of
-  primitives (200/200 where the neural generator alone scores 0/200), and six
-  new breadth families certify 300/300 (1,500 mutations rejected, neural alone
-  0/300).
+  primitives (200/200 where the neural generator alone scores 0/200), and
+  twenty-nine breadth families certify 1450/1450 (7,250 mutations rejected,
+  neural alone 0/1450).
 * `docs/ASI-VERDICT.md` — the three claims that get conflated ("best AI model
   in the world", "ASI", "verified-intelligence frontier"), each with a verdict
   and a command: the first two are falsified, the third is verified. It also
@@ -159,10 +159,11 @@ Supporting records, each with its own command:
   user's to move, not a hidden assumption.
 * `docs/RESEARCH-VERIFIERS.md` — the research record behind that boundary:
   PRMs, LLM judges, self-consistency and debate all have measured false-accept
-  rates, while soundness appears only inside a decidable formal fragment. Two
+  rates, while soundness appears only inside a decidable formal fragment. Four
   fragments ship with certificates and are measured (200/200 propositional
-  logic, 100/100 linear equations, 1,800 mutations rejected, neural alone
-  0/100), which narrows the ASI gap to a decidable NL→formal translation.
+  logic, 100/100 linear + 100/100 quadratic + 100/100 modular equations,
+  3,500 mutations rejected, neural alone 0/200), which narrows the ASI gap to
+  a decidable NL→formal translation.
 * `docs/VERIFIED-INTELLIGENCE.md` — the architecture rule (capability is a
   (generator, verifier) pair), the whole-input and prompt-byte commitments, and
   the decode-loop measurement: the 53.5%-accurate neural model's 93 mistakes
@@ -191,7 +192,7 @@ on the same scorecard as the wins. The ASI claim is separately falsified, with
 its own command and its own probes, in `docs/ASI-VERDICT.md`
 (`npm run verify:asi-claim`): 0/24 general probes certified, 0 online weight
 updates, growth gated rather than autonomous. The frontier that *is* verified
-keeps growing additively — six new verifier-backed families at 300/300 with
+keeps growing additively — twenty-nine verifier-backed families at 1450/1450 with
 the neural generator alone at 0/300.
 
 ## Reproduce
