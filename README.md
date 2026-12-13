@@ -49,8 +49,12 @@ welcome.
 - **The research frontier** — [docs/STORAGE-FRONTIER.md](docs/STORAGE-FRONTIER.md), including what we will not claim, the [storage benchmark](bench/storage/README.md) that gates it, and the [1 GB repair measurement](bench/repair/README.md) that records where the current code sits.
 - **web4** — [docs/WEB4.md](docs/WEB4.md): what the name means here, and the one primitive still missing.
 - **Audit and launch** — [docs/AUDIT.md](docs/AUDIT.md) is a re-runnable audit of the whole
-  repository and its deployment: 1248/1248 tests, types and links clean, the deploy artifact
-  consistent and pinned, the live reference deployment byte-equal to the committed root.
+  repository and its deployment, dated 2026-11-14: 1248/1248 tests on that day, types and
+  links clean, the deploy artifact consistent and pinned, the live reference deployment
+  byte-equal to the committed root. Today's gate is **1362 tests, 0 failures** (three
+  fault-injection tests skip when the suite runs as root, and state why), the anchor contract
+  suite 32/32, the example apps 12/12, and `npm run claim:check` reports that every published
+  number still matches the code.
   [docs/LAUNCH.md](docs/LAUNCH.md) is the runbook, and it has been run: `rarext.com` and
   `www.rarext.com` now serve the showcase from Pages (44/44 live checks, 404 on unknown paths),
   while `rarext.co` still serves the old Worker untouched. The deploy carries a custom domain in
