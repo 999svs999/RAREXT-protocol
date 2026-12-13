@@ -17,28 +17,32 @@ const ARITY: Record<Component["type"], number> = {
 };
 
 export function validateCircuit(circuit: Circuit): void {
-  const ids = new Set<string>();
+  const ids = new Map<string, number>();
 
-  for (const component of circuit.components) {
+  for (const [index, component] of circuit.components.entries()) {
     if (ids.has(component.id)) {
-      throw new Error(`duplicate component id: ${component.id}`);
+      throw new Error(
+        `duplicate component id: ${component.id} (gate ${index} ${component.type}; first defined at gate ${ids.get(component.id)})`,
+      );
     }
-    ids.add(component.id);
+    ids.set(component.id, index);
   }
 
-  for (const component of circuit.components) {
+  for (const [index, component] of circuit.components.entries()) {
     const inputs = component.inputs ?? [];
     const expected = ARITY[component.type];
 
     if (inputs.length !== expected) {
       throw new Error(
-        `${component.id} (${component.type}) expects ${expected} inputs, got ${inputs.length}`,
+        `${component.id} (${component.type}) expects ${expected} inputs, got ${inputs.length} (gate ${index}; input wires: ${JSON.stringify(inputs)})`,
       );
     }
 
-    for (const input of inputs) {
+    for (const [wire, input] of inputs.entries()) {
       if (!ids.has(input)) {
-        throw new Error(`${component.id} references unknown input: ${input}`);
+        throw new Error(
+          `${component.id} references unknown input: ${input} (gate ${index} ${component.type}, wire ${wire}; expected an existing component id)`,
+        );
       }
     }
   }
@@ -75,11 +79,13 @@ export function simulate(
 
   const values: Values = {};
 
-  for (const component of circuit.components) {
+  for (const [index, component] of circuit.components.entries()) {
     if (component.type === "INPUT") {
       const value = inputs[component.id];
       if (value !== 0 && value !== 1) {
-        throw new Error(`missing or invalid input: ${component.id}`);
+        throw new Error(
+          `missing or invalid input: ${component.id} (gate ${index} INPUT; expected 0 or 1, got ${JSON.stringify(value)})`,
+        );
       }
       values[component.id] = value;
     } else {

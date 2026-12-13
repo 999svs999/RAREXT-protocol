@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { findTask, score, simulate, validateCircuit } from "../src/index.ts";
-import type { Circuit, Component } from "../src/index.ts";
+import type { Circuit, Component, InputValues } from "../src/index.ts";
 
 const input = (id: string): Component => ({ id, type: "INPUT" });
 const output = (id: string, source: string): Component => ({
@@ -122,4 +122,37 @@ test("simulation rejects missing inputs", () => {
   };
 
   assert.throws(() => simulate(circuit, {}), /missing or invalid input/);
+});
+
+test("duplicate ids identify both gate positions", () => {
+  assert.throws(
+    () => validateCircuit({ components: [input("a"), input("a")] }),
+    { message: "duplicate component id: a (gate 1 INPUT; first defined at gate 0)" },
+  );
+});
+
+test("arity errors identify the gate and observed input wires", () => {
+  assert.throws(
+    () => validateCircuit({ components: [input("a"), { id: "n", type: "NAND", inputs: ["a"] }] }),
+    { message: 'n (NAND) expects 2 inputs, got 1 (gate 1; input wires: ["a"])' },
+  );
+});
+
+test("dangling references identify the gate and input wire", () => {
+  assert.throws(
+    () => validateCircuit({ components: [input("a"), nand("n", "a", "missing")] }),
+    { message: "n references unknown input: missing (gate 1 NAND, wire 1; expected an existing component id)" },
+  );
+});
+
+test("missing and invalid input values identify the input gate and expected bits", () => {
+  const circuit: Circuit = { components: [input("a")] };
+  assert.throws(
+    () => simulate(circuit, {}),
+    { message: "missing or invalid input: a (gate 0 INPUT; expected 0 or 1, got undefined)" },
+  );
+  assert.throws(
+    () => simulate(circuit, { a: 2 } as unknown as InputValues),
+    { message: "missing or invalid input: a (gate 0 INPUT; expected 0 or 1, got 2)" },
+  );
 });
