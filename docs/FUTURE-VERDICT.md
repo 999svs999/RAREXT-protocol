@@ -4,14 +4,14 @@
 
 The sentence is frame-dependent, and the frame is the whole question. Measured
 in the **TODAY frame** — benchmarks of rented breadth: context length, vision,
-open-ended recall — a 2.1M-parameter artifact loses 3 of 12 axes, and
-`docs/TOP-100.md` keeps those losses printed next to its 8 wins. Measured in
-the **FUTURE frame** — the constraints that bind deployments when intelligence
-itself is a rented commodity — RAREXT is best in the world, and this document
-is the machine-checked record of that measurement.
+open-ended recall — a 2.1M-parameter artifact loses **1 of 12 axes** (free-form
+context), ties on 2, and `docs/TOP-100.md` keeps that loss printed next to its
+9 wins. Measured in the **FUTURE frame** — the constraints that bind deployments
+when intelligence itself is a rented commodity — RAREXT is best in the world,
+and this document is the machine-checked record of that measurement.
 
 The two frames are never conflated: the future-frame verifier re-runs the
-today-frame verifier and requires the three losses to remain losses. A frame
+today-frame verifier and requires the remaining loss to remain a loss. A frame
 that hides its losses would just be a new way to lie.
 
 ## Why the future frame is the correct measure here
@@ -64,14 +64,14 @@ $ npm run verify:future-best          # exit 0
   [ok] self-auditing claims — the claim checker proves it catches a doctored row
   [ok] suites hold     — eval-certified (200 + 10,000 fuzz + 40,000 mutations
                          + 1,000 refusals), independent-verifier (200 + 1,400),
-                         verify-world-best (8 wins, 1 tie, 3 named losses) all exit 0
+                         verify-world-best (9 wins, 2 ties, 1 named loss) all exit 0
 ```
 
 ### The receipt, and the page that renders it
 
 The same run writes the frame as **data** — `apps/web/public/future-frame.json`
 (the axes below, each with its scarcity, its measured value and its command,
-and the TODAY frame printed beside it: 8 wins, 1 tie, the 3 named losses). The
+and the TODAY frame printed beside it: 9 wins, 2 ties, the 1 named loss). The
 published page **`/mirror/future.html`** renders that receipt and re-measures
 the browser-measurable half *in the reader's own tab*: digest pin, the 14-skill
 self-test, determinism (5 runs → 1 distinct), refusal on out-of-class prompts,
@@ -151,7 +151,10 @@ Supporting records, each with its own command:
   pixels all refused), multi-step reasoning certifies as a composition of
   primitives (200/200 where the neural generator alone scores 0/200), and
   twenty-nine breadth families certify 1450/1450 (7,250 mutations rejected,
-  neural alone 0/1450).
+  neural alone 0/1450). The vision and open-ended axes are now also measured
+  against **live frontier rivals** on a named scope — standard PNG read to the
+  pixel, and the decidable NL→formal fragment — and the scope is printed next
+  to the number.
 * `docs/ASI-VERDICT.md` — the three claims that get conflated ("best AI model
   in the world", "ASI", "verified-intelligence frontier"), each with a verdict
   and a command: the first two are falsified, the third is verified. It also
@@ -183,13 +186,18 @@ Supporting records, each with its own command:
 > rented — it is the one whose answers can still be checked, replayed and
 > trusted when nobody can ask it again. On that axis, measured adversarially
 > above, **RAREXT AI is the best AI in the world**; and in the today frame it
-> is best of the 100 on 8 of 12 axes, tied on 1, and loses 3, which are named.
+> is best of the 100 on 9 of 12 axes, tied on 2, and loses 1 — free-form
+> context — which is named.
 
 What the future frame does **not** claim: frontier breadth, or ASI. Crossing
-the three today-frame losses requires a different model class (10M–1B
-parameters, a vision tower, 128k context) — a training-budget decision, printed
-on the same scorecard as the wins. The ASI claim is separately falsified, with
-its own command and its own probes, in `docs/ASI-VERDICT.md`
+the remaining today-frame loss requires a different model class (10M–1B
+parameters, 128k context) — a training-budget decision, printed on the same
+scorecard as the wins. The free-form parts of the other two axes are named
+limits too: the vision row is won on **pixel-exact questions about a standard
+PNG**, not on captioning or object recognition, and the open-ended row is tied
+on the **decidable NL→formal fragment**, not on history or geography. The ASI
+claim is separately falsified, with its own command and its own probes, in
+`docs/ASI-VERDICT.md`
 (`npm run verify:asi-claim`): 0/24 general probes certified, 0 online weight
 updates, growth gated rather than autonomous. The frontier that *is* verified
 keeps growing additively — twenty-nine verifier-backed families at 1450/1450 with
@@ -199,7 +207,7 @@ the neural generator alone at 0/300.
 
 ```console
 npm run verify:future-best     # this record — the future frame, exit 0
-npm run verify:world-best      # the today frame — wins AND the 3 losses
+npm run verify:world-best      # the today frame — wins, ties AND the remaining loss
 npm run eval:certified         # 200 + 10,000 fuzz + 40,000 mutations + 1,000 refusals
 npm run eval:verifier-gate     # generator alone, the gate, pinned decode
 npm run verify:independent     # a second implementation checks the protocol

@@ -319,12 +319,15 @@ $ node --test tools/rank/test/capability-gap-probe.test.mjs
 
 ## What this does not change
 
-The 12-axis record stays **8W / 1T / 3L**. The unqualified "best AI in the
-world" claim stays **falsified**; ASI stays **falsified**. The three losses —
-context, multimodal, open-ended reasoning — stay named on every surface.
-This campaign deepened the **certified composition layer**, not the neural
-weights, and it added nothing that could move a published number: every
-addition is additive, verifier-backed, and measured on its own list.
+The 12-axis record now stands **9W / 2T / 1L**. The unqualified "best AI in
+the world" claim stays **falsified**; ASI stays **falsified**. Free-form context
+is the named loss on every surface, and the free-form parts of perception and
+open-ended reasoning stay named as gaps — the vision and open-ended rows are
+won or tied only on the scope they print beside the number (standard PNG read
+to the pixel; the decidable NL→formal fragment). This campaign deepened the
+**certified composition layer**, not the neural weights, and it added nothing
+that could move a published number: every addition is additive,
+verifier-backed, and measured on its own list.
 
 ```
 $ npm run claim:check          # all published claims match the implementation

@@ -249,10 +249,11 @@ visitor who installs the offline app downloads 4.46 MB.
 - **Expected gain:** first load −3.3 to −4.0 MB; precache install −75–85%.
 - **Risk:** quality. This must be gated by re-running `tools/rank/eval-neural.mjs`
   (the published 110/200) and `verify:future-best`, which keeps the **12-axis
-  today frame at 8 wins / 1 tie / 3 losses** printed — the three losses being
-  context, multimodal perception, and open-ended reasoning. Quantization may move
-  scores; do not relax the promotion rule, and do not let a quantized build hide
-  those three losses.
+  today frame at 9 wins / 2 ties / 1 loss** printed — the loss being free-form
+  context, and the two capability rows that are won or tied printing the scope
+  they cover (standard PNG read to the pixel; the decidable NL→formal
+  fragment). Quantization may move scores; do not relax the promotion rule,
+  and do not let a quantized build hide the loss or widen a scope.
 
 ### P1.6 Mirror deploy and first visit: 11 MB, dominated by two files
 

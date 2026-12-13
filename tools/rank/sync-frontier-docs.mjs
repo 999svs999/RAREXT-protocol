@@ -27,14 +27,17 @@ import { fileURLToPath } from "node:url";
 import { consoleBlock } from "./frontier-console-block.mjs";
 import { readRunLogs } from "./frontier-run-log.mjs";
 import { FUTURE_AXES } from "./future-frame.mjs";
+import { multimodalAxis, openEndedAxis } from "../../apps/web/public/capability-axis-view.js";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const RECEIPT = join(REPO, "apps/web/public/frontier-head-to-head.json");
+const PIXEL_RECEIPT = join(REPO, "apps/web/public/multimodal-head-to-head.json");
+const OPEN_RECEIPT = join(REPO, "apps/web/public/openended-head-to-head.json");
 const RUNS = join(REPO, "tools/rank/frontier-runs");
 // The documents that print the comparison's console block beside their claim.
 const DOCS = ["docs/VERIFIED-INTELLIGENCE.md", "docs/BEYOND-SOTA.md", "docs/SELF-EVOLUTION.md"];
 // The documents that carry a generated region but no console block.
-const REGION_DOCS = ["docs/FUTURE-VERDICT.md"];
+const REGION_DOCS = ["docs/FUTURE-VERDICT.md", "docs/VERDICT-BEST-AI.md"];
 const COMMAND = "$ node tools/rank/eval-frontier-head-to-head.mjs --n 40";
 
 const receipt = JSON.parse(readFileSync(RECEIPT, "utf8"));
@@ -170,6 +173,38 @@ export function determinism(runs) {
 }
 
 /**
+ * The two capability axes, derived from their live receipts.
+ *
+ * The vision and open-ended rows used to be losses, and a loss that is not
+ * re-measured is a claim that decays. So the numbers are read out of the two
+ * published receipts by the SAME published derivation the rank page renders —
+ * a number that can drift is a number nobody can trust.
+ *
+ * @returns {string} the generated prose
+ */
+export function capabilityAxesRegion() {
+  const read = (path) => { try { return JSON.parse(readFileSync(path, "utf8")); } catch { return null; } };
+  const pixel = multimodalAxis(read(PIXEL_RECEIPT));
+  const open = openEndedAxis(read(OPEN_RECEIPT));
+  const line = (axis, where) => {
+    if (!where) return `- **${axis.label}:** not measured — no published receipt.`;
+    return `- **${axis.label}: ${axis.verdict.toUpperCase()}.** ${axis.rarext}. The best rival: ${axis.best}.`;
+  };
+  const notes = [
+    "Each rival's score is over the rows it ANSWERED: a truncated or unreachable row is",
+    "incomplete, not wrong, and is excluded from the denominator — the same rule the",
+    "composition class uses. A rival the provider refused is blocked with the provider's",
+    "own words, never counted wrong and never proxy-replaced.",
+  ];
+  return [
+    line(pixel, read(PIXEL_RECEIPT)),
+    line(open, read(OPEN_RECEIPT)),
+    "",
+    ...notes.map((n) => `  ${n}`),
+  ].join("\n");
+}
+
+/**
  * Replace the console block in a document.
  *
  * The block is the fenced `console` section that CONTAINS the command line.
@@ -204,6 +239,7 @@ export function syncDocument(source) {
   const regions = [
     ["<!-- frontier:rivals-are-good -->", "<!-- /frontier:rivals-are-good -->", rivalsAreGood(receipt)],
     ["<!-- frontier:determinism -->", "<!-- /frontier:determinism -->", determinism(runs)],
+    ["<!-- frontier:capability-axes -->", "<!-- /frontier:capability-axes -->", capabilityAxesRegion()],
     ["<!-- future-frame:axes -->", "<!-- /future-frame:axes -->", futureFrameAxes()],
   ];
   let text = marked;

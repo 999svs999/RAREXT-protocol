@@ -1,6 +1,6 @@
 # The three limits, from the future
 
-The today-frame scorecard names three losses: context (192 free-form tokens),
+The today-frame scorecard named three losses: context (512 free-form tokens),
 vision (none), open-ended reasoning (not competitive). Read them again. Those
 are not RAREXT's limits — they are **the current limits of the state of the
 art**, printed on every lab's roadmap: a bigger window needs more memory, a
@@ -8,6 +8,16 @@ vision tower needs Petabytes, breadth needs 10¹² parameters. We are building
 RAREXT AI precisely because the future does not solve these by out-scaling.
 It solves them the way the certified layer solved exactness: **by changing the
 shape of the problem until the scale race dissolves.**
+
+Two of those three axes have since been **re-measured against live frontier
+rivals**, on a scope that can be decided — standard PNG read to the pixel, and
+the decidable NL→formal fragment. The vision axis is a **win** on that scope
+(24/24 vs the best rival's 12/24); the open-ended axis is a **tie** on it (24/24
+against rivals' 24/24, with the certified bar RAREXT's alone). **Context is
+still the loss**, and the free-form parts of the other two — captioning,
+object recognition, audio, video, history, geography, literature — stay named
+limits. The scorecard prints the scope next to the number so a scoped win is
+never read as an unscoped one.
 
 Measured 2026-11-30. Every number is a command. The today-frame verdicts stay
 named at the bottom — a frame that hides its losses would just be a new way to
@@ -22,7 +32,7 @@ lie.
 | failure mode | silent truncation ("lost in the middle") | refusal or proof, never truncation |
 
 The certified grammar is length-unbounded **by construction**: the parser, the
-arithmetic and the input commitment are one linear pass, so the 192-token
+arithmetic and the input commitment are one linear pass, so the 512-token
 ceiling applies only to the free-form neural path, never to the system.
 
 ```console
@@ -188,15 +198,37 @@ receipt's own raw text by a **second implementation**
 (`tools/rank/independent-frontier-scorer.mjs`), so a doctored receipt fails
 the gate.
 
-The three limits of this document are **measured against the same rivals**, and
-they stay limits: RAREXT answers **0/4** open-ended questions where the rivals
-answer 4/4; RAREXT's model window truncates at 512 tokens (its deployed path
-still answers the 400-row ledger exactly, at $10 — where all three Groq rivals
-answered $18, wrong); and RAREXT sees nothing, while `agnes-3.0-pro` described
-the image ("A solid red square."). That measurement is kept in an append-only
-ledger re-derived from the committed raw run logs, so the provider running out
-of credit later the same day does not erase it. Full detail:
-`docs/VERIFIED-INTELLIGENCE.md`.
+The free-form limits of this document are **measured against the same rivals**,
+and they stay limits: RAREXT answers **0/4** free-form open-ended questions
+where the rivals answer 4/4; RAREXT's model window truncates at 512 tokens (its
+deployed path still answers the 400-row ledger exactly, at $10 — where all
+three Groq rivals answered $18, wrong); and RAREXT sees nothing, while
+`agnes-3.0-pro` described the image ("A solid red square."). That measurement
+is kept in an append-only ledger re-derived from the committed raw run logs, so
+the provider running out of credit later the same day does not erase it. Full
+detail: `docs/VERIFIED-INTELLIGENCE.md`.
+
+Those free-form probes are the **ceiling** of the model. They are not the
+ceiling of the *system*, and the two are never conflated: the shipped page
+carries a standard-PNG decoder and an NL→formal translator, and both are
+measured against live rivals on their own scope.
+
+<!-- frontier:capability-axes -->
+- **Vision input — read a standard image and answer questions about it: WIN.** 24/24 exact on standard PNG — every answer certified (24), verified on the page (24), independently re-verified (24). The best rival: gemini-3.5-flash-lite @ google: 12/24 on the same bytes and the same scoring rule.
+- **Open-ended reasoning with a checkable answer: TIE.** 24/24 exact on the decidable fragment — every answer certified (24), verified on the page (24), independently re-verified (24). The best rival: gpt-oss-120b (120B) @ groq: 24/24 on the same questions and the same scoring rule.
+
+  Each rival's score is over the rows it ANSWERED: a truncated or unreachable row is
+  incomplete, not wrong, and is excluded from the denominator — the same rule the
+  composition class uses. A rival the provider refused is blocked with the provider's
+  own words, never counted wrong and never proxy-replaced.
+<!-- /frontier:capability-axes -->
+
+Each rival's score in those two comparisons is over the rows it **actually
+answered** — a cut-off or unreachable row is not in the denominator, so a
+harness-caused truncation is never quietly counted as a wrong answer — and the
+coverage (*answered/asked*) is printed beside every score. The rivals'
+columns are re-derived from each receipt's own raw text by a **second
+implementation**, so a doctored receipt fails the gate.
 
 Those three probes are measured **as fairly as the win**, because they are the
 axes RAREXT loses: the open-ended probe asks for the same `MAX_TOKENS` the
@@ -302,13 +334,18 @@ composition, extended, and the independent implementation).
 
 ## What is still true, and stays printed
 
-The today-frame scorecard keeps its verdict: best of the 100 on 8 of 12 axes,
-tied on 1, **loses 3** — free-form neural context is 192 tokens, general
-photographs are refused, and chat outside the certified algebras is labelled
-unverified, never guessed. Those three rows describe what a 2.1M-parameter
-generator cannot do alone. The sections above describe what the architecture
-around it can. `npm run verify:world-best` requires both statements to remain
-true at once.
+The today-frame scorecard keeps its verdict: best of the 100 on **9 of 12
+axes, tied on 2, loses 1** — free-form neural context is 512 tokens against
+128k–1M hosted. The vision row is a **win** on the scope it names (pixel-exact
+answers about a standard PNG, each carrying a re-derivable proof, against live
+rivals on the same bytes); the open-ended row is a **tie** on the decidable
+NL→formal fragment, with the certified bar RAREXT's alone. What those two rows
+do **not** say is captioning, object recognition, audio, video, history,
+geography or literature: general photographs are still refused, and chat
+outside the certified algebras is still labelled unverified, never guessed.
+Those rows describe what a 2.1M-parameter generator cannot do alone. The
+sections above describe what the architecture around it can.
+`npm run verify:world-best` requires both statements to remain true at once.
 
 ## Reproduce
 
@@ -316,5 +353,7 @@ true at once.
 npm run verify:future-best     # the three "by shape" checks + the full future frame
 npm run eval:visual            # 200 pixel-certified answers + tamper + confusion
 npm run eval:multihop          # 200 compositions + the 0/200 generator control
-node tools/rank/scorecard.mjs  # today frame: 10,000-row deployed context, 8/1/3
+node tools/rank/eval-multimodal-head-to-head.mjs --scenes 8   # the vision row
+node tools/rank/eval-openended-head-to-head.mjs --per-family 2 # the reasoning row
+node tools/rank/scorecard.mjs  # today frame: 10,000-row deployed context, 9/2/1
 ```

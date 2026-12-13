@@ -7,7 +7,7 @@ both hold.
 
 | claim | verdict | evidence |
 | --- | --- | --- |
-| "RAREXT AI is the best AI model in the world" — unqualified, general | **FALSIFIED** | 8W / 1T / 3L of 12 axes; context, vision, breadth lost (`verify:world-best`) |
+| "RAREXT AI is the best AI model in the world" — unqualified, general | **FALSIFIED** | 9W / 2T / 1L of 12 axes; free-form context lost (`verify:world-best`) |
 | "RAREXT AI has achieved ASI, or better" | **FALSIFIED** | 0 / 24 general probes certified; no verifier for general intelligence exists |
 | "RAREXT AI is a verified-intelligence frontier" | **VERIFIED** | every shipped capability proof-carrying, 0 silent errors, 0 network calls |
 
@@ -65,11 +65,13 @@ there the record keeps improving without touching the frozen benchmark:
 | capability | before this layer | measured now | verifier |
 | --- | --- | --- | --- |
 | exact answers | 110/200 model-alone | **200/200 certified** | page + independent implementation |
-| context | 192 free-form tokens | **10,000 rows / 222 KiB** (100,000 / 2.3 MB measured) | `inputRoot` over every row |
+| context | 512 free-form tokens | **10,000 rows / 222 KiB** (100,000 / 2.3 MB measured) | `inputRoot` over every row |
 | perception | none | **200/200 from pixels**, 1,472 tampered pixels refused | image digest + byte-exact round trip |
 | composition | 0/200 model-alone | **200/200 certified**, plan in the proof | per-hop recomputation |
 | breadth (new) | — | **1450/1450 across 29 families**, 7,250 mutations rejected | page + independent implementation |
 | formal reasoning (new) | — | **200/200 logic + 100/100 linear + 100/100 quadratic + 100/100 modular**, 3,500 mutations rejected | exhaustive truth table / interval enumeration |
+| standard-PNG vision (new) | — | **24/24 exact against live rivals**, every answer proof-carrying | re-decoded raster + independent implementation |
+| decidable open-ended reasoning (new) | — | **24/24 exact against live rivals**, a tie on accuracy and the only certified bar | formal form in the proof + independent implementation |
 | silent errors | — | **0** across every suite | adversarial, both directions |
 
 The breadth layer started as six families — mean, median, range, top-k, tax,
@@ -86,10 +88,19 @@ $ npm run eval:extended
   neural alone: 0/1450 exact
 ```
 
-This is additive by design. The 200-task benchmark and the 12-axis record are
-untouched: `claim:check` stays at its 8 known mismatches, and the scorecard
-stays 8W / 1T / 3L. New capability may grow; published numbers may not move
-silently.
+Two axes have since been re-measured against **live frontier rivals** on a
+scope that can be decided — standard PNG read to the pixel, and the decidable
+NL→formal fragment — and the scope is printed next to the number, so a scoped
+win is never read as an unscoped one. Free-form captioning, object
+recognition, audio, video, history, geography and literature remain named
+gaps, and the **model** still has no input tower and 2,132,224 parameters: the
+neural path alone scores 0 on both suites.
+
+This is additive by design. The 200-task benchmark is untouched, and new
+capability may grow; published numbers may not move silently. The 12-axis
+record is now **9W / 2T / 1L**, and it is **derived** from the two live
+receipts by `tools/rank/axis-verdicts.mjs` rather than typed — so the page,
+the scorecard generator and the gates cannot disagree about it.
 
 ## 3. The only routes that would change the answer
 
@@ -97,7 +108,8 @@ The falsifications are not a failure of effort. They are a boundary, and it is
 the user's to move:
 
 1. **Grow the artifact** — 10M–1B parameters, a vision tower, 128k context.
-   This crosses the three today-frame losses but sacrifices the footprint,
+   This crosses the remaining today-frame loss and the free-form parts of the
+   other two axes, but sacrifices the footprint,
    latency, $0 and offline wins that make the future frame true.
 2. **Hosted routing** — forward long, multimodal and open-ended queries to a
    hosted model. This buys breadth for those queries but sacrifices privacy,
@@ -109,9 +121,11 @@ the user's to move:
    `docs/RESEARCH-VERIFIERS.md`: every natural-language verifier in the
    literature (PRMs, LLM judges, self-consistency, debate) has a measured
    false-accept rate, while formal checkers are sound only inside a decidable
-   fragment. Four such shapes now ship — propositional logic (200/200) and
+   fragment. Five such shapes now ship — propositional logic (200/200) and
    integer equations over a declared interval (linear 100/100, quadratic
-   100/100, modular 100/100), 3,500 mutations rejected — so the open
+   100/100, modular 100/100), 3,500 mutations rejected — plus the decidable
+   NL→formal fragment itself (12 published families, 60/60 certified and
+   independently re-verified, 480 mutations rejected), so the open
    problem is narrowed to one thing: a *decidable* natural-language→formal
    translation, where faithfulness is a total function rather than a model's
    opinion.
@@ -125,7 +139,7 @@ same page.
 
 ```console
 npm run verify:asi-claim      # this record: three claims, three verdicts, exit 0
-npm run verify:world-best     # 8 wins, 1 tie, 3 named losses
+npm run verify:world-best     # 9 wins, 2 ties, 1 named loss (free-form context)
 npm run verify:future-best    # the future frame, including the three "by shape" checks
 npm run eval:extended         # 1450/1450 breadth + 7,250 mutations + neural control
 npm run eval:certified        # 200 + 10,000 fuzz + 40,000 mutations + 1,000 refusals

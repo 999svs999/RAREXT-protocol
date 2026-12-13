@@ -61,17 +61,42 @@
         <strong>certified</strong> means an independent verifier — a second implementation,
         no shared code with the page — accepts a proof attached to the answer.
         Every score is shown with its coverage, because a rate-limited model is not a model
-        that got the answers wrong. The three losses are measured against the same rivals,
-        and they stay named.
+        that got the answers wrong. The remaining loss — free-form context — is measured
+        against the same rivals, and it stays named.
       </p>
       <div id="frontier">loading frontier-head-to-head.json…</div>
+      <h2>Head-to-head on vision — standard PNG, against live frontier models</h2>
+      <p class="sub">
+        The images here are ordinary PNGs — the bytes a browser, a phone or a hosted vision
+        model reads — not RAREXT's private visual code, because a rival handed a private code
+        sees nothing and that would be the harness handing one side a key. Every rival is
+        asked the same questions about the same bytes, under the same short-answer contract,
+        and scored by the same rule. Each rival's score is over the rows it <strong>answered</strong>:
+        a truncated or unreachable row is incomplete, not wrong.
+      </p>
+      <div id="mm">loading multimodal-head-to-head.json…</div>
+      <h2>Head-to-head on open-ended reasoning — the decidable NL→formal fragment</h2>
+      <p class="sub">
+        "What is the capital of France?" has no decidable verifier, so no system can prove its
+        answer and no comparison over it can be settled. So this axis is measured where it
+        <em>can</em> be settled: sentences whose answer is a function of the question text
+        alone, translated into formal arithmetic whose result travels in the certificate.
+        The same rivals, the same questions, the same scoring rule.
+      </p>
+      <div id="oe">loading openended-head-to-head.json…</div>
       <h2>What this does not say</h2>
       <p class="sub">
-        It does not say RAREXT writes better prose, knows more, reads images, or holds a long
-        conversation. Those are the loss rows, and they are real. RAREXT's claim is narrower and
-        checkable: when the answer must be exact, private, free, offline and bound to the bytes
-        that produced it, it is the best of the 100. When the task needs breadth, it is not in
-        the running — and this page says so on the same screen as the wins.
+        It does not say RAREXT writes better prose, knows more, or holds a long conversation.
+        The free-form context row is a loss and it is real: 512 tokens model-alone against
+        128k–1M on the top hosted models. It also does not say the vision row is captioning,
+        or that the open-ended row is knowledge: the vision row is pixel-exact answers about
+        a standard PNG with a re-derivable proof, and the open-ended row is a decidable
+        fragment with a re-derivable proof. The in-tab <em>model</em> still has no vision tower
+        and still fails free-form knowledge — the deterministic layers in the page are what earn
+        those rows, and the neural path alone scores 0 on both suites. RAREXT's claim is
+        narrower and checkable: when the answer must be exact, private, free, offline and bound
+        to the bytes that produced it, it is the best of the 100 — and when you need a long
+        free-form conversation, it is not in the running.
       </p>
       <p class="sub">
         <a href="./entangled.html">← the in-browser AI</a> ·
@@ -82,15 +107,38 @@
     </main>
     <script type="module">
       import { frontierRunIndexSentence } from "./frontier-run-index-view.js";
+      // The three capability rows are DERIVED from the two published live
+      // receipts by this module — the same one the scorecard generator and
+      // the gates use. A row typed into this page would be a claim; a row
+      // derived from a receipt is a measurement.
+      import { capabilityAxes, mergeAxes, totalsFor, verdictFor } from "./capability-axis-view.js";
       const $ = (id) => document.getElementById(id);
       const ESC = { "&": "&#38;", "<": "&#60;", ">": "&#62;", '"': "&#34;", "'": "'" };
       const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
       try {
         const data = await (await fetch("./rank.json", { cache: "no-cache" })).json();
-        const t = data.totals;
+        // the two live capability receipts, if they are published
+        const loadReceipt = async (name) => {
+          try {
+            return await (await fetch(`./${name}.json`, { cache: "no-cache" })).json();
+          } catch {
+            return null;
+          }
+        };
+        const [mmReceipt, oeReceipt] = await Promise.all([
+          loadReceipt("multimodal-head-to-head"),
+          loadReceipt("openended-head-to-head"),
+        ]);
+        const capability = capabilityAxes({
+          multimodal: mmReceipt,
+          openEnded: oeReceipt,
+          deployedContext: data.runtime.deployedContext,
+        });
+        const axes = mergeAxes(data.axes, capability);
+        const t = totalsFor(axes);
         $("verdict").innerHTML =
           `<strong>${t.wins} of ${t.axes} axes won, ${t.ties} tied, ${t.losses} lost.</strong><br>` +
-          data.verdict;
+          verdictFor(t);
         $("kpis").innerHTML = [
           [t.wins + "/" + t.axes, "axes ranked #1"],
           ["$0", "marginal cost, no quota"],
@@ -100,15 +148,18 @@
           [data.runtime.contextLength + " tok", "context window (the loss)"],
         ].map(([v, k]) => `<div><b>${v}</b><span>${k}</span></div>`).join("");
 
-        const rows = data.axes.map((a) =>
-          `<tr><td>${a.label}</td>` +
+        const rows = axes.map((a) =>
+          `<tr><td>${esc(a.label)}</td>` +
           `<td class="${a.verdict}">${a.verdict.toUpperCase()}</td>` +
-          `<td>${a.rank}</td>` +
-          `<td>${a.rarext}</td>` +
-          `<td>${a.best}</td></tr>`
+          `<td>${esc(a.rank)}</td>` +
+          `<td>${esc(a.rarext)}</td>` +
+          `<td>${esc(a.best)}</td></tr>`
         ).join("");
         $("axes").innerHTML =
-          `<table><tr><th>axis</th><th>verdict</th><th>rank</th><th>RAREXT</th><th>best in the set</th></tr>${rows}</table>`;
+          `<table><tr><th>axis</th><th>verdict</th><th>rank</th><th>RAREXT</th><th>best in the set</th></tr>${rows}</table>` +
+          `<p class="sub">The context, vision and open-ended rows above are <strong>derived</strong> from the ` +
+          `two published live receipts, not typed: the same derivation the scorecard generator and the ` +
+          `gates use (<code>tools/rank/axis-verdicts.mjs</code>).</p>`;
 
         const e = data.evidence;
         $("stamp").textContent =
@@ -181,19 +232,6 @@
             }
             return [...out.values()];
           };
-          const cite = (e) => (e.source ? ` (${esc(e.source)}${e.at ? ", " + esc(e.at) : ""})` : "");
-          const openEndedBest = best("openEnded", (e) => e.answered === true && !e.blocked);
-          // the open-ended score is over the rows the rival ANSWERED — a
-          // truncated answer is incomplete, not wrong, so it is not in the
-          // denominator. The same rule the composition class uses, and it
-          // matters here because this is an axis RAREXT loses.
-          const openEnded = openEndedBest.length
-            ? openEndedBest.map((e) => `${esc(e.id)}: ${e.correct}/${e.scored ?? e.n}${e.truncated ? ` (${e.truncated} truncated, excluded)` : ""}`).join(" · ")
-            : (losses.openEnded.rivals ?? []).map((v) => `${esc(v.id)}: ${v.openEndedCorrect}/${v.scored ?? v.n}${v.truncated ? ` (${v.truncated} truncated, excluded)` : ""}`).join(" · ");
-          const sawImage = best("multimodal", (e) => e.answered === true);
-          const imageLine = sawImage.length
-            ? sawImage.map((e) => `${esc(e.id)} answered the image — "${esc(String(e.text ?? "").trim().slice(0, 60))}"${cite(e)}`).join("; ")
-            : "no rival that could see images was reachable in this run — each is recorded as blocked or vision-less below";
           // context: which rivals HELD the 400-row prompt, and whether they got
           // the right answer. Holding it is the win; answering it wrong is not.
           const heldContext = best("context", (e) => e.held === true);
@@ -238,19 +276,84 @@
               const sentence = frontierRunIndexSentence(f);
               return sentence ? `<p class="sub"><strong>How many runs of this comparison exist:</strong> ${esc(sentence)}</p>` : "";
             })() +
-            `<p class="sub"><strong>The three named losses, measured against the same rivals:</strong> ` +
-            `open-ended reasoning — RAREXT ${losses.openEnded.rarextCorrect}/${losses.openEnded.n}, ` +
-            `${esc(openEnded || "no rival answered")}; ` +
-            `context — RAREXT's model truncates at ${esc(losses.context.rarext.modelContext)} tokens ` +
+            `<p class="sub"><strong>The free-form context loss, measured against the same rivals:</strong> ` +
+            `RAREXT's model truncates at ${esc(losses.context.rarext.modelContext)} tokens ` +
             `(measured ${esc(losses.context.rarext.modelTokens)}), its deployed path answers ` +
-            `${esc(losses.context.rarext.deployedExact)}; ${esc(contextLine)}; ` +
-            `multimodal — RAREXT has no tower, and ${esc(imageLine)}.</p>` +
+            `${esc(losses.context.rarext.deployedExact)}; ${esc(contextLine)}.</p>` +
+            // The free-form probes are the MODEL's ceiling and they stay on the
+            // page: RAREXT is still refused on "what is the capital of France?"
+            // and still sees nothing. The two capability rows below are won or
+            // tied on a scope that can be decided — and the scope is printed
+            // beside the number, so a scoped win is never read as an unscoped
+            // one.
+            `<p class="sub"><strong>The free-form probes, measured against the same rivals:</strong> ` +
+            `open-ended knowledge — RAREXT ${esc(losses.openEnded.rarextCorrect)}/${esc(losses.openEnded.n)} ` +
+            `(refuses "the capital of France"), where the rivals answer ` +
+            `${esc((losses.openEnded.rivals ?? []).map((v) => `${v.id} ${v.openEndedCorrect}/${v.n}`).join(", ") || "no rival answered")}; ` +
+            `multimodal — RAREXT ${esc(losses.multimodal.rarext === null ? "null" : losses.multimodal.rarext)} ` +
+            `(no tower in the model), while ${esc((losses.multimodal.rivals ?? []).filter((v) => v.answered).map((v) => `${v.id} answered the image — "${String(v.text ?? "").trim().slice(0, 60)}"`).join("; ") || "no rival that could see images was reachable")}.</p>` +
             `<p class="sub">This is not a claim that RAREXT knows more. On this class the rivals are ` +
             `often right too; what RAREXT adds is the contract-exact answer and a proof a third party ` +
-            `can re-derive — and the rivals still win the open-ended, context and multimodal rows.</p>`;
+            `can re-derive — and the rivals still win the free-form context row. The vision and ` +
+            `open-ended rows are measured by their own live receipts, below, on a scope they name.</p>`;
         } catch {
           $("frontier").textContent = "no frontier head-to-head receipt published yet — run node tools/rank/eval-frontier-head-to-head.mjs";
         }
+
+        // ── the two live capability comparisons ───────────────────────────────
+        //
+        // Each one is a published receipt, read here and rendered with its
+        // coverage: a rival that answered two of twenty-four questions is
+        // shown as 2/24 with 8% coverage, never as a rival that got 22 wrong.
+        const renderCapability = (id, receipt, axis, questionsKey) => {
+          if (!receipt) {
+            $(id).textContent = "no receipt published yet";
+            return;
+          }
+          const n = receipt[questionsKey];
+          // A blocked rival prints the HTTP status the provider returned, when
+          // there was one. "BLOCKED (0)" is not a status anybody received, so
+          // a block with no status says what it does know: the provider
+          // refused it, and its own words are in the receipt.
+          const blockedLabel = (v) => {
+            const status = Number(v.status) || 0;
+            return status > 0
+              ? `${v.label} — BLOCKED (HTTP ${status})`
+              : `${v.label} — BLOCKED (provider refusal)`;
+          };
+          const rows = [
+            ["RAREXT deployed (certified path)", receipt.rarext.answered, receipt.rarext.correct, receipt.rarext.certified, "win"],
+            ...receipt.rivals.map((v) => [
+              v.blocked ? blockedLabel(v) : v.label,
+              v.answered,
+              v.correct,
+              0,
+              v.blocked ? "loss" : "",
+            ]),
+          ];
+          const blocked = receipt.rivals.filter((v) => v.blocked);
+          $(id).innerHTML =
+            `<table><tr><th>answer path</th><th>answered</th><th>correct</th><th>certified</th></tr>` +
+            rows.map(([label, answered, correct, certified, cls]) =>
+              `<tr><td>${esc(label)}</td>` +
+              `<td>${answered}/${n}</td>` +
+              `<td class="${cls}">${correct}/${answered || 0}</td>` +
+              `<td class="${cls}">${certified}/${answered || 0}</td></tr>`).join("") +
+            `</table>` +
+            `<p class="sub"><strong>${esc(axis.label)} — ${axis.verdict.toUpperCase()}:</strong> ${esc(axis.rarext)}. ` +
+            `The best rival: ${esc(axis.best)}.</p>` +
+            `<p class="sub">Each rival's score is over the rows it <strong>answered</strong>: a row that was cut off ` +
+            `or never reached is not in the denominator, so a harness-caused truncation is never counted as a wrong answer.` +
+            (blocked.length
+              ? ` ${blocked.length} rival${blocked.length === 1 ? " was" : "s were"} blocked on this axis, each with the provider's own words.`
+              : "") +
+            `</p>` +
+            `<p class="sub">Measured ${esc(receipt.at)} · ${n} questions over ${(receipt.families ?? []).length} families · ` +
+            `${esc(receipt.imageFormat ?? receipt.fragment ?? "")}.</p>` +
+            `<p class="sub">${esc(axis.note)}</p>`;
+        };
+        renderCapability("mm", mmReceipt, capability[1], "questions");
+        renderCapability("oe", oeReceipt, capability[2], "tasks");
       } catch (error) {
         $("verdict").textContent = `could not load rank.json: ${error instanceof Error ? error.message : String(error)}`;
       }

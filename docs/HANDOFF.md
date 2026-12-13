@@ -10,11 +10,14 @@ Objective: **make RAREXT AI exceed all current top-100 AI.** Two rules the work
 has kept, and you must keep too:
 
 1. **No redefining "best".** The published scorecard (`docs/TOP-100.md`,
-   live `/mirror/rank.json`) states 8 axes won / 1 tied / 3 lost — context
-   (192 tokens), multimodal input, open-ended reasoning are named losses *on
-   the same page as the wins*. Do not drop, reword or re-axis them. Either a
-   loss axis closes by making the model better, or the user explicitly
-   confirms the axis-scoped definition. The user has not confirmed it yet.
+   live `/mirror/rank.json`) states **9 axes won / 2 tied / 1 lost** — free-form
+   context (512 tokens) is the named loss *on the same page as the wins*, and
+   the two tied/won capability rows print the **scope** they cover next to the
+   number (pixel-exact questions about a standard PNG; the decidable
+   NL→formal fragment). Do not drop, reword or re-axis them, and do not let a
+   scoped win be read as an unscoped one. Either the loss axis closes by making
+   the model better, or the user explicitly confirms the axis-scoped
+   definition. The user has not confirmed it yet.
 2. **Every claim needs a command.** If you cannot hand a reviewer a command
    whose output shows the thing, it does not go in a doc, a page, or a commit
    message.
@@ -27,7 +30,7 @@ has kept, and you must keep too:
 | page pin | same digest, in served `entangled.js` | `curl -s …/mirror/entangled.js \| grep -o '"[0-9a-f]\{64\}"'` |
 | published neural score | **110/200** — lookup 34/34, cheapest 34/34, priciest 32/33, diff 5/33, total 2/33, **pct 3/33** | `node tools/rank/eval-neural.mjs --n 200 --seed 20261123` |
 | live head-to-head | 24/24 exact vs `agnes-3.0-pro` 0/24, semantic 24/24 both; model alone 13/24 | `node tools/rank/eval-head-to-head.mjs --n 24 --seed 20261127` |
-| scorecard | 8 won / 1 tied / 3 lost | `curl -s …/mirror/rank.json \| python3 -m json.tool \| head -40` |
+| scorecard | 9 won / 2 tied / 1 lost | `curl -s …/mirror/rank.json \| python3 -m json.tool \| head -40` |
 | gates | `test:runtime` 197/197 · `claim:check` 8 mismatches (baseline 9) · `tools/rank/verify.mjs` PASS | `npm run test:runtime && npm run claim:check && node tools/rank/verify.mjs` |
 | demo | eight phases, ALL PHASES PASS (re-scores the shipped bytes on every run) | `node scripts/demo-rarext-ai.mjs` |
 
@@ -141,7 +144,10 @@ byte-for-byte on failure.
 ## Where the honesty boundaries are
 
 Diff is now 4/33 model-alone; total and pct are still 0/33 (4-digit wall) and
-have never been trained at all. Multimodal and open-ended
+have never been trained at all. Free-form multimodal and free-form open-ended
 reasoning are not closable at 2.1M parameters — say so; the scorecard already
-does. The remaining user decision: whether "best" stays axis-scoped or an
-accepted composite. Until the user answers, keep both truths on one page.
+does, and the two capability rows that are now won or tied print the scope
+they cover (standard PNG read to the pixel; the decidable NL→formal fragment)
+so a scoped win is never read as an unscoped one. The remaining user decision:
+whether "best" stays axis-scoped or an accepted composite. Until the user
+answers, keep both truths on one page.

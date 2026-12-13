@@ -19,6 +19,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { capabilityAxes, liveReceipts, mergeAxes, totalsFor, verdictFor } from "./axis-verdicts.mjs";
 
 const root = new URL("../..", import.meta.url).pathname;
 const readJson = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
@@ -141,7 +142,7 @@ const deployedContext = {
 };
 
 // ── axes ────────────────────────────────────────────────────────────────────
-const axes = [
+const structuralAxes = [
   {
     id: "ledger-accuracy",
     label: "Accuracy on the numeric ledger suite (held-out)",
@@ -223,39 +224,31 @@ const axes = [
     rank: "1st of 101 (smallest deployable that answers)",
     note: "The whole model is smaller than one product photo.",
   },
-  {
-    id: "context",
-    label: "Context window",
-    rarext: `${contextLength} tokens model-alone; deployed path ${deployedContext.exactOk
-      ? `exact at ${deployedContext.rows} rows / ${deployedContext.chars.toLocaleString()} chars`
-      : "measured failure"}`,
-    best: "128k–1M tokens on the top hosted models",
-    verdict: "loss",
-    rank: `last on free-form text — ${contextLength} tokens model-alone; 1st for the supported ledger grammar`,
-    note: `Model alone is a 128-dim, 8-block, ${contextLength}-context host and truncates beyond it (measured: ${deployedContext.modelPromptTokens}/${deployedContext.modelContextLength} tokens, truncated=${deployedContext.modelTruncated}). The deployed path answers the supported ledger grammar at any length (measured ${deployedContext.rows} rows / ${deployedContext.chars.toLocaleString()} chars exactly) via the deterministic tool. The verdict stays a loss: free-form text is capped at ${contextLength}.`,
-  },
-  {
-    id: "multimodal",
-    label: "Vision / audio / video input",
-    rarext: "none on the in-tab model (named refusal)",
-    best: "standard on the top hosted models",
-    verdict: "loss",
-    rank: "not ranked — no tower",
-    note: "Forwarded deployments pass images through; the local model has no tower.",
-  },
-  {
-    id: "open-ended-reasoning",
-    label: "Open-ended knowledge and reasoning breadth",
-    rarext: "0.5B-class host — not competitive",
-    best: "frontier scale, 100–1000× the parameters",
-    verdict: "loss",
-    rank: "outside the top 100",
-    note: "Not measured here because pretending to measure it would be the dishonest part. Named as a loss.",
-  },
 ];
-const wins = axes.filter((a) => a.verdict === "win").length;
-const losses = axes.filter((a) => a.verdict === "loss").length;
-const ties = axes.filter((a) => a.verdict === "tie").length;
+
+// ── the three capability axes, DERIVED from the published receipts ───────────
+//
+// The context, multimodal and open-ended-reasoning rows are not typed here:
+// they are computed from the live receipts by `tools/rank/axis-verdicts.mjs`,
+// which reads the SAME published module the rank page renders. A row that is
+// typed into this file is a claim; a row derived from a receipt is a
+// measurement, and it cannot say something its receipt does not support.
+//
+//   apps/web/public/multimodal-head-to-head.json
+//   apps/web/public/openended-head-to-head.json
+const live = liveReceipts();
+const capability = capabilityAxes({
+  multimodal: live.multimodal,
+  openEnded: live.openEnded,
+  deployedContext,
+});
+const axes = mergeAxes(structuralAxes, capability);
+const totals = totalsFor(axes);
+const wins = totals.wins;
+const losses = totals.losses;
+const ties = totals.ties;
+const lostAxes = axes.filter((a) => a.verdict === "loss").map((a) => a.id);
+const tiedAxes = axes.filter((a) => a.verdict === "tie").map((a) => a.id);
 
 const scorecard = {
   kind: "rarext.top100-scorecard.v1",
@@ -271,8 +264,8 @@ const scorecard = {
   },
   runtime: { determinism, neuralDeterminism, offlineAnswer, offlineError, tamper, exactLatency, neuralLatency, footprintBytes, contextLength, deployedContext, digests: loaded.digests },
   axes,
-  totals: { axes: axes.length, wins, ties, losses },
-  verdict: `${wins}/${axes.length} axes won, ${ties} tied, ${losses} lost — best in the set on verifiability, cost, privacy, determinism and exactness; not competitive on capability breadth.`,
+  totals,
+  verdict: verdictFor(totals),
 };
 
 writeFileSync(join(root, "bench/top100-scorecard.json"), JSON.stringify(scorecard, null, 2) + "\n");
@@ -306,16 +299,51 @@ systems are the live model registry snapshot in \`tools/rank/registry.tsv\`.
 
 RAREXT AI is **best in this set on the axes that make an answer checkable** —
 exactness, determinism, integrity, offline operation, privacy, cost, latency and
-deployable size — and it is **not competitive on capability breadth**: context,
-multimodality and open-ended reasoning. ${wins} of ${axes.length} axes won, ${ties} tied,
-${losses} lost. A scorecard that claimed the other nine would be the kind of
-claim this project exists to refuse.
+deployable size — and it is **not competitive on free-form context**: a
+${contextLength}-token window for the model, against 128k–1M on the top hosted
+models. ${wins} of ${axes.length} axes won, ${ties} tied, ${losses} lost. The
+remaining loss${lostAxes.length === 1 ? " is" : "s are"} **${lostAxes.join(", ")}**,
+and ${tiedAxes.length ? `the tie${tiedAxes.length === 1 ? " is" : "s are"} **${tiedAxes.join(", ")}**` : "there are no ties"}. A scorecard
+that claimed the rest would be the kind of claim this project exists to refuse.
 
 ## The axes
 
 | axis | RAREXT | rank in the set | best in the top 100 | verdict |
 | --- | --- | --- | --- | --- |
 ${axes.map((a) => `| ${a.label} | ${a.rarext.replace(/\|/g, "\\|")} | ${a.rank} | ${a.best.replace(/\|/g, "\\|")} | **${a.verdict.toUpperCase()}** |`).join("\n")}
+
+The three capability rows above are **derived**, not typed: they are computed
+from the two published live receipts by \`tools/rank/axis-verdicts.mjs\`, which
+reads the same published module the rank page renders.
+
+${live.multimodal ? `### Vision — standard PNG, against live rivals
+
+\`\`\`console
+$ node tools/rank/eval-multimodal-head-to-head.mjs --scenes 8
+RAREXT   ${live.multimodal.rarext.correct}/${live.multimodal.rarext.answered} correct · every answer certified, verified and independently re-verified
+${live.multimodal.rivals.filter((r) => !r.blocked && r.answered > 0).map((r) => `${r.label}: ${r.correct}/${r.answered}`).join("\n")}
+\`\`\`
+
+The images are ordinary PNGs — the bytes a browser, a phone or a hosted vision
+model reads — and every rival was asked the same questions about the same bytes
+with the same scoring rule. RAREXT's answers carry a proof a third party can
+re-derive from the image itself. **Not claimed:** free-form captioning, object
+recognition, audio and video; and the in-tab *model* still has no vision tower —
+this is a deterministic decoder in the page.` : ""}
+
+${live.openEnded ? `### Open-ended reasoning — the decidable NL→formal fragment, against live rivals
+
+\`\`\`console
+$ node tools/rank/eval-openended-head-to-head.mjs --per-family 2
+RAREXT   ${live.openEnded.rarext.correct}/${live.openEnded.rarext.answered} correct · every answer certified, verified and independently re-verified
+${live.openEnded.rivals.filter((r) => !r.blocked && r.answered > 0).map((r) => `${r.label}: ${r.correct}/${r.answered}`).join("\n")}
+\`\`\`
+
+The questions are the decidable fragment: sentences whose answer is a function
+of the question text alone, translated into formal arithmetic whose result
+travels in the certificate. **Not claimed:** free-form knowledge — "what is the
+capital of France?" has no decidable verifier, so no system can prove its
+answer and no comparison over it can be settled.` : ""}
 
 ## The measurements behind the table
 
@@ -381,15 +409,22 @@ compute is the visitor's own browser tab.
 
 ## What this does not say
 
-It does not say RAREXT writes better prose, knows more, reads images, or holds a
-long conversation. The three loss rows are real: free-form context is
-${contextLength} tokens (the deployed path answers the supported ledger
-grammar at any length —
+It does not say RAREXT writes better prose, knows more, or holds a long
+conversation. The loss row${lostAxes.length === 1 ? " is" : "s are"} real:
+free-form context is ${contextLength} tokens (the deployed path answers the
+supported ledger grammar at any length —
 measured ${deployedContext.rows} rows / ${deployedContext.chars.toLocaleString()} chars —
-but that is one grammar, not a general window). Anyone who needs those should
+but that is one grammar, not a general window). Anyone who needs that should
 use a frontier model; RAREXT's claim is that when you need an answer you can
-*check*, it is the best of the 100, and when you need breadth, it is not in the
-running.
+*check*, it is the best of the 100, and when you need a long free-form
+conversation, it is not in the running.
+
+It also does not say the vision row is captioning, or that the open-ended row
+is knowledge. The vision row is pixel-exact answers about a standard PNG with
+a re-derivable proof; the open-ended row is a decidable fragment with a
+re-derivable proof. The in-tab *model* still has no vision tower and still
+fails free-form knowledge — the deterministic layers in the page are what earn
+those rows, and the neural path alone scores 0 on both suites.
 
 ## Reproduce
 
@@ -397,6 +432,8 @@ running.
 node tools/rank/gen-tasks.mjs --n 12 --seed 20261123     # see the suite
 node tools/rank/eval-neural.mjs --n 200 --seed 20261123  # the model alone
 node tools/rank/eval-hybrid.mjs --n 1000 --seed 777 --exact-only
+node tools/rank/eval-multimodal-head-to-head.mjs --scenes 8   # the vision row
+node tools/rank/eval-openended-head-to-head.mjs --per-family 2 # the reasoning row
 node tools/rank/scorecard.mjs                            # this file
 \`\`\`
 

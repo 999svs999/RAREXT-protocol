@@ -523,14 +523,38 @@ rivals: gpt-oss-120b (120B) @ groq, gpt-oss-20b (20B) @ groq, qwen3.8-27b (27B) 
     one (both measured), so "twelve waits" could mean twelve seconds or
     thirteen minutes.
 
-**The three named losses, measured against the same rivals** — they are losses,
-and they stay named:
+**The free-form loss probes, measured against the same rivals** — they are
+losses, and they stay named:
 
-| loss | RAREXT | the same rivals |
+| probe | RAREXT | the same rivals |
 | --- | --- | --- |
-| open-ended reasoning | **0/4** — refuses "the capital of France" | gpt-oss-120b **4/4** ("Paris.", "William Shakespeare…", "391"), gpt-oss-20b 4/4, qwen3.8-27b 4/4, agnes-3.0-pro 4/4 |
+| open-ended reasoning, free-form | **0/4** — refuses "the capital of France" | gpt-oss-120b **4/4** ("Paris.", "William Shakespeare…", "391"), gpt-oss-20b 4/4, qwen3.8-27b 4/4, agnes-3.0-pro 4/4 |
 | context | model alone **512/512 tokens, truncated=true**; the deployed path answered the 400-row ledger exactly ($10) | all three Groq rivals held the same 400-row prompt and answered **$18** (wrong) |
-| multimodal | **null** — no tower | agnes-3.0-pro answered the image — *"A solid red square."* (HTTP 200); Groq's models rejected the image payload (HTTP 400) |
+| multimodal, free-form | **null** — no tower | agnes-3.0-pro answered the image — *"A solid red square."* (HTTP 200); Groq's models rejected the image payload (HTTP 400) |
+
+Those probes measure the **model**'s free-form ceiling, and they stay on the
+record. The **system** around the model has since been measured too, on two
+scopes that can be decided — and the scope is printed next to the number, so a
+scoped win is never read as an unscoped one:
+
+<!-- frontier:capability-axes -->
+- **Vision input — read a standard image and answer questions about it: WIN.** 24/24 exact on standard PNG — every answer certified (24), verified on the page (24), independently re-verified (24). The best rival: gemini-3.5-flash-lite @ google: 12/24 on the same bytes and the same scoring rule.
+- **Open-ended reasoning with a checkable answer: TIE.** 24/24 exact on the decidable fragment — every answer certified (24), verified on the page (24), independently re-verified (24). The best rival: gpt-oss-120b (120B) @ groq: 24/24 on the same questions and the same scoring rule.
+
+  Each rival's score is over the rows it ANSWERED: a truncated or unreachable row is
+  incomplete, not wrong, and is excluded from the denominator — the same rule the
+  composition class uses. A rival the provider refused is blocked with the provider's
+  own words, never counted wrong and never proxy-replaced.
+<!-- /frontier:capability-axes -->
+
+The vision row reads a **standard PNG** — the bytes a browser, a phone or a
+hosted vision model reads — not RAREXT's private visual code, because a rival
+handed a private code sees nothing and that would be the harness handing one
+side a key. The open-ended row is the **decidable NL→formal fragment**:
+sentences whose answer is a function of the question text alone, translated
+into formal arithmetic whose result travels in the certificate. Neither row
+claims captioning, object recognition, audio, video, history, geography or
+literature; the free-form probes above are exactly those gaps, and they stay.
 
 **The loss probes are measured as fairly as the win.** This is the direction
 that is easiest to get wrong: these are the axes RAREXT **loses**, so anything
@@ -549,8 +573,10 @@ axis where the rival is supposed to win. Two rules, both applied:
   score is `correct/scored` — over the rows the rival actually answered —
   with the truncated count beside it.
 
-The point is not that RAREXT loses *more* gracefully. It is that the three
-losses are named **without the harness doing the losing for the rivals**.
+The point is not that RAREXT loses *more* gracefully. It is that the free-form
+losses are named **without the harness doing the losing for the rivals** — and
+that the two new comparisons obey the same rule in the other direction, so a
+harness-caused truncation is never counted as a rival's miss there either.
 
 **The loss ledger — a provider outage never erases a measurement.** The three
 probes are an append-only ledger, not a snapshot, and the ledger is
@@ -567,15 +593,18 @@ $ node tools/rank/frontier-run-log.mjs tools/rank/frontier-runs/2026-12-08-run-a
 ```
 
 **What this does not say.** RAREXT is not more knowledgeable, writes no better
-prose, and sees nothing. The closed frontier — Claude-class and GPT-class models
-and Gemini 2.5 Pro — could not be reached with the operator's credentials
-(HTTP 402 for credits, HTTP 429 for quota), and that is recorded in the receipt
-rather than papered over with a proxy. The unqualified "best AI in the world"
-claim stays **falsified**; the axis-scoped claim — best on exactness,
-certifiability, cost, privacy, determinism and footprint — is what the receipt
-supports, and the three losses above are printed on the same page as the wins.
-The receipt is `tools/rank/frontier-head-to-head.json`, published on the rank
-page as `frontier-head-to-head.json`.
+prose, and the **model** still sees nothing. The closed frontier — Claude-class
+and GPT-class models and Gemini 2.5 Pro — could not be reached with the
+operator's credentials (HTTP 402 for credits, HTTP 429 for quota), and that is
+recorded in the receipt rather than papered over with a proxy. The unqualified
+"best AI in the world" claim stays **falsified**; the axis-scoped claim — best
+on exactness, certifiability, cost, privacy, determinism, footprint and
+pixel-exact vision, tied on checkable open-ended reasoning, lost on free-form
+context — is what the receipts support, and the remaining loss is printed on
+the same page as the wins. The receipts are
+`tools/rank/frontier-head-to-head.json`, `apps/web/public/multimodal-head-to-head.json`
+and `apps/web/public/openended-head-to-head.json`, published on the rank page
+under those names.
 
 ## The verifier at the generator, and inside the decode loop
 
@@ -670,11 +699,12 @@ with the generator only in the safe direction.
 | promotion without regressing prior skills | per-family gate, 33 candidates refused | undisclosed regressions |
 | works offline, $0, 4.46 MiB, 0.004 ms | yes | no |
 
-Breadth is still lost (192-token free-form context, no vision, no open-ended
-reasoning). Those rows stay printed on the same scorecard. The claim is not
-that RAREXT knows more; it is that **RAREXT is the only system here that can
-prove it is not lying** — and under the future definition above, that is the
-axis that matters.
+Breadth is still lost in its free-form part (512-token free-form context, no
+free-form vision, no free-form knowledge). Those limits stay printed on the
+same scorecard, and the two capability rows that are now **won or tied** say
+exactly what scope they cover. The claim is not that RAREXT knows more; it is
+that **RAREXT is the only system here that can prove it is not lying** — and
+under the future definition above, that is the axis that matters.
 
 ## Monotone growth
 
@@ -709,6 +739,8 @@ forbids shipping a generator without a check.
 node tools/rank/eval-certified.mjs      # 200 + 10,000 + 1,000 measurements
 node tools/rank/eval-verifier-gate.mjs  # generator alone, the gate, pinned decode
 node tools/rank/independent-verifier.mjs # a second implementation checks the protocol
-node tools/rank/verify-world-best.mjs   # the wins and the three losses
+node tools/rank/verify-world-best.mjs   # the wins, the ties and the remaining loss
+node tools/rank/eval-multimodal-head-to-head.mjs --scenes 8   # the vision row
+node tools/rank/eval-openended-head-to-head.mjs --per-family 2 # the reasoning row
 node tools/rank/scorecard.mjs           # the 12-axis comparison
 ```

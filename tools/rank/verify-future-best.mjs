@@ -372,7 +372,7 @@ for (const script of ["tools/rank/eval-certified.mjs", "tools/rank/independent-v
 {
   const r = spawnSync(process.execPath, [join(REPO, "tools/rank/verify-world-best.mjs")], { cwd: REPO, encoding: "utf8" });
   const tail = (r.stdout ?? "").trim().split("\n").filter(Boolean).pop() ?? "";
-  check(r.status === 0, "tools/rank/verify-world-best.mjs exits 0 — the 8 wins hold AND the 3 losses remain losses", tail.slice(0, 140));
+  check(r.status === 0, "tools/rank/verify-world-best.mjs exits 0 — the wins hold AND the named losses remain losses", tail.slice(0, 140));
 }
 {
   // The second scorer re-derives the published rivals' columns from the
@@ -452,13 +452,20 @@ if (!existing || stable(existing) !== stable(receipt)) {
   console.log(`\nreceipt unchanged: ${receiptPath} (${receipt.axes.length} axes · verdict ${receipt.verdict})`);
 }
 
+// The TODAY frame's named losses, read out of the receipt that was just
+// written — not typed here. A sentence that names losses the frame no longer
+// has is a claim that has decayed, and this file is the one that would print
+// it.
+const namedLosses = (receipt.todayFrame?.lossDetail ?? []).map((l) => l.id);
+const lossWord = namedLosses.length === 1 ? "loss" : "losses";
+const lossVerb = namedLosses.length === 1 ? "remains" : "remain";
 console.log(
   failures === 0
     ? "\nFUTURE VERDICT: VERIFIED — measured by the constraints that survive into the future\n" +
       "                (proof, sovereignty, determinism, zero silent errors, replay,\n" +
       "                 enforced decode, attested devices, safe growth), RAREXT is\n" +
       "                 best in the world.\n" +
-      "                TODAY-frame losses (context, vision, breadth) remain named."
+      `                TODAY-frame ${lossWord} (${namedLosses.join(", ") || "none"}) ${lossVerb} named.`
     : `\nFAILED: ${failures} check(s) — the future-frame claim no longer matches the artifact.`
 );
 process.exit(failures === 0 ? 0 : 1);

@@ -15,7 +15,7 @@
  *      is also a refusal. The list cannot drift away from the measurement.
  *
  *   2. The receipt records the TODAY frame next to the future frame: the wins,
- *      the tie and the three named losses. A future-frame receipt that hid
+ *      the ties and the named losses. A future-frame receipt that hid
  *      today's losses would be a new way to lie.
  *
  *   node tools/rank/future-frame.mjs --print   # the receipt as published
@@ -133,8 +133,23 @@ export function todayFrameFromRank(rank) {
     ties,
     losses: losses.length,
     lossDetail: losses,
-    note: "TODAY frame: rented-breadth benchmarks. These three losses stay named and stay losses.",
+    note: todayFrameNote(losses.length),
   };
+}
+
+/**
+ * The TODAY frame's note — DERIVED from the number of losses.
+ *
+ * A note that says "these three losses" while the frame carries one is a
+ * claim that has decayed, and a note written by hand is a claim in the first
+ * place. So the count comes from the frame and the wording follows it.
+ */
+export function todayFrameNote(lossCount) {
+  const n = Number(lossCount) || 0;
+  if (n === 0) return "TODAY frame: rented-breadth benchmarks. No axis is lost.";
+  if (n === 1) return "TODAY frame: rented-breadth benchmarks. The one remaining loss stays named and stays a loss.";
+  if (n === 2) return "TODAY frame: rented-breadth benchmarks. These two losses stay named and stay losses.";
+  return "TODAY frame: rented-breadth benchmarks. These three losses stay named and stay losses.";
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

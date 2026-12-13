@@ -64,14 +64,24 @@ const world = spawnSync(process.execPath, [join(REPO, "tools/rank/verify-world-b
 const worldOut = `${world.stdout ?? ""}\n${world.stderr ?? ""}`;
 const worldSaysUnqualified = /unqualified claim .* = NOT VERIFIED/.test(worldOut);
 const worldSaysScoped = /axis-scoped claim = VERIFIED/.test(worldOut);
-const totals = JSON.parse(readFileSync(join(REPO, "bench/top100-scorecard.json"), "utf8")).totals;
-const totalsHold = totals.axes === 12 && totals.wins === 8 && totals.ties === 1 && totals.losses === 3;
+// The totals are DERIVED from the published live receipts, not read out of
+// the generated scorecard artifact: the context, multimodal and open-ended
+// rows are computed by `tools/rank/axis-verdicts.mjs`, which reads the same
+// published module the rank page renders. A generated artifact may lag a
+// new measurement; a derived one cannot.
+const { derivedAxisTable } = await import(pathToFileURL(join(REPO, "tools/rank/axis-verdicts.mjs")).href);
+const card = JSON.parse(readFileSync(join(REPO, "bench/top100-scorecard.json"), "utf8"));
+const table = derivedAxisTable(card.axes, card.runtime.deployedContext);
+const totals = table.totals;
+const namedLosses = table.axes.filter((a) => a.verdict === "loss").map((a) => a.id);
+const totalsHold = totals.axes === 12 && totals.wins === 9 && totals.ties === 2 && totals.losses === 1
+  && namedLosses.join(",") === "context";
 if (world.status !== 0) fail("verify-world-best did not exit 0");
 if (!worldSaysUnqualified) fail("the unqualified claim is no longer printed as NOT VERIFIED");
 if (!worldSaysScoped) fail("the axis-scoped claim is no longer printed as VERIFIED");
-if (!totalsHold) fail(`scorecard totals moved: ${JSON.stringify(totals)}`);
+if (!totalsHold) fail(`scorecard totals moved: ${JSON.stringify(totals)} · losses ${namedLosses.join(", ")}`);
 if (world.status === 0 && worldSaysUnqualified && worldSaysScoped && totalsHold) {
-  ok(`unqualified "best AI model in the world" = NOT VERIFIED (${totals.wins}W/${totals.ties}T/${totals.losses}L, 3 axes named)`);
+  ok(`unqualified "best AI model in the world" = NOT VERIFIED (${totals.wins}W/${totals.ties}T/${totals.losses}L, ${namedLosses.join(", ")} named)`);
   ok(`axis-scoped claim = VERIFIED (best of 100 on ${totals.wins} axes, tied on ${totals.ties}, loses ${totals.losses})`);
 }
 
@@ -261,7 +271,7 @@ const frontierHolds = publishedGood === published.length
 
 // ── verdict ─────────────────────────────────────────────────────────────────
 console.log("\nVERDICT — three claims, three different answers, same page");
-console.log(`  FALSIFIED  "best AI model in the world", unqualified : NOT VERIFIED — ${totals.losses} of ${totals.axes} axes lost (context, vision, breadth)`);
+console.log(`  FALSIFIED  "best AI model in the world", unqualified : NOT VERIFIED — ${totals.losses} of ${totals.axes} axes lost (${namedLosses.join(", ")} — free-form context)`);
 console.log(`  FALSIFIED  "ASI, or better"                          : NOT VERIFIED — general probes certified ${generalVerified}/${GENERAL.length}; no verifier exists for general intelligence`);
 console.log(`  FALSIFIED  "autonomous self-improvement"             : NOT VERIFIED — 0 online weight updates; growth requires the gated promotion pipeline`);
 console.log(`  VERIFIED   "verified-intelligence frontier"          : ${frontierHolds ? "VERIFIED" : "FAILED"} — ${publishedGood}/${published.length} published, ${extGood}/${extCases.length} extended, ${hopGood}/${hopCases.length} composition, ${visFlips}/${visFlips} tamper refusals, 0 network, 0 silent errors`);

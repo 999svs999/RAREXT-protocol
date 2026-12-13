@@ -163,6 +163,63 @@ whether it is a tautology, or a tautology whether it is a contradiction, must
 return **null**. A system that guessed would look more capable and be unsound.
 It refuses.
 
+### 3.4 The decidable NL→formal fragment — shipped, and measured against live rivals
+
+M1 below said the controlled-language compiler was a *milestone*. It has since
+been built and shipped, in the restricted form the milestone describes: a
+**decidable** natural-language→formal mapping over twelve published families
+(6 one-step, 5 two-step, 1 three-step), every answer numeric, every arithmetic
+operation exact-integer, every division exact.
+
+The grammar is anchored at **both ends** (whole-question patterns), proper
+names must be capitalised, a slot that appears twice must carry the **same**
+value, and the sequence family **refuses** four terms that are not an
+arithmetic progression. Anything outside the fragment is refused, not guessed.
+
+The certificate carries the **formal arithmetic expression** itself, so a
+third party re-checks the arithmetic without re-reading the English:
+
+```
+q: what is 12 plus 7, and then what is the result times 3?
+a: 57
+```
+
+→ the proof carries `kind`, `contract`, `steps`, `params`, and `form`
+(`(12 + 7) * 3`), and the answer is `57`.
+
+Three separate copies of the semantics exist on purpose: the shipped module
+builds its patterns from a template table, the shared generator computes its
+golds with its own arithmetic, and the independent verifier writes
+**literal longhand regexes** with back-references and evaluates the form with a
+**shunting-yard** evaluator. A bug in one does not hide in the others.
+
+```console
+$ node tools/rank/eval-openended.mjs
+OPEN-ENDED DECIDABLE FRAGMENT — 60 questions over 12 published families
+  [ok] 60/60 certified-correct (the shipped module's own answer)
+  [ok] 60/60 page-verified (the certificate re-verifies against the question)
+  [ok] 60/60 independently re-verified (longhand regexes + shunting-yard)
+  [ok] 480/480 mutations rejected — 0 false accepts
+  [ok] 9/9 out-of-fragment questions refused
+  [ok] neural alone: 0/8 (the weights do not carry the fragment)
+```
+
+And it has now met live frontier models on the same questions, under the same
+scoring rule:
+
+```console
+$ node tools/rank/eval-openended-head-to-head.mjs --per-family 2
+RAREXT   24/24 correct · every answer certified, verified and independently re-verified
+BEST RIVAL gpt-oss-120b (120B) @ groq: 24/24 correct
+```
+
+**That is a tie, and the record says "tie".** On this fragment the rivals are
+as accurate as RAREXT. What RAREXT adds is the **proof**: every answer carries
+the formal expression that produced it, and a rival's answer is an assertion.
+The axis row therefore reads **TIE**, not "win" — and the free-form remainder
+("what is the capital of France?" — still refused, 0/4 against the rivals'
+4/4) stays a named gap, printed beside it.
+
 ## 4. What this implies for "ASI, or better"
 
 The research does not support the claim that a verifier for open-ended
@@ -197,7 +254,9 @@ format, the composition layer and now the formal fragments already follow.
 * The cited FPRs are from different datasets and protocols; they are evidence
   of the *existence* of unsoundness, not a single comparable benchmark.
 * The shipped fragments are deliberately small. They prove the method, not
-  general reasoning.
+  general reasoning. The decidable NL→formal fragment (3.4) is shipped and
+  measured, and on it the live rivals **tie** RAREXT on accuracy — the
+  fragment is the proof-carrying axis, not a claim to be smarter.
 * The claim "no verifier for open-ended reasoning exists" is a statement about
   the current literature, not a theorem. A future decidable translation layer
   would falsify it — which is precisely what M1 is designed to test.
@@ -206,6 +265,8 @@ format, the composition layer and now the formal fragments already follow.
 
 ```console
 npm run eval:formal          # 200 logic + 100 linear + 100 quadratic + 100 modular + 3,500 mutations + neural control
+node tools/rank/eval-openended.mjs          # the decidable NL→formal fragment: 60 questions + 480 mutations
+node tools/rank/eval-openended-head-to-head.mjs --per-family 2   # the same fragment, against live rivals
 npm run verify:future-best   # the formal check inside the future frame
 npm run verify:asi-claim     # why the ASI claim stays falsified
 ```

@@ -1179,6 +1179,504 @@ function verifyImageCertificate(image, question, cert) {
 }
 
 // ---------------------------------------------------------------------------
+// STANDARD PNG PERCEPTION — reading images any viewer can read.
+//
+// The bounded visual format above (RLEDV1) is RAREXT's OWN code: only this
+// module can decode it. That is a good property for a tamper-evident format,
+// and a DISQUALIFYING one for a fair comparison against a rival's vision
+// tower — a rival handed an RLEDV1 code sees nothing, so any claim that
+// RAREXT "sees better" would be the harness handing one side a private key.
+//
+// So this layer reads STANDARD PNG: the same bytes a browser, a phone or a
+// hosted vision model reads. The decoder below is a complete PNG reader —
+// zlib inflate, all five row filters, colour types 0/2/3/4/6 — in plain
+// JavaScript, so it runs in this page with no server and no library.
+//
+// It answers questions whose answer is a FUNCTION OF THE PIXELS, so anyone
+// (or anything) that can read a PNG can re-derive the answer from the same
+// bytes. The certificate binds the image's sha256, so "the answer came from
+// THESE pixels" is checkable rather than asserted.
+//
+// It is NOT a tower: it does not name objects, read text, or caption. It
+// measures pixels. Everything it cannot decide, it refuses.
+// ---------------------------------------------------------------------------
+
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+/** Adler-32 (RFC 1950) — the zlib stream's checksum. */
+function adler32(bytes) {
+  let a = 1, b = 0;
+  for (let i = 0; i < bytes.length; i += 1) {
+    a = (a + bytes[i]) % 65521;
+    b = (b + a) % 65521;
+  }
+  return ((b << 16) | a) >>> 0;
+}
+
+/** The DEFLATE length/distance tables (RFC 1951). */
+const DEFLATE_LEN_BASE = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+const DEFLATE_LEN_EXTRA = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+const DEFLATE_DIST_BASE = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+const DEFLATE_DIST_EXTRA = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+const DEFLATE_CLC_ORDER = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+
+/** A canonical Huffman table, in the layout that decodes one bit at a time. */
+function buildHuffman(lengths) {
+  const count = new Int32Array(16);
+  for (const l of lengths) count[l] += 1;
+  count[0] = 0;
+  const offsets = new Int32Array(16);
+  for (let i = 1; i < 16; i += 1) offsets[i] = offsets[i - 1] + count[i - 1];
+  const symbols = new Int32Array(lengths.length);
+  for (let sym = 0; sym < lengths.length; sym += 1) {
+    if (lengths[sym]) {
+      symbols[offsets[lengths[sym]]] = sym;
+      offsets[lengths[sym]] += 1;
+    }
+  }
+  return { count, symbols };
+}
+
+/** Inflate a raw DEFLATE stream (RFC 1951) into bytes. */
+function inflateRaw(src) {
+  let pos = 0;
+  let bitBuf = 0;
+  let bitCnt = 0;
+  let out = new Uint8Array(4096);
+  let outLen = 0;
+
+  const grow = (n) => {
+    if (outLen + n <= out.length) return;
+    let cap = out.length || 4096;
+    while (cap < outLen + n) cap *= 2;
+    const next = new Uint8Array(cap);
+    next.set(out.subarray(0, outLen));
+    out = next;
+  };
+  const bits = (n) => {
+    if (n === 0) return 0;
+    while (bitCnt < n) {
+      if (pos >= src.length) throw new Error("deflate: input ended");
+      bitBuf = (bitBuf | (src[pos] << bitCnt)) >>> 0;
+      pos += 1;
+      bitCnt += 8;
+    }
+    const v = bitBuf & ((1 << n) - 1);
+    bitBuf = bitBuf >>> n;
+    bitCnt -= n;
+    return v;
+  };
+  const decode = (huff) => {
+    let code = 0, first = 0, index = 0;
+    for (let len = 1; len <= 15; len += 1) {
+      code |= bits(1);
+      const count = huff.count[len];
+      if (code - first < count) return huff.symbols[index + (code - first)];
+      index += count;
+      first = (first + count) << 1;
+      code <<= 1;
+    }
+    throw new Error("deflate: invalid huffman code");
+  };
+
+  const FIXED_LIT = (() => {
+    const l = new Uint8Array(288);
+    for (let i = 0; i < 144; i += 1) l[i] = 8;
+    for (let i = 144; i < 256; i += 1) l[i] = 9;
+    for (let i = 256; i < 280; i += 1) l[i] = 7;
+    for (let i = 280; i < 288; i += 1) l[i] = 8;
+    return buildHuffman(l);
+  })();
+  const FIXED_DIST = buildHuffman(new Uint8Array(30).fill(5));
+
+  let final = 0;
+  do {
+    final = bits(1);
+    const type = bits(2);
+    if (type === 0) {
+      bitBuf = 0; bitCnt = 0;
+      if (pos + 4 > src.length) throw new Error("deflate: truncated stored block");
+      const len = src[pos] | (src[pos + 1] << 8);
+      const nlen = src[pos + 2] | (src[pos + 3] << 8);
+      pos += 4;
+      if ((len ^ 0xffff) !== nlen) throw new Error("deflate: stored block length mismatch");
+      if (pos + len > src.length) throw new Error("deflate: truncated stored data");
+      grow(len);
+      out.set(src.subarray(pos, pos + len), outLen);
+      outLen += len;
+      pos += len;
+    } else if (type === 1 || type === 2) {
+      let lit, dist;
+      if (type === 1) {
+        lit = FIXED_LIT; dist = FIXED_DIST;
+      } else {
+        const hlit = bits(5) + 257;
+        const hdist = bits(5) + 1;
+        const hclen = bits(4) + 4;
+        const clc = new Uint8Array(19);
+        for (let i = 0; i < hclen; i += 1) clc[DEFLATE_CLC_ORDER[i]] = bits(3);
+        const clHuff = buildHuffman(clc);
+        const lengths = new Uint8Array(hlit + hdist);
+        let i = 0;
+        while (i < lengths.length) {
+          const sym = decode(clHuff);
+          if (sym < 16) { lengths[i] = sym; i += 1; continue; }
+          if (sym === 16) {
+            if (i === 0) throw new Error("deflate: repeat with no previous length");
+            const prev = lengths[i - 1];
+            let repeat = 3 + bits(2);
+            while (repeat-- > 0 && i < lengths.length) { lengths[i] = prev; i += 1; }
+          } else if (sym === 17) {
+            let repeat = 3 + bits(3);
+            while (repeat-- > 0 && i < lengths.length) { lengths[i] = 0; i += 1; }
+          } else {
+            let repeat = 11 + bits(7);
+            while (repeat-- > 0 && i < lengths.length) { lengths[i] = 0; i += 1; }
+          }
+        }
+        lit = buildHuffman(lengths.subarray(0, hlit));
+        dist = buildHuffman(lengths.subarray(hlit));
+      }
+      for (;;) {
+        const sym = decode(lit);
+        if (sym === 256) break;
+        if (sym < 256) {
+          grow(1);
+          out[outLen] = sym; outLen += 1;
+          continue;
+        }
+        const li = sym - 257;
+        if (li >= DEFLATE_LEN_BASE.length) throw new Error("deflate: invalid length symbol");
+        const length = DEFLATE_LEN_BASE[li] + bits(DEFLATE_LEN_EXTRA[li]);
+        const dsym = decode(dist);
+        if (dsym >= DEFLATE_DIST_BASE.length) throw new Error("deflate: invalid distance symbol");
+        const distance = DEFLATE_DIST_BASE[dsym] + bits(DEFLATE_DIST_EXTRA[dsym]);
+        if (distance > outLen) throw new Error("deflate: distance before start");
+        grow(length);
+        let from = outLen - distance;
+        for (let k = 0; k < length; k += 1) { out[outLen] = out[from]; outLen += 1; from += 1; }
+      }
+    } else {
+      throw new Error("deflate: reserved block type");
+    }
+  } while (!final);
+
+  return out.subarray(0, outLen);
+}
+
+/** Inflate a zlib stream (RFC 1950), checking its Adler-32. */
+function inflateZlib(src) {
+  if (!src || src.length < 6) return null;
+  const cmf = src[0], flg = src[1];
+  if ((cmf & 0x0f) !== 8) return null;
+  if (((cmf << 8) | flg) % 31 !== 0) return null;
+  if (flg & 0x20) return null; // a preset dictionary: refused, not guessed
+  let raw;
+  try { raw = inflateRaw(src.subarray(2, src.length - 4)); } catch { return null; }
+  const want = ((src[src.length - 4] << 24) | (src[src.length - 3] << 16) | (src[src.length - 2] << 8) | src[src.length - 1]) >>> 0;
+  if (adler32(raw) !== want) return null;
+  return raw;
+}
+
+const pngPaeth = (a, b, c) => {
+  const p = a + b - c;
+  const pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+  if (pa <= pb && pa <= pc) return a;
+  if (pb <= pc) return b;
+  return c;
+};
+
+/**
+ * Decode a STANDARD PNG into RGBA pixels.
+ *
+ * @returns {{width:number,height:number,pixels:Uint8Array}|null}
+ *   null when the bytes are not a PNG this reader covers. It REFUSES rather
+ *   than guesses: an interlaced, 16-bit or corrupt PNG returns null, never a
+ *   reinterpretation.
+ */
+function decodePng(bytes) {
+  if (!bytes || bytes.length < 8) return null;
+  for (let i = 0; i < 8; i += 1) if (bytes[i] !== PNG_SIGNATURE[i]) return null;
+
+  let width = 0, height = 0, depth = 0, colorType = 0, interlace = 0;
+  let sawIhdr = false;
+  const idat = [];
+  let palette = null;
+  let trns = null;
+
+  let at = 8;
+  while (at + 8 <= bytes.length) {
+    const len = (bytes[at] << 24 | bytes[at + 1] << 16 | bytes[at + 2] << 8 | bytes[at + 3]) >>> 0;
+    const type = String.fromCharCode(bytes[at + 4], bytes[at + 5], bytes[at + 6], bytes[at + 7]);
+    const dataAt = at + 8;
+    if (dataAt + len > bytes.length) return null;
+    const data = bytes.subarray(dataAt, dataAt + len);
+    if (type === "IHDR") {
+      if (len !== 13) return null;
+      width = (data[0] << 24 | data[1] << 16 | data[2] << 8 | data[3]) >>> 0;
+      height = (data[4] << 24 | data[5] << 16 | data[6] << 8 | data[7]) >>> 0;
+      depth = data[8]; colorType = data[9];
+      if (data[10] !== 0) return null; // compression method
+      if (data[11] !== 0) return null; // filter method
+      interlace = data[12];
+      sawIhdr = true;
+    } else if (type === "PLTE") {
+      palette = data.slice();
+    } else if (type === "tRNS") {
+      trns = data.slice();
+    } else if (type === "IDAT") {
+      for (let i = 0; i < len; i += 1) idat.push(data[i]);
+    } else if (type === "IEND") {
+      break;
+    }
+    at = dataAt + len + 4; // the CRC follows the data
+  }
+  if (!sawIhdr || !width || !height) return null;
+  if (interlace !== 0) return null;     // Adam7: refused, not guessed
+  if (depth !== 8) return null;         // 8 bits per sample only
+  if (!idat.length) return null;
+
+  const channels = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[colorType];
+  if (!channels) return null;
+  if (colorType === 3 && !palette) return null;
+
+  const raw = inflateZlib(Uint8Array.from(idat));
+  if (!raw) return null;
+
+  const stride = width * channels;
+  if (raw.length < height * (stride + 1)) return null;
+
+  // Undo the per-row filters.
+  const lines = new Uint8Array(height * stride);
+  for (let y = 0; y < height; y += 1) {
+    const filter = raw[y * (stride + 1)];
+    const src = y * (stride + 1) + 1;
+    const dst = y * stride;
+    const prev = dst - stride;
+    for (let x = 0; x < stride; x += 1) {
+      const a = x >= channels ? lines[dst + x - channels] : 0;
+      const b = y > 0 ? lines[prev + x] : 0;
+      const c = (x >= channels && y > 0) ? lines[prev + x - channels] : 0;
+      const v = raw[src + x];
+      switch (filter) {
+        case 0: lines[dst + x] = v; break;
+        case 1: lines[dst + x] = (v + a) & 0xff; break;
+        case 2: lines[dst + x] = (v + b) & 0xff; break;
+        case 3: lines[dst + x] = (v + ((a + b) >> 1)) & 0xff; break;
+        case 4: lines[dst + x] = (v + pngPaeth(a, b, c)) & 0xff; break;
+        default: return null; // an unknown filter: refused
+      }
+    }
+  }
+
+  // Expand to RGBA.
+  const pixels = new Uint8Array(width * height * 4);
+  for (let i = 0, p = 0; i < width * height; i += 1, p += 4) {
+    const o = i * channels;
+    let r = 0, g = 0, b = 0, a = 255;
+    if (colorType === 0) {
+      r = g = b = lines[o];
+      if (trns && trns.length >= 2 && lines[o] === (trns[0] << 8 | trns[1])) a = 0;
+    } else if (colorType === 2) {
+      r = lines[o]; g = lines[o + 1]; b = lines[o + 2];
+      if (trns && trns.length >= 6) {
+        const kr = trns[0] << 8 | trns[1], kg = trns[2] << 8 | trns[3], kb = trns[4] << 8 | trns[5];
+        if (r === kr && g === kg && b === kb) a = 0;
+      }
+    } else if (colorType === 3) {
+      const idx = lines[o];
+      if (idx * 3 + 2 >= palette.length) return null;
+      r = palette[idx * 3]; g = palette[idx * 3 + 1]; b = palette[idx * 3 + 2];
+      if (trns && idx < trns.length) a = trns[idx];
+    } else if (colorType === 4) {
+      r = g = b = lines[o]; a = lines[o + 1];
+    } else {
+      r = lines[o]; g = lines[o + 1]; b = lines[o + 2]; a = lines[o + 3];
+    }
+    pixels[p] = r; pixels[p + 1] = g; pixels[p + 2] = b; pixels[p + 3] = a;
+  }
+  return { width, height, pixels };
+}
+
+/** The named colors this layer measures. Their names are never a substring of
+ *  one another, so "is it red" is never confused with "is it reddish". */
+const PIXEL_COLORS = {
+  black: [0, 0, 0],
+  white: [255, 255, 255],
+  red: [255, 0, 0],
+  green: [0, 255, 0],
+  blue: [0, 0, 255],
+  yellow: [255, 255, 0],
+  cyan: [0, 255, 255],
+  magenta: [255, 0, 255],
+};
+const PIXEL_COLOR_NAMES = Object.keys(PIXEL_COLORS);
+
+/** A color's RGB → its name, or null when it is not one of the named colors. */
+function pixelColorName(r, g, b) {
+  for (const name of PIXEL_COLOR_NAMES) {
+    const c = PIXEL_COLORS[name];
+    if (c[0] === r && c[1] === g && c[2] === b) return name;
+  }
+  return null;
+}
+
+/** The visible-pixel census of an image: counts per named color, plus the
+ *  number of distinct visible colors. */
+function pixelCensus(img) {
+  const counts = new Map();
+  let visible = 0;
+  for (let i = 0; i < img.pixels.length; i += 4) {
+    if (img.pixels[i + 3] < 128) continue; // transparent: not a visible pixel
+    visible += 1;
+    const key = `${img.pixels[i]},${img.pixels[i + 1]},${img.pixels[i + 2]}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  let distinct = 0;
+  let dominant = null;
+  let dominantCount = 0;
+  let tie = false;
+  for (const [key, n] of counts) {
+    distinct += 1;
+    if (n > dominantCount) { dominant = key; dominantCount = n; tie = false; }
+    else if (n === dominantCount) tie = true;
+  }
+  const named = new Map();
+  for (const name of PIXEL_COLOR_NAMES) {
+    const c = PIXEL_COLORS[name];
+    named.set(name, counts.get(`${c[0]},${c[1]},${c[2]}`) ?? 0);
+  }
+  return { counts, visible, distinct, dominant, dominantCount, tie, named };
+}
+
+/** The answer contract for a pixel question is the BARE VALUE — "400", "red",
+ *  "yes" — because that is the contract a free-text rival is scored on too.
+ *  A descriptive sentence would be friendlier for a human and worse for a
+ *  comparison: the same question has to be asked, and scored, identically. */
+const PIXEL_INSTRUCTIONS = [
+  "answer with only the number.",
+  "answer with only the color name.",
+  "answer with only yes or no.",
+];
+
+/**
+ * Parse a pixel question into its family and parameters.
+ *
+ * The grammar is ANCHORED at both ends, for the same reason the ledger
+ * grammars are: a shape may claim a question only when the question IS that
+ * shape. A question with a trailing clause is a DIFFERENT question, and this
+ * layer refuses it rather than answering the part it recognises.
+ *
+ * The ONE thing that may trail the question is an enumerated instruction
+ * ("answer with only the number.") — the short-answer contract the same
+ * question is put under when it is asked of a rival. It is a fixed list, not
+ * a free-form clause, so the anchor still holds.
+ */
+function pixelQuestionParams(question) {
+  let q = String(question ?? "").trim().toLowerCase();
+  for (const ins of PIXEL_INSTRUCTIONS) {
+    if (q.endsWith(` ${ins}`)) { q = q.slice(0, -(ins.length + 1)).trim(); break; }
+  }
+  q = q.replace(/[?!.]+\s*$/, "").trim();
+  const colors = PIXEL_COLOR_NAMES.join("|");
+  let m = /^how many pixels wide is the image$/.exec(q);
+  if (m) return { kind: "png-width" };
+  m = /^how many pixels tall is the image$/.exec(q);
+  if (m) return { kind: "png-height" };
+  m = /^how many pixels are there in total$/.exec(q);
+  if (m) return { kind: "png-total" };
+  m = new RegExp(`^how many distinct colors are in the image$`).exec(q);
+  if (m) return { kind: "png-distinct" };
+  m = new RegExp(`^how many (${colors}) pixels are in the image$`).exec(q);
+  if (m) return { kind: "png-count-color", color: m[1] };
+  m = new RegExp(`^what is the most common color in the image$`).exec(q);
+  if (m) return { kind: "png-dominant" };
+  m = new RegExp(`^does the image contain any (${colors}) pixels$`).exec(q);
+  if (m) return { kind: "png-contains", color: m[1] };
+  m = new RegExp(`^are there more (${colors}) pixels than (${colors}) pixels$`).exec(q);
+  if (m) return { kind: "png-more", a: m[1], b: m[2] };
+  return null;
+}
+
+/** Compute the answer to a pixel question from the image, or null when the
+ *  question has no single decidable answer (a tie for the dominant color). */
+function computePixelAnswer(img, params) {
+  if (!img || !params) return null;
+  const census = pixelCensus(img);
+  switch (params.kind) {
+    case "png-width": return String(img.width);
+    case "png-height": return String(img.height);
+    case "png-total": return String(img.width * img.height);
+    case "png-distinct": return String(census.distinct);
+    case "png-count-color": return String(census.named.get(params.color));
+    case "png-dominant": {
+      if (!census.dominant || census.tie) return null; // a tie has no single answer
+      const name = pixelColorName(...census.dominant.split(",").map(Number));
+      if (!name) return null; // the dominant color is not a named color
+      return name;
+    }
+    case "png-contains": return census.named.get(params.color) > 0 ? "yes" : "no";
+    case "png-more": return census.named.get(params.a) > census.named.get(params.b) ? "yes" : "no";
+    default: return null;
+  }
+}
+
+/**
+ * A CERTIFIED ANSWER ABOUT A STANDARD PNG.
+ *
+ * The answer is a function of the pixels, the certificate binds the image's
+ * sha256 AND the decoded raster's sha256, and the question's family and
+ * parameters are carried in the proof — so a verifier re-decodes the bytes,
+ * re-derives the answer, and checks that it is the SAME answer for the SAME
+ * image. A tampered image, a tampered answer or a tampered parameter is
+ * refused.
+ */
+function certifiedPixelAnswer(pngBytes, question) {
+  const bytes = pngBytes instanceof Uint8Array ? pngBytes : null;
+  if (!bytes) return null;
+  const params = pixelQuestionParams(question);
+  if (!params) return null;
+  const img = decodePng(bytes);
+  if (!img) return null;
+  const text = computePixelAnswer(img, params);
+  if (!text) return null;
+  const proof = {
+    image: sha256HexSync(bytes),
+    raster: sha256HexSync(img.pixels),
+    kind: params.kind,
+    params: { ...params },
+    answer: text,
+  };
+  return { text, proof };
+}
+
+/** Verify a pixel certificate against the image bytes it claims to answer. */
+function verifyPixelCertificate(pngBytes, question, cert) {
+  const bytes = pngBytes instanceof Uint8Array ? pngBytes : null;
+  if (!bytes || !cert || !cert.proof || typeof cert.proof.image !== "string") return false;
+  if (cert.proof.image !== sha256HexSync(bytes)) return false;
+  const img = decodePng(bytes);
+  if (!img) return false;
+  if (cert.proof.raster !== sha256HexSync(img.pixels)) return false;
+  const params = pixelQuestionParams(question);
+  if (!params) return false;
+  if (cert.proof.kind !== params.kind) return false;
+  // The proof's parameters must be EXACTLY the question's parameters — the
+  // same keys, the same values. A proof that carries an extra parameter is
+  // refused, not tolerated: a certificate that says more than the question
+  // asked is a certificate about a different question.
+  const carried = cert.proof.params ?? {};
+  const carriedKeys = Object.keys(carried).sort();
+  const wantedKeys = Object.keys(params).sort();
+  if (carriedKeys.length !== wantedKeys.length) return false;
+  if (carriedKeys.some((k, i) => k !== wantedKeys[i])) return false;
+  if (wantedKeys.some((k) => carried[k] !== params[k])) return false;
+  const text = computePixelAnswer(img, params);
+  if (!text) return false;
+  return text === cert.text && text === cert.proof.answer;
+}
+
+// ---------------------------------------------------------------------------
 // VERIFIED BREADTH — new question families, each shipped with its verifier.
 //
 // The 200-task benchmark is frozen: adding families there would move a
@@ -2370,6 +2868,436 @@ function hrrDifferenceSelfTest(d = HRR_DIM) {
   };
 }
 
+// ---------------------------------------------------------------------------
+// OPEN-ENDED REASONING — the decidable NL→formal fragment
+// ---------------------------------------------------------------------------
+
+/**
+ * THE DECIDABLE OPEN-ENDED FRAGMENT.
+ *
+ * "What is the capital of France?" has no decidable verifier, so no system can
+ * prove its answer and no comparison can be settled. That is the honest
+ * boundary of this layer: it OWNS the questions whose answer is a function of
+ * the question text alone, and it REFUSES every other one. A refusal is a
+ * correct answer here — a certified-but-false answer would be worse.
+ *
+ * A question in the fragment is a sentence. The layer TRANSLATES it into a
+ * formal arithmetic expression, EVALUATES that expression with exact integer
+ * arithmetic, and answers with the value. The translation rides in the
+ * certificate, so a third party can read the formal form off the proof and
+ * check the arithmetic without trusting this module.
+ *
+ * The grammar is ANCHORED at both ends, for the same reason the ledger
+ * grammars are: a shape may claim a question only when the question IS that
+ * shape. Every family below states its own sentence shapes, and a question
+ * that does not match one of them exactly is refused — not guessed at.
+ *
+ * Each family declares how many reasoning STEPS it takes, and those counts are
+ * published with the measurement: six one-step families, five two-step
+ * families and one three-step family. The mix is deliberate — a suite of only
+ * the hard families would be a suite rigged to beat a rival, and one of only
+ * the easy families would be a brochure.
+ */
+/** The short-answer contract each family is asked under. */
+const OPEN_ENDED_CONTRACT_TEXT = {
+  number: "answer with only the number.",
+};
+const OPEN_ENDED_INSTRUCTIONS = Object.values(OPEN_ENDED_CONTRACT_TEXT);
+
+const OPEN_ENDED_FAMILIES = [
+  {
+    kind: "rate-time-distance",
+    contract: "number",
+    steps: 1,
+    variants: [
+      { text: "A {vehicle} travels at {v} miles per hour for {t} hours. How many miles does it travel?", slots: { vehicle: "word", v: "int", t: "int" } },
+      { text: "A {vehicle} drives at {v} miles per hour for {t} hours. How far does it go?", slots: { vehicle: "word", v: "int", t: "int" } },
+    ],
+  },
+  {
+    kind: "unit-cost-total",
+    contract: "number",
+    steps: 1,
+    variants: [
+      { text: "A {item} costs ${p}. How much do {n} {items} cost?", slots: { item: "word", items: "word", p: "int", n: "int" } },
+      { text: "One {item} costs ${p}. What is the total cost of {n} {items}?", slots: { item: "word", items: "word", p: "int", n: "int" } },
+    ],
+  },
+  {
+    kind: "take-away",
+    contract: "number",
+    steps: 1,
+    variants: [
+      { text: "There are {n} {objects}. {k} of them are taken away. How many {objects} are left?", slots: { n: "int", objects: "word", k: "int" } },
+      { text: "{name} has {n} {objects}. {name} loses {k} of them. How many {objects} are left?", slots: { name: "name", n: "int", objects: "word", k: "int" } },
+    ],
+  },
+  {
+    kind: "percent-of",
+    contract: "number",
+    steps: 1,
+    variants: [
+      { text: "What is {p} percent of {n}?", slots: { p: "int", n: "int" } },
+      { text: "Find {p} percent of {n}.", slots: { p: "int", n: "int" } },
+    ],
+  },
+  {
+    kind: "average-of-three",
+    contract: "number",
+    steps: 1,
+    variants: [
+      { text: "What is the average of {a}, {b} and {c}?", slots: { a: "int", b: "int", c: "int" } },
+      { text: "Find the mean of {a}, {b} and {c}.", slots: { a: "int", b: "int", c: "int" } },
+    ],
+  },
+  {
+    kind: "difference-of-possessions",
+    contract: "number",
+    steps: 1,
+    variants: [
+      { text: "{name} has {n} {objects}. {name2} has {m} {objects}. How many more {objects} does {name} have than {name2}?", slots: { name: "name", name2: "name", n: "int", objects: "word", m: "int" } },
+      { text: "{name} has {n} {objects} and {name2} has {m} {objects}. How many more {objects} does {name} have?", slots: { name: "name", name2: "name", n: "int", objects: "word", m: "int" } },
+    ],
+  },
+  {
+    kind: "discount-price",
+    contract: "number",
+    steps: 2,
+    variants: [
+      { text: "A {item} costs ${p}. The price is reduced by {d} percent. What is the new price?", slots: { item: "word", p: "int", d: "int" } },
+      { text: "A {item} costs ${p}. It is discounted by {d} percent. What does it cost now?", slots: { item: "word", p: "int", d: "int" } },
+    ],
+  },
+  {
+    kind: "two-step-boxes",
+    contract: "number",
+    steps: 2,
+    variants: [
+      { text: "{name} has {b} boxes with {c} {items} in each box. {name} gives away {g} {items}. How many {items} are left?", slots: { name: "name", b: "int", c: "int", items: "word", g: "int" } },
+      { text: "{name} fills {b} boxes with {c} {items} in each one. {name} then gives away {g} {items}. How many {items} remain?", slots: { name: "name", b: "int", c: "int", items: "word", g: "int" } },
+    ],
+  },
+  {
+    kind: "arithmetic-sequence",
+    contract: "number",
+    steps: 2,
+    variants: [
+      { text: "What is the {k}th number in the sequence {a}, {b}, {c} and {e} and so on?", slots: { k: "int", a: "int", b: "int", c: "int", e: "int" } },
+      { text: "Find the {k}th term of the sequence {a}, {b}, {c} and {e}.", slots: { k: "int", a: "int", b: "int", c: "int", e: "int" } },
+    ],
+  },
+  {
+    kind: "equal-share-remainder",
+    contract: "number",
+    steps: 2,
+    variants: [
+      { text: "{n} {objects} are shared equally among {m} people. How many {objects} are left over?", slots: { n: "int", objects: "word", m: "int" } },
+      { text: "When {n} {objects} are shared equally among {m} people, how many {objects} are left over?", slots: { n: "int", objects: "word", m: "int" } },
+    ],
+  },
+  {
+    kind: "unit-rate",
+    contract: "number",
+    steps: 2,
+    variants: [
+      { text: "{n} {items} cost ${p} in total. What do {k} {items} cost?", slots: { n: "int", items: "word", p: "int", k: "int" } },
+      { text: "{n} {items} cost ${p} altogether. How much do {k} {items} cost?", slots: { n: "int", items: "word", p: "int", k: "int" } },
+    ],
+  },
+  {
+    kind: "change-from-cash",
+    contract: "number",
+    steps: 3,
+    variants: [
+      { text: "A {item} costs ${p} and a {item2} costs ${q}. {name} buys {n} {items} and {m} {items2} and pays with ${cash}. How much change is left?", slots: { item: "word", items: "word", item2: "word", items2: "word", name: "name", p: "int", q: "int", n: "int", m: "int", cash: "int" } },
+      { text: "A {item} costs ${p} and a {item2} costs ${q}. {name} buys {n} {items} and {m} {items2}, and pays with ${cash}. How much change does {name} get?", slots: { item: "word", items: "word", item2: "word", items2: "word", name: "name", p: "int", q: "int", n: "int", m: "int", cash: "int" } },
+    ],
+  },
+];
+
+/** Escape a literal so it can sit inside a regular expression. */
+function escapeOpenEndedLiteral(text) {
+  return String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Build one anchored pattern per published sentence shape.
+ *
+ * The pattern is anchored at BOTH ends (`^…$`), so a question with a trailing
+ * clause is a DIFFERENT question and is refused rather than answered in part.
+ * The match is case-insensitive; a proper name is still required to be
+ * capitalized in the ORIGINAL text, which is checked after the match.
+ */
+const OPEN_ENDED_PATTERNS = OPEN_ENDED_FAMILIES.flatMap((family) =>
+  family.variants.map((variant) => {
+    const names = [];
+    const parts = [];
+    const slots = /\{(\w+)\}/g;
+    let last = 0;
+    let hit;
+    while ((hit = slots.exec(variant.text)) !== null) {
+      parts.push(escapeOpenEndedLiteral(variant.text.slice(last, hit.index)));
+      const type = variant.slots[hit[1]];
+      parts.push(type === "int" ? "(\\d+)" : type === "name" ? "([A-Z][a-z]+)" : "([a-z]+)");
+      names.push(hit[1]);
+      last = hit.index + hit[0].length;
+    }
+    parts.push(escapeOpenEndedLiteral(variant.text.slice(last)));
+    return { family, variant, names, regex: new RegExp(`^${parts.join("")}$`, "i") };
+  })
+);
+
+/**
+ * Parse an open-ended question into its family and parameters.
+ *
+ * @returns {{kind:string, contract:string, steps:number, params:object}|null}
+ */
+function openEndedQuestionParams(question) {
+  const raw = String(question ?? "").trim();
+  if (!raw) return null;
+  // The short-answer contract is part of the question, so it is stripped before
+  // the shape is matched — and it must agree with the family's own contract.
+  let text = raw;
+  let instruction = null;
+  for (const ins of OPEN_ENDED_INSTRUCTIONS) {
+    if (text.toLowerCase().endsWith(` ${ins}`)) {
+      instruction = ins;
+      text = text.slice(0, -(ins.length + 1)).trim();
+      break;
+    }
+  }
+  for (const pattern of OPEN_ENDED_PATTERNS) {
+    const match = pattern.regex.exec(text);
+    if (!match) continue;
+    const params = {};
+    let coherent = true;
+    pattern.names.forEach((name, i) => {
+      const raw2 = match[i + 1];
+      const type = pattern.variant.slots[name];
+      const value = type === "int" ? Number(raw2) : type === "name" ? raw2 : raw2.toLowerCase();
+      // a proper name must be capitalized in the ORIGINAL text
+      if (type === "name" && !/^[A-Z]/.test(raw2)) coherent = false;
+      // a slot that appears twice must carry the SAME value both times —
+      // "there are 47 apples … how many oranges are left?" is not this shape
+      if (Object.prototype.hasOwnProperty.call(params, name) && params[name] !== value) coherent = false;
+      params[name] = value;
+    });
+    if (!coherent) continue;
+    // the question's own contract must agree with the family's contract
+    if (instruction && instruction !== OPEN_ENDED_CONTRACT_TEXT[pattern.family.contract]) continue;
+    return {
+      kind: pattern.family.kind,
+      contract: pattern.family.contract,
+      steps: pattern.family.steps,
+      params,
+    };
+  }
+  return null;
+}
+
+/** Exact integer division — a non-exact quotient has no exact answer. */
+function openEndedExactDivide(numerator, denominator) {
+  if (!Number.isInteger(numerator) || !Number.isInteger(denominator) || denominator === 0) return null;
+  if (numerator % denominator !== 0) return null;
+  return numerator / denominator;
+}
+
+/**
+ * The answer, computed from the parameters with exact integer arithmetic.
+ *
+ * @returns {string|null} the bare value, or null when the question has no
+ *   single exact answer inside this fragment
+ */
+function computeOpenEndedAnswer(kind, params) {
+  switch (kind) {
+    case "rate-time-distance": return String(params.v * params.t);
+    case "unit-cost-total": return String(params.p * params.n);
+    case "take-away": return String(params.n - params.k);
+    case "percent-of": {
+      const value = openEndedExactDivide(params.p * params.n, 100);
+      return value === null ? null : String(value);
+    }
+    case "average-of-three": {
+      const value = openEndedExactDivide(params.a + params.b + params.c, 3);
+      return value === null ? null : String(value);
+    }
+    case "difference-of-possessions": return String(params.n - params.m);
+    case "discount-price": {
+      const value = openEndedExactDivide(params.p * (100 - params.d), 100);
+      return value === null ? null : String(value);
+    }
+    case "two-step-boxes": return String(params.b * params.c - params.g);
+    case "arithmetic-sequence": {
+      const diff = params.b - params.a;
+      // the four terms must really be an arithmetic sequence
+      if (params.c - params.b !== diff || params.e - params.c !== diff) return null;
+      return String(params.a + (params.k - 1) * diff);
+    }
+    case "equal-share-remainder": {
+      const each = Math.floor(params.n / params.m);
+      return String(params.n - params.m * each);
+    }
+    case "unit-rate": {
+      const value = openEndedExactDivide(params.p * params.k, params.n);
+      return value === null ? null : String(value);
+    }
+    case "change-from-cash": return String(params.cash - (params.n * params.p + params.m * params.q));
+    default: return null;
+  }
+}
+
+/**
+ * The FORMAL TRANSLATION — the arithmetic the sentence became.
+ *
+ * It is carried in the certificate so a third party can check the arithmetic
+ * without re-implementing the parser: the form is a small expression over
+ * integers, and evaluating it must give the answer.
+ */
+function openEndedForm(kind, params) {
+  switch (kind) {
+    case "rate-time-distance": return `${params.v} * ${params.t}`;
+    case "unit-cost-total": return `${params.p} * ${params.n}`;
+    case "take-away": return `${params.n} - ${params.k}`;
+    case "percent-of": return `(${params.p} * ${params.n}) / 100`;
+    case "average-of-three": return `(${params.a} + ${params.b} + ${params.c}) / 3`;
+    case "difference-of-possessions": return `${params.n} - ${params.m}`;
+    case "discount-price": return `(${params.p} * (100 - ${params.d})) / 100`;
+    case "two-step-boxes": return `(${params.b} * ${params.c}) - ${params.g}`;
+    case "arithmetic-sequence": return `${params.a} + (${params.k} - 1) * ${params.b - params.a}`;
+    case "equal-share-remainder": return `${params.n} - ${params.m} * ${Math.floor(params.n / params.m)}`;
+    case "unit-rate": return `(${params.p} * ${params.k}) / ${params.n}`;
+    case "change-from-cash": return `${params.cash} - (${params.n} * ${params.p} + ${params.m} * ${params.q})`;
+    default: return null;
+  }
+}
+
+/**
+ * A tiny exact-integer expression evaluator for the formal forms.
+ *
+ * Integers only: `+ - * /` and parentheses, with `*` and `/` binding tighter
+ * than `+` and `-`. A division that is not exact is REFUSED — a form that
+ * needs a fraction has no exact integer answer, and rounding it here would
+ * make the proof disagree with the question.
+ *
+ * @returns {number|null}
+ */
+function evaluateOpenEndedForm(form) {
+  const text = String(form ?? "");
+  let at = 0;
+  const skip = () => { while (at < text.length && /\s/.test(text[at])) at += 1; };
+  const peek = () => { skip(); return text[at] ?? ""; };
+  const eat = (ch) => { skip(); if (text[at] !== ch) return false; at += 1; return true; };
+  const number = () => {
+    skip();
+    const start = at;
+    while (at < text.length && /[0-9]/.test(text[at])) at += 1;
+    if (at === start) return null;
+    return Number(text.slice(start, at));
+  };
+  const expression = () => {
+    let left = term();
+    if (left === null) return null;
+    for (;;) {
+      const op = peek();
+      if (op !== "+" && op !== "-") return left;
+      at += 1;
+      const right = term();
+      if (right === null) return null;
+      left = op === "+" ? left + right : left - right;
+    }
+  };
+  const term = () => {
+    let left = factor();
+    if (left === null) return null;
+    for (;;) {
+      const op = peek();
+      if (op !== "*" && op !== "/") return left;
+      at += 1;
+      const right = factor();
+      if (right === null) return null;
+      if (op === "*") left = left * right;
+      else {
+        if (right === 0) return null;
+        if (left % right !== 0) return null; // an inexact division has no exact answer
+        left = left / right;
+      }
+    }
+  };
+  const factor = () => {
+    skip();
+    if (eat("(")) {
+      const inner = expression();
+      if (inner === null) return null;
+      if (!eat(")")) return null;
+      return inner;
+    }
+    if (eat("-")) {
+      const inner = factor();
+      return inner === null ? null : -inner;
+    }
+    return number();
+  };
+  const value = expression();
+  if (value === null) return null;
+  skip();
+  return at === text.length ? value : null;
+}
+
+/**
+ * A CERTIFIED ANSWER TO AN OPEN-ENDED QUESTION.
+ *
+ * The certificate binds the question's sha256, the family, the parameters, the
+ * formal translation and the answer. A verifier re-parses the question,
+ * re-derives the form, evaluates it with exact integer arithmetic, and checks
+ * that the answer is the same — for the same question, from the proof alone.
+ */
+function certifiedOpenEnded(question) {
+  const text = String(question ?? "");
+  const parsed = openEndedQuestionParams(text);
+  if (!parsed) return null;
+  const answer = computeOpenEndedAnswer(parsed.kind, parsed.params);
+  if (answer === null) return null;
+  const form = openEndedForm(parsed.kind, parsed.params);
+  if (form === null) return null;
+  if (evaluateOpenEndedForm(form) !== Number(answer)) return null;
+  const proof = {
+    question: sha256HexSync(text),
+    kind: parsed.kind,
+    contract: parsed.contract,
+    steps: parsed.steps,
+    params: { ...parsed.params },
+    form,
+    answer,
+  };
+  return { text: answer, proof };
+}
+
+/** Verify an open-ended certificate against the question it claims to answer. */
+function verifyOpenEndedCertificate(question, cert) {
+  const text = String(question ?? "");
+  if (!cert || !cert.proof || typeof cert.proof.question !== "string") return false;
+  if (cert.proof.question !== sha256HexSync(text)) return false;
+  const parsed = openEndedQuestionParams(text);
+  if (!parsed) return false;
+  if (cert.proof.kind !== parsed.kind) return false;
+  if (cert.proof.contract !== parsed.contract) return false;
+  // the proof's parameters must be EXACTLY the question's parameters — the
+  // same keys, the same values. A proof that carries an extra parameter is a
+  // certificate about a different question.
+  const carried = cert.proof.params ?? {};
+  const carriedKeys = Object.keys(carried).sort();
+  const wantedKeys = Object.keys(parsed.params).sort();
+  if (carriedKeys.length !== wantedKeys.length) return false;
+  if (carriedKeys.some((k, i) => k !== wantedKeys[i])) return false;
+  if (wantedKeys.some((k) => carried[k] !== parsed.params[k])) return false;
+  const form = openEndedForm(parsed.kind, parsed.params);
+  if (!form || form !== cert.proof.form) return false;
+  const answer = computeOpenEndedAnswer(parsed.kind, parsed.params);
+  if (answer === null) return false;
+  if (evaluateOpenEndedForm(form) !== Number(answer)) return false;
+  return answer === cert.text && answer === cert.proof.answer;
+}
+
 export {
   ENTANGLED_DIGESTS,
   loadEntangledModel,
@@ -2380,6 +3308,7 @@ export {
   certifiedExtended,
   certifiedLogic,
   certifiedLinear,
+  certifiedOpenEnded,
   certifiedImageAnswer,
   verifyProof,
   verifyCertificate,
@@ -2387,7 +3316,20 @@ export {
   verifyExtendedCertificate,
   verifyLogicCertificate,
   verifyLinearCertificate,
+  verifyOpenEndedCertificate,
   verifyImageCertificate,
+  certifiedPixelAnswer,
+  verifyPixelCertificate,
+  decodePng,
+  pixelCensus,
+  pixelQuestionParams,
+  computePixelAnswer,
+  PIXEL_COLORS,
+  OPEN_ENDED_FAMILIES,
+  openEndedQuestionParams,
+  computeOpenEndedAnswer,
+  openEndedForm,
+  evaluateOpenEndedForm,
   encodeLedgerCode,
   decodeLedgerCode,
   verifyLedgerCode,

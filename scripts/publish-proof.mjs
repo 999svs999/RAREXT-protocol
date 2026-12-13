@@ -221,6 +221,7 @@ const mirrorFiles = [
   "future-frame-measure.js",
   "future-frame.json",
   "frontier-run-index-view.js",
+  "capability-axis-view.js",
   "entangled-engine.js",
   "rarext-entangled-chi48.gguf",
   "rank.html",
@@ -237,6 +238,8 @@ const mirrorFiles = [
   "gallery.html",
   "head-to-head.json",
   "frontier-head-to-head.json",
+  "multimodal-head-to-head.json",
+  "openended-head-to-head.json",
   "index.html",
   "leaderboard.html",
   "renditions.js",
@@ -262,11 +265,18 @@ const owners = {
   "future-frame-measure.js": join(root, "apps/web/public", "future-frame-measure.js"),
   "future-frame.json": join(root, "apps/web/public", "future-frame.json"),
   "frontier-run-index-view.js": join(root, "apps/web/public", "frontier-run-index-view.js"),
+  // The three capability rows are DERIVED from the two live receipts by this
+  // module — the rank page renders them, the scorecard generator and the
+  // gates read them. If it is not published, the published page cannot render
+  // the rows it claims to derive.
+  "capability-axis-view.js": join(root, "apps/web/public", "capability-axis-view.js"),
   "entangled-engine.js": join(root, "apps/web/public", "entangled-engine.js"),
   "rarext-entangled-chi48.gguf": join(root, "apps/web/public", "rarext-entangled-chi48.gguf"),
   "rank.html": join(root, "apps/web/public", "rank.html"),
   "head-to-head.json": join(root, "apps/web/public", "head-to-head.json"),
   "frontier-head-to-head.json": join(root, "apps/web/public", "frontier-head-to-head.json"),
+  "multimodal-head-to-head.json": join(root, "apps/web/public", "multimodal-head-to-head.json"),
+  "openended-head-to-head.json": join(root, "apps/web/public", "openended-head-to-head.json"),
   "projects.html": join(root, "apps/web/public", "projects.html"),
   "rank.json": join(root, "apps/web/public", "rank.json"),
   "projects.json": join(root, "apps/web/public", "projects.json"),

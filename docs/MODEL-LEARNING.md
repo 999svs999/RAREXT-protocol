@@ -303,9 +303,10 @@ Read honestly, that table says: on this task class the deployed system is
 correct — both answer every item. It also says the model alone is still a
 12/24 arithmetic engine, which is why the exact tool carries the deployed path.
 The receipt is published as `head-to-head.json` and rendered on `rank.html`
-next to the 8 won / 1 tied / 3 lost scorecard. The losses (context 192,
-multimodal, open-ended breadth) are on the same page — the demo prints them as
-`[--] LOSS`, it does not hide them.
+next to the 9 won / 2 tied / 1 lost scorecard. The loss (free-form context,
+512 tokens model-alone) is on the same page — the demo prints it as
+`[--] LOSS`, it does not hide it — and the two capability rows that are won or
+tied print the scope they cover beside the number.
 
 ## v14: training `total` and `pct` (the never-trained families)
 

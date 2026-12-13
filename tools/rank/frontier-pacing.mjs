@@ -59,8 +59,9 @@ export const MAX_WAIT_MS = 150000;
  *   ... on output tokens per minute (OTPM): Limit 1000, Used 997, Requested 1024.
  *   ... on tokens per minute (TPM): Limit 8000, Used 7704, Requested 755.
  *   ... on tokens per day (TPD): Limit 200000, Used 199465, Requested 690.
+ *   ... on input tokens per minute (ITPM): Limit 7000, Used 6982, Requested 755.
  *
- * MEASURED against the live provider: all three arrive as HTTP 429, each
+ * MEASURED against the live provider: all four arrive as HTTP 429, each
  * with the provider's own "Please try again in X" in the message and a
  * `retry-after` header. Only the first (OTPM) was handled. An unhandled
  * window looked like a FAILED REQUEST: the runner spent its attempt budget
@@ -68,6 +69,10 @@ export const MAX_WAIT_MS = 150000;
  * "blocked" — even though it had already answered most of the questions.
  * That is a handicap in the direction that flatters RAREXT: a rival that
  * answered 35 of 40 was published as a rival that answered none.
+ *
+ * The INPUT window (ITPM) matters most for the image comparisons: an image
+ * payload spends INPUT tokens, so a rival that accepts images can hit the
+ * organisation's input window long before its output window.
  *
  * The separate "Request too large … OTPM: Limit 1000, Requested 1024"
  * complaint is NOT a window: the ask does not fit, and no amount of waiting
@@ -79,7 +84,7 @@ export const MAX_WAIT_MS = 150000;
  */
 export function parseRateWindow(body, headers = {}) {
   const text = String(body ?? "");
-  const match = /on (?:output tokens|tokens) per (?:minute|day) \((OTPM|TPM|TPD)\): Limit (\d+), Used (\d+)/i.exec(text);
+  const match = /on (?:input |output )?tokens per (?:minute|day) \((OTPM|ITPM|TPM|TPD)\): Limit (\d+), Used (\d+)/i.exec(text);
   if (!match) return null;
   // the provider's own wait hint, in the body: "Please try again in 1m6.96s"
   //

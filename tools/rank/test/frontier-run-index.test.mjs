@@ -132,11 +132,15 @@ test("the page's OWN script renders it — the published bytes, not a copy", asy
   const script = /<script type="module">([\s\S]*?)<\/script>/.exec(page)?.[1];
   assert.ok(script, "the page has an inline module script");
   assert.ok(script.includes('from "./frontier-run-index-view.js"'), "the page calls the shared view module");
+  assert.ok(script.includes('from "./capability-axis-view.js"'), "the page calls the shared axis module");
 
-  // resolve the page's own import to the real file, then run it from a temp dir
+  // resolve the page's own imports to the real files, then run it from a temp dir
   const viewUrl = pathToFileURL(join(REPO, "apps/web/public/frontier-run-index-view.js")).href;
+  const axisUrl = pathToFileURL(join(REPO, "apps/web/public/capability-axis-view.js")).href;
   const modulePath = join(mkdtempSync(join(tmpdir(), "rarext-rank-")), "page.mjs");
-  writeFileSync(modulePath, script.replace('"./frontier-run-index-view.js"', JSON.stringify(viewUrl)));
+  writeFileSync(modulePath, script
+    .replace('"./frontier-run-index-view.js"', JSON.stringify(viewUrl))
+    .replace('"./capability-axis-view.js"', JSON.stringify(axisUrl)));
 
   // a minimal DOM and a fetch that serves the repo's published files
   const elements = new Map();
