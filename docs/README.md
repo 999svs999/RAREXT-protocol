@@ -36,6 +36,7 @@ Those are names, not links, so every document is linked once in the reference be
 | [UI-UX-BENCHMARK.md](UI-UX-BENCHMARK.md) | Is the front door actually good — ranked against the top 10 AI brands across 21 targets, on performance, accessibility, and UX, with the method, the scores, the ties, the gates, and the screenshots? |
 | [CLOUD-RUNTIME.md](CLOUD-RUNTIME.md) | How do I run the model entirely in the cloud — remote endpoint, no local weights or inference, a public gateway, and the registry/mirror/anchor/discover path? |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | What are the components, what talks to what, and which parts are still target-state? |
+| [AGENT-GUIDE.md](AGENT-GUIDE.md) | I am driving a coding agent here — what is the gate, the layout, and the rules it gets wrong? |
 | [BRANDING.md](BRANDING.md) | Which brand is speaking, and what may each one claim? |
 | [CHAINS.md](CHAINS.md) | How is an anchor written to a chain, and how is it read back independently? |
 | [CLAIMS.md](CLAIMS.md) | Which published claims are mechanically checked against the code, and which documents are deliberately prose? |
