@@ -1,0 +1,6 @@
+# git shortlog reads this: historical commits were authored on machines with
+# local identities (r@R.local, hermes@local, hermes-keeper@vps-continuation),
+# and all of them are the project maintainer's work.
+R <r@R.local> 999svs999 <272174533+999svs999@users.noreply.github.com>
+Hermes <hermes@local> 999svs999 <272174533+999svs999@users.noreply.github.com>
+hermes-keeper <hermes-keeper@vps-continuation> 999svs999 <272174533+999svs999@users.noreply.github.com>

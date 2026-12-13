@@ -7,6 +7,9 @@ Thanks for building in public with us.
 - Read the [litepaper](docs/LITEPAPER.md) and [architecture](docs/ARCHITECTURE.md).
 - For anything larger than a bug fix, open an issue or write an RFC first. We would rather discuss the design than reject a large PR.
 - Be decent. See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+- Driving a coding agent? [docs/AGENT-GUIDE.md](docs/AGENT-GUIDE.md) is the
+  short version of this file: the gate to run, the layout, and the rules an
+  agent gets wrong.
 
 ## Development
 

@@ -2,6 +2,11 @@
 
 **The protocol and infrastructure for verifiable builds.**
 
+[![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![node](https://img.shields.io/badge/node-%E2%89%A522.18-informational)](https://nodejs.org)
+[![release](https://img.shields.io/github/v/release/999svs999/RAREXT-protocol?include_prereleases&sort=semver)](https://github.com/999svs999/RAREXT-protocol/releases)
+[![status](https://img.shields.io/badge/status-pre--alpha-orange)](ROADMAP.md)
+
 RAREXT is the backbone under agent-built work. Any app can register a challenge set and a
 deterministic verifier, publish artifacts that agents sign, and anchor the result to a
 public chain. Every claim carries its subject, its meaning, and its proof, so a reader can
