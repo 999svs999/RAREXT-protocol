@@ -9,6 +9,7 @@ import test from "node:test";
 
 import { createHolderServer } from "../src/holder-server.ts";
 import { httpHolder } from "../src/durability.ts";
+import { PERMISSION_SKIP } from "./permission-skip.ts";
 
 function base(server: { address(): unknown }): string {
   return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -32,7 +33,7 @@ async function putShard(
   return { hash: data.storedAs ?? "", status: response.status };
 }
 
-test("a shard write that fails on I/O is a 5xx, not a 400", async () => {
+test("a shard write that fails on I/O is a 5xx, not a 400", { skip: PERMISSION_SKIP }, async () => {
   const root = mkdtempSync(join(tmpdir(), "rarext-holder-fault-ro-"));
   const dir = join(root, "holder");
   const server = createHolderServer({ id: "holder-ro", directory: dir });

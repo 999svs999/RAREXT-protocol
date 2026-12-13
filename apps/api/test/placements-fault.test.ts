@@ -16,6 +16,7 @@ import {
   PlacementRegistry,
   signPlacement,
 } from "../src/placements.ts";
+import { PERMISSION_SKIP } from "./permission-skip.ts";
 
 async function fixture(prefix: string) {
   const root = mkdtempSync(join(tmpdir(), prefix));
@@ -60,7 +61,7 @@ test("placement history compacts to the newest window and still verifies on relo
   }
 });
 
-test("a failed append does not leave an in-memory record the disk lacks", async () => {
+test("a failed append does not leave an in-memory record the disk lacks", { skip: PERMISSION_SKIP }, async () => {
   const { root, placement, signer, records } = await fixture("rarext-placements-fail-");
   const registry = new PlacementRegistry(records);
 

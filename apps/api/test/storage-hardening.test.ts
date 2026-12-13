@@ -26,6 +26,7 @@ import {
 import { decodeBytes, encodeBytes } from "../src/erasure.ts";
 import { PlacementRegistry, placementProblem, signPlacement } from "../src/placements.ts";
 import { BlobStore, blobHash, MAX_BLOB_BYTES } from "../src/storage.ts";
+import { PERMISSION_SKIP } from "./permission-skip.ts";
 
 function setup(count: number) {
   const root = mkdtempSync(join(tmpdir(), "rarext-hardening-"));
@@ -253,7 +254,7 @@ test("holder churn and two simultaneous losses repair without co-location", asyn
   }
 });
 
-test("a read-only blob directory and a failed index write do not leave half-blobs", () => {
+test("a read-only blob directory and a failed index write do not leave half-blobs", { skip: PERMISSION_SKIP }, () => {
   const root = mkdtempSync(join(tmpdir(), "rarext-blob-hardening-"));
 
   try {
