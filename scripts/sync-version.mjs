@@ -41,21 +41,33 @@ function packageFiles() {
 
 const packages = packageFiles();
 const versions = new Set(packages.map((entry) => entry.meta.version));
-
-if (versions.size > 1) {
-  console.error(`versions differ: ${[...versions].join(", ")}`);
-  process.exit(1);
-}
-
 const current = [...versions][0];
 const requested = process.argv[2];
 
 if (!requested) {
+  if (versions.size > 1) {
+    console.error(`versions differ: ${[...versions].join(", ")}`);
+    process.exit(1);
+  }
   console.log(current);
   process.exit(0);
 }
 
 if (requested === "--check") {
+  // Drift is what --check is for. It used to be checked BEFORE the argument was
+  // read, so the documented repair (`version:all <x>`) refused to run on the
+  // exact state it exists to repair.
+  if (versions.size > 1) {
+    console.error(`versions differ: ${[...versions].join(", ")}`);
+    process.exit(1);
+  }
+
+  const rootVersion = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
+  if (rootVersion !== current) {
+    console.error(`package.json is ${rootVersion}, workspaces are ${current}`);
+    process.exit(1);
+  }
+
   const drifted = packages.filter((entry) => {
     const ranges = [
       ...Object.entries(entry.meta.dependencies ?? {}),

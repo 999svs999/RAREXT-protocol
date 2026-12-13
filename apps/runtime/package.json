@@ -1,6 +1,6 @@
 {
   "name": "@rarext/runtime",
-  "version": "0.1.0",
+  "version": "0.1.0-alpha.3",
   "private": true,
   "type": "module",
   "description": "Deploy a large local model behind an OpenAI/Anthropic-compatible gateway and publish every inference as an exact, replayable RAREXT transcript.",
