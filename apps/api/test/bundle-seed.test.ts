@@ -373,6 +373,9 @@ test("a candidate that answers oversized is refused at the cap, and the next can
   // fully materialized: a LYING Content-Length (declares a huge body, serves
   // an honest one), an HONEST-but-huge Content-Length (declares 2 GiB), and a
   // body that simply STREAMS past the cap with no Content-Length at all.
+  // The stream sets out to send 256 MiB: more than any socket or userland
+  // buffer can absorb, so "the client hung up" is provable rather than timed.
+  const STREAM_TOTAL = 256 * 1024 * 1024;
   const streamedPast: number[] = [];
   const server = createServer((request, response) => {
     const url = request.url ?? "";
@@ -397,7 +400,7 @@ test("a candidate that answers oversized is refused at the cap, and the next can
       const chunk = Buffer.alloc(256 * 1024, 0x61);
       let written = 0;
       const writeMore = () => {
-        while (written < 32 * 1024 * 1024) {
+        while (written < STREAM_TOTAL) {
           if (response.destroyed || request.destroyed) return;
           written += chunk.length;
           streamedPast.push(written);
@@ -440,9 +443,17 @@ test("a candidate that answers oversized is refused at the cap, and the next can
 
     // The streaming refusal happens WHILE READING — the client stops well
     // before the server stops sending — and every refusal names the cap.
+    // Buffer sizes decide how many bytes reach the socket before the FIN
+    // lands, so the invariant is "crossed the cap, never finished the body":
+    // a byte count here would measure the machine, not the client.
+    assert.ok(streamedPast.length > 0, "the streaming mirror was never read at all");
     assert.ok(
-      streamedPast.at(-1)! <= 2 * MAX_BUNDLE_RESPONSE_BYTES,
-      `the server was cut off early (served ${streamedPast.at(-1)} bytes), not read to its end`,
+      streamedPast.at(-1)! > MAX_BUNDLE_RESPONSE_BYTES,
+      `the refusal fired before the cap was crossed (${streamedPast.at(-1)} bytes served)`,
+    );
+    assert.ok(
+      streamedPast.at(-1)! < STREAM_TOTAL,
+      `the client read the whole ${STREAM_TOTAL} byte body to its end (served ${streamedPast.at(-1)} bytes)`,
     );
     await assert.rejects(
       () =>

@@ -171,6 +171,14 @@ test("the probe can measure the module at any git ref, without touching the tree
   // rather than remembered: the same shapes and the same reference answers,
   // measured against a different deployed module. The working tree must not
   // be modified by the measurement.
+  //
+  // The ref is PINNED to the module the campaign actually measured. It used to
+  // be `HEAD`, which silently stopped meaning "before" the moment the fix
+  // landed: at the fixed commit the probe certifies nothing false, and this
+  // test then failed — correctly, the comparison had lost its evidence — while
+  // blaming the wrong commit. docs/RESEARCH-CAPABILITY-GAP.md records the 39
+  // false certificates measured at this ref.
+  const BEFORE_REF = "91217c9";
   const { execFileSync } = await import("node:child_process");
   const { statSync } = await import("node:fs");
   const { dirname, join } = await import("node:path");
@@ -181,12 +189,12 @@ test("the probe can measure the module at any git ref, without touching the tree
   const before = statSync(shipped).mtimeMs;
 
   // The probe exits 1 when it finds a wrong answer — which is exactly what it
-  // must do at HEAD. So a non-zero exit is the EXPECTED result here, not a
-  // failure of the command; the JSON on stdout is what is asserted.
+  // must do at BEFORE_REF. So a non-zero exit is the EXPECTED result here, not
+  // a failure of the command; the JSON on stdout is what is asserted.
   let out = "";
   try {
     out = execFileSync(process.execPath, [
-      join(REPO, "tools", "rank", "capability-gap-probe.mjs"), "--at", "HEAD", "--json",
+      join(REPO, "tools", "rank", "capability-gap-probe.mjs"), "--at", BEFORE_REF, "--json",
     ], { cwd: REPO, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
   } catch (e) {
     out = e.stdout ?? "";
@@ -199,8 +207,8 @@ test("the probe can measure the module at any git ref, without touching the tree
 
   // The point of the campaign: the OLD module certified false answers on these
   // very shapes, and the CURRENT one does not. If this ever reads 0 wrong at
-  // HEAD, the "before" measurement is no longer evidence of anything.
-  assert.ok(j.wrong > 0, "the module at HEAD certified nothing false — the before/after comparison lost its evidence");
+  // BEFORE_REF, the "before" measurement is no longer evidence of anything.
+  assert.equal(j.wrong, 39, `the module at ${BEFORE_REF} must still certify the 39 documented false answers`);
   assert.equal(WRONG.length, 0, "the current module must certify nothing false");
-  assert.ok(j.certified < CERTIFIED.length, "the module at HEAD certified at least as much as the current one — the campaign's growth is not measured");
+  assert.ok(j.certified < CERTIFIED.length, `the module at ${BEFORE_REF} certified at least as much as the current one — the campaign's growth is not measured`);
 });
