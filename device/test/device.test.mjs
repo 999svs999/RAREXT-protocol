@@ -11,7 +11,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { readFileSync, existsSync, unlinkSync } from "node:fs";
+import { readFileSync, existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -63,10 +64,14 @@ test("entangled.html registers the manifest and the offline worker", () => {
 });
 
 test("device runtime boots the committed model on this machine (selftest)", () => {
-  const attest = join(root, "device", "device-attestation.json");
-  if (existsSync(attest)) unlinkSync(attest);
+  // The attestation is an OUTPUT of the run, not a fixture: it is written to a
+  // temp directory so the suite never rewrites a tracked file. It used to
+  // truncate device/device-attestation.json and leave it dirty with whichever
+  // machine ran the tests.
+  const out = mkdtempSync(join(tmpdir(), "rarext-device-attest-"));
+  const attest = join(out, "device-attestation.json");
   const r = spawnSync("node", [join(root, "device", "serve.mjs"), "--selftest",
-    "--name", "rarext-pocket-test"], { cwd: root, encoding: "utf8", timeout: 120_000 });
+    "--attest", attest, "--name", "rarext-pocket-test"], { cwd: root, encoding: "utf8", timeout: 120_000 });
   assert.equal(r.status, 0, `selftest exit 0, stderr: ${r.stderr?.slice(0, 400)}`);
   assert.match(r.stdout, /matches the published pin/);
   assert.match(r.stdout, /self-test on this hardware: 14\/14/);
@@ -75,4 +80,5 @@ test("device runtime boots the committed model on this machine (selftest)", () =
   assert.equal(a.weights.sha256, PIN);
   assert.equal(a.selfTest, "14/14");
   assert.equal(a.weights.context, 512);
+  rmSync(out, { recursive: true, force: true });
 });
