@@ -19,6 +19,10 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = new URL("..", import.meta.url);
+// The soak run's committed evidence: the table the run generates. The raw
+// .log is excluded from the tree by the *.log ignore rule, so a checker that
+// read it asserted a file that could never be committed.
+const SOAK_EVIDENCE = "bench/storage/SOAK.md";
 // The checker's own source names every marker it enforces, so it is never
 // treated as a generator of the artifacts it inspects. This was found by the
 // check itself on its first run, and it is the same shape as a self-test
@@ -224,7 +228,7 @@ if (process.argv.includes("--self-test")) {
   caught = caught && failures > beforeRoutes;
   // And a soak run that failed must be reported, not waved through.
   const beforeSoak = failures;
-  const realSoak = readFileSync(new URL("bench/storage/soak-2026-10-26.log", root), "utf8");
+  const realSoak = readFileSync(new URL(SOAK_EVIDENCE, root), "utf8");
   const doctoredSoak = doctor(realSoak, "doctoredSoak", (s) => s.replace(
     "| Put | 5991 | 5991 | 0 | 100.0% |",
     "| Put | 5991 | 5942 | 49 | 99.2% |",
@@ -4859,19 +4863,25 @@ function checkAuditWindowClaims(docOverride) {
 }
 
 /**
- * The soak claim: the docs cite a dated chaos run, and its log is committed.
- * Every operation class in that log must have completed at 100%, and the docs'
- * "latest" numbers must be the log's numbers.
+ * The soak claim: the docs cite a dated chaos run and its evidence is committed.
+ * Every operation class in that evidence must have completed at 100%, and the
+ * docs' "latest" numbers must be the evidence's numbers.
+ *
+ * The evidence is `bench/storage/SOAK.md`, the table the soak run generates. The
+ * gate used to read `bench/storage/soak-2026-10-26.log`, which the repository's
+ * own `*.log` ignore rule keeps out of the tree: the guard asserted a file that
+ * could never be committed, so it failed on a clean checkout for a reason that
+ * looked like missing evidence and was actually its own path.
  */
 function checkSoakLog(logOverride) {
-  console.log(`soak log (bench/storage/soak-2026-10-26.log${logOverride ? ", DOCTORED" : ""}):`);
+  console.log(`soak evidence (${SOAK_EVIDENCE}${logOverride ? ", DOCTORED" : ""}):`);
   let log;
   if (logOverride !== undefined) log = logOverride;
   else {
     try {
-      log = readFileSync(new URL("bench/storage/soak-2026-10-26.log", root), "utf8");
+      log = readFileSync(new URL(SOAK_EVIDENCE, root), "utf8");
     } catch (error) {
-      fail(`the committed soak log is unreadable: ${error instanceof Error ? error.message : error}`);
+      fail(`the committed soak evidence is unreadable: ${error instanceof Error ? error.message : error}`);
       return;
     }
   }
