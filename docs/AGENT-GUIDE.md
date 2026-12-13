@@ -5,10 +5,6 @@ agent loop over RAREXT. [CONTRIBUTING.md](../CONTRIBUTING.md) is the full
 process; this page is the part an agent needs before its first edit, and the
 gate to run before it proposes one.
 
-If you keep an agent instruction file (Codex reads `AGENTS.md`), mirror the
-sections below into it — the repository does not ship one, so the rules live
-here, next to the docs they point at.
-
 ## What this repository is
 
 RAREXT is a protocol and its reference implementation: artifacts, claims,
