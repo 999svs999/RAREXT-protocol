@@ -11,6 +11,36 @@ break a client or invalidate stored data.
 
 ## [Unreleased]
 
+## 0.1.0-alpha.4 — 2026-12-13
+
+Maintenance release: the suite is green as root and leaves the tree clean, the
+release tooling can repair the drift it reports, and the pre-alpha history
+carries its maintainer attribution.
+
+- **The fault-injection tests skip under root, and say why.** Three tests made a
+  directory read-only with `chmod(0o500)` and asserted the write path failed. Root
+  ignores directory permissions, so on a root shell the write succeeded and the
+  suite failed; on a normal user the tests only ever exercised `chmod`. They now
+  skip through one shared guard (`apps/api/test/permission-skip.ts`).
+- **The device selftest no longer rewrites a tracked attestation.**
+  `device/test/device.test.mjs` ran `device/serve.mjs` with its default `--attest`
+  path, so every run overwrote the committed `device/device-attestation.json` with
+  the runner's own hardware. It now writes into a temp directory.
+- **The capability-gap test pins the module the campaign measured** (`91217c9`,
+  the 39 false certificates `docs/RESEARCH-CAPABILITY-GAP.md` records) instead of
+  `HEAD`, which stopped meaning "before" the moment the fix landed.
+- **The streaming-mirror test bounds the hostile stream by intent** — 256 MiB,
+  cut off before its end — instead of by socket buffering, which flaked under load.
+- **`npm run version:all <x>` repairs drift instead of refusing to run.** The
+  drift check ran before the argument was read, so the documented repair command
+  failed on exactly the state it exists to fix; `--check` now also compares
+  `package.json`, and the workspace (which had drifted to `@rarext/runtime`
+  0.1.0 against 0.1.0-alpha.3) is consistent.
+- **Maintenance metadata**: `CODEOWNERS`, weekly dependabot for npm (monthly for
+  actions), `.mailmap` so the historical local author identities attribute to the
+  maintainer, README badges, and [docs/AGENT-GUIDE.md](docs/AGENT-GUIDE.md) for
+  people driving coding agents in this repository.
+
 - **Streamed decode commits are power-loss safe — the documented `fsync` gap is closed.**
   `decodeShardsToFile` rebuilt the payload into a temp file and simply closed and
   renamed it: a power cut there left the destination's bytes, or the rename
