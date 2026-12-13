@@ -1,28 +1,32 @@
 # RAREXT — Verifiable Web4 AI Protocol & Autonomous Engineering
 
-> Don't trust the model. Check it.
+> Don't trust the model. Check it. The weights and the engine are content-addressed, every answer carries a replayable token trace, and anyone can recompute the proof in the browser.
 
 ## Protocol & Live Registry (rarext.com)
-- Front door: https://rarext.com/
-- AI Workbench: https://rarext.com/mirror/ai.html
-- Entangled AI & Holographic Memory: https://rarext.com/mirror/entangled.html
-- The Future Frame (27 measured axes + live in-browser re-measurement): https://rarext.com/mirror/future.html
-- Future-frame receipt (machine-readable): https://rarext.com/mirror/future-frame.json
-- Independent Merkle Verifier: https://rarext.com/mirror/verify.html
-- Registry Seed: https://rarext.com/registry/seed.json
+
+- [Front door](https://rarext.com/)
+- [AI Workbench](https://rarext.com/mirror/ai.html)
+- [Entangled AI & Holographic Memory](https://rarext.com/mirror/entangled.html)
+- [The Future Frame — 27 measured axes, re-measured live in the browser](https://rarext.com/mirror/future.html)
+- [Future-frame receipt (machine-readable)](https://rarext.com/mirror/future-frame.json)
+- [Independent Merkle Verifier](https://rarext.com/mirror/verify.html)
+- [Registry Seed](https://rarext.com/registry/seed.json)
 
 ## Running RAREXT yourself
-- Installable on a phone (offline PWA, digest-pinned service worker): https://rarext.com/mirror/entangled.html
-- Pocket device (Pi Zero 2 W class): boot contract, attestation and acceptance test — https://rarext.com/mirror/device-attestation.json
-- Reproduce the future frame locally: npm run verify:future-best
+
+- [Installable on a phone — offline PWA, digest-pinned service worker](https://rarext.com/mirror/entangled.html)
+- [Pocket device (Pi Zero 2 W class): boot contract, attestation and acceptance test](https://rarext.com/mirror/device-attestation.json)
+- Reproduce the future frame locally: `npm run verify:future-best`
 
 ## Commercial Engineering, Blueprints & MCP (rarext.co)
-- Consultancy & Self-Serve AI Blueprints ($49 / $79 / $199): https://rarext.co/
-- Machine API & Health: https://rarext.co/api/v1/ai-info
-- MCP Endpoint: https://rarext.co/mcp
+
+- [Consultancy & Self-Serve AI Blueprints ($49 / $79 / $199)](https://rarext.co/)
+- [Machine API & Health](https://rarext.co/api/v1/ai-info)
+- [MCP Endpoint](https://rarext.co/mcp)
 
 ## Ecosystem Properties Powered by RAREXT
-- BAPECLUB (Verified BAPE Exchange): https://bapeclub.app/
-- APESDAILY (Delivered-Price Everyday Goods & Fair Launchpad): https://apesdaily.com/
-- Saikou Goods (Authenticated Luxury & Consignment): https://saikougoods.com/
-- FUTURISTIC (Autonomous AI Film Studio): https://futuristiclive.pages.dev/
+
+- [BAPECLUB — Verified BAPE Exchange](https://bapeclub.app/)
+- [APESDAILY — Delivered-Price Everyday Goods & Fair Launchpad](https://apesdaily.com/)
+- [Saikou Goods — Authenticated Luxury & Consignment](https://saikougoods.com/)
+- [FUTURISTIC — Autonomous AI Film Studio](https://futuristiclive.pages.dev/)
