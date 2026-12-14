@@ -66,7 +66,10 @@ agree, and a substituted module is caught.
 
 `apps/verifiers/chess` is the reference implementation: the chess rules in
 TypeScript, with ground-truth fixtures generated from the previous Python
-implementation so the port is proven rather than assumed.
+implementation so the port is proven rather than assumed. `npm test` runs those
+fixtures (`apps/verifiers/chess/test`), and a gate in the suite fails when any
+test file in the tree falls outside the test script's globs — a test that never
+runs is not evidence.
 
 A verifier returns the ABI the protocol expects:
 

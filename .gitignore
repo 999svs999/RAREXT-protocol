@@ -23,6 +23,7 @@ coverage/
 .turbo/
 .data/
 
+.wrangler/
 __pycache__/
 *.py[cod]
 .pytest_cache/
