@@ -70,10 +70,47 @@ a: </textarea>
         </p>
         <button id="diff">Encode 40 difference pairs &amp; read them back</button>
         <div id="diff-out" class="answer"></div>
+
+        <hr style="opacity:.2; margin: 1.5rem 0;" />
+        <p>
+          <strong>Certified training</strong> — where did the weights come from? Three certificate
+          shapes commit a <em>complete</em> deterministic optimizer trajectory — the pre-committed
+          plan root, every step's batch and forward witnesses, gradients, optimizer state, final
+          parameters and exact MAC accounting — and verification <strong>recomputes every
+          step in this tab</strong>, byte-for-byte
+          (<a href="../../docs/RESEARCH-TRAINING.md">measured research</a>). A tampered
+          certificate is refused, never guessed. Trace certification and task accuracy are two
+          separate numbers.
+        </p>
+        <button id="train">Certify three training runs in this tab (MLP · attention · stacked)</button>
+        <div id="train-out" class="answer"></div>
+
+        <p>
+          <strong>Glassbox runs</strong> — what did <em>this</em> model actually compute?
+          A `glassbox-run` certificate commits a pinned run of the digest-verified model loaded
+          above: every position's per-layer activation and attention digests plus the
+          full-vocabulary logit root, the generated tokens and exact compute — and verification
+          <strong>recomputes the whole trace in this tab</strong>
+          (<a href="../../docs/AI-VERIFICATION.md">how this works</a>). The manifest is honest
+          about provenance: it certifies the <em>run</em>, not the weights' origin.
+        </p>
+        <button id="glassbox">Certify a glassbox run of the loaded model in this tab</button>
+        <div id="glassbox-out" class="answer"></div>
+
+        <p>
+          <strong>Formal certificates</strong> — answers that are <em>computed</em>, not sampled:
+          propositional claims by re-enumerating every truth-table row, integer equations by
+          re-enumerating the declared box, date intervals and graph reachability re-derived with
+          a witness — each answer its own certificate shape, each refusing everything outside its
+          grammar (<a href="../../docs/AI-VERIFICATION.md">how this works</a>). The verifier
+          recomputes the answer from the question; a tampered proof is refused, never accepted.
+        </p>
+        <button id="formal">Certify four formal answers in this tab (logic · linear · dates · graph)</button>
+        <div id="formal-out" class="answer"></div>
       </div>
 
       <p class="sub">
-        <a href="./future.html">why this is "from the future" — 28 measured axes →</a> ·
+        <a href="./future.html">why this is "from the future" — 39 measured axes →</a> ·
         <a href="./ai.html">← the deterministic proof model</a> ·
         <a href="./rank.html">where this ranks among the top 100 AI</a> ·
         <a href="./projects.html">projects under management</a> ·
@@ -84,7 +121,7 @@ a: </textarea>
 
     <script src="./entangled-engine.js"></script>
     <script type="module">
-      import { loadEntangledModel, answerWith, answerExact, certifiedAnswer, certifiedMultiHop, certifiedExtended, certifiedLogic, certifiedLinear, certifiedOpenEnded, skillSelfTest, hrrSelfTest, hrrDifferenceSelfTest, hrrEncodeDifferences } from "./entangled.js";
+      import { loadEntangledModel, answerWith, answerExact, certifiedAnswer, certifiedMultiHop, certifiedExtended, certifiedLogic, certifiedLinear, certifiedFormal2, certifiedOpenEnded, certifiedLongContext, certifiedTrainingRun, certifiedTransformerTrainingRun, certifiedStackedTransformerTrainingRun, verifyTrainingCertificate, verifyTransformerTrainingCertificate, verifyStackedTransformerTrainingCertificate, certifiedGlassboxRun, glassboxModelManifest, verifyGlassboxCertificate, verifyLogicCertificate, verifyLinearCertificate, verifyFormal2Certificate, skillSelfTest, hrrSelfTest, hrrDifferenceSelfTest, hrrEncodeDifferences } from "./entangled.js";
       (async () => {
         const status = document.getElementById("status");
         const controls = document.getElementById("controls");
@@ -169,6 +206,22 @@ a: </textarea>
                 `eq sha256:${linear.proof.inputRoot.slice(0, 16)}… · 0 model compute`;
               return;
             }
+            // VERIFIED FORMAL, FOUR MORE SHAPES: two-variable equations over a
+            // box; reachability with a witness path; ISO date intervals;
+            // subset counting. Each is its own described shape, re-derived by
+            // the verifier; anything outside the grammar is refused.
+            const formal2 = certifiedFormal2(prompt);
+            if (formal2) {
+              answerBox.textContent =
+                JSON.stringify(formal2.text) + "\n" +
+                `✓ certified ${formal2.proof.op} · ` +
+                `${formal2.proof.op === "linear2" ? `${formal2.proof.solutions.length} pair(s) over [${formal2.proof.lo}, ${formal2.proof.hi}] x [${formal2.proof.lo}, ${formal2.proof.hi}]`
+                  : formal2.proof.op === "graph" ? `${formal2.proof.nodes.length} nodes / ${formal2.proof.edges.length} edges · witness ${formal2.proof.path.length} node(s)`
+                    : formal2.proof.op === "dates" ? `${formal2.proof.days} day(s) apart`
+                      : `${formal2.proof.elements.length} elements choose ${formal2.proof.k} = ${formal2.proof.count}`} · ` +
+                `input sha256:${formal2.proof.inputRoot.slice(0, 16)}… · 0 model compute`;
+              return;
+            }
             // VERIFIED OPEN-ENDED REASONING: the decidable NL→formal fragment.
             // A question whose answer is a function of the question text alone
             // is translated into formal arithmetic, evaluated with exact
@@ -182,6 +235,19 @@ a: </textarea>
                 `✓ certified ${open.proof.kind} · ${open.proof.steps} reasoning step(s) · ` +
                 `formal form: ${open.proof.form} = ${open.text} · ` +
                 `question sha256:${open.proof.question.slice(0, 16)}… · 0 model compute`;
+              return;
+            }
+            // CERTIFIED LONG CONTEXT: questions over documents far larger
+            // than the model's 512-token window. Every sentence is parsed and
+            // every byte is committed in the proof. Anything outside this
+            // controlled language is refused here, never guessed.
+            const long = certifiedLongContext(prompt);
+            if (long) {
+              answerBox.textContent =
+                JSON.stringify(long.text) + "\n" +
+                `✓ certified long context · ${long.proof.kind} · ${long.proof.lines} lines / ${long.proof.chars} chars · ` +
+                `${long.proof.selection.length} evidence line(s) · ` +
+                `document sha256:${long.proof.document.slice(0, 16)}… · 0 model compute`;
               return;
             }
             const run = answerWith(loaded.engine, loaded.model, prompt, 64);
@@ -335,6 +401,182 @@ a: </textarea>
               `instant acquisition: a pair learned AFTER encoding read back ` +
               `${result.fresh.ok ? "exactly" : "WRONG"} (${JSON.stringify(result.fresh.got)}) — one binding, no gradient step\n` +
               (misses.length ? `${misses.length} misses` : `every pair exact — the arithmetic is lookup-exact by construction`);
+          });
+
+          // CERTIFIED TRAINING, IN THIS TAB: three distinct certificate shapes
+          // (tanh MLP, single-head causal attention, stacked multi-head +
+          // LayerNorm) each commit a complete deterministic AdamW run on a
+          // dataset generated here, with a fixed seed. Verification recomputes
+          // every step from the committed spec and dataset; a tampered copy is
+          // refused. This demonstrates the training-trace layer end to end —
+          // it is not a claim about frontier-scale training, and trace
+          // certification is reported separately from task accuracy.
+          document.getElementById("train").addEventListener("click", () => {
+            const out = document.getElementById("train-out");
+            const t0 = performance.now();
+            let seed = 987654321;
+            const rnd = () => {
+              seed = (seed * 1103515245 + 12345) % 2147483648;
+              return seed / 2147483648;
+            };
+            // The gold depends only on the first two positions; the last two
+            // are distractors, so the model must route the early tokens
+            // through the final prediction position.
+            const data = Array.from({ length: 24 }, () => {
+              const a = Math.floor(rnd() * 4);
+              const b = Math.floor(rnd() * 4);
+              const d0 = Math.floor(rnd() * 8);
+              const d1 = Math.floor(rnd() * 8);
+              return { input: [a, b, d0, d1], target: a };
+            });
+            const opt = { beta1: 0.9, beta2: 0.999, clipNorm: 5, eps: 1e-8, lr: 0.05, name: "adamw", weightDecay: 0.0001 };
+            const runs = [
+              ["training-run — tanh MLP",
+                certifiedTrainingRun({
+                  activation: "tanh", batchSize: 4, dim: 4, hidden: 16,
+                  optimizer: opt, seed: 42, steps: 120, vocab: 8, window: 4,
+                }, data),
+                verifyTrainingCertificate],
+              ["transformer-training-run — single-head causal attention",
+                certifiedTransformerTrainingRun({
+                  activation: "tanh", attention: "causal-single-head", batchSize: 4, dim: 4, hidden: 16,
+                  optimizer: opt, seed: 42, steps: 120, vocab: 8, window: 4,
+                }, data),
+                verifyTransformerTrainingCertificate],
+              ["stacked-transformer-training-run — 2 heads × 2 layers + LayerNorm",
+                certifiedStackedTransformerTrainingRun({
+                  activation: "tanh", attention: "causal-multi-head", batchSize: 4, dim: 4, heads: 2,
+                  hidden: 8, layers: 2, normEps: 1e-5,
+                  optimizer: opt, seed: 42, steps: 120, vocab: 8, window: 4,
+                }, data),
+                verifyStackedTransformerTrainingCertificate],
+            ];
+            const lines = [];
+            for (const [name, cert, verify] of runs) {
+              if (!cert) {
+                lines.push(`${name}\n  REFUSED — the layer refused its own demo plan (this would be a defect)`);
+                continue;
+              }
+              const p = cert.proof;
+              const ok = verify(cert);
+              const tampered = JSON.parse(JSON.stringify(cert));
+              const root = tampered.proof.final.paramRoot;
+              tampered.proof.final.paramRoot = (root[0] === "0" ? "1" : "0") + root.slice(1);
+              const refused = verify(tampered) === false;
+              lines.push(
+                `${name}\n` +
+                `  plan sha256:${p.planRoot.slice(0, 16)}… · trace sha256:${p.traceRoot.slice(0, 16)}…\n` +
+                `  ${p.compute.parameters} params · ${p.compute.steps} steps · ` +
+                `${p.compute.totalMacs.toLocaleString("en-US")} MACs · ${p.compute.optimizerUpdates.toLocaleString("en-US")} optimizer updates\n` +
+                `  loss ${p.steps[0].loss.toFixed(4)} → ${p.steps[p.steps.length - 1].loss.toFixed(4)}\n` +
+                `  verification: ${ok ? "✓ every step recomputed byte-identical" : "✗ FAILED"} · ` +
+                `tampered copy: ${refused ? "✗ refused" : "ACCEPTED — defect"}`,
+              );
+            }
+            lines.push(`(${((performance.now() - t0) / 1000).toFixed(2)} s in this tab — three full optimizer traces, certified, verified, tamper-refused)`);
+            out.textContent = lines.join("\n");
+          });
+
+          // GLASSBOX RUN, IN THIS TAB: a pinned, digest-verified trace of the
+          // model THIS page loaded — every position's layer and attention
+          // digests plus the full-vocabulary logit root, the generated tokens
+          // and exact compute. Verification recomputes the whole trace from
+          // the same verified weights; a tampered copy is refused. The
+          // manifest's provenance is honest: this certifies the RUN, not the
+          // weights' origin (trainingData is null by design, not forgotten).
+          document.getElementById("glassbox").addEventListener("click", () => {
+            const out = document.getElementById("glassbox-out");
+            const t0 = performance.now();
+            const prompt = "rows: -BIG TEE|$89\n-RED HAT|$35\nq: which is cheapest?\na: ";
+            const cert = certifiedGlassboxRun(loaded.engine, loaded.model, prompt, 8);
+            if (!cert) {
+              out.textContent = "REFUSED — the run layer refused its own demo prompt (this would be a defect)";
+              return;
+            }
+            const p = cert.proof;
+            const ok = verifyGlassboxCertificate(loaded.engine, loaded.model, prompt, cert);
+            const tampered = JSON.parse(JSON.stringify(cert));
+            const root = tampered.proof.traceRoot;
+            tampered.proof.traceRoot = (root[0] === "0" ? "1" : "0") + root.slice(1);
+            const refused = verifyGlassboxCertificate(loaded.engine, loaded.model, prompt, tampered) === false;
+            const manifest = glassboxModelManifest(loaded.engine, loaded.model);
+            out.textContent = [
+              "glassbox-run — the pinned model's own trace, committed position by position",
+              `weights sha256:${p.model.weights.slice(0, 16)}… · engine sha256:${p.model.engine.slice(0, 16)}… · ` +
+                `${p.model.layers} layers · vocab ${p.model.vocab} · context ${p.model.context}`,
+              `${p.compute.positions} positions committed · ${p.steps} generated token(s) · ` +
+                `trace sha256:${p.traceRoot.slice(0, 16)}…`,
+              `answer: ${JSON.stringify(cert.text)}`,
+              `verification: ${ok ? "✓ whole trace recomputed in this tab" : "✗ FAILED"} · ` +
+                `tampered copy: ${refused ? "✗ refused" : "ACCEPTED — defect"}`,
+              `provenance (honest): trainingData ${JSON.stringify(manifest.provenance.trainingData)} · ` +
+                `license ${JSON.stringify(manifest.provenance.license)} — the run is certified, the weights' origin is not claimed`,
+              `(${(performance.now() - t0).toFixed(0)} ms in this tab)`,
+            ].join("\n");
+          });
+
+          // FORMAL CERTIFICATES, IN THIS TAB: four answers computed from the
+          // question text alone — a truth table re-enumerated row by row, an
+          // integer equation re-enumerated over its declared box, an ISO date
+          // interval re-derived, a graph reachability witness re-walked. Each
+          // verifier recomputes the answer from the prompt; a tampered proof
+          // field is refused. Outside each grammar the layer refuses rather
+          // than guesses.
+          document.getElementById("formal").addEventListener("click", () => {
+            const out = document.getElementById("formal-out");
+            const t0 = performance.now();
+            const demos = [
+              {
+                name: "logic — the truth table re-enumerated row by row",
+                prompt: "formula: p | !(p)\nq: is it a tautology?\na: ",
+                cert: certifiedLogic,
+                verify: verifyLogicCertificate,
+                tamper: (proof) => { proof.table[0].result = !proof.table[0].result; },
+              },
+              {
+                name: "linear — the integer box re-enumerated",
+                prompt: "eq: 3x + 7 = 22\nq: solve for integer x in [-1000, 1000]\na: ",
+                cert: certifiedLinear,
+                verify: verifyLinearCertificate,
+                tamper: (proof) => { proof.solutions = []; },
+              },
+              {
+                name: "formal2 dates — the ISO interval re-derived",
+                prompt: "dates: 2026-01-01 to 2026-03-01\nq: how many days apart?\na: ",
+                cert: certifiedFormal2,
+                verify: verifyFormal2Certificate,
+                tamper: (proof) => { proof.days += 1; },
+              },
+              {
+                name: "formal2 graph — the reachability witness re-walked",
+                prompt: "graph: a->b\nb->c\nq: is there a path from a to c?\na: ",
+                cert: certifiedFormal2,
+                verify: verifyFormal2Certificate,
+                tamper: (proof) => { proof.path = []; },
+              },
+            ];
+            const lines = [];
+            for (const demo of demos) {
+              const cert = demo.cert(demo.prompt);
+              if (!cert) {
+                lines.push(`${demo.name}\n  REFUSED — the layer refused its own demo prompt (this would be a defect)`);
+                continue;
+              }
+              const proof = cert.proof;
+              const ok = demo.verify(demo.prompt, proof);
+              const tampered = JSON.parse(JSON.stringify(proof));
+              demo.tamper(tampered);
+              const refused = demo.verify(demo.prompt, tampered) === false;
+              lines.push(
+                `${demo.name}\n` +
+                `  ${JSON.stringify(cert.text)}\n` +
+                `  input sha256:${proof.inputRoot.slice(0, 16)}… · ` +
+                `verification: ${ok ? "✓ recomputed from the question" : "✗ FAILED"} · ` +
+                `tampered proof: ${refused ? "✗ refused" : "ACCEPTED — defect"}`,
+              );
+            }
+            lines.push(`(${(performance.now() - t0).toFixed(1)} ms in this tab — four certificate shapes, verified, tamper-refused)`);
+            out.textContent = lines.join("\n");
           });
         } catch (error) {
           status.className = "status bad";
