@@ -64,7 +64,10 @@ for (const t of tasks) {
   const cert = m.certifiedOpenEnded(t.question);
   if (!cert) { fail(`${t.id}: refused its own question`); continue; }
   if (cert.text === t.gold) goldMatched += 1;
-  else fail(`${t.id}: answered ${JSON.stringify(cert.text)}, gold ${JSON.stringify(t.gold)}`);
+  else {
+    fail(`${t.id}: answered ${JSON.stringify(cert.text)}, gold ${JSON.stringify(t.gold)}`);
+    continue; // a wrong answer is never counted as certified-correct
+  }
   if (!openEndedAnswerOk(cert.text, t.gold)) fail(`${t.id}: its own answer does not pass its own scoring rule`);
   if (!m.verifyOpenEndedCertificate(t.question, cert)) { fail(`${t.id}: the page refuses its own certificate`); continue; }
   pageVerified += 1;
@@ -158,6 +161,18 @@ console.log("\nMUTATIONS — every change must be refused");
     const extra = { ...cert, proof: { ...cert.proof, params: { ...cert.proof.params, extra: 1 } } };
     if (!m.verifyOpenEndedCertificate(t.question, extra)) rejected += 1;
     else fail(`${t.id}: an extra operand was accepted`);
+
+    // (i) the declared reasoning depth changed
+    total += 1;
+    const restepped = { ...cert, proof: { ...cert.proof, steps: cert.proof.steps + 1 } };
+    if (!m.verifyOpenEndedCertificate(t.question, restepped)) rejected += 1;
+    else fail(`${t.id}: a tampered reasoning depth was accepted`);
+
+    // (j) the answer contract changed
+    total += 1;
+    const recontracted = { ...cert, proof: { ...cert.proof, contract: "prose" } };
+    if (!m.verifyOpenEndedCertificate(t.question, recontracted)) rejected += 1;
+    else fail(`${t.id}: a tampered answer contract was accepted`);
   }
   if (rejected === total) ok(`${rejected}/${total} mutations rejected — 0 false accepts`);
 }
@@ -175,6 +190,12 @@ console.log("\nREFUSALS — what this layer does NOT own");
     ["a sequence whose terms are not arithmetic", "What is the 10th number in the sequence 2, 4, 9 and 15 and so on? answer with only the number."],
     ["an unrelated question", "What is 2 + 2?"],
     ["an empty prompt", ""],
+    ["a price for one item applied to another", "A notebook costs $3. How much do 2 apples cost? answer with only the number."],
+    ["more objects taken than were present", "There are 5 apples. 7 of them are taken away. How many apples are left? answer with only the number."],
+    ["a discount above 100 percent", "A book costs $100. The price is reduced by 120 percent. What is the new price? answer with only the number."],
+    ["division among zero people", "5 apples are shared equally among 0 people. How many apples are left over? answer with only the number."],
+    ["an unsafe integer product", "A car travels at 999999999 miles per hour for 999999999 hours. How many miles does it travel? answer with only the number."],
+    ["a different noun in the answer clause", "There are 5 apples. 2 of them are taken away. How many oranges are left? answer with only the number."],
   ];
   let refused = 0;
   for (const [name, question] of cases) {
@@ -195,6 +216,11 @@ console.log("\nREFUSALS — what this layer does NOT own");
     else checked += 1;
   }
   ok(`${checked}/${tasks.length} formal forms evaluate to the answer under the second algorithm`);
+  const decreasing = m.certifiedOpenEnded("What is the 5th number in the sequence 20, 18, 16 and 14 and so on? answer with only the number.");
+  if (decreasing?.text === "12" && independentEvaluateForm(decreasing.proof.form) === 12
+    && independentVerifyOpenEnded("What is the 5th number in the sequence 20, 18, 16 and 14 and so on? answer with only the number.", decreasing) === null) {
+    ok("a decreasing sequence's unary minus verifies under both evaluators");
+  } else fail("a decreasing arithmetic sequence was not independently verifiable");
 }
 
 // ── 6. the neural model alone ───────────────────────────────────────────────

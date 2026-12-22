@@ -69,9 +69,10 @@ test("every shape with no certified answer is refused", () => {
   }
 });
 
-test("the gap map still reports gaps — a map with nothing missing is a brochure", () => {
-  assert.ok(GAP.length > 0, "the probe found no gaps at all; the map is not measuring refusals");
-  assert.ok(REFUSED.length > 0, "the probe found no refusals at all");
+test("the measured frontier has no named gaps left, and still refuses what it does not own", () => {
+  assert.deepEqual(GAP.map((r) => r.id), [],
+    "a named gap regressed back to a refusal; either add the capability or update the measured frontier honestly");
+  assert.ok(REFUSED.length > 0, "the probe found no refusals at all; it would not be measuring the boundary");
 });
 
 test("the measured shadow is gone: the two-cheapest sum is not answered by the flat layer", () => {
@@ -156,13 +157,31 @@ test("the shapes that were silently wrong are now REFUSED, not answered", () => 
   }
 });
 
-test("the equation shapes the formal layer does not own stay NAMED GAPS", () => {
-  // The answer is known here — x^3 = 8 has the integer root 2 — but the
-  // certificate only covers a linear, a quadratic and a modular equation.
-  // Guessing it would be a false certificate.
-  for (const id of ["formal/cubic", "formal/exponential"]) {
+test("the six named gap-map limits are now certified, not guessed", () => {
+  for (const id of [
+    "gap/mean-of-three-cheapest",
+    "gap/median-of-three-cheapest",
+    "gap/range-of-two-cheapest",
+    "gap/average-of-two-cheapest-pct",
+    "formal/cubic",
+    "formal/exponential",
+  ]) {
     const r = byId.get(id);
-    assert.equal(r.state, "GAP", `${id} was ${r.state} — it must stay a named gap`);
+    assert.equal(r.state, "CERTIFIED", `${id} was ${r.state} — the named gap did not close`);
+  }
+});
+
+test("the four formal2 shapes are certified by the formal2 layer, not guessed", () => {
+  for (const [id, kind] of [
+    ["formal/two-vars", "linear2"],
+    ["formal/graph", "graph"],
+    ["formal/dates", "dates"],
+    ["formal/combinatorics", "combinatorics"],
+  ]) {
+    const r = byId.get(id);
+    assert.equal(r.state, "CERTIFIED", `${id} was ${r.state} — the shape is not certified`);
+    assert.equal(r.layer, "formal2", `${id} was answered by ${r.layer}, not the formal2 layer`);
+    assert.equal(r.kind, kind, `${id} certified as ${r.kind}, not ${kind}`);
   }
 });
 

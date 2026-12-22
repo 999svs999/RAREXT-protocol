@@ -65,11 +65,11 @@ there the record keeps improving without touching the frozen benchmark:
 | capability | before this layer | measured now | verifier |
 | --- | --- | --- | --- |
 | exact answers | 110/200 model-alone | **200/200 certified** | page + independent implementation |
-| context | 512 free-form tokens | **10,000 rows / 222 KiB** (100,000 / 2.3 MB measured) | `inputRoot` over every row |
+| context | 512 free-form tokens | **10,000 rows / 222 KiB** (100,000 / 2.3 MB measured); **10,000 controlled-language sentences / 307,293 chars** certified | `inputRoot` over every row; SHA-256 over every document byte |
 | perception | none | **200/200 from pixels**, 1,472 tampered pixels refused | image digest + byte-exact round trip |
 | composition | 0/200 model-alone | **200/200 certified**, plan in the proof | per-hop recomputation |
-| breadth (new) | — | **1450/1450 across 29 families**, 7,250 mutations rejected | page + independent implementation |
-| formal reasoning (new) | — | **200/200 logic + 100/100 linear + 100/100 quadratic + 100/100 modular**, 3,500 mutations rejected | exhaustive truth table / interval enumeration |
+| breadth (new) | — | **1600/1600 across 32 families**, 8,000 mutations rejected | page + independent implementation |
+| formal reasoning (new) | — | **200/200 logic + 100/100 each of linear/quadratic/modular/cubic/exponential + 100/100 each of two-variable, graph, dates, combinatorics**, 9,500 mutations rejected | truth table / enumeration / exact factor and logarithm / witness path / JDN / Pascal |
 | standard-PNG vision (new) | — | **24/24 exact against live rivals**, every answer proof-carrying | re-decoded raster + independent implementation |
 | decidable open-ended reasoning (new) | — | **24/24 exact against live rivals**, a tie on accuracy and the only certified bar | formal form in the proof + independent implementation |
 | silent errors | — | **0** across every suite | adversarial, both directions |
@@ -77,15 +77,15 @@ there the record keeps improving without touching the frozen benchmark:
 The breadth layer started as six families — mean, median, range, top-k, tax,
 exchange rate — each as a (generator, verifier) pair over integer cents, and
 each measured against a third-party gold. The gap-map campaign (2026-12-11)
-grew it to **29 families** by first refusing every shape it did not own and
+grew it to **32 families** by first refusing every shape it did not own and
 then adding each capability with its own verifier:
 
 ```
 $ npm run eval:extended
-  [ok] 1450/1450 extended answers certified-correct (third-party gold)
-  [ok] 1450/1450 re-verified by the independent implementation
-  [ok] 7250 mutations rejected by BOTH verifiers — 0 false accepts
-  neural alone: 0/1450 exact
+  [ok] 1600/1600 extended answers certified-correct (third-party gold)
+  [ok] 1600/1600 re-verified by the independent implementation
+  [ok] 8000 mutations rejected by BOTH verifiers — 0 false accepts
+  neural alone: 0/1600 exact
 ```
 
 Two axes have since been re-measured against **live frontier rivals** on a
@@ -121,11 +121,14 @@ the user's to move:
    `docs/RESEARCH-VERIFIERS.md`: every natural-language verifier in the
    literature (PRMs, LLM judges, self-consistency, debate) has a measured
    false-accept rate, while formal checkers are sound only inside a decidable
-   fragment. Five such shapes now ship — propositional logic (200/200) and
+   fragment. Ten such shapes now ship — propositional logic (200/200),
    integer equations over a declared interval (linear 100/100, quadratic
-   100/100, modular 100/100), 3,500 mutations rejected — plus the decidable
+   100/100, modular 100/100, cubic 100/100, exponential 100/100), and four
+   more with a second independent verifier (two-variable equations, graph
+   reachability, date intervals, subset counting: 400/400), 9,500 mutations
+   rejected — plus the decidable
    NL→formal fragment itself (12 published families, 60/60 certified and
-   independently re-verified, 480 mutations rejected), so the open
+   independently re-verified, 600 mutations rejected), so the open
    problem is narrowed to one thing: a *decidable* natural-language→formal
    translation, where faithfulness is a total function rather than a model's
    opinion.
@@ -140,8 +143,8 @@ same page.
 ```console
 npm run verify:asi-claim      # this record: three claims, three verdicts, exit 0
 npm run verify:world-best     # 9 wins, 2 ties, 1 named loss (free-form context)
-npm run verify:future-best    # the future frame, including the three "by shape" checks
-npm run eval:extended         # 1450/1450 breadth + 7,250 mutations + neural control
+npm run verify:future-best    # the future frame, including the "by shape" checks
+npm run eval:extended         # 1600/1600 breadth + 8,000 mutations + neural control
 npm run eval:certified        # 200 + 10,000 fuzz + 40,000 mutations + 1,000 refusals
 npm run verify:independent    # a second implementation checks the protocol
 ```

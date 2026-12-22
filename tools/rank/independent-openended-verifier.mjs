@@ -90,66 +90,102 @@ export function independentParseOpenEnded(question) {
     let coherent = true;
     pattern.slots.forEach((name, i) => {
       const captured = match[i + 1];
+      let value;
       // a proper name must be capitalized in the ORIGINAL text
       if (name === "name" || name === "name2") {
         if (!/^[A-Z]/.test(captured)) coherent = false;
-        params[name] = captured;
-        return;
-      }
-      if (name === "v" || name === "p" || name === "n" || name === "k" || name === "m"
+        value = captured;
+      } else if (name === "v" || name === "p" || name === "n" || name === "k" || name === "m"
         || name === "q" || name === "d" || name === "b" || name === "c" || name === "g"
         || name === "e" || name === "a" || name === "t" || name === "cash") {
-        params[name] = Number(captured);
-        return;
+        value = Number(captured);
+        if (!Number.isSafeInteger(value)) coherent = false;
+      } else {
+        // every other slot is a generic noun
+        value = captured.toLowerCase();
       }
-      // every other slot is a generic noun
-      params[name] = captured.toLowerCase();
+      // Back-references are not enough: the take-away shape repeats a noun in
+      // two independently captured positions. Both occurrences must agree.
+      if (Object.prototype.hasOwnProperty.call(params, name) && params[name] !== value) coherent = false;
+      params[name] = value;
     });
     if (!coherent) continue;
+    if (!independentQuestionWellPosed(pattern.kind, params)) continue;
     if (instruction && instruction !== CONTRACT_TEXT.number) continue;
     return { kind: pattern.kind, steps: pattern.steps, params };
   }
   return null;
 }
 
+// Exactness has a DOMAIN. Outside the safe-integer range this implementation
+// refuses too; it never turns a rounded double into a second "independent"
+// proof of the same false answer.
+const exact = (value) => Number.isSafeInteger(value) ? value : null;
+const plus = (a, b) => Number.isSafeInteger(a) && Number.isSafeInteger(b) ? exact(a + b) : null;
+const minus = (a, b) => Number.isSafeInteger(a) && Number.isSafeInteger(b) ? exact(a - b) : null;
+const times = (a, b) => Number.isSafeInteger(a) && Number.isSafeInteger(b) ? exact(a * b) : null;
+const pluralOf = (singular) => `${singular}s`;
+
+/** The semantic preconditions, written separately from the shipped module. */
+function independentQuestionWellPosed(kind, p) {
+  if (!p) return false;
+  if (kind === "unit-cost-total") return pluralOf(p.item) === p.items;
+  if (kind === "take-away") return p.k <= p.n;
+  if (kind === "difference-of-possessions") return p.name !== p.name2 && p.m <= p.n;
+  if (kind === "discount-price") return p.d >= 0 && p.d <= 100;
+  if (kind === "two-step-boxes") {
+    const total = times(p.b, p.c);
+    return total !== null && p.g <= total;
+  }
+  if (kind === "arithmetic-sequence") return p.k >= 1;
+  if (kind === "equal-share-remainder") return p.m > 0;
+  if (kind === "unit-rate") return p.n > 0;
+  if (kind === "change-from-cash") {
+    if (pluralOf(p.item) !== p.items || pluralOf(p.item2) !== p.items2 || p.item === p.item2) return false;
+    const spent = plus(times(p.n, p.p), times(p.m, p.q));
+    return spent !== null && p.cash >= spent;
+  }
+  return true;
+}
+
 /** The answer, computed here with this file's own arithmetic. */
 export function independentOpenEndedAnswer(kind, params) {
+  if (!independentQuestionWellPosed(kind, params)) return null;
   const whole = (value, denominator) => {
-    if (!Number.isInteger(value) || !Number.isInteger(denominator) || denominator === 0) return null;
-    return value % denominator === 0 ? value / denominator : null;
+    if (!Number.isSafeInteger(value) || !Number.isSafeInteger(denominator) || denominator === 0) return null;
+    return value % denominator === 0 ? exact(value / denominator) : null;
   };
+  let value = null;
   switch (kind) {
-    case "rate-time-distance": return String(params.v * params.t);
-    case "unit-cost-total": return String(params.p * params.n);
-    case "take-away": return String(params.n - params.k);
-    case "percent-of": {
-      const value = whole(params.p * params.n, 100);
-      return value === null ? null : String(value);
-    }
-    case "average-of-three": {
-      const value = whole(params.a + params.b + params.c, 3);
-      return value === null ? null : String(value);
-    }
-    case "difference-of-possessions": return String(params.n - params.m);
-    case "discount-price": {
-      const value = whole(params.p * (100 - params.d), 100);
-      return value === null ? null : String(value);
-    }
-    case "two-step-boxes": return String(params.b * params.c - params.g);
+    case "rate-time-distance": value = times(params.v, params.t); break;
+    case "unit-cost-total": value = times(params.p, params.n); break;
+    case "take-away": value = minus(params.n, params.k); break;
+    case "percent-of": value = whole(times(params.p, params.n), 100); break;
+    case "average-of-three": value = whole(plus(plus(params.a, params.b), params.c), 3); break;
+    case "difference-of-possessions": value = minus(params.n, params.m); break;
+    case "discount-price": value = whole(times(params.p, minus(100, params.d)), 100); break;
+    case "two-step-boxes": value = minus(times(params.b, params.c), params.g); break;
     case "arithmetic-sequence": {
-      const step = params.b - params.a;
-      if (params.c - params.b !== step) return null;
-      if (params.e - params.c !== step) return null;
-      return String(params.a + (params.k - 1) * step);
+      const step = minus(params.b, params.a);
+      if (step === null || minus(params.c, params.b) !== step || minus(params.e, params.c) !== step) return null;
+      value = plus(params.a, times(minus(params.k, 1), step));
+      break;
     }
-    case "equal-share-remainder": return String(params.n - (params.m * Math.floor(params.n / params.m)));
-    case "unit-rate": {
-      const value = whole(params.p * params.k, params.n);
-      return value === null ? null : String(value);
+    case "equal-share-remainder": {
+      if (!Number.isSafeInteger(params.n) || !Number.isSafeInteger(params.m) || params.m <= 0) return null;
+      value = minus(params.n, times(params.m, exact(Math.floor(params.n / params.m))));
+      if (value !== null && value < 0) return null;
+      break;
     }
-    case "change-from-cash": return String(params.cash - ((params.n * params.p) + (params.m * params.q)));
+    case "unit-rate": value = whole(times(params.p, params.k), params.n); break;
+    case "change-from-cash": {
+      value = minus(params.cash, plus(times(params.n, params.p), times(params.m, params.q)));
+      if (value !== null && value < 0) return null;
+      break;
+    }
     default: return null;
   }
+  return value === null ? null : String(value);
 }
 
 /** The canonical formal form — the protocol's format, built here independently. */
@@ -185,38 +221,59 @@ export function independentEvaluateForm(form) {
   const text = String(form ?? "");
   const output = [];
   const operators = [];
-  const precedence = { "+": 1, "-": 1, "*": 2, "/": 2 };
+  const precedence = { "+": 1, "-": 1, "*": 2, "/": 2, "u-": 3 };
   let i = 0;
-  const spaces = () => { while (i < text.length && /\s/.test(text[i])) i += 1; };
+  let expectValue = true;
   while (i < text.length) {
-    spaces();
+    while (i < text.length && /\s/.test(text[i])) i += 1;
     if (i >= text.length) break;
     const ch = text[i];
-    if (/[0-9]/.test(ch)) {
-      let start = i;
+    if (expectValue && /[0-9]/.test(ch)) {
+      const start = i;
       while (i < text.length && /[0-9]/.test(text[i])) i += 1;
-      output.push(Number(text.slice(start, i)));
+      const value = exact(Number(text.slice(start, i)));
+      if (value === null) return null;
+      output.push(value);
+      expectValue = false;
       continue;
     }
-    if (ch === "(") { operators.push(ch); i += 1; continue; }
-    if (ch === ")") {
-      while (operators.length && operators[operators.length - 1] !== "(") output.push(operators.pop());
-      if (!operators.length) return null;
-      operators.pop();
+    if (expectValue && ch === "-") {
+      // Unary minus is right-associative and binds more tightly than * or /.
+      // The canonical form of a decreasing sequence ends in `* -2`.
+      operators.push("u-");
       i += 1;
       continue;
     }
-    if (precedence[ch]) {
-      while (operators.length && precedence[operators[operators.length - 1]] >= precedence[ch]
-        && operators[operators.length - 1] !== "(") {
+    if (ch === "(") {
+      if (!expectValue) return null;
+      operators.push(ch);
+      i += 1;
+      expectValue = true;
+      continue;
+    }
+    if (ch === ")") {
+      if (expectValue) return null;
+      while (operators.length && operators[operators.length - 1] !== "(") output.push(operators.pop());
+      if (!operators.length) return null;
+      operators.pop();
+      while (operators.length && operators[operators.length - 1] === "u-") output.push(operators.pop());
+      i += 1;
+      expectValue = false;
+      continue;
+    }
+    if (!expectValue && precedence[ch] && ch !== "u-") {
+      while (operators.length && operators[operators.length - 1] !== "("
+        && precedence[operators[operators.length - 1]] >= precedence[ch]) {
         output.push(operators.pop());
       }
       operators.push(ch);
       i += 1;
+      expectValue = true;
       continue;
     }
-    return null; // an unknown character
+    return null;
   }
+  if (expectValue) return null;
   while (operators.length) {
     const op = operators.pop();
     if (op === "(") return null;
@@ -225,20 +282,28 @@ export function independentEvaluateForm(form) {
   const stack = [];
   for (const token of output) {
     if (typeof token === "number") { stack.push(token); continue; }
+    if (token === "u-") {
+      const value = stack.pop();
+      const negated = value === undefined ? null : exact(-value);
+      if (negated === null) return null;
+      stack.push(negated);
+      continue;
+    }
     const right = stack.pop();
     const left = stack.pop();
     if (left === undefined || right === undefined) return null;
-    if (token === "+") stack.push(left + right);
-    else if (token === "-") stack.push(left - right);
-    else if (token === "*") stack.push(left * right);
-    else {
-      if (right === 0) return null;
-      if (left % right !== 0) return null; // an inexact division has no exact answer
-      stack.push(left / right);
-    }
+    let value = null;
+    if (token === "+") value = plus(left, right);
+    else if (token === "-") value = minus(left, right);
+    else if (token === "*") value = times(left, right);
+    else if (token === "/") {
+      if (right === 0 || left % right !== 0) return null;
+      value = exact(left / right);
+    } else return null;
+    if (value === null) return null;
+    stack.push(value);
   }
-  if (stack.length !== 1) return null;
-  return stack[0];
+  return stack.length === 1 ? stack[0] : null;
 }
 
 /**
@@ -253,6 +318,9 @@ export function independentVerifyOpenEnded(question, cert) {
   const parsed = independentParseOpenEnded(text);
   if (!parsed) return "question not recognised";
   if (cert.proof.kind !== parsed.kind) return "family mismatch";
+  if (cert.proof.contract !== "number") return "answer contract mismatch";
+  if (cert.proof.steps !== parsed.steps) return "reasoning-depth mismatch";
+  if (cert.proof.answer === undefined) return "no proof answer";
   const carried = cert.proof.params ?? {};
   const carriedKeys = Object.keys(carried).sort();
   const wantedKeys = Object.keys(parsed.params).sort();
@@ -268,7 +336,7 @@ export function independentVerifyOpenEnded(question, cert) {
   if (answer === null) return "no exact answer";
   if (evaluated !== Number(answer)) return `formal form evaluates to ${evaluated}, answer is ${answer}`;
   if (answer !== cert.text) return `answer mismatch: mine ${answer}, certificate ${cert.text}`;
-  if (cert.proof.answer !== undefined && cert.proof.answer !== answer) return "proof answer mismatch";
+  if (cert.proof.answer !== answer) return "proof answer mismatch";
   return null;
 }
 

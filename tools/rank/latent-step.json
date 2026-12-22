@@ -1,0 +1,118 @@
+{
+  "kind": "rarext.latent-step-eval.v1",
+  "generatedAt": "2026-12-22T13:32:11.314Z",
+  "command": "node tools/rank/eval-latent-step.mjs",
+  "suite": {
+    "n": 48,
+    "certified": 48,
+    "pageVerified": 48,
+    "independentVerified": 48,
+    "families": {
+      "latent-final": {
+        "n": 6,
+        "ok": 6
+      },
+      "latent-step": {
+        "n": 6,
+        "ok": 6
+      },
+      "latent-first-hit": {
+        "n": 6,
+        "ok": 6
+      },
+      "latent-sum": {
+        "n": 6,
+        "ok": 6
+      },
+      "latent-distinct": {
+        "n": 6,
+        "ok": 6
+      },
+      "latent-max": {
+        "n": 6,
+        "ok": 6
+      },
+      "latent-min": {
+        "n": 6,
+        "ok": 6
+      },
+      "latent-changes": {
+        "n": 6,
+        "ok": 6
+      }
+    }
+  },
+  "huge": {
+    "tasks": 24,
+    "minRepeat": 23930345941,
+    "maxTotalSteps": 3273302311430
+  },
+  "scale": {
+    "n": 8,
+    "totalSteps": 3000000000002,
+    "repeatCount": 1000000000000,
+    "bodyLength": 3,
+    "prefixLength": 1,
+    "suffixLength": 1,
+    "loopMu": 2,
+    "loopLambda": 1,
+    "loopBoundaries": 4,
+    "committedSteps": 6,
+    "ratio": 500000000000,
+    "answers": [
+      {
+        "id": "latent-scale-latent-final",
+        "gold": "3",
+        "committed": 6
+      },
+      {
+        "id": "latent-scale-latent-step",
+        "gold": "2",
+        "committed": 6
+      },
+      {
+        "id": "latent-scale-latent-first-hit",
+        "gold": "7",
+        "committed": 6
+      },
+      {
+        "id": "latent-scale-latent-sum",
+        "gold": "7999999999998",
+        "committed": 6
+      },
+      {
+        "id": "latent-scale-latent-distinct",
+        "gold": "6",
+        "committed": 6
+      },
+      {
+        "id": "latent-scale-latent-max",
+        "gold": "4",
+        "committed": 6
+      },
+      {
+        "id": "latent-scale-latent-min",
+        "gold": "0",
+        "committed": 6
+      },
+      {
+        "id": "latent-scale-latent-changes",
+        "gold": "1999999999998",
+        "committed": 6
+      }
+    ]
+  },
+  "mutations": {
+    "total": 1248,
+    "rejectedByBoth": 1248
+  },
+  "refusals": {
+    "total": 44,
+    "refusedByBoth": 44
+  },
+  "neuralAlone": {
+    "n": 10,
+    "exact": 0
+  },
+  "failures": 0
+}

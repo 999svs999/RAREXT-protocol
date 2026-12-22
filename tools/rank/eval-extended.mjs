@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * eval-extended.mjs — measure VERIFIED BREADTH: twenty-nine question
+ * eval-extended.mjs — measure VERIFIED BREADTH: thirty-two question
  * families, each shipped as a (generator, verifier) pair, additive to the
  * frozen 200-task benchmark.
  *
@@ -8,18 +8,19 @@
  * own terms, and it may not ship without a verifier. Every family is computed
  * in integer cents, so a wrong answer cannot be certified.
  *
- *   1. BREADTH SUITE — 1450 generated tasks, 50 per family. The first six
+ *   1. BREADTH SUITE — 1600 generated tasks, 50 per family. The first six
  *      (mean, median, range, top-k, tax, exchange rate) came from the
  *      self-evolution loop; thirteen more (rank-min/max, subset-sum-min/max,
  *      min-max-sum, two-cheapest-mean, all-but-priciest, rank-diff-min/max,
  *      count-items, count-distinct, name-of-min/max) came from the gap-map
  *      campaign (tools/rank/capability-gap-probe.mjs), which measured each of
- *      them as a silent wrong answer or a named gap. Gold answers are computed
+ *      them as a silent wrong answer or a named gap. The final three close the
+ *      last measured ranked-subset aggregates. Gold answers are computed
  *      by a THIRD naive implementation in this file; every answer must be
  *      certified-correct, verify on the page, and re-verify under the
  *      independent implementation (Node crypto, no shared code).
  *
- *   2. GENERATOR-ALONE CONTROL — the neural model answers the same 1450
+ *   2. GENERATOR-ALONE CONTROL — the neural model answers the same 1600
  *      prompts freely (temperature 0). Reported, never hidden.
  *
  *   3. MUTATIONS — answer digit, family swap, operand, promptRoot, and a
@@ -78,6 +79,7 @@ const FAMILIES = ["mean", "median", "range", "topk", "tax", "convert", "second-m
   // their exact questions, answers and certificates.
   "rank-min", "rank-max", "subset-sum-min", "subset-sum-max", "min-max-sum",
   "two-cheapest-mean", "all-but-priciest", "rank-diff-min", "rank-diff-max",
+  "three-cheapest-mean", "three-cheapest-median", "two-cheapest-range",
   "count-items", "count-distinct", "name-of-min", "name-of-max"];const PCTS = [5, 8, 10, 12.5, 15, 20, 25];
 const RATES = [0.5, 0.75, 1.1, 1.25, 1.5, 2];
 // The ordinal POSITION words and the cardinal COUNT words, stated here from
@@ -117,7 +119,9 @@ function example(family) {
     "name-of-max": () => ri(1, 5),
   }[family];
   const k = kPlan ? kPlan() : null;
-  const n = k !== null ? ri(k, 10) : (family === "three-cheapest-sum" ? ri(3, 7) : ri(2, 7));
+  const n = k !== null ? ri(k, 10)
+    : (family === "three-cheapest-sum" || family === "three-cheapest-mean" || family === "three-cheapest-median"
+      ? ri(3, 7) : ri(2, 7));
   const names = uniqueNames(n);
   const prices = names.map(() => ri(5, 9999));
   const cents = prices.map((p) => p * 100);
@@ -229,6 +233,18 @@ function example(family) {
     case "two-cheapest-mean":
       q = "what is the average of the two cheapest prices?";
       gold = `The average of the two cheapest is ${fmt((sorted[0] + sorted[1]) / 2 / 100)} delivered.`;
+      break;
+    case "three-cheapest-mean":
+      q = "what is the average of the three cheapest prices?";
+      gold = `The average of the three cheapest is ${fmt((sorted[0] + sorted[1] + sorted[2]) / 3 / 100)} delivered.`;
+      break;
+    case "three-cheapest-median":
+      q = "what is the median of the three cheapest prices?";
+      gold = `The median of the three cheapest is ${fmt(sorted[1] / 100)} delivered.`;
+      break;
+    case "two-cheapest-range":
+      q = "what is the range of the two cheapest prices?";
+      gold = `The range of the two cheapest is ${fmt((sorted[1] - sorted[0]) / 100)} delivered.`;
       break;
     case "all-but-priciest":
       q = "what is the total of all items except the most expensive?";

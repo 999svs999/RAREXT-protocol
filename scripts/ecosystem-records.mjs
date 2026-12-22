@@ -81,7 +81,19 @@ export const ECOSYSTEM_BRANDS = [
     generator: "bapeclub-site-record",
     identityDir: ".bapeclub-identity",
     gallery: "https://bapeclub.app/",   // verified live (200)
-    pages: ["/", "/robots.txt"],
+    pages: [
+      "/",
+      "/robots.txt",
+      // Agent-facing surfaces (Phase 0-3, 2026-12): the card, MCP pointer,
+      // manifest, llms.txt and the paid-data (x402) offer sheet. Anchored so a
+      // reader can tell whether the agent surface they fetched is what we
+      // published.
+      "/.well-known/agent.json",
+      "/.well-known/agent-card.json",
+      "/.well-known/mcp.json",
+      "/.well-known/x402.json",
+      "/llms.txt",
+    ],
     note: "bapeclub — the private members club. This record covers the club surface only; the Shopify storefront is a separate property and is not claimed.",
   },
   {

@@ -44,7 +44,7 @@ import { openEndedTasks, openEndedAnswerOk, FAMILIES } from "./openended-tasks.m
 import { independentVerifyOpenEnded } from "./independent-openended-verifier.mjs";
 import { askRival } from "./rival-ask.mjs";
 import { openEndedAxis } from "../../apps/web/public/capability-axis-view.js";
-import { RIVAL_WAIT_BUDGET_MS } from "./rival-fairness.mjs";
+import { isTruncatedFinish, RIVAL_WAIT_BUDGET_MS } from "./rival-fairness.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..", "..");
@@ -153,7 +153,7 @@ async function runRival(entry) {
       console.log(`  ${rival.label.padEnd(44)} BLOCKED on this axis — HTTP ${blockStatus} — ${String(res.error).slice(0, 110)}`);
       break;
     }
-    const wasTruncated = res.ok && res.finishReason === "length";
+    const wasTruncated = res.ok && isTruncatedFinish(res.finishReason);
     if (wasTruncated) truncated += 1;
     let ok = false;
     if (res.ok && !wasTruncated && res.text.trim()) {

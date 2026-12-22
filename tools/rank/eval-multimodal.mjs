@@ -38,7 +38,7 @@ const REPO = join(HERE, "..", "..");
 const WEB = join(REPO, "apps", "web", "public");
 
 const m = await import(pathToFileURL(join(WEB, "entangled.js")).href);
-const { multimodalTasks, FAMILIES, pixelAnswerOk } = await import(pathToFileURL(join(HERE, "multimodal-tasks.mjs")).href);
+const { multimodalTasks, FAMILIES, pixelAnswerOk, encodePng } = await import(pathToFileURL(join(HERE, "multimodal-tasks.mjs")).href);
 const { independentVerifyPixel, independentPixelAnswer } = await import(pathToFileURL(join(HERE, "independent-multimodal-verifier.mjs")).href);
 
 let failures = 0;
@@ -59,7 +59,10 @@ for (const t of tasks) {
   const cert = m.certifiedPixelAnswer(t.png, t.question);
   if (!cert) { fail(`${t.id}: refused its own question`); continue; }
   if (cert.text === t.gold) goldMatched += 1;
-  else fail(`${t.id}: answered ${JSON.stringify(cert.text)}, gold ${JSON.stringify(t.gold)}`);
+  else {
+    fail(`${t.id}: answered ${JSON.stringify(cert.text)}, gold ${JSON.stringify(t.gold)}`);
+    continue; // a wrong answer is never counted as certified-correct
+  }
   if (!pixelAnswerOk(cert.text, t.gold, { contract: t.contract })) fail(`${t.id}: its own answer does not pass its own scoring rule`);
   if (!m.verifyPixelCertificate(t.png, t.question, cert)) { fail(`${t.id}: the page refuses its own certificate`); continue; }
   pageVerified += 1;
@@ -107,8 +110,13 @@ console.log("\nMUTATIONS — every change must be refused");
 
     // (b) a pixel changed
     total += 1;
-    const flipped = Uint8Array.from(t.png);
-    flipped[flipped.length - 12] ^= 0x08;
+    const decoded = m.decodePng(t.png);
+    const rgb = new Uint8Array(decoded.width * decoded.height * 3);
+    for (let i = 0, p = 0; i < decoded.pixels.length; i += 4, p += 3) {
+      rgb[p] = decoded.pixels[i]; rgb[p + 1] = decoded.pixels[i + 1]; rgb[p + 2] = decoded.pixels[i + 2];
+    }
+    rgb[0] ^= 0xff; // one actual RGB pixel, re-encoded with valid length and CRC
+    const flipped = encodePng(rgb, decoded.width, decoded.height);
     if (!m.verifyPixelCertificate(flipped, t.question, cert)) rejected += 1;
     else fail(`${t.id}: a flipped pixel was accepted`);
 
@@ -156,6 +164,9 @@ console.log("\nREFUSALS — what this layer does NOT own");
     ["bytes that are not a PNG", new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])],
     ["an empty buffer", new Uint8Array(0)],
     ["a truncated PNG", t.png.subarray(0, 30)],
+    ["a missing IEND", t.png.subarray(0, t.png.length - 12)],
+    ["a corrupt IEND CRC", (() => { const c = Uint8Array.from(t.png); c[c.length - 1] ^= 1; return c; })()],
+    ["trailing bytes after IEND", (() => { const c = new Uint8Array(t.png.length + 1); c.set(t.png); return c; })()],
     ["a PNG whose deflate stream is damaged", (() => {
       const c = Uint8Array.from(t.png);
       for (let i = 8; i < c.length - 4; i += 1) {

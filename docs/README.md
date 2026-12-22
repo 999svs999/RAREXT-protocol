@@ -28,11 +28,13 @@ Those are names, not links, so every document is linked once in the reference be
 | Document | The question it answers |
 | --- | --- |
 | [APP-PROTOCOL.md](APP-PROTOCOL.md) | How does an app publish an artifact, get it verified, and read it back over HTTP? |
-| [AI-VERIFICATION.md](AI-VERIFICATION.md) | How does RAREXT verify AI artifacts — exact, generative, and bounded claims — and how do I check one myself? |
+| [AI-VERIFICATION.md](AI-VERIFICATION.md) | How does RAREXT verify AI artifacts — exact, generative, and bounded claims — and how do I check one myself? Training is covered too: three certified optimizer-trajectory shapes (MLP, attention, stacked), each re-verified in the browser's certified-training panel. |
 | [MODEL-RUNTIME.md](MODEL-RUNTIME.md) | How do I deploy a large model (local engine, remote provider, or RAREXT network) and publish every inference as an exact, replayable RAREXT transcript? |
 | [WEB4-MODEL.md](WEB4-MODEL.md) | How do the weights and the engine themselves live on RAREXT — model bundles, sharded blobs, portable engine runtimes, a provider node that fetches and verifies both, and a run a stranger can replay? |
 | [AI-CAPABILITY-AUDIT.md](AI-CAPABILITY-AUDIT.md) | Can RAREXT AI do everything other AI can do, and do it better — measured live against a real 0.5B container, with the gaps and the two defects the audit found and fixed? |
 | [SOTA-COMPARISON.md](SOTA-COMPARISON.md) | Is RAREXT better than the state of the art — measured against llama.cpp on the same weights, on the axes it can win (receipts, determinism) and the ones it loses (throughput 20x), with the engine independently verified against a third implementation in `tools/oracle/`? |
+| [SOTA-2026.md](SOTA-2026.md) | What did the December 2026 frontier (FlashProve provable inference, Agent-as-a-Verifier, "You don't need long context") establish, and which of it can RAREXT verify today vs. which of its own losses stay named? |
+| [RESEARCH-TRAINING.md](RESEARCH-TRAINING.md) | What does the latest verifiable-training research (ZK proofs of training, data provenance, verifiable-reward RL) establish, and what do RAREXT's shipped `training-run` (tanh MLP), `transformer-training-run` (causal attention) and `stacked-transformer-training-run` (multi-head, multi-layer attention + LayerNorm) layers actually check — with their named limits? |
 | [UI-UX-BENCHMARK.md](UI-UX-BENCHMARK.md) | Is the front door actually good — ranked against the top 10 AI brands across 21 targets, on performance, accessibility, and UX, with the method, the scores, the ties, the gates, and the screenshots? |
 | [CLOUD-RUNTIME.md](CLOUD-RUNTIME.md) | How do I run the model entirely in the cloud — remote endpoint, no local weights or inference, a public gateway, and the registry/mirror/anchor/discover path? |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | What are the components, what talks to what, and which parts are still target-state? |

@@ -32,6 +32,7 @@
 import { outputBudgetWait, MAX_WAIT_MS } from "./frontier-pacing.mjs";
 import {
   classifyProviderError,
+  isTruncatedFinish,
   nextAskAfterTruncation,
   nextAskAfterOversize,
   REQUEST_WAIT_BUDGET_MS,
@@ -97,7 +98,9 @@ export function readAnswer(body) {
     return {
       text,
       finishReason: candidate.finishReason ?? null,
-      completionTokens: body.usageMetadata?.candidatesTokenCount ?? 0,
+      // Thoughts are output too: omitting them lets the harness out-pace the
+      // very output window it is supposed to respect.
+      completionTokens: (body.usageMetadata?.candidatesTokenCount ?? 0) + (body.usageMetadata?.thoughtsTokenCount ?? 0),
       promptTokens: body.usageMetadata?.promptTokenCount ?? 0,
     };
   }
@@ -117,6 +120,7 @@ export async function askRival(rival, { question, imageBytes = null, maxTokens, 
   let budget = maxTokens ?? rival.maxTokens ?? 800;
   let produced = 0;
   let waits = 0;
+  let windowAttempts = 0;
   let waitedMs = 0;
   let failures = 0;
   // the rolling windows belong to the RIVAL, not to one request: the
@@ -184,7 +188,10 @@ export async function askRival(rival, { question, imageBytes = null, maxTokens, 
         }
         // a WINDOW: wait it out with the provider's own hint
         if (verdict.kind === "window") {
-          if (waits >= REQUEST_WINDOW_ATTEMPTS || waitedMs >= REQUEST_WAIT_BUDGET_MS) {
+          // Only WINDOW waits consume the window-attempt budget. Growing a
+          // truncated answer or pacing a previous request must not make the
+          // next provider window look like the rival's third refusal.
+          if (windowAttempts >= REQUEST_WINDOW_ATTEMPTS || waitedMs >= REQUEST_WAIT_BUDGET_MS) {
             return {
               ok: false, reachable: true, status: res.status, text: "",
               error: `${verdict.evidence ?? `HTTP ${res.status}`} — waited ${Math.round(waitedMs / 1000)}s for the window and it did not clear`,
@@ -195,6 +202,7 @@ export async function askRival(rival, { question, imageBytes = null, maxTokens, 
           const wait = Math.max(1000, Math.min(MAX_WAIT_MS, hint));
           waitedMs += wait;
           waits += 1;
+          windowAttempts += 1;
           console.log(`      ${rival.label} — window; waiting ${Math.ceil(wait / 1000)}s for it to refill`);
           await sleep(wait);
           continue;
@@ -214,7 +222,7 @@ export async function askRival(rival, { question, imageBytes = null, maxTokens, 
       spend.push({ at: Date.now(), tokens: completionTokens });
       if (promptTokens) inputSpend.push({ at: Date.now(), tokens: promptTokens });
       // An answer cut off at the ceiling is INCOMPLETE: give it more room.
-      if (finishReason === "length" && budget < ceiling) {
+      if (isTruncatedFinish(finishReason) && budget < ceiling) {
         const next = nextAskAfterTruncation(budget, ceiling);
         if (next.retry) {
           budget = next.budget;

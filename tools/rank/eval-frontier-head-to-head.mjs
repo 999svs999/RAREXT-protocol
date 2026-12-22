@@ -1027,5 +1027,5 @@ for (const r of rivalResults) {
   // than silently counted as a miss
   console.log(`         ${r.label.padEnd(38)} = ${r.exact}/${r.scored} exact · ${r.semantic}/${r.scored} semantic · ${r.within1c}/${r.scored} within1c · ${r.certified}/${r.scored} certified  (answered ${r.coverage}, ${r.status})`);
 }
-console.log(`         the three losses stay named and are now measured against the same rivals.`);
+console.log(`         today's named losses stay named and are never hidden.`);
 console.log(`wrote ${outPath}`);

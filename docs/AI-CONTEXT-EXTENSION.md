@@ -577,3 +577,77 @@ format bug alone would have poisoned its pct data. End-to-end, the deployed
 system needs none of this: the certified-first page answers the whole suite
 exactly (`tools/rank/hybrid-heldout.json`: 1000/1000, zero neural fallbacks),
 which is the capability the product actually ships.
+
+## CPU ctx 1024 campaign (2026-12-18): trained, measured, and REFUSED
+
+A CPU-only attempt to widen the shipped window from 512 to 1024 tokens ran the
+full campaign on this host (no GPU). It is recorded because the result is a
+refusal, not a promotion.
+
+Command:
+
+```console
+tools/entangle/.cpu-env/bin/python tools/entangle/cpu_train_ctx.py \
+  --ckpt tools/entangle/ctx-v10-snap-400.pt --ctx 1024 \
+  --rows-hi 32 --depths 8,16,32 --steps 3000 --batch 4 \
+  --eval-every 500 --project-every 25 --out tools/entangle/cpu-ctx1024
+```
+
+Environment: CPU only (`torch 2.2.2`, 4 threads), starting from the shipped
+artifact's documented source checkpoint (`ctx-v10-snap-400.pt`), χ=48
+projection every 25 steps, curriculum 4 → 32 ledger rows. The run took ~63
+minutes including evaluation; the trainer's own held-out depth curve peaked at
+step 1000:
+
+| step | 8 rows | 16 rows | 32 rows | mean |
+| --- | --- | --- | --- | --- |
+| before | 25% | 0% | 0% | 8.3% |
+| 500 | 17% | 0% | 0% | 5.6% |
+| **1000 (chosen)** | **42%** | **8%** | **0%** | **16.7%** |
+| 1500–3000 | 33% | 8% | 0–8% | 13.9–16.7% |
+
+The checkpoint at step 1000 was the only state that improved the trainer's
+mean while holding every replayed old set within the 0.07 regression ceiling;
+it was exported through the repo's own `export_ctx.py` (χ=48, 56 factor pairs,
+4,673,760 bytes, declared context 1024) and scored through the **shipped
+engine** on the frozen published suite:
+
+| artifact | suite | page | lookup | cheapest | priciest | diff | total | pct |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| shipped (ctx 512) | **110/200** | 14/14 | 34/34 | 34/34 | 32/33 | 5/33 | 2/33 | 3/33 |
+| CPU ctx 1024 candidate | **96/200** | 14/14 | 34/34 | 34/34 | **28/33** | **0/33** | **0/33** | **0/33** |
+
+Verdict: **REFUSED** — 14 items worse overall, with priciest, diff, total and
+pct below their published floors. The candidate also still truncates the
+400-row loss probe at its 1024-token window (`tokens 1024/1024
+truncated=true correct=false`), so it would not move the free-form context row
+even if its suite had held. The shipped artifact is unchanged
+(`6867538d…`, ctx 512, 110/200).
+
+Two measured lessons, both load-bearing:
+
+- **The trainer's suite is not the gate's suite.** The trainer scores 12
+  generated tasks per family; the published 200 are drawn from the frozen
+  generator and are the only scores promotion reads. A 16.7% trainer mean did
+  not transfer — priciest fell from 32/33 to 28/33 and diff/total/pct went to
+  zero on the published items. This is the same distributional edge the
+  CPU ledger campaign found, now at 1024 tokens.
+- **A longer window is not a capability gain by itself.** Even with training,
+  the 1024-token model answers no 400-row probe and loses arithmetic accuracy.
+  The context axis stays a loss on every surface until a free-form window is
+  genuinely earned; the certified document/prose layers remain the honest
+  additive capability.
+
+The training receipt is `tools/entangle/cpu-ctx1024/cpu-ctx-train.json`; the
+engine-side measurement is reproducible with:
+
+```console
+tools/entangle/.cpu-env/bin/python tools/entangle/export_ctx.py \
+  --ckpt tools/entangle/cpu-ctx1024/cpu-refined-ctx.pt --chi 48 --skip-refine \
+  --out tools/entangle/cpu-ctx1024/export
+node tools/rank/eval-context-extension.mjs \
+  --artifacts apps/web/public/rarext-entangled-chi48.gguf,tools/entangle/cpu-ctx1024/export/entangled-factored-ctx.gguf
+```
+
+No promotion-gate constants were changed: a candidate that fails the published
+floors is refused, not accommodated.

@@ -6,7 +6,7 @@
  * The literature (PRMs, LLM-as-judge, self-consistency, debate) shows that
  * natural-language verifiers are heuristics with measured false-accept rates.
  * Formal checkers are sound — but only over a formal language. This suite
- * measures four decidable shapes where soundness AND completeness hold:
+ * measures six decidable shapes where soundness AND completeness hold:
  *
  *   1. PROPOSITIONAL LOGIC (≤ 8 variables) — a truth-table certificate. 200
  *      generated formulas across tautology / contradiction / satisfiable. The
@@ -16,14 +16,14 @@
  *   2. LINEAR INTEGER EQUATIONS over a declared interval — an enumeration
  *      certificate. 100 generated equations, including degenerate a=0 cases.
  *
- *   2b. QUADRATIC and MODULAR INTEGER EQUATIONS over the same declared
- *      interval — 100 each. The certificate NAMES its shape (`kind`) and
- *      carries only that shape's operands, so a quadratic's coefficients
+ *   2b. QUADRATIC, MODULAR, CUBIC and EXPONENTIAL INTEGER EQUATIONS over a
+ *      declared interval — 100 each. The certificate NAMES its shape (`kind`)
+ *      and carries only that shape's operands, so a quadratic's coefficients
  *      inside a linear proof are REFUSED, not re-read under another shape.
- *      The golds here come from a DIFFERENT algorithm than the page's
- *      enumeration — the discriminant for quadratics, the arithmetic
- *      progression for modular — so an enumeration bug cannot agree with
- *      itself.
+ *      The golds here come from DIFFERENT algorithms than the page's
+ *      enumeration — the discriminant, the modular progression, known-root
+ *      expansion, and an exact logarithm — so an enumeration bug cannot
+ *      agree with itself.
  *
  *   3. NEGATIVE CLAIMS — a formula is asked about a property it does NOT have.
  *      The system must refuse, never certify a false claim. This is the
@@ -200,16 +200,18 @@ for (const c of linCases) {
 if (linSilent === 0) ok(`0 silent errors on ${linCases.length} equations`);
 if (linGood === linCases.length) ok(`${linGood}/${linCases.length} linear answers certified-correct (interval re-enumerated)`);
 
-// ── 2b. quadratic and modular integer equations ──────────────────────────────
+// ── 2b. quadratic, modular, cubic and exponential equations ────────────────
 //
-// The same enumeration certificate, three equation shapes. The page enumerates
-// the interval; THIS file's golds are computed by a DIFFERENT algorithm — the
-// quadratic formula's discriminant and the modular arithmetic progression — so
-// a bug in the enumeration cannot agree with itself.
+// The same shape-named certificate, six equation shapes. The page enumerates
+// (or factors the exponential RHS); THIS file's golds are computed by DIFFERENT
+// algorithms — the discriminant, the modular progression, known-root expansion,
+// and an exact logarithm check — so a bug cannot agree with itself.
 //
 //   eq: 2x^2 - 3x - 5 = 0     → the roots come from the discriminant
 //   eq: x mod 5 = 3           → the solutions are the progression 3, 8, 13, …
-console.log("\nQUADRATIC AND MODULAR INTEGER EQUATIONS — 100 + 100 equations, independent solvers");
+//   eq: (x-2)(x-3)(x-5)=0     → the roots are the chosen known roots
+//   eq: 2^x=8                 → the exponent is the exact log base 2
+console.log("\nQUADRATIC, MODULAR, CUBIC AND EXPONENTIAL EQUATIONS — 100 each, independent solvers");
 
 /** The quadratic solver, by the discriminant: D = b^2 - 4ac, and the roots
  *  are (-b ± √D) / 2a. An integer root needs √D to be an integer AND 2a to
@@ -321,6 +323,144 @@ for (let i = 0; i < 100; i += 1) {
   });
 }
 
+const cubicAnswer = (solutions, lo, hi) => eqAnswer(solutions, lo, hi);
+const expandCubic = (roots) => {
+  // (x-r1)(x-r2)(x-r3), expanded by polynomial multiplication. The page never
+  // sees the roots; it enumerates the interval from the coefficients.
+  let coefficients = [1, 0, 0, 0]; // x^3, x^2, x, constant
+  for (const root of roots) {
+    const next = [0, 0, 0, 0];
+    for (let power = 0; power < coefficients.length; power += 1) {
+      if (coefficients[power] === 0) continue;
+      if (power < next.length - 1) next[power + 1] += coefficients[power];
+      next[power] -= root * coefficients[power];
+    }
+    coefficients = next;
+  }
+  // coefficients[] is ordered constant → x → x² → x³; the equation uses a first.
+  return { a: coefficients[3], b: coefficients[2], c: coefficients[1], d: coefficients[0] };
+};
+const renderCubic = ({ a, b, c, d }) => {
+  const term = (coef, suffix) => {
+    if (coef === 0) return "";
+    const sign = coef < 0 ? "-" : "+";
+    const magnitude = Math.abs(coef) === 1 && suffix ? "" : String(Math.abs(coef));
+    return `${sign}${magnitude}${suffix}`;
+  };
+  const first = a === 1 ? "x^3" : a === -1 ? "-x^3" : `${a}x^3`;
+  return `${first}${term(b, "x^2")}${term(c, "x")}${term(d, "")}=0`;
+};
+
+const cubicCases = [];
+for (let i = 0; i < 100; i += 1) {
+  const lo = ri(-12, -2);
+  const hi = ri(2, 12);
+  const form = i % 5;
+  let roots, coefficients, eq;
+  if (form === 0) {
+    // No integer root: x^3 = d, where d is deliberately not a cube.
+    let d = ri(2, 999);
+    while (Number.isInteger(Math.cbrt(d))) d += 1;
+    roots = [];
+    coefficients = { a: 1, b: 0, c: 0, d: -d };
+    eq = `x^3=${d}`;
+  } else if (form === 1) {
+    // One integer root: x^3 = r^3.
+    const r = ri(1, 10);
+    roots = [r];
+    coefficients = { a: 1, b: 0, c: 0, d: -(r ** 3) };
+    eq = `x^3=${r ** 3}`;
+  } else if (form === 2) {
+    // A repeated integer root: (x-r)^2(x+s).
+    const r = ri(1, 8);
+    const s = ri(1, 8);
+    roots = [r, -s];
+    coefficients = expandCubic([r, r, -s]);
+    eq = renderCubic(coefficients);
+  } else {
+    // Three known integer roots, expanded from the factors.
+    const r1 = ri(-6, 6);
+    const r2 = ri(-6, 6);
+    const r3 = ri(-6, 6);
+    roots = [r1, r2, r3];
+    coefficients = expandCubic(roots);
+    eq = renderCubic(coefficients);
+  }
+  const solutions = [...new Set(roots.filter((x) => x >= lo && x <= hi))].sort((a, b) => a - b);
+  cubicCases.push({
+    prompt: `eq: ${eq}\nq: solve for integer x in [${lo}, ${hi}]\na: `,
+    gold: cubicAnswer(solutions, lo, hi),
+    solutions, lo, hi, ...coefficients, eq,
+  });
+}
+
+const exponentialSolution = (base, rhs, lo, hi) => {
+  if (rhs <= 0) return [];
+  const estimate = Math.round(Math.log(rhs) / Math.log(base));
+  for (const x of [estimate - 1, estimate, estimate + 1]) {
+    if (!Number.isSafeInteger(x) || x < Math.max(0, lo) || x > hi) continue;
+    let value = 1;
+    for (let i = 0; i < x; i += 1) {
+      value *= base;
+      if (!Number.isSafeInteger(value)) break;
+    }
+    if (value === rhs) return [x];
+  }
+  return [];
+};
+
+const exponentialCases = [];
+for (let i = 0; i < 100; i += 1) {
+  const base = ri(2, 9);
+  const lo = ri(-12, -2);
+  const hi = ri(2, 12);
+  const hasSolution = i % 10 !== 0;
+  const exponent = ri(0, Math.min(hi, 12));
+  const rhs = hasSolution ? base ** exponent : base ** exponent + (ri(1, base - 1));
+  const solutions = exponentialSolution(base, rhs, lo, hi);
+  exponentialCases.push({
+    prompt: `eq: ${base}^x=${rhs}\nq: solve for integer x in [${lo}, ${hi}]\na: `,
+    gold: eqAnswer(solutions, lo, hi),
+    solutions, lo, hi, base, rhs,
+  });
+}
+
+let cubicGood = 0, cubicSilent = 0;
+const cubicCerts = [];
+for (const c of cubicCases) {
+  const cert = certifiedLinear(c.prompt);
+  if (!cert) { cubicSilent += 1; fail(`cubic: no certificate for ${c.eq} on [${c.lo},${c.hi}]`); continue; }
+  const good = cert.text === c.gold
+    && cert.proof.kind === "cubic"
+    && JSON.stringify(cert.proof.solutions) === JSON.stringify(c.solutions)
+    && verifyLinearCertificate(c.prompt, cert.proof);
+  if (!good) {
+    cubicSilent += 1;
+    fail(`cubic: wrong/unverified ${c.eq} on [${c.lo},${c.hi}]`);
+    continue;
+  }
+  cubicGood += 1;
+  cubicCerts.push({ c, cert });
+}
+if (cubicSilent === 0) ok(`0 silent errors on ${cubicCases.length} cubic equations`);
+if (cubicGood === cubicCases.length) ok(`${cubicGood}/${cubicCases.length} cubic answers certified-correct (roots from known-root expansion)`);
+
+let expGood = 0, expSilent = 0;
+const expCerts = [];
+for (const c of exponentialCases) {
+  const cert = certifiedLinear(c.prompt);
+  if (!cert) { expSilent += 1; fail(`exponential: no certificate for ${c.base}^x=${c.rhs} on [${c.lo},${c.hi}]`); continue; }
+  const good = cert.text === c.gold
+    && cert.proof.kind === "exponential"
+    && JSON.stringify(cert.proof.solutions) === JSON.stringify(c.solutions)
+    && verifyLinearCertificate(c.prompt, cert.proof);
+  if (!good) { expSilent += 1; fail(`exponential: wrong/unverified ${c.base}^x=${c.rhs} on [${c.lo},${c.hi}]`); continue; }
+  expGood += 1;
+  expCerts.push({ c, cert });
+}
+if (expSilent === 0) ok(`0 silent errors on ${exponentialCases.length} exponential equations`);
+if (expGood === exponentialCases.length) ok(`${expGood}/${exponentialCases.length} exponential answers certified-correct (the exact logarithm)`);
+
 let quadGood = 0, quadSilent = 0;
 const quadCerts = [];
 for (const c of quadCases) {
@@ -386,13 +526,13 @@ const badLinear = [
   "eq: 3x + 4 = 8\nq: solve for x\na: ",
   "eq: 3x + 4 = 8\nq: solve for integer x in [-20000, 20000]\na: ",
   "eq: 3y + 4 = 8\nq: solve for integer x in [-10, 10]\na: ",
-  // The shapes this layer does NOT own: a cubic, a coefficient on a modular
-  // equation, a modulus of zero, a degenerate "quadratic", a two-variable
-  // equation, and a quadratic with no declared interval. Each must be
-  // REFUSED — answering them would be a guess, not a certificate.
-  "eq: x^3 = 8\nq: solve for integer x in [-10, 10]\na: ",
+  // The shapes this layer does NOT own: a coefficient on a modular
+  // equation, a modulus of zero, a degenerate exponential base, a degenerate
+  // "quadratic", a two-variable equation, and an equation with no declared
+  // interval. Each must be REFUSED — answering them would be a guess.
   "eq: 2x mod 5 = 3\nq: solve for integer x in [0, 20]\na: ",
   "eq: x mod 0 = 3\nq: solve for integer x in [0, 20]\na: ",
+  "eq: 1^x = 1\nq: solve for integer x in [0, 20]\na: ",
   "eq: 0x^2 = 16\nq: solve for integer x in [-10, 10]\na: ",
   "eq: x+y = 4\nq: solve for integer x and y in [0, 5]\na: ",
   "eq: x^2 = 16\nq: solve for integer x\na: ",
@@ -474,16 +614,51 @@ for (const { c, cert } of modCerts) {
     if (verifyLinearCertificate(p, x)) accepted += 1;
   }
 }
+for (const { c, cert } of cubicCerts) {
+  const cases = [
+    () => { const x = structuredClone(cert.proof); x.solutions = [...x.solutions, 9999]; return [c.prompt, x]; },
+    () => { const x = structuredClone(cert.proof); x.ca = x.ca + 1; return [c.prompt, x]; },
+    () => { const x = structuredClone(cert.proof); x.cb = x.cb + 1; return [c.prompt, x]; },
+    () => { const x = structuredClone(cert.proof); x.cc = x.cc + 1; return [c.prompt, x]; },
+    () => { const x = structuredClone(cert.proof); x.cd = x.cd + 1; return [c.prompt, x]; },
+    () => { const x = structuredClone(cert.proof); x.kind = "quadratic"; return [c.prompt, x]; },
+    () => { const x = structuredClone(cert.proof); x.inputRoot = "0".repeat(64); return [c.prompt, x]; },
+    () => { const x = structuredClone(cert.proof); x.promptRoot = "0".repeat(64); return [c.prompt, x]; },
+    () => [`${c.prompt} `, cert.proof],
+  ];
+  for (const make of cases) {
+    mutations += 1;
+    const [p, x] = make();
+    if (verifyLinearCertificate(p, x)) accepted += 1;
+  }
+}
+for (const { c, cert } of expCerts) {
+  const cases = [
+    () => { const x = structuredClone(cert.proof); x.solutions = [...x.solutions, 9999]; return [c.prompt, x]; },
+    () => { const x = structuredClone(cert.proof); x.base = x.base + 1; return [c.prompt, x]; },
+    () => { const x = structuredClone(cert.proof); x.rhs = x.rhs + 1; return [c.prompt, x]; },
+    () => { const x = structuredClone(cert.proof); x.kind = "linear"; return [c.prompt, x]; },
+    () => { const x = structuredClone(cert.proof); x.lo = x.lo - 1; return [c.prompt, x]; },
+    () => { const x = structuredClone(cert.proof); x.inputRoot = "0".repeat(64); return [c.prompt, x]; },
+    () => { const x = structuredClone(cert.proof); x.promptRoot = "0".repeat(64); return [c.prompt, x]; },
+    () => [`${c.prompt} `, cert.proof],
+  ];
+  for (const make of cases) {
+    mutations += 1;
+    const [p, x] = make();
+    if (verifyLinearCertificate(p, x)) accepted += 1;
+  }
+}
 if (accepted !== 0) fail(`${accepted} mutated certificate(s) accepted`);
 else ok(`${mutations} mutations rejected — 0 false accepts`);
 
 // ── 5. generator-alone control ──────────────────────────────────────────────
-console.log("\nGENERATOR-ALONE CONTROL — the neural model, free decoding, 50 + 50 + 50 + 50 prompts");
+console.log("\nGENERATOR-ALONE CONTROL — the neural model, free decoding, 250 prompts across the six shapes");
 const engineSource = readFileSync(join(WEB, "entangled-engine.js"), "utf8");
 const weightsBytes = new Uint8Array(readFileSync(join(WEB, "rarext-entangled-chi48.gguf")));
 const { engine, model } = await loadEntangledModel({ engineSource, weightsBytes });
 let neuralExact = 0;
-const sample = [...logicCases.slice(0, 50), ...linCases.slice(0, 50), ...quadCases.slice(0, 50), ...modCases.slice(0, 50)];
+const sample = [...logicCases.slice(0, 50), ...linCases.slice(0, 50), ...quadCases.slice(0, 50), ...modCases.slice(0, 50), ...cubicCases.slice(0, 25), ...exponentialCases.slice(0, 25)];
 const neuralSamples = [];
 for (const c of sample) {
   const got = engine.run(model, { prompt: c.prompt, steps: 32, temperature: 0 }).text;
@@ -492,11 +667,11 @@ for (const c of sample) {
 }
 console.log(`  neural alone: ${neuralExact}/${sample.length} exact`);
 for (const g of neuralSamples) console.log(`    e.g. ${JSON.stringify(g)}`);
-ok(`formal layer lifts this class ${neuralExact}/${sample.length} → ${logicGood + linGood + quadGood + modGood}/${logicCases.length + linCases.length + quadCases.length + modCases.length} with 0 silent errors`);
+ok(`formal layer lifts this class ${neuralExact}/${sample.length} → ${logicGood + linGood + quadGood + modGood + cubicGood + expGood}/${logicCases.length + linCases.length + quadCases.length + modCases.length + cubicCases.length + exponentialCases.length} with 0 silent errors`);
 
 console.log(
   failures === 0
-    ? `\nFORMAL: ${logicGood}/${logicCases.length} logic · ${linGood}/${linCases.length} linear · ${quadGood}/${quadCases.length} quadratic · ${modGood}/${modCases.length} modular · ${negRefused + malformedRefused + badLinearRefused} false/malformed refused · ${mutations} mutations rejected · 0 false accepts — sound inside the fragment, refusing outside`
+    ? `\nFORMAL: ${logicGood}/${logicCases.length} logic · ${linGood}/${linCases.length} linear · ${quadGood}/${quadCases.length} quadratic · ${modGood}/${modCases.length} modular · ${cubicGood}/${cubicCases.length} cubic · ${expGood}/${exponentialCases.length} exponential · ${negRefused + malformedRefused + badLinearRefused} false/malformed refused · ${mutations} mutations rejected · 0 false accepts — sound inside the fragment, refusing outside`
     : `\nFAILED: ${failures} check(s)`
 );
 process.exit(failures === 0 ? 0 : 1);

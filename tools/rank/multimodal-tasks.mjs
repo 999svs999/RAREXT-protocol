@@ -37,6 +37,7 @@
  * Both are in, and the per-family breakdown is published with the result.
  */
 import { deflateSync } from "node:zlib";
+import { finalWordAnswerOk, numericAnswerOk } from "./rival-fairness.mjs";
 
 // ── the named colors ────────────────────────────────────────────────────────
 export const COLORS = {
@@ -88,42 +89,20 @@ export function buildQuestion(family, params) {
  *
  * This is deliberately TOLERANT of FORMATTING and STRICT of CONTENT:
  *
- *   number — the gold's number appears in the answer. "There are 400 red
- *            pixels." is right; "about 400" is right; "many" is wrong.
- *   color  — the gold's color name appears in the answer. "The most common
- *            color is white." is right. The color names are never a
- *            substring of one another, so "red" cannot be satisfied by
- *            "reddish" in the other direction.
- *   yesno  — the FIRST standalone yes/no token in the answer decides. A
- *            rival that writes "No, there is no green pixel" is wrong, not
- *            right, and one that writes "yes, definitely" is right.
+ *   number — the FINAL number is the answer. "There are 400 red pixels."
+ *            is right; "about 400" is right; "400 is wrong; 401" is wrong.
+ *   color  — the FINAL enumerated colour is the answer, unless it is negated.
+ *            "red, not blue" is red; "not red; blue" is blue.
+ *   yesno  — the FINAL standalone yes/no token decides. A rival that writes
+ *            "No, there is no green pixel" is wrong when the gold is yes.
  *
  * @returns {boolean}
  */
 export function pixelAnswerOk(got, gold, family) {
-  const text = String(got ?? "").toLowerCase().trim();
-  if (!text) return false;
   const contract = family?.contract ?? "number";
-  if (contract === "number") {
-    const want = Number(gold);
-    if (!Number.isFinite(want)) return false;
-    // every number in the answer, with thousands separators normalized away
-    const clean = text.replace(/(\d)[ \u00a0\u202f\u2009](?=\d{3}(?!\d))/g, "$1").replace(/(\d),(?=\d{3}(?!\d))/g, "$1");
-    for (const m of clean.matchAll(/(\d+(?:\.\d+)?)/g)) {
-      if (Math.abs(Number(m[1]) - want) < 1e-9) return true;
-    }
-    return false;
-  }
-  if (contract === "color") {
-    const want = String(gold).toLowerCase();
-    return new RegExp(`(^|[^a-z])${want}([^a-z]|$)`).test(text);
-  }
-  // yesno
-  const tokens = text.replace(/[^a-z]+/g, " ").trim().split(/\s+/).filter(Boolean);
-  for (const t of tokens) {
-    if (t === "yes" || t === "no") return t === String(gold).toLowerCase();
-  }
-  return false;
+  if (contract === "number") return numericAnswerOk(got, gold);
+  if (contract === "color") return finalWordAnswerOk(got, gold, COLOR_NAMES);
+  return finalWordAnswerOk(got, gold, ["yes", "no"]);
 }
 
 // ── a PNG writer (node zlib — a DIFFERENT encoder than the shipped reader) ──

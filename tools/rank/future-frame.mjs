@@ -32,6 +32,7 @@ export const SUITE_SCRIPTS = [
   "tools/rank/eval-extended.mjs",
   "tools/rank/independent-multihop-verifier.mjs",
   "tools/rank/eval-formal.mjs",
+  "tools/rank/eval-formal2.mjs",
   "tools/rank/eval-world-model.mjs",
 ];
 
@@ -57,6 +58,7 @@ export const FUTURE_AXES = [
   { id: "reasoning-by-shape", match: "reasoning, by shape", scarcity: "multi-step answers certify as a chain" },
   { id: "breadth-by-shape", match: "breadth, by shape", scarcity: "new families are additive and self-measuring" },
   { id: "formal-by-shape", match: "formal, by shape", scarcity: "soundness AND completeness inside decidable shapes" },
+  { id: "formal-expanded", match: "formal, four more shapes", scarcity: "two-variable equations, reachability, calendars and counting are certified too — each verified by a second implementation" },
   { id: "memory-by-shape", match: "memory, by shape", scarcity: "storage does not grow with content" },
   { id: "device-attested", match: "device-attested —", scarcity: "sovereignty at the hardware level: the device signs which bytes it runs" },
   { id: "device-tamper", match: "device-tamper —", scarcity: "a tampered device refuses to boot, on its own" },

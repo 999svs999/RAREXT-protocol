@@ -1,0 +1,67 @@
+{
+  "kind": "rarext.multi-report-eval.v1",
+  "generatedAt": "2026-12-18T08:40:13.188Z",
+  "command": "node tools/rank/eval-multi-report.mjs",
+  "suite": {
+    "n": 48,
+    "certified": 48,
+    "pageVerified": 48,
+    "independentVerified": 48,
+    "families": {
+      "multi-fact-lookup": {
+        "n": 6,
+        "ok": 6
+      },
+      "multi-fact-count-reports": {
+        "n": 6,
+        "ok": 6
+      },
+      "multi-fact-max-name": {
+        "n": 6,
+        "ok": 6
+      },
+      "multi-fact-min-name": {
+        "n": 6,
+        "ok": 6
+      },
+      "multi-fact-total": {
+        "n": 6,
+        "ok": 6
+      },
+      "multi-fact-rank-name": {
+        "n": 6,
+        "ok": 6
+      },
+      "multi-fact-count-above": {
+        "n": 6,
+        "ok": 6
+      },
+      "multi-fact-difference": {
+        "n": 6,
+        "ok": 6
+      }
+    }
+  },
+  "scale": {
+    "n": 8,
+    "reports": 5,
+    "sentences": 10000,
+    "facts": 6000,
+    "distractors": 4000,
+    "chars": 438523,
+    "reportChars": 438503
+  },
+  "mutations": {
+    "total": 1008,
+    "rejectedByBoth": 1008
+  },
+  "refusals": {
+    "total": 30,
+    "refusedByBoth": 30
+  },
+  "neuralAlone": {
+    "n": 10,
+    "exact": 0
+  },
+  "failures": 0
+}

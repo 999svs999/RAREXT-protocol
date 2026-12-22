@@ -39,6 +39,11 @@ const OUT_OF_FRAGMENT = [
   "q: what is Alice's age plus Bob's age?",
   "q: what is the price of the cheapest item?\na: ",
   "q: what is 5 plus 5 and also what is the capital of France?",
+  "A notebook costs $3. How much do 2 apples cost? answer with only the number.",
+  "There are 5 apples. 7 of them are taken away. How many apples are left? answer with only the number.",
+  "A book costs $100. The price is reduced by 120 percent. What is the new price? answer with only the number.",
+  "5 apples are shared equally among 0 people. How many apples are left over? answer with only the number.",
+  "A car travels at 999999999 miles per hour for 999999999 hours. How many miles does it travel? answer with only the number.",
 ];
 
 test("the published families are the ones the module ships", () => {
@@ -116,6 +121,9 @@ test("a mutated certificate is refused", () => {
     (c) => { c.proof.kind = "not-a-kind"; },
     (c) => { c.text = Number(c.text) + 1; },
     (c) => { c.proof.params = { ...c.proof.params, extra: 1 }; },
+    (c) => { c.proof.steps = 999; },
+    (c) => { c.proof.contract = "prose"; },
+    (c) => { delete c.proof.answer; },
   ];
   for (const mutate of mutations) {
     const copy = JSON.parse(JSON.stringify(cert));
@@ -140,10 +148,36 @@ test("the free-form loss probes stay refused — the fragment did not widen", ()
   }
 });
 
-test("the fragment's own arithmetic is exact — no floating point creeps in", () => {
-  const form = "1000000 + 1";
-  assert.equal(entangled.evaluateOpenEndedForm(form), 1000001);
-  const big = "999999999 * 999999999";
-  assert.equal(entangled.evaluateOpenEndedForm(big), 999999998000000001,
-    "the evaluator works in exact integers, not doubles");
+test("the fragment's arithmetic is exact inside its stated safe-integer domain", () => {
+  assert.equal(entangled.evaluateOpenEndedForm("1000000 + 1"), 1000001);
+  assert.equal(independent.independentEvaluateForm("1000000 + 1"), 1000001);
+  const overflowing = "999999999 * 999999999";
+  assert.equal(entangled.evaluateOpenEndedForm(overflowing), null,
+    "an unsafe product is refused, not rounded into a certificate");
+  assert.equal(independent.independentEvaluateForm(overflowing), null,
+    "the independent evaluator applies the same domain, not the same rounding bug");
+  const question = "A car travels at 999999999 miles per hour for 999999999 hours. How many miles does it travel? answer with only the number.";
+  assert.equal(entangled.certifiedOpenEnded(question), null);
+  assert.equal(independent.independentOpenEndedAnswerOf(question), null);
+});
+
+test("decreasing arithmetic sequences verify under BOTH evaluators", () => {
+  const question = "What is the 5th number in the sequence 20, 18, 16 and 14 and so on? answer with only the number.";
+  const cert = entangled.certifiedOpenEnded(question);
+  assert.ok(cert);
+  assert.equal(cert.text, "12");
+  assert.equal(cert.proof.form, "20 + (5 - 1) * -2");
+  assert.equal(entangled.evaluateOpenEndedForm(cert.proof.form), 12);
+  assert.equal(independent.independentEvaluateForm(cert.proof.form), 12,
+    "the shunting-yard evaluator owns unary minus too");
+  assert.equal(independent.independentVerifyOpenEnded(question, cert), null);
+});
+
+test("the independent parser refuses incoherent nouns and unsafe arithmetic", () => {
+  const wrongNoun = "There are 5 apples. 2 of them are taken away. How many oranges are left? answer with only the number.";
+  assert.equal(entangled.openEndedQuestionParams(wrongNoun), null);
+  assert.equal(independent.independentParseOpenEnded(wrongNoun), null);
+  const wrongItem = "A notebook costs $3. How much do 2 apples cost? answer with only the number.";
+  assert.equal(independent.independentParseOpenEnded(wrongItem), null);
+  assert.equal(independent.independentOpenEndedAnswerOf(wrongItem), null);
 });

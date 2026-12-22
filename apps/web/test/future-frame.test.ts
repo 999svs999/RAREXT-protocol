@@ -42,17 +42,26 @@ test("the future frame, measured in this runtime: every browser-measurable axis 
 
 test("the published receipt is the future frame as data — every axis green, today's losses named", () => {
   const receipt = readJson(join(root, "apps", "web", "public", "future-frame.json"));
+  const rank = readJson(join(root, "apps", "web", "public", "rank.json"));
   assert.equal(receipt.kind, "rarext.future-frame.v1");
   assert.equal(receipt.verdict, "VERIFIED");
   assert.ok(receipt.axes.length >= 20, "the receipt carries the whole frame");
   for (const axis of receipt.axes) assert.equal(axis.ok, true, `axis ${axis.id} is not green`);
-  // the TODAY frame travels with it: the losses are named, not hidden
-  assert.equal(receipt.todayFrame.wins, 8);
-  assert.equal(receipt.todayFrame.ties, 1);
-  assert.equal(receipt.todayFrame.losses, 3);
+  // the TODAY frame travels with it: the losses are named, not hidden. The
+  // receipt must restate the published scorecard (never a hand-typed count),
+  // and the free-form context loss must still be named as a loss.
+  const lossIds = (rank.axes as Array<{ id: string; verdict: string }>)
+    .filter((a) => a.verdict === "loss").map((a) => a.id).sort();
+  assert.equal(receipt.todayFrame.wins,
+    (rank.axes as Array<{ verdict: string }>).filter((a) => a.verdict === "win").length);
+  assert.equal(receipt.todayFrame.ties,
+    (rank.axes as Array<{ verdict: string }>).filter((a) => a.verdict === "tie").length);
+  assert.equal(receipt.todayFrame.losses, lossIds.length);
+  assert.ok(lossIds.includes("context"), `the context loss disappeared from the scorecard: ${lossIds.join(", ")}`);
   assert.deepEqual(
     receipt.todayFrame.lossDetail.map((l: { id: string }) => l.id).sort(),
-    ["context", "multimodal", "open-ended-reasoning"],
+    lossIds,
+    "the receipt's named losses must be exactly the scorecard's losses",
   );
   // and the receipt describes the artifact that is actually shipped
   const pins = readJson(join(root, "tools", "rank", "artifact-pins.json"));
@@ -150,8 +159,12 @@ test("the published page's own script runs: it renders the receipt and re-measur
     // the receipt rendered
     assert.match(el("future-count").textContent, /^\d+\/\d+ axes$/);
     assert.ok(el("receipt").innerHTML.includes("proof-carrying"), "the receipt table lists the axes");
-    // today's losses are named on the page
-    assert.match(el("today-count").textContent, /8 won · 1 tied · 3 lost/);
+    // today's losses are named on the page — rendered from the published scorecard
+    const rank = readJson(join(WEB, "rank.json"));
+    const t = rank.totals;
+    assert.equal(el("today-count").textContent, `${t.wins} won · ${t.ties} tied · ${t.losses} lost`);
+    assert.ok((rank.axes as Array<{ id: string; verdict: string }>)
+      .some((a) => a.verdict === "loss" && a.id === "context"), "the scorecard no longer names the context loss");
     assert.ok(el("today-note").innerHTML.includes("context"), "the today frame names the context loss");
 
     // and the button runs the measurement

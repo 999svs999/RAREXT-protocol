@@ -120,6 +120,7 @@ function baseCents(plan, cert) {
       return sorted.slice(cents.length - cert.k).reduce((s, x) => s + x, 0);
     }
     case "two-cheapest": return sorted.length < 2 ? null : sorted[0] + sorted[1];
+    case "two-cheapest-mean": return sorted.length < 2 ? null : Math.round((sorted[0] + sorted[1]) / 2);
     case "two-priciest": return sorted.length < 2 ? null : sorted[sorted.length - 1] + sorted[sorted.length - 2];
     case "three-cheapest": return sorted.length < 3 ? null : sorted[0] + sorted[1] + sorted[2];
     case "first-last": return cents.length < 2 ? null : cents[0] + cents[cents.length - 1];
@@ -170,7 +171,7 @@ function walkCents(cert) {
 const money = (cents) => `$${cents / 100}`;
 
 const BASES = new Set(["cheapest", "priciest", "total", "diff", "second-min", "second-max",
-  "mean", "median", "topk", "two-cheapest", "two-priciest", "three-cheapest", "first-last", "range", "name",
+  "mean", "median", "topk", "two-cheapest", "two-cheapest-mean", "two-priciest", "three-cheapest", "first-last", "range", "name",
   "third-min", "four-cheapest", "three-priciest", "min-max"]);
 const TAILS = new Set(["pct", "tax", "rate"]);
 
@@ -228,6 +229,7 @@ const BASE_PATTERNS = [
   [/^second cheapest$/, "second-min", 2],
   [/^third cheapest$/, "third-min", 3],
   [/^second most expensive$/, "second-max", 2],
+  [/^(?:average|mean) of the two cheapest$/, "two-cheapest-mean", 2],
   [/^(?:average|mean)$/, "mean", null],
   [/^median$/, "median", null],
   [/^range$/, "range", 2],

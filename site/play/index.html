@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Proof Run — RAREXT</title>
+    <meta
+      name="description"
+      content="Six checks a day, drawn from the live registry: recompute a Merkle root, spot the swapped sibling, name the publication. Same course for everyone, no account, no backend."
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="./proof-run.css" />
+    <link rel="canonical" href="https://rarext.com/play/" />
+    <meta name="theme-color" content="#07090c" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f7f8f6" media="(prefers-color-scheme: light)" />
+    <meta property="og:title" content="Proof Run — RAREXT" />
+    <meta
+      property="og:description"
+      content="Don't trust the model. Check it. Six rounds a day against the anchored registry root."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://rarext.com/play/" />
+    <meta property="og:image" content="https://rarext.com/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // First-paint theme, same rule as the rest of the site: no flash.
+      (() => {
+        try {
+          const saved = localStorage.getItem("rarext-theme");
+          const system = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+          document.documentElement.dataset.theme = saved === "light" || saved === "dark" ? saved : system;
+        } catch {
+          document.documentElement.dataset.theme = "dark";
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <a class="brand" href="../" aria-label="RAREXT home">
+        <img src="../favicon.svg" alt="" width="28" height="28" />
+        <span class="brand-name">RAREXT</span>
+        <span class="brand-tag">verifiable AI</span>
+      </a>
+
+      <nav class="primary" aria-label="Primary">
+        <a href="../#proof">Proof</a>
+        <a href="../#how">How it works</a>
+        <a href="../#evidence">Evidence</a>
+        <a href="../registry/" aria-current="page">Registry</a>
+        <a href="./">Proof Run</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" aria-pressed="false">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4.2" />
+            <path d="M12 2.5v2.2M12 19.3v2.2M4.2 12H2M22 12h-2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z" />
+          </svg>
+        </button>
+        <a class="github" href="https://github.com/999svs999/RAREXT-protocol">GitHub <span aria-hidden="true">↗</span></a>
+        <button class="icon-btn menu-btn" id="menu-open" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <dialog class="mobile-nav" id="mobile-nav" aria-label="Menu">
+      <div class="mobile-nav-head">
+        <span class="brand-name">RAREXT</span>
+        <button class="icon-btn" id="menu-close" type="button" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <nav aria-label="Mobile">
+        <a href="../#proof">Proof</a>
+        <a href="../#how">How it works</a>
+        <a href="../#evidence">Evidence</a>
+        <a href="../registry/">Registry</a>
+        <a href="./">Proof Run</a>
+      </nav>
+      <div class="mobile-nav-foot">
+        <a class="btn" href="../mirror/ai.html">Open the workbench</a>
+        <a class="btn ghost" href="https://github.com/999svs999/RAREXT-protocol">GitHub ↗</a>
+      </div>
+    </dialog>
+
+    <main id="main">
+      <section class="play-hero" aria-labelledby="play-title">
+        <p class="status-pill">
+          <span class="dot" aria-hidden="true"></span>
+          Season <span id="season-root" class="mono">…</span> · anchored <span id="season-date">…</span>
+        </p>
+        <h1 id="play-title">PROOF<em>RUN</em></h1>
+        <p class="lede">
+          Six checks a day against the live registry. Fold a leaf up its inclusion path, spot the
+          sibling a mirror swapped, name the publication a leaf belongs to. The arithmetic is real —
+          your browser hashes with the same primitive the verifier uses — and the course is seeded
+          from the anchored root, so everyone gets the same run.
+        </p>
+
+        <div class="play-stats" id="play-stats" aria-label="Registry facts">
+          <div><strong id="stat-publications">—</strong><span>anchored publications</span></div>
+          <div><strong id="stat-apps">—</strong><span>sources</span></div>
+          <div><strong id="stat-challenges">—</strong><span>challenges</span></div>
+          <div><strong id="stat-anchors">—</strong><span>anchor</span></div>
+        </div>
+
+        <div class="play-cta">
+          <button class="btn" id="start-run" type="button">Start today's run</button>
+          <p class="play-note" id="today-status" role="status">One scored run a day. Nothing is sent anywhere.</p>
+        </div>
+      </section>
+
+      <section class="panel run-panel" id="run-panel" hidden aria-labelledby="round-title">
+        <div class="run-head">
+          <span class="mono" id="round-counter">ROUND 1 / 6</span>
+          <span class="mono" id="run-clock">3:00</span>
+          <span class="mono" id="run-score">0 pts</span>
+        </div>
+        <div class="run-bar" aria-hidden="true"><span id="run-progress"></span></div>
+        <h2 id="round-title">—</h2>
+        <p class="round-hint mono" id="round-hint"></p>
+        <div class="options" id="round-options" role="group" aria-labelledby="round-title"></div>
+        <div class="round-feedback" id="round-feedback" aria-live="polite"></div>
+      </section>
+
+      <section class="panel result-panel" id="result-panel" hidden aria-labelledby="result-title">
+        <p class="kicker">RUN COMPLETE</p>
+        <h2 id="result-title"><span id="result-score">0</span> points</h2>
+        <p class="result-line" id="result-line"></p>
+        <div class="result-grid">
+          <div><strong id="result-correct">0/6</strong><span>checks right</span></div>
+          <div><strong id="result-best">0</strong><span>best run</span></div>
+          <div><strong id="result-streak">0</strong><span>day streak</span></div>
+        </div>
+        <div class="receipt">
+          <span>Run receipt</span>
+          <code id="result-receipt">—</code>
+          <button class="btn ghost small" id="copy-receipt" type="button">Copy</button>
+        </div>
+        <p class="play-note" id="result-note"></p>
+        <ul class="unlocked" id="unlocked-list"></ul>
+        <div class="result-actions">
+          <a class="btn ghost small" href="../registry/">Open the registry</a>
+          <button class="btn ghost small" id="check-day-receipt" type="button">Check this receipt</button>
+        </div>
+      </section>
+
+      <section class="panel rank-panel" aria-labelledby="rank-title">
+        <p class="kicker">YOUR CHAIN</p>
+        <h2 id="rank-title">Rank <span id="rank-name">Observer</span></h2>
+        <p class="rank-line" id="rank-line">You read the claims.</p>
+        <div class="rank-meter" aria-hidden="true"><span id="rank-fill"></span></div>
+        <p class="mono rank-next" id="rank-next">—</p>
+        <div class="result-grid">
+          <div><strong id="card-xp">0</strong><span>XP banked</span></div>
+          <div><strong id="card-runs">0</strong><span>runs</span></div>
+          <div><strong id="card-correct">0</strong><span>checks right</span></div>
+        </div>
+        <h3 class="sub">Achievements</h3>
+        <ul class="achievements" id="achievements"></ul>
+      </section>
+
+      <section class="panel console-panel" aria-labelledby="console-title">
+        <p class="kicker">CONSOLE</p>
+        <h2 id="console-title">Check something yourself</h2>
+        <p class="play-note">
+          The console does exactly what the game does: it folds a published leaf to the anchored
+          root, or recomputes a receipt's checksum. No request leaves the page.
+        </p>
+
+        <form class="console-form" id="leaf-form">
+          <label for="leaf-input">A published leaf (64 hex, a prefix is enough)</label>
+          <div class="console-row">
+            <input id="leaf-input" name="leaf" class="mono" placeholder="93ec6d51…" autocomplete="off" spellcheck="false" />
+            <button class="btn small" type="submit">Verify leaf</button>
+          </div>
+        </form>
+        <p class="console-out" id="leaf-out" role="status"></p>
+
+        <form class="console-form" id="receipt-form">
+          <label for="receipt-input">A run receipt</label>
+          <div class="console-row">
+            <input id="receipt-input" name="receipt" class="mono" placeholder="PRF-261210-…" autocomplete="off" spellcheck="false" />
+            <button class="btn small" type="submit">Check receipt</button>
+          </div>
+        </form>
+        <p class="console-out" id="receipt-out" role="status"></p>
+        <p class="play-note">
+          A receipt is a checksum, not a signature: it proves the code and score were not mistyped or
+          hand-edited without recomputing, not that a human sat through the run. The leaf check is the
+          real proof — it reaches the same root the anchor commits to.
+        </p>
+      </section>
+
+      <section class="panel sectors-panel" aria-labelledby="sectors-title">
+        <p class="kicker">SECTORS</p>
+        <h2 id="sectors-title">What the root commits to</h2>
+        <p class="play-note">Counts are read from the live bundle. Bars show your correct checks, per sector.</p>
+        <ul class="sectors" id="sectors"></ul>
+      </section>
+
+      <section class="how-panel" aria-labelledby="how-title">
+        <h2 id="how-title">Three surfaces, one root</h2>
+        <ol class="how-list">
+          <li>
+            <strong>Path.</strong> A publication's leaf is folded up six siblings. One of them was
+            swapped; the fold then lands on a root that is not the anchor's. Restore the right one and
+            the root matches.
+          </li>
+          <li>
+            <strong>Leaf.</strong> Hashes are identities. Given a leaf, only one publication owns it —
+            the one whose title the registry printed.
+          </li>
+          <li>
+            <strong>Root.</strong> Four leaves, four hashes. Only one is the pair-wise SHA-256 the
+            browser computes; the rest are decoys with one character changed.
+          </li>
+        </ol>
+        <p class="play-note">
+          The registry's leaves live in <a href="../registry/bundle.json">bundle.json</a>; the game's
+          copy is built from it by <code>scripts/build-proof-run.mjs</code> and checked in CI.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-brand">
+        <img src="../favicon.svg" alt="" width="24" height="24" />
+        <span><strong>RAREXT</strong> — verifiable web4 AI</span>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../mirror/ai.html">Workbench</a>
+        <a href="../mirror/gallery.html">Gallery</a>
+        <a href="../mirror/verify.html" data-pin-root>Verifier</a>
+        <a href="../mirror/entangled.html">Entangled AI</a>
+        <a href="../registry/">Registry</a>
+        <a href="https://rarext.co">Consultancy</a>
+        <a href="https://bapeclub.app">BAPECLUB</a>
+        <a href="https://apesdaily.com">APESDAILY</a>
+        <a href="https://saikougoods.com">Saikou Goods</a>
+        <a href="https://futuristiclive.pages.dev">FUTURISTIC</a>
+        <a href="https://github.com/999svs999/RAREXT-protocol">Source</a>
+      </nav>
+      <p>Apache-2.0 code · CC BY 4.0 docs · no token sale · no bridge · no cookies</p>
+      <p class="mono">web4 AI · pre-alpha · build in public</p>
+    </footer>
+
+    <script type="module" src="./proof-run.js"></script>
+  </body>
+</html>

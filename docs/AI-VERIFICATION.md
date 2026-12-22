@@ -111,6 +111,217 @@ A length mismatch is an error, never a silent pass. Nobody can inflate a
 metric's meaning after the fact: the metric, the reference, and the bound are
 all committed before the artifact is verified.
 
+## Glassbox runs: opening a deterministic run
+
+Open weights and hosted APIs do not by themselves show what a run did: which
+weights and engine produced a token, what each layer computed, which
+alternatives the decoder ranked, or how much arithmetic was spent. The shipped
+`glassbox-run` certificate layer addresses that gap for one pinned GGUF
+artifact — `apps/web/public/rarext-entangled-chi48.gguf`, 4,673,760 bytes,
+weights digest `6867538…964b6`, engine digest `83b666c…33b15` — and refuses
+everything outside its named fragment.
+
+`certifiedGlassboxRun(engine, model, prompt, steps)` returns `{ text, proof }`
+with the distinct shape `glassbox-run`. The proof commits only its own
+operands: `compute`, `model`, `positions`, `prompt`, `shape`, `steps`, `tokens`
+and `traceRoot`.
+
+- `model` commits the container config, tokenizer and tensor manifest digests,
+  dimensions (8 layers, embedding 128, 4 heads, vocabulary 257, context 512),
+  weights/engine digests and provenance.
+- `steps` has no arbitrary cap: it must lie in `1..context` and the prompt
+  plus `steps − 1` must fit the 512-token context (`513` or any overflow is
+  refused). `tokens.length <= steps`. `positions` covers the prompt plus every
+  evaluated generated position: the last token is evaluated too when EOS stops
+  the run early, but the final cap-hit token is not fed back.
+- Every position carries its input token, an attention-distribution digest
+  for every layer (all heads × keys) and a post-layer activation digest for
+  every layer. Every generated token carries its id, chosen log-probability,
+  top-8 alternatives and a SHA-256 digest of the full-vocabulary logit
+  vector. `compute` carries exact linear and causal-attention MAC totals plus
+  both witness counts. `traceRoot` is a Merkle root over those witnesses.
+
+Verification does not trust the certificate: `verifyGlassboxCertificate`
+recomputes the canonical trace from the committed artifact bytes (dense
+binary64 reconstruction `W = B·A`, ascending-index sums, the fixed qwen2 F32
+fragment) and compares the text and every field. Other architectures,
+quantizations, extra tensors, non-finite states, prompts or steps outside the
+context (`513` is refused), extra keys and cross-shape certificates are
+refused. The independent implementation
+(`tools/rank/independent-glassbox-verifier.mjs`) uses its own GGUF reader,
+byte-level tokenizer, dense χ reconstruction and Merkle code; the generator
+(`tools/rank/glassbox-tasks.mjs`) computes its own golds with its own ledger
+parser and PRNG. Model accuracy is reported separately from trace
+certification.
+
+Measured by `npm run eval:glassbox`: 24/24 traces certified, page-verified and
+independently re-verified; 57/57 mutations rejected by both implementations
+and 47/47 malformed/out-of-fragment/cross-shape inputs refused; 2,540
+positions, 20,320 activation witnesses, 20,320 attention witnesses, 695 token
+entries, 695 full-vocabulary logit digests, 5,560 top-8 alternatives and
+3,238,292,992 MACs. A 128-step run beyond the old 64-step cap certifies 128
+tokens over 130 positions with 1,040 attention witnesses and is independently
+re-verified; 513 steps is refused. Model answers equal the generator's golds
+on 24/24, and the engine's own FP32 run matches all 695 greedy ids and all
+5,560 top-8 ids within maximum log-probability drift `1.92e-6` and
+alternative drift `1.06e-5`.
+
+The limits are part of the claim, not a footnote: activation, attention and
+full-vocabulary logit witnesses are digests, not raw tensors, matrices or
+logit vectors a reader can inspect without recomputing; raw token evidence is
+the top-8 alternatives, with the whole vocabulary bound by the per-token
+`logitRoot` digest; the manifest reports `provenance.trainingData: null`
+because full training-data provenance is not in the repository, and
+`license` comes from the artifact or is null. This is one small CPU fragment
+with public weights — not zero-knowledge, not a frontier-model claim, and not
+a replacement for free-form context. The certificate is a protocol claim
+shape that can travel with an artifact, while the public testnet anchor and
+external contract audit remain operator-gated.
+It is what “open the AI black box” means here: not uploading weights and
+calling that open, but making a deterministic run's evidence recomputable and
+independently checkable.
+
+## Training runs: committing a deterministic optimizer trajectory
+
+Opening one inference run does not show how the weights were produced. The
+shipped training certificate layers address that gap for complete
+deterministic training runs in named, narrow fragments, and refuse everything
+outside them. They are the companion to `glassbox-run`: glassbox opens what a
+pinned model did at inference; the training shapes open what a tiny model did
+during training.
+
+Three distinct shapes ship. `certifiedTrainingRun(spec, examples)` returns
+`{ proof }` with the shape `training-run` (a tanh MLP),
+`certifiedTransformerTrainingRun(spec, examples)` returns `{ proof }` with the
+distinct shape `transformer-training-run` (a single-head causal attention
+block), and `certifiedStackedTransformerTrainingRun(spec, examples)` returns
+`{ proof }` with the distinct shape `stacked-transformer-training-run` (a
+stacked multi-head causal attention stack with LayerNorm). Each
+`*PlanRoot(spec, examples)` returns the pre-commitment root over the spec,
+dataset and seeded initialization. A proof commits only its own operands:
+`compute`, `dataset`, `final`, `init`, `planRoot`, `shape`, `spec`, `steps`
+and `traceRoot`; the three shapes differ in name, parameter tensors and digest
+domains, so no verifier accepts another shape's certificate.
+
+- The MLP fragment: a tanh MLP language model over a token window (`vocab`
+  2–16, `window` 1–8, `dim` 1–8, `hidden` 1–32), batch `1..32`, steps
+  `1..256`, examples `1..512` (at least the batch size), seed `1..0xffffffff`;
+  activation `"tanh"`; AdamW (`lr` in `(0,1]`, `beta1`/`beta2` in `[0,1)`,
+  `eps > 0`, `weightDecay` in `[0,1]`, `clipNorm` in `(0,1e6]`); cyclic batch
+  order `(t * batchSize + j) % examples.length`; binary64 canonical
+  ascending-index arithmetic (embedding lookup, concatenated window, hidden
+  pre-activation, tanh, logits, stable softmax, cross-entropy, batch-order
+  backward accumulation, global L2 gradient-norm clip, decoupled weight decay,
+  bias-corrected AdamW moments). Other shapes, activations, optimizers,
+  extra keys or non-finite values are refused.
+- The attention fragment: token embeddings plus learned absolute positional
+  embeddings, one causal single-head self-attention head (`Q/K/V/O`, row-wise
+  `q·k / sqrt(dim)`, causal mask `j <= i`, stable row softmax, `context = A V`),
+  the final position's context through `Wo` plus a residual, a tanh
+  feed-forward layer and softmax next-token logits, trained with the same
+  AdamW bounds, cyclic batch order and binary64 canonical arithmetic. It
+  declares `attention: "causal-single-head"` and refuses any other attention
+  or activation, extra keys or out-of-bounds values.
+- The stacked fragment: token embeddings plus learned absolute positional
+  embeddings, `layers` (1–3) stacked blocks each with multi-head causal
+  self-attention (`Q/K/V/O` per layer, per-head `q·k / sqrt(headDim)`, causal
+  mask `j <= i`, stable softmax, `context = A V`), a residual + LayerNorm
+  (`normEps` in `(0, 0.01]`), a tanh feed-forward layer with a second residual
+  + LayerNorm, and a final-position projection to vocab logits, with `heads`
+  1–4, `dim % heads === 0`, `layers` 1–3 and steps `1..512`. It declares
+  `attention: "causal-multi-head"` and refuses any other attention or
+  activation, extra keys or out-of-bounds values.
+- `spec` is the plan; `dataset` carries every committed example and a Merkle
+  root; `init` and `final` carry the seeded initial and final parameters with
+  Merkle roots. `planRoot` pre-commits the spec, dataset root and init root.
+- Every step commits its batch, per-example forward witnesses (`example`,
+  `hidden`/`logits`/`probs` digests, `loss`), step `loss`, global `gradNorm`
+  and Merkle roots for the forward witnesses, gradients, parameter updates,
+  optimizer state and parameters. `compute` carries exact parameters, steps,
+  examples processed, forward/backward/total MACs and optimizer parameter
+  updates. `traceRoot` is a Merkle root over the plan, spec, dataset summary,
+  init, compute, every step summary and the final state.
+
+Verification does not trust the certificate: `verifyTrainingCertificate` and
+`verifyTransformerTrainingCertificate` recompute every step from `proof.spec`
+and `proof.dataset.examples` and require byte-identical canonical JSON; no
+supplied digest, loss or root is accepted on faith. The independent
+implementations (`tools/rank/independent-training-verifier.mjs` and
+`tools/rank/independent-transformer-verifier.mjs`) use Node `crypto` SHA-256,
+their own canonical serializers, Merkle pairing, xorshift32 initializers,
+forward/backward/AdamW recomputation (including causal attention for the
+second) and detailed structural validators that return a named reason. The
+generators (`tools/rank/training-tasks.mjs`, `tools/rank/transformer-tasks.mjs`)
+own their rule golds, PRNGs and per-`(a,b)` held-out distractor pairs. Model
+accuracy is reported separately from trace certification.
+
+Measured by `npm run eval:training`: 24/24 MLP runs certified across 3/3
+families, 24/24 page-verified, 24/24 independently re-verified, 24/24
+independent runs byte-identical, 24/24 repeated certifications byte-identical;
+4,320 training steps, 3,072 dataset examples, 34,560 example passes, 34,560
+per-example forward witnesses, 103,680 vector digests, 108,000 tensor digests,
+39,813,120 MACs (13,271,040 forward + 26,542,080 backward) and 1,900,800
+optimizer parameter updates. After training 384/384 held-out probes equal the
+generator's own golds (44/384 before), with loss falling on 24/24 runs (mean
+2.084 → 0.0051) and 384/384 page/independent prediction agreement. 54/54
+mutations are rejected by both implementations (zero false accepts) and 53/53
+malformed, out-of-fragment and cross-shape inputs are refused (38 producer
+inputs, 15 certificate inputs).
+
+Measured by `npm run eval:transformer`: 24/24 attention runs certified across
+3/3 families (`copya`, `copyb`, `copyplus`), 24/24 page-verified, 24/24
+independently re-verified, 24/24 independent runs byte-identical, 24/24
+repeated certifications byte-identical; 5,280 training steps, 3,072 dataset
+examples, 42,240 example passes and per-example forward witnesses (each with
+an attention-matrix and context digest), 211,200 vector digests, 264,000
+tensor digests, 60,825,600 MACs (20,275,200 forward + 40,550,400 backward) and
+1,731,840 optimizer parameter updates. After training 384/384 held-out probes
+equal the generator's own golds (54/384 before), loss fell on 24/24 runs (mean
+2.0835 → 0.0007392), page/independent predictions agree on 384/384 probes,
+59/59 mutations are rejected by both implementations and 55/55 malformed,
+out-of-fragment and cross-shape inputs are refused (39 producer, 16
+certificate), including certificates from the other training shape.
+
+A third, distinct shape ships the stacked case:
+`certifiedStackedTransformerTrainingRun(spec, examples)` returns `{ proof }`
+with the shape `stacked-transformer-training-run`. Its fragment is token plus
+learned absolute positional embeddings, `layers` (1–3) stacked blocks each with
+**multi-head** causal self-attention (`Q/K/V/O` per layer, per-head
+`q·k / sqrt(headDim)`, causal mask `j <= i`, stable softmax, `context = A V`),
+a residual + **LayerNorm** (`normEps` in `(0, 0.01]`), a tanh feed-forward
+layer with a second residual + LayerNorm, and a final-position projection to
+vocab logits. It declares `attention: "causal-multi-head"`, keeps the same
+AdamW bounds and binary64 canonical order, names its parameter tensors (`E, P`,
+per layer `L{l}.Wq/Wk/Wv/Wo/W1/b1/W2/b2` plus `L{l}.ln1g/ln1b/ln2g/ln2b`, and
+`Wout, bout`) and its `rarext.stacked.train.*` digest domains, and every
+per-example forward witness carries, per layer, attention-matrix, context,
+FFN-hidden and block-output digests. Measured by
+`npm run eval:stacked-transformer`: 24/24 runs certified across 3/3 families,
+24/24 page-verified, 24/24 independently re-verified (own crypto, Merkle,
+PRNG, stacked multi-head attention + LayerNorm forward/backward/AdamW), 24/24
+independent runs byte-identical, 24/24 repeated certifications
+byte-identical; 9,216 training steps, 3,072 dataset examples, 73,728 example
+passes and forward witnesses, 737,280 vector digests, 921,600 tensor digests,
+311,427,072 MACs (103,809,024 forward + 207,618,048 backward) and 3,686,400
+optimizer parameter updates. After training 384/384 held-out probes equal the
+generator's own golds (36/384 before), loss fell on 24/24 runs (mean 2.3587 →
+0.007776), page/independent predictions agree on 384/384 probes, 69/69
+mutations are rejected by both implementations and 70/70 malformed,
+out-of-fragment and cross-shape inputs are refused (50 producer, 19
+certificate, 1 cross-shape pair).
+
+The limits are part of the claim: the MLP fragment is 440 parameters per task
+and 180 steps, the single-head attention fragment 328 parameters and 220
+steps, the stacked fragment 400 parameters and 384 steps (2 layers, 2 heads,
+`dim` 4); all are CPU binary64 arithmetic only, with no GPU, no BF16/FP32
+kernels, no distributed training and no zero-knowledge proof. Even the stacked
+fragment has no dropout, no KV cache, no learned relative positions
+(RoPE/ALiBi), no mixed precision and no fused kernels. Each certifies its own
+committed spec and embedded dataset — not the provenance of external corpora
+or existing checkpoints, not the soundness of an RLVR reward, and not
+frontier-scale training. A certified trace of a wrong probe answer would still
+be certified; accuracy is a separate number.
+
 ## Running a model on RAREXT
 
 Verification needs something to verify. [WEB4-MODEL.md](WEB4-MODEL.md) is the
@@ -264,7 +475,9 @@ the model it demonstrates.
 
 - No on-chain training, no gradient flow, no token streaming in the registry. RAREXT commits
   and verifies AI *artifacts and their provenance*; the registry does not execute models.
-  A model runs on a network provider from committed RAREXT artifacts
+  The `training-run` layer above is an off-chain, CPU-only certificate shape for a named
+  tiny training fragment — it is not on-chain training and does not execute gradients in
+  the registry. A model runs on a network provider from committed RAREXT artifacts
   ([WEB4-MODEL.md](WEB4-MODEL.md)), or in a local engine behind
   [the model runtime](MODEL-RUNTIME.md) when the operator has one; either way the
   exact transcript is recorded and the registry verifies it. A gateway does stream; the

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T12:36:36.151Z",
+  "generatedAt": "2026-12-14T16:45:13.923Z",
   "population": {
     "n": 100,
     "free": 34,
@@ -10,11 +10,11 @@
   },
   "totals": {
     "axes": 12,
-    "wins": 8,
-    "ties": 1,
-    "losses": 3
+    "wins": 9,
+    "ties": 2,
+    "losses": 1
   },
-  "verdict": "8/12 axes won, 1 tied, 3 lost — best in the set on verifiability, cost, privacy, determinism and exactness; not competitive on capability breadth.",
+  "verdict": "9/12 axes won, 2 tied, 1 lost — best in the set on verifiability, cost, privacy, determinism and exactness; not competitive on free-form context.",
   "axes": [
     {
       "id": "ledger-accuracy",
@@ -82,7 +82,7 @@
     {
       "id": "latency",
       "label": "Latency for the ledger answer",
-      "rarext": "0.002 ms median (exact tool), 48 ms (neural path, 16 tokens)",
+      "rarext": "0.003 ms median (exact tool), 48 ms (neural path, 16 tokens)",
       "best": "hosted round-trip: network + queue + generation, ~1 s class",
       "verdict": "win",
       "rank": "1st of 101",
@@ -100,29 +100,29 @@
     {
       "id": "context",
       "label": "Context window",
-      "rarext": "512 tokens model-alone; deployed path exact at 10000 rows / 227,720 chars",
+      "rarext": "512 tokens model-alone; deployed path exact at 10,000 rows / 227,720 chars",
       "best": "128k–1M tokens on the top hosted models",
       "verdict": "loss",
       "rank": "last on free-form text — 512 tokens model-alone; 1st for the supported ledger grammar",
-      "note": "Model alone is a 128-dim, 8-block, 512-context host and truncates beyond it (measured: 512/512 tokens, truncated=true). The deployed path answers the supported ledger grammar at any length (measured 10000 rows / 227,720 chars exactly) via the deterministic tool. The verdict stays a loss: free-form text is capped at 512."
+      "note": "Model alone is a 128-dim, 8-block, 512-context host and truncates beyond it (measured: 512/512 tokens, truncated=true). The deployed path answers the supported ledger grammar at any length (measured 10,000 rows / 227,720 chars exactly) via the deterministic tool. The verdict stays a loss: free-form text is capped at 512."
     },
     {
       "id": "multimodal",
-      "label": "Vision / audio / video input",
-      "rarext": "none on the in-tab model (named refusal)",
-      "best": "standard on the top hosted models",
-      "verdict": "loss",
-      "rank": "not ranked — no tower",
-      "note": "Forwarded deployments pass images through; the local model has no tower."
+      "label": "Vision input — read a standard image and answer questions about it",
+      "rarext": "24/24 exact on standard PNG — every answer certified (24), verified on the page (24), independently re-verified (24)",
+      "best": "gemini-3.5-flash-lite @ google: 12/24 on the same bytes and the same scoring rule",
+      "verdict": "win",
+      "rank": "1st of the measured set (5 reachable vision rivals)",
+      "note": "Measured on 24 questions over 8 families of standard PNG (the same bytes any viewer reads), against live rivals on the same images, the same question text and the same scoring rule. Each rival's score is over the rows it ANSWERED; a truncated or unreachable row is not a miss. RAREXT is the only side whose answer carries a proof a third party can re-derive from the image itself. NOT claimed: free-form captioning, object recognition, audio and video — those are named gaps. The in-tab MODEL still has no vision tower: this capability is a deterministic decoder in the page, and the neural path alone scores 0 on this suite."
     },
     {
       "id": "open-ended-reasoning",
-      "label": "Open-ended knowledge and reasoning breadth",
-      "rarext": "0.5B-class host — not competitive",
-      "best": "frontier scale, 100–1000× the parameters",
-      "verdict": "loss",
-      "rank": "outside the top 100",
-      "note": "Not measured here because pretending to measure it would be the dishonest part. Named as a loss."
+      "label": "Open-ended reasoning with a checkable answer",
+      "rarext": "24/24 exact on the decidable fragment — every answer certified (24), verified on the page (24), independently re-verified (24)",
+      "best": "gpt-oss-120b (120B) @ groq: 24/24 on the same questions and the same scoring rule",
+      "verdict": "tie",
+      "rank": "tied with the best reachable rival on accuracy; 1st on the certified bar",
+      "note": "Measured on 24 questions over 12 published families of the decidable NL→formal fragment (12/12 at 1 step, 10/10 at 2 steps, 2/2 at 3 steps). Each rival's score is over the rows it ANSWERED; a truncated or unreachable row is not a miss. RAREXT is the only side whose answer carries a proof a third party can re-derive from the question alone — the rivals' answers are assertions. NOT claimed: free-form knowledge (history, geography, literature). Those questions have no decidable verifier, so no comparison over them can be settled, and they are named gaps."
     }
   ],
   "evidence": {
@@ -292,12 +292,12 @@
     },
     "exactLatency": {
       "n": 2000,
-      "medianMs": 0.0023490000000947475,
-      "p99Ms": 0.0060789999999997235
+      "medianMs": 0.003026999999974578,
+      "p99Ms": 0.02177799999998342
     },
     "neuralLatency": {
       "n": 3,
-      "medianMs": 48.03590699999995
+      "medianMs": 48.255239000000074
     },
     "footprintBytes": 4673760,
     "contextLength": 512,

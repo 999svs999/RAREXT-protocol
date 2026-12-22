@@ -1,0 +1,123 @@
+{
+  "suite": "stacked-transformer-training",
+  "generatedBy": "tools/rank/eval-stacked-transformer.mjs",
+  "tasks": 24,
+  "families": [
+    "copya",
+    "copyb",
+    "copyplus"
+  ],
+  "certified": 24,
+  "pageVerified": 24,
+  "independentVerified": 24,
+  "independentCanonicalEqual": 24,
+  "deterministic": 24,
+  "probes": {
+    "total": 384,
+    "exact": 384,
+    "beforeExact": 36,
+    "byFamily": [
+      {
+        "family": "copya",
+        "tasks": 8,
+        "certified": 8,
+        "pageVerified": 8,
+        "independentVerified": 8,
+        "probes": 128,
+        "exact": 128,
+        "beforeExact": 13,
+        "meanLossStart": 2.274936703469881,
+        "meanLossEnd": 0.006439052079376828
+      },
+      {
+        "family": "copyb",
+        "tasks": 8,
+        "certified": 8,
+        "pageVerified": 8,
+        "independentVerified": 8,
+        "probes": 128,
+        "exact": 128,
+        "beforeExact": 7,
+        "meanLossStart": 2.49032929277777,
+        "meanLossEnd": 0.0124247982758877
+      },
+      {
+        "family": "copyplus",
+        "tasks": 8,
+        "certified": 8,
+        "pageVerified": 8,
+        "independentVerified": 8,
+        "probes": 128,
+        "exact": 128,
+        "beforeExact": 16,
+        "meanLossStart": 2.310831580374399,
+        "meanLossEnd": 0.004463808950902344
+      }
+    ]
+  },
+  "predictionAgreement": {
+    "pageAndIndependentChecked": 384,
+    "matched": 384,
+    "allProbesAgree": true
+  },
+  "coverage": {
+    "totalSteps": 9216,
+    "totalDatasetExamples": 3072,
+    "totalExamplesProcessed": 73728,
+    "parametersPerTask": 400,
+    "totalParameterInstances": 9600,
+    "totalForwardWitnesses": 73728,
+    "totalVectorDigests": 737280,
+    "totalTensorDigests": 921600,
+    "totalForwardMacs": 103809024,
+    "totalBackwardMacs": 207618048,
+    "totalMacs": 311427072,
+    "totalOptimizerUpdates": 3686400,
+    "lossDecreaseTasks": 24,
+    "minSteps": 384,
+    "maxSteps": 384,
+    "minExamples": 128,
+    "maxExamples": 128,
+    "meanLossStart": 2.35869919220735,
+    "meanLossEnd": 0.007775886435388958,
+    "sample": {
+      "task": "copya-0",
+      "family": "copya",
+      "datasetExamples": 128,
+      "steps": 384,
+      "batchSize": 8,
+      "layers": 2,
+      "heads": 2,
+      "parameters": 400,
+      "forwardWitnesses": 3072,
+      "vectorDigests": 30720,
+      "tensorDigests": 38400,
+      "forwardMacs": 4325376,
+      "backwardMacs": 8650752,
+      "optimizerUpdates": 153600,
+      "totalMacs": 12976128,
+      "lossStart": 2.3706296636653215,
+      "lossEnd": 0.015651346315173665,
+      "planRoot": "26dabbd6b59963e184db0aa539f4338af2e8e1eba594d5d3adfb2e4d563c5072",
+      "traceRoot": "6789c30b418b99a745b359eae7e239a92b5bd16a77a41c2737484a01694323b5"
+    }
+  },
+  "mutations": {
+    "total": 69,
+    "rejectedByBoth": 69,
+    "representatives": 3,
+    "failures": []
+  },
+  "refusals": {
+    "total": 70,
+    "refusedByBoth": 70,
+    "producer": {
+      "total": 50,
+      "refused": 50
+    },
+    "certificate": {
+      "total": 19,
+      "refused": 19
+    }
+  }
+}

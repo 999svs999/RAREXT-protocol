@@ -82,7 +82,7 @@ weights byte refused. Those seven checks are one function
 pass seven checks in a test nobody can edit away from the page.
 
 <!-- future-frame:axes -->
-The frame is **37 axes**, each with its scarcity, its measured value and its
+The frame is **39 axes**, each with its scarcity, its measured value and its
 command. They are defined once, in `tools/rank/future-frame.mjs`, and the receipt
 **refuses to be written** unless every axis matches exactly one check and every check
 matches exactly one axis — so a new check with nobody to name it, or a named axis with
@@ -103,6 +103,7 @@ nobody measuring it, fails the gate instead of quietly becoming one thing or the
 - `reasoning-by-shape` — multi-step answers certify as a chain
 - `breadth-by-shape` — new families are additive and self-measuring
 - `formal-by-shape` — soundness AND completeness inside decidable shapes
+- `formal-expanded` — two-variable equations, reachability, calendars and counting are certified too — each verified by a second implementation
 - `memory-by-shape` — storage does not grow with content
 - `device-attested` — sovereignty at the hardware level: the device signs which bytes it runs
 - `device-tamper` — a tampered device refuses to boot, on its own
@@ -124,6 +125,7 @@ nobody measuring it, fails the gate instead of quietly becoming one thing or the
 - `suite-eval-extended` — the committed adversarial suite still passes
 - `suite-independent-multihop-verifier` — the committed adversarial suite still passes
 - `suite-eval-formal` — the committed adversarial suite still passes
+- `suite-eval-formal2` — the committed adversarial suite still passes
 - `suite-eval-world-model` — the committed adversarial suite still passes
 <!-- /future-frame:axes -->
 
@@ -150,8 +152,8 @@ Supporting records, each with its own command:
   perception a stream of verified claims (200/200 from pixels, 1,472 tampered
   pixels all refused), multi-step reasoning certifies as a composition of
   primitives (200/200 where the neural generator alone scores 0/200), and
-  twenty-nine breadth families certify 1450/1450 (7,250 mutations rejected,
-  neural alone 0/1450). The vision and open-ended axes are now also measured
+  thirty-two breadth families certify 1600/1600 (8,000 mutations rejected,
+  neural alone 0/1600). The vision and open-ended axes are now also measured
   against **live frontier rivals** on a named scope — standard PNG read to the
   pixel, and the decidable NL→formal fragment — and the scope is printed next
   to the number.
@@ -200,7 +202,7 @@ claim is separately falsified, with its own command and its own probes, in
 `docs/ASI-VERDICT.md`
 (`npm run verify:asi-claim`): 0/24 general probes certified, 0 online weight
 updates, growth gated rather than autonomous. The frontier that *is* verified
-keeps growing additively — twenty-nine verifier-backed families at 1450/1450 with
+keeps growing additively — thirty-two verifier-backed families at 1600/1600 with
 the neural generator alone at 0/300.
 
 ## Reproduce

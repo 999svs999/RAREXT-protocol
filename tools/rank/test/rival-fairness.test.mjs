@@ -25,12 +25,15 @@ import {
   classifyProviderError,
   nextAskAfterTruncation,
   nextAskAfterOversize,
+  finalWordAnswerOk,
+  isTruncatedFinish,
   numericAnswerOk,
   retryHintMs,
   REQUEST_WAIT_BUDGET_MS,
   REQUEST_WINDOW_ATTEMPTS,
   RIVAL_WAIT_BUDGET_MS,
 } from "../rival-fairness.mjs";
+import { askRival, readAnswer } from "../rival-ask.mjs";
 
 /** The provider's message when the ASK does not fit the model's budget. */
 const TOO_LARGE = "Request too large for model `qwen/qwen3.8-27b` on output tokens per minute (OTPM): Limit 1000, Requested 1024";
@@ -125,11 +128,86 @@ test("the scoring rule is tolerant of FORMATTING and strict of CONTENT", () => {
   assert.equal(numericAnswerOk("There are 180 pixels.", "180"), true);
   assert.equal(numericAnswerOk("about 180", "180"), true);
   assert.equal(numericAnswerOk("1,800 pixels", "1800"), true);
+  assert.equal(numericAnswerOk("30 × 2 = 60", "60"), true, "reasoning may precede the final value");
   assert.equal(numericAnswerOk("many", "180"), false);
   assert.equal(numericAnswerOk("181", "180"), false);
   assert.equal(numericAnswerOk("", "180"), false);
-  assert.equal(numericAnswerOk("the width is 60 px and the height is 62 px", "60"), true,
-    "a rival that answers a different family in the same text is still scored on its own question");
+  assert.equal(numericAnswerOk("the width is 60 px and the height is 62 px", "60"), false,
+    "an answer to a different question is not rescued by an earlier number");
+  assert.equal(numericAnswerOk("the height is 62 px and the width is 60 px", "60"), true);
+});
+
+test("the scoring rule refuses contradictory, negative and malformed final values", () => {
+  assert.equal(numericAnswerOk("60 is wrong; the answer is 61", "60"), false);
+  assert.equal(numericAnswerOk("The answer is 181, not 180.", "180"), false);
+  assert.equal(numericAnswerOk("-180", "180"), false, "an unsigned substring is not a negative answer");
+  assert.equal(numericAnswerOk("The number is 60.60", "60"), false,
+    "the live receipt contained this exact malformed final value");
+  assert.equal(numericAnswerOk("30 mph × 2 hours = 60 miles", "60"), true);
+});
+
+test("enumerated answers use their final, non-negated token", () => {
+  const colors = ["red", "green", "blue"];
+  assert.equal(finalWordAnswerOk("The most common color is red.", "red", colors), true);
+  assert.equal(finalWordAnswerOk("not red; the answer is blue", "red", colors), false);
+  assert.equal(finalWordAnswerOk("red, not blue", "red", colors), true);
+  assert.equal(finalWordAnswerOk("reddish", "red", colors), false);
+  assert.equal(finalWordAnswerOk("yes, definitely", "yes", ["yes", "no"]), true);
+  assert.equal(finalWordAnswerOk("yes at first, but no", "yes", ["yes", "no"]), false);
+});
+
+test("OpenAI and Google truncation finish reasons are equivalent", () => {
+  assert.equal(isTruncatedFinish("length"), true);
+  assert.equal(isTruncatedFinish("MAX_TOKENS"), true);
+  assert.equal(isTruncatedFinish("max-tokens"), true);
+  assert.equal(isTruncatedFinish("stop"), false);
+  assert.equal(isTruncatedFinish("STOP"), false);
+  assert.equal(isTruncatedFinish(null), false);
+});
+
+test("growing a truncation does not spend the provider-window attempt budget", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalTimeout = globalThis.setTimeout;
+  const windowBody = "Rate limit reached for model `x` on output tokens per minute (OTPM): Limit 1000, Used 999, Requested 20. Please try again in 1s.";
+  const responses = [
+    { ok: true, status: 200, body: { choices: [{ message: { content: "60" }, finish_reason: "length" }], usage: { completion_tokens: 10 } } },
+    { ok: false, status: 429, body: windowBody },
+    { ok: false, status: 429, body: windowBody },
+    { ok: false, status: 429, body: windowBody },
+    { ok: true, status: 200, body: { choices: [{ message: { content: "60" }, finish_reason: "stop" }], usage: { completion_tokens: 1 } } },
+  ];
+  let calls = 0;
+  try {
+    globalThis.fetch = async () => {
+      const response = responses[calls];
+      calls += 1;
+      return {
+        ok: response.ok,
+        status: response.status,
+        headers: new Headers(),
+        text: async () => typeof response.body === "string" ? response.body : JSON.stringify(response.body),
+      };
+    };
+    globalThis.setTimeout = (fn) => { fn(); return 0; };
+    const result = await askRival(
+      { id: "x", label: "mock", api: "openai", base: "https://example.invalid", key: "test", otpmSpend: [], inputSpend: [] },
+      { question: "answer", maxTokens: 10, ceiling: 20 },
+    );
+    assert.equal(result.ok, true, "the third actual window is waited out, not confused with the truncation retry");
+    assert.equal(calls, 5);
+  } finally {
+    globalThis.fetch = originalFetch;
+    globalThis.setTimeout = originalTimeout;
+  }
+});
+
+test("Google's thought tokens count against the output budget", () => {
+  const answer = readAnswer({
+    candidates: [{ content: { parts: [{ text: "60" }] }, finishReason: "STOP" }],
+    usageMetadata: { candidatesTokenCount: 7, thoughtsTokenCount: 31, promptTokenCount: 11 },
+  });
+  assert.equal(answer.completionTokens, 38);
+  assert.equal(answer.promptTokens, 11);
 });
 
 test("a retry hint is honoured, and an absent one is NaN", () => {

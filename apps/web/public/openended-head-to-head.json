@@ -17,7 +17,7 @@
     "change-from-cash"
   ],
   "fragment": "the decidable NL→formal fragment — twelve published sentence shapes whose answer is a function of the question text alone",
-  "scoring": "a rival's answer is scored by the shared rule in tools/rank/openended-tasks.mjs — tolerant of formatting, strict of content",
+  "scoring": "the final non-negated numeric value is scored by the shared rule in tools/rank/openended-tasks.mjs — tolerant of formatting, strict of content",
   "rarext": {
     "answered": 24,
     "asked": 24,
@@ -1997,7 +1997,7 @@
       "blockReason": null,
       "answered": 24,
       "asked": 24,
-      "correct": 24,
+      "correct": 1,
       "certified": 0,
       "coverage": 1,
       "truncated": 0,
@@ -2007,62 +2007,62 @@
         "rate-time-distance": {
           "asked": 2,
           "answered": 2,
-          "correct": 2
+          "correct": 0
         },
         "unit-cost-total": {
           "asked": 2,
           "answered": 2,
-          "correct": 2
+          "correct": 0
         },
         "take-away": {
           "asked": 2,
           "answered": 2,
-          "correct": 2
+          "correct": 0
         },
         "percent-of": {
           "asked": 2,
           "answered": 2,
-          "correct": 2
+          "correct": 0
         },
         "average-of-three": {
           "asked": 2,
           "answered": 2,
-          "correct": 2
+          "correct": 0
         },
         "difference-of-possessions": {
           "asked": 2,
           "answered": 2,
-          "correct": 2
+          "correct": 0
         },
         "discount-price": {
           "asked": 2,
           "answered": 2,
-          "correct": 2
+          "correct": 0
         },
         "two-step-boxes": {
           "asked": 2,
           "answered": 2,
-          "correct": 2
+          "correct": 0
         },
         "arithmetic-sequence": {
           "asked": 2,
           "answered": 2,
-          "correct": 2
+          "correct": 0
         },
         "equal-share-remainder": {
           "asked": 2,
           "answered": 2,
-          "correct": 2
+          "correct": 1
         },
         "unit-rate": {
           "asked": 2,
           "answered": 2,
-          "correct": 2
+          "correct": 0
         },
         "change-from-cash": {
           "asked": 2,
           "answered": 2,
-          "correct": 2
+          "correct": 0
         }
       },
       "rows": [
@@ -2073,7 +2073,7 @@
           "gold": "60",
           "got": "*   Speed: 30 miles per hour (mph)\n    *   Time: 2 hours\n    *   Goal: Find the distance traveled.\n    *   Constraint: Answer with *only* the number.\n\n    *   Distance = Speed × Time\n    *   Distance = 30 mph × 2 hours\n    *   Distance = 60 miles\n\n    *   The number is 60.\n\n    *   \"answer with only the number\" -> 60.60",
           "gotChars": 321,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2085,7 +2085,7 @@
           "gold": "160",
           "got": "*   Speed: 80 miles per hour.\n    *   Time: 2 hours.\n    *   Goal: Calculate distance.\n    *   Constraint: Answer with *only* the number.\n\n    *   Distance = Speed × Time\n    *   Distance = 80 mph × 2 hours\n    *   Distance = 160 miles\n\n    *   The user requested \"only the number\".\n    *   Number: 160.160",
           "gotChars": 306,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2097,7 +2097,7 @@
           "gold": "80",
           "got": "*   Input: \"A balloon costs $20. How much do 4 balloons cost? answer with only the number.\"\n    *   Task: Calculate the total cost of 4 balloons.\n    *   Constraint: Answer with *only* the number.\n\n    *   Cost per balloon = $20\n    *   Quantity = 4\n    *   Total cost = 20 * 4 = 80\n\n    *   The user requested \"only the number\".\n    *   Result: 80.80",
           "gotChars": 351,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2109,7 +2109,7 @@
           "gold": "128",
           "got": "*   Item: Mug\n    *   Cost per mug: $16\n    *   Quantity: 8\n    *   Goal: Total cost\n    *   Constraint: Answer with *only* the number.\n\n    *   Total cost = Cost per mug × Quantity\n    *   Total cost = 16 × 8\n\n    *   16 × 8 = (10 × 8) + (6 × 8)\n    *   16 × 8 = 80 + 48\n    *   16 × 8 = 128\n\n    *   The user requested \"only the number\".\n    *   Result: 128.128",
           "gotChars": 363,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2121,7 +2121,7 @@
           "gold": "36",
           "got": "*   Total apples: 54\n    *   Apples taken away: 18\n    *   Goal: Find how many apples are left.\n    *   Constraint: Answer with *only* the number.\n\n    *   54 - 18 = ?\n    *   54 - 10 = 44\n    *   44 - 8 = 36\n\n    *   36\n\n    *   \"answer with only the number\" -> 36.36",
           "gotChars": 268,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2133,7 +2133,7 @@
           "gold": "44",
           "got": "*   Initial number of apples: 52\n    *   Number of apples lost: 8\n    *   Goal: Find the number of apples left.\n    *   Constraint: Answer with *only* the number.\n\n    *   52 - 8 = 44\n\n    *   The result is 44.\n    *   The user requested \"only the number\".\n\n    *   4444",
           "gotChars": 270,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2145,7 +2145,7 @@
           "gold": "5",
           "got": "The user is asking for 5% of 100.\nThe instruction is to \"answer with only the number\".\n\nCalculation:\n5% of 100 = 0.05 * 100 = 5.\n\nFinal answer should be 5.5",
           "gotChars": 156,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2157,7 +2157,7 @@
           "gold": "14",
           "got": "*   Task: Find 10 percent of 140.\n    *   Constraint: Answer with *only* the number.\n\n    *   10% of 140 = 0.10 * 140\n    *   0.10 * 140 = 14\n\n    *   The number is 14.\n    *   Constraint check: \"only the number\".\n\n    *   1414",
           "gotChars": 227,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2169,7 +2169,7 @@
           "gold": "50",
           "got": "*   Input: \"What is the average of 37, 45 and 68? answer with only the number.\"\n    *   Numbers to average: 37, 45, 68.\n    *   Constraint: \"answer with only the number.\"\n\n    *   Sum = 37 + 45 + 68\n    *   37 + 45 = 82\n    *   82 + 68 = 150\n    *   Count = 3\n    *   Average = Sum / Count = 150 / 3 = 50\n\n    *   The result is 50.\n    *   The user requested \"only the number\".\n\n    *   5050",
           "gotChars": 391,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2181,7 +2181,7 @@
           "gold": "59",
           "got": "*   Input numbers: 86, 76, 15.\n    *   Goal: Find the mean.\n    *   Constraint: Answer with only the number.\n\n    *   Mean = (Sum of all values) / (Number of values)\n\n    *   Sum = 86 + 76 + 15\n    *   86 + 76 = 162\n    *   162 + 15 = 177\n\n    *   Number of values = 3\n\n    *   Mean = 177 / 3\n    *   177 / 3 = ?\n    *   150 / 3 = 50\n    *   27 / 3 = 9\n    *   50 + 9 = 59\n\n    *   86 + 76 + 15 = 177.\n    *   177 / 3 = 59.\n\n    *   \"answer with only the number.\"\n\n    *   5959",
           "gotChars": 477,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2193,7 +2193,7 @@
           "gold": "15",
           "got": "*   Nia's shells: 64\n    *   Iris's shells: 49\n    *   Question: How many more shells does Nia have than Iris?\n    *   Constraint: Answer with only the number.\n\n    *   Difference = Nia's shells - Iris's shells\n    *   Difference = 64 - 49\n\n    *   64 - 40 = 24\n    *   24 - 9 = 15\n    *   Or: 64 - 49 = 15 (since 49 + 1 = 50, 50 + 14 = 64, so 1 + 14 = 15)\n\n    *   The result is 15.\n    *   The user requested \"only the number\".\n\n    *   1515",
           "gotChars": 443,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2205,7 +2205,7 @@
           "gold": "9",
           "got": "*   Zed's stickers: 31\n    *   Max's stickers: 22\n    *   Question: How many more stickers does Zed have?\n    *   Constraint: Answer with only the number.\n\n    *   Difference = Zed's stickers - Max's stickers\n    *   Difference = 31 - 22\n\n    *   31 - 20 = 11\n    *   11 - 2 = 9\n\n    *   The result is 9.\n    *   The user requested \"only the number\".\n\n    *   99",
           "gotChars": 362,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2217,7 +2217,7 @@
           "gold": "80",
           "got": "*   Initial price: $100\n    *   Reduction: 20%\n    *   Goal: Find the new price.\n    *   Constraint: Answer with *only* the number.\n\n    *   Reduction amount = 20% of $100 = 0.20 * 100 = 20.\n    *   New price = Initial price - Reduction amount = 100 - 20 = 80.\n\n    *   The user requested \"only the number\".\n    *   Result: 80.80",
           "gotChars": 329,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2229,7 +2229,7 @@
           "gold": "20",
           "got": "*   Original cost: $40.\n    *   Discount: 50%.\n    *   Goal: Find the new cost.\n    *   Constraint: Answer with *only* the number.\n\n    *   Discount amount = 50% of $40 = 0.50 * 40 = 20.\n    *   New cost = Original cost - Discount amount = 40 - 20 = 20.\n\n    *   The user requested \"only the number\".\n    *   The number is 20.20",
           "gotChars": 328,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2241,7 +2241,7 @@
           "gold": "23",
           "got": "*   Initial state: 3 boxes, 8 crayons per box.\n    *   Action: Lee gives away 1 crayon.\n    *   Goal: Find the number of crayons left.\n    *   Constraint: Answer with *only* the number.\n\n    *   Total crayons = Number of boxes × Crayons per box\n    *   Total crayons = 3 × 8 = 24\n    *   Crayons left = Total crayons - Crayons given away\n    *   Crayons left = 24 - 1 = 23\n\n    *   The result is 23.\n    *   The user requested \"only the number\".\n\n    *   2323",
           "gotChars": 459,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2253,7 +2253,7 @@
           "gold": "12",
           "got": "*   Bea fills 6 boxes.\n    *   Each box has 3 stickers.\n    *   Bea gives away 6 stickers.\n    *   Goal: Find the number of stickers remaining.\n\n    *   Total stickers initially = Number of boxes × Stickers per box\n    *   Total stickers initially = 6 × 3 = 18\n\n    *   Remaining stickers = Total stickers - Stickers given away\n    *   Remaining stickers = 18 - 6 = 12\n\n    *   The user requested \"only the number\".\n\n    *   12.12",
           "gotChars": 430,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2265,7 +2265,7 @@
           "gold": "326",
           "got": "*   Sequence: 14, 22, 30, 38, ...\n    *   Goal: Find the 40th number in this sequence.\n    *   Constraint: Answer with *only* the number.\n\n    *   Term 1 ($a_1$): 14\n    *   Term 2 ($a_2$): 22\n    *   Term 3 ($a_3$): 30\n    *   Term 4 ($a_4$): 38\n    *   Difference between terms ($d$):\n        *   $22 - 14 = 8$\n        *   $30 - 22 = 8$\n        *   $38 - 30 = 8$\n    *   The sequence is an arithmetic progression with $a_1 = 14$ and $d = 8$.\n\n    *   The formula for the $n$-th term of an arithmetic sequence is: $a_n = a_1 + (n - 1)d$\n    *   $n = 40$\n    *   $a_1 = 14$\n    *   $d = 8$\n\n    *   $a_{40} = 14 + (40 - 1) \\times 8$\n    *   $a_{40} = 14 + (39 \\times 8)$\n    *   Calculate $39 \\times 8$:\n        *   $40 \\times 8 = 320$\n        *   $320 - 8 = 312$\n    *   $a_{40} = 14 + 312$\n    *   $a_{40} = 326$\n\n    *   $a_1 = 14$\n    *   $a_2 = 14 + 8 = 22$\n    *   $a_3 = 14 + 16 = 30$\n    *   $a_4 = 14 + 24 = 38$\n    *   $a_{40} = 14 + (39 \\times 8) = 14 + 312 = 326$.\n\n    *   The user requested \"only the number\".\n\n    *   326.326",
           "gotChars": 1040,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2277,7 +2277,7 @@
           "gold": "237",
           "got": "*   Sequence: 5, 13, 21, 29, ...\n    *   Goal: Find the 30th term.\n\n    *   Term 1 ($a_1$): 5\n    *   Term 2 ($a_2$): 13\n    *   Term 3 ($a_3$): 21\n    *   Term 4 ($a_4$): 29\n\n    *   $13 - 5 = 8$\n    *   $21 - 13 = 8$\n    *   $29 - 21 = 8$\n    *   The common difference ($d$) is 8.\n\n    *   The formula for the $n$-th term of an arithmetic sequence is: $a_n = a_1 + (n - 1)d$\n\n    *   $a_1 = 5$\n    *   $d = 8$\n    *   $n = 30$\n\n    *   $a_{30} = 5 + (30 - 1) \\times 8$\n    *   $a_{30} = 5 + (29) \\times 8$\n    *   $29 \\times 8 = (30 - 1) \\times 8 = 240 - 8 = 232$\n    *   $a_{30} = 5 + 232$\n    *   $a_{30} = 237$\n\n    *   $a_1 = 5$\n    *   $a_2 = 5 + 8 = 13$\n    *   $a_3 = 13 + 8 = 21$\n    *   $a_4 = 21 + 8 = 29$\n    *   $a_{30} = 5 + 29 \\times 8 = 5 + 232 = 237$.\n\n    *   \"answer with only the number.\"\n\n    *   237.237",
           "gotChars": 826,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2289,7 +2289,7 @@
           "gold": "4",
           "got": "*   Total apples: 89\n    *   Number of people: 5\n    *   Goal: Find the remainder when 89 is divided by 5.\n\n    *   89 / 5\n    *   85 is the largest multiple of 5 less than 89 (5 * 17 = 85).\n    *   89 - 85 = 4.\n\n    *   89 / 5 = 17 with a remainder of 4.\n\n    *   \"answer with only the number.\"\n\n    *   4.4",
           "gotChars": 308,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2313,7 +2313,7 @@
           "gold": "10",
           "got": "*   Input: \"6 tickets cost $30 in total. What do 2 tickets cost? answer with only the number.\"\n    *   Goal: Calculate the cost of 2 tickets.\n    *   Constraint: Answer with *only* the number.\n\n    *   Total cost for 6 tickets = $30.\n    *   Cost per ticket = $30 / 6 = $5.\n    *   Cost for 2 tickets = 2 * $5 = $10.\n\n    *   The result is 10.\n    *   Constraint check: \"answer with only the number\".\n\n    *   1010",
           "gotChars": 414,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2325,7 +2325,7 @@
           "gold": "152",
           "got": "*   Input: \"8 postcards cost $152 altogether. How much do 8 postcards cost? answer with only the number.\"\n    *   Goal: Find the cost of 8 postcards.\n    *   Constraint: Answer with *only* the number.\n\n    *   Total cost of 8 postcards = $152.\n    *   Question: How much do 8 postcards cost?\n\n    *   The question asks for the cost of 8 postcards.\n    *   The premise states 8 postcards cost $152.\n    *   Therefore, 8 postcards cost 152.\n\n    *   The user requested \"only the number\".\n    *   Number: 152.152",
           "gotChars": 509,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2337,7 +2337,7 @@
           "gold": "47",
           "got": "*   Apple cost: $26\n    *   Mug cost: $9\n    *   Quantity of apples: 4\n    *   Quantity of mugs: 3\n    *   Amount paid: $178\n\n    *   Cost of apples = 4 * $26\n        *   4 * 20 = 80\n        *   4 * 6 = 24\n        *   80 + 24 = 104\n    *   Cost of mugs = 3 * $9\n        *   3 * 9 = 27\n    *   Total cost = $104 + $27\n        *   104 + 27 = 131\n\n    *   Change = Amount paid - Total cost\n    *   Change = $178 - $131\n    *   178 - 131 = 47\n\n    *   4 apples @ $26 = $104\n    *   3 mugs @ $9 = $27\n    *   Total = $131\n    *   Paid = $178\n    *   Change = 178 - 131 = 47\n\n    *   \"answer with only the number\" -> 4747",
           "gotChars": 615,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2349,7 +2349,7 @@
           "gold": "48",
           "got": "*   Ticket cost: $28\n    *   Book cost: $7\n    *   Quantity of tickets: 5\n    *   Quantity of books: 4\n    *   Amount paid: $216\n\n    *   Cost of tickets = 5 * $28\n        *   5 * 20 = 100\n        *   5 * 8 = 40\n        *   Total = 140\n    *   Cost of books = 4 * $7\n        *   4 * 7 = 28\n    *   Total cost = $140 + $28 = $168\n\n    *   Change = Amount paid - Total cost\n    *   Change = $216 - $168\n    *   216 - 168 = ?\n        *   216 - 100 = 116\n        *   116 - 60 = 56\n        *   56 - 8 = 48\n\n    *   5 * 28 = 140\n    *   4 * 7 = 28\n    *   140 + 28 = 168\n    *   216 - 168 = 48\n\n    *   \"answer with only the number\"\n\n    *   4848",
           "gotChars": 640,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2734,7 +2734,7 @@
       "blockReason": null,
       "answered": 23,
       "asked": 24,
-      "correct": 23,
+      "correct": 13,
       "certified": 0,
       "coverage": 0.9583333333333334,
       "truncated": 0,
@@ -2744,12 +2744,12 @@
         "rate-time-distance": {
           "asked": 2,
           "answered": 2,
-          "correct": 2
+          "correct": 1
         },
         "unit-cost-total": {
           "asked": 2,
           "answered": 2,
-          "correct": 2
+          "correct": 0
         },
         "take-away": {
           "asked": 2,
@@ -2759,12 +2759,12 @@
         "percent-of": {
           "asked": 2,
           "answered": 2,
-          "correct": 2
+          "correct": 1
         },
         "average-of-three": {
           "asked": 2,
           "answered": 2,
-          "correct": 2
+          "correct": 1
         },
         "difference-of-possessions": {
           "asked": 2,
@@ -2774,7 +2774,7 @@
         "discount-price": {
           "asked": 2,
           "answered": 2,
-          "correct": 2
+          "correct": 0
         },
         "two-step-boxes": {
           "asked": 2,
@@ -2789,7 +2789,7 @@
         "equal-share-remainder": {
           "asked": 2,
           "answered": 2,
-          "correct": 2
+          "correct": 0
         },
         "unit-rate": {
           "asked": 2,
@@ -2799,7 +2799,7 @@
         "change-from-cash": {
           "asked": 2,
           "answered": 2,
-          "correct": 2
+          "correct": 1
         }
       },
       "rows": [
@@ -2822,7 +2822,7 @@
           "gold": "160",
           "got": "*   Speed = 80 miles per hour (mph)\n    *   Time = 2 hours\n    *   Goal: Find the distance.\n    *   Constraint: Answer with only the number.\n\n    *   Distance = Speed × Time\n    *   Distance = 80 mph × 2 hours\n    *   Distance = 160 miles\n\n    *   The user requested \"only the number\".\n    *   Number = 160.160",
           "gotChars": 310,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2834,7 +2834,7 @@
           "gold": "80",
           "got": "*   Item: Balloon\n    *   Cost per item: $20\n    *   Quantity: 4\n    *   Goal: Total cost\n    *   Constraint: Answer with only the number.\n\n    *   Total cost = Cost per item * Quantity\n    *   Total cost = 20 * 4\n    *   Total cost = 80\n\n    *   The user requested \"only the number\".\n    *   Result: 8080",
           "gotChars": 305,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2846,7 +2846,7 @@
           "gold": "128",
           "got": "*   Item: Mug\n    *   Cost per mug: $16\n    *   Quantity: 8\n    *   Goal: Total cost\n    *   Constraint: Answer with only the number.\n\n    *   Total Cost = Cost per unit * Quantity\n    *   Total Cost = 16 * 8\n\n    *   10 * 8 = 80\n    *   6 * 8 = 48\n    *   80 + 48 = 128\n\n    *   The user requested \"only the number\".\n    *   Result: 128128",
           "gotChars": 340,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2882,7 +2882,7 @@
           "gold": "5",
           "got": "*   Question: \"What is 5 percent of 100?\"\n    *   Constraint: \"answer with only the number.\"\n\n    *   5% of 100 = (5/100) * 100 = 5.\n\n    *   The result is 5.\n    *   The constraint is \"only the number\".\n\n    *   55",
           "gotChars": 215,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2906,7 +2906,7 @@
           "gold": "50",
           "got": "*   Numbers: 37, 45, 68.\n    *   Operation: Average.\n    *   Constraint: Answer with only the number.\n\n    *   Sum = 37 + 45 + 68\n    *   37 + 45 = 82\n    *   82 + 68 = 150\n\n    *   Average = Sum / Count\n    *   Average = 150 / 3\n    *   Average = 50\n\n    *   The user requested \"only the number\".\n    *   Result: 50.50",
           "gotChars": 319,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2954,7 +2954,7 @@
           "gold": "80",
           "got": "*   Original price: $100\n    *   Reduction: 20%\n    *   Goal: Find*   Original price: $100\n    *   Reduction: 20%\n    *   Goal: Find the new price.\n    *   Constraint: Answer with only the number.\n\n    *   Reduction amount = 20% of $100 = 0.20 * 100 = $20.\n    *   New price = Original price - Reduction amount = $100 - $20 = $80.\n\n    *   The user requested \"only the number\".\n    *   Result: 80.80",
           "gotChars": 399,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -2966,7 +2966,7 @@
           "gold": "20",
           "got": "*   Original cost of the balloon: $40.\n    *   Discount: 50%.*   Original cost of the balloon: $40.\n    *   Discount: 50%.\n    *   Goal: Find the final cost.\n    *   Constraint: Answer with only the number.\n\n    *   Discount amount = 50% of $40 = 0.50 * 40 = $20.\n    *   Final cost = Original cost - Discount amount = $40 - $20 = $20.\n\n    *   The user requested \"only the number\".\n    *   Result: 20.20",
           "gotChars": 404,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -3026,7 +3026,7 @@
           "gold": "4",
           "got": "*   Total apples: 89\n    *   Number of people: 5\n    *   Goal: Find the remainder when 89 is divided by 5.\n\n    *   89 ÷ 5\n    *   5 * 10 = 50\n    *   89 - 50 = 39\n    *   5 * 7 = 35\n    *   39 - 35 = 4\n\n    *   89 = (5 * 17) + 4\n    *   5 * 17 = 85\n    *   89 - 85 = 4\n\n    *   The remainder is 4.4",
           "gotChars": 299,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -3038,7 +3038,7 @@
           "gold": "7",
           "got": "*   Total stickers: 79\n    *   Number of people: 9\n    *   Goal: Find the remainder when 79 is divided by 9.\n\n    *   79 ÷ 9 = ?\n    *   9 * 8 = 72\n    *   9 * 9 = 81 (too high)\n    *   So, 79 = (9 * 8) + remainder\n    *   79 - 72 = 7\n\n    *   The remainder is 7.7",
           "gotChars": 264,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -3074,7 +3074,7 @@
           "gold": "47",
           "got": "*   Apple cost: $26\n    *   Mug cost: $9\n    *   Quantity of apples: 4\n    *   Quantity of mugs: 3\n    *   Amount paid: $178\n\n    *   Cost of apples = 4 * 26\n    *   Cost of mugs = 3 * 9\n    *   Total cost = (4 * 26) + (3 * 9)\n    *   Change = Amount paid - Total cost\n\n    *   4 * 26 = 104\n    *   3 * 9 = 27\n    *   Total cost = 104 + 27 = 131\n    *   Change = 178 - 131 = 47\n\n    *   178 - 131 = 47.47",
           "gotChars": 404,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null

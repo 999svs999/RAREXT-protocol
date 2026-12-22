@@ -1,0 +1,872 @@
+{
+  "kind": "rarext.context-extension.v1",
+  "generatedAt": "2026-12-18T07:49:22.192Z",
+  "command": "node tools/rank/eval-context-extension.mjs",
+  "baseline": "apps/web/public/rarext-entangled-chi48.gguf",
+  "suite": {
+    "n": 200,
+    "seed": 20261123
+  },
+  "results": [
+    {
+      "artifact": "apps/web/public/rarext-entangled-chi48.gguf",
+      "sha256": "6867538db452539ecefa8a14d8da651b18ed8f61099b91cb6db0831d719964b6",
+      "bytes": 4673760,
+      "declaredContext": 512,
+      "ropeScalingFactor": 1,
+      "effectiveWindow": 512,
+      "suite": {
+        "passed": 110,
+        "n": 200,
+        "accuracy": 0.55,
+        "ms": 60239,
+        "byFamily": {
+          "lookup": [
+            34,
+            34
+          ],
+          "cheapest": [
+            34,
+            34
+          ],
+          "priciest": [
+            32,
+            33
+          ],
+          "diff": [
+            5,
+            33
+          ],
+          "total": [
+            2,
+            33
+          ],
+          "pct": [
+            3,
+            33
+          ]
+        }
+      },
+      "selfTest": {
+        "passed": 14,
+        "n": 14,
+        "failures": []
+      },
+      "probe400": {
+        "promptTokens": 512,
+        "contextLength": 512,
+        "truncated": true,
+        "text": "d",
+        "correct": false,
+        "ms": 2412
+      },
+      "probe10000": {
+        "promptTokens": 512,
+        "contextLength": 512,
+        "truncated": true,
+        "text": "d",
+        "correct": false,
+        "ms": 2470
+      },
+      "rssDeltaMb": 502
+    },
+    {
+      "artifact": "tools/entangle/derived/ctx1024.gguf",
+      "sha256": "91550982ed681a595cf84c4ef28a902a4d1e927316384fb1884b0374f260457c",
+      "bytes": 4674080,
+      "declaredContext": 1024,
+      "ropeScalingFactor": 0.5,
+      "effectiveWindow": 1024,
+      "suite": {
+        "passed": 0,
+        "n": 200,
+        "accuracy": 0,
+        "ms": 53639,
+        "byFamily": {
+          "lookup": [
+            0,
+            34
+          ],
+          "cheapest": [
+            0,
+            34
+          ],
+          "priciest": [
+            0,
+            33
+          ],
+          "diff": [
+            0,
+            33
+          ],
+          "total": [
+            0,
+            33
+          ],
+          "pct": [
+            0,
+            33
+          ]
+        }
+      },
+      "selfTest": {
+        "passed": 0,
+        "n": 14,
+        "failures": [
+          {
+            "skill": "S0 price lookup",
+            "got": "The I 911 prece othe is is ice $",
+            "want": "The price is $692 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "The I the prece",
+            "want": "The price is $419 delivered."
+          },
+          {
+            "skill": "S1 cheapest of 2",
+            "got": "The The pre price othe is is $73",
+            "want": "The price is $951 delivered."
+          },
+          {
+            "skill": "S2 priciest of 2",
+            "got": "The The prely d.902. pres is $57",
+            "want": "The price is $956 delivered."
+          },
+          {
+            "skill": "S1m cheapest, mixed digits",
+            "got": "The The precece otas is is $9 $1",
+            "want": "The price is $661 delivered."
+          },
+          {
+            "skill": "S2m priciest, mixed digits",
+            "got": "The The thely100009999 is is $70",
+            "want": "The price is $7449 delivered."
+          },
+          {
+            "skill": "S1t cheapest of 3, mixed",
+            "got": "The The 5110 price",
+            "want": "The price is $92 delivered."
+          },
+          {
+            "skill": "S2t priciest of 3, mixed",
+            "got": "The The the tototal tal is is $1",
+            "want": "The price is $432 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "Ice I the totototal7 preas ice $",
+            "want": "The price is $936 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "$6133343312287770000000000009000",
+            "want": "The price is $645 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "$18 the 0 0 0price otal is iceal",
+            "want": "The price is $823 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "T.223838288882price 828193203333",
+            "want": "The price is $320 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "The The 5 totototal deal is icea",
+            "want": "The price is $465 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "I I I I only priceal pres is $43",
+            "want": "The price is $493 delivered."
+          }
+        ]
+      },
+      "probe400": {
+        "promptTokens": 1024,
+        "contextLength": 1024,
+        "truncated": true,
+        "text": "$",
+        "correct": false,
+        "ms": 7206
+      },
+      "probe10000": {
+        "promptTokens": 1024,
+        "contextLength": 1024,
+        "truncated": true,
+        "text": "$",
+        "correct": false,
+        "ms": 9278
+      },
+      "rssDeltaMb": 87
+    },
+    {
+      "artifact": "tools/entangle/derived/ctx2048.gguf",
+      "sha256": "7cf7ceb7f109172ef3d3778fe1b09b487c5b9b40c88836317ffbdac67802d24f",
+      "bytes": 4674080,
+      "declaredContext": 2048,
+      "ropeScalingFactor": 0.25,
+      "effectiveWindow": 2048,
+      "suite": {
+        "passed": 0,
+        "n": 200,
+        "accuracy": 0,
+        "ms": 46582,
+        "byFamily": {
+          "lookup": [
+            0,
+            34
+          ],
+          "cheapest": [
+            0,
+            34
+          ],
+          "priciest": [
+            0,
+            33
+          ],
+          "diff": [
+            0,
+            33
+          ],
+          "total": [
+            0,
+            33
+          ],
+          "pct": [
+            0,
+            33
+          ]
+        }
+      },
+      "selfTest": {
+        "passed": 0,
+        "n": 14,
+        "failures": [
+          {
+            "skill": "S0 price lookup",
+            "got": "m.",
+            "want": "The price is $692 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "m.",
+            "want": "The price is $419 delivered."
+          },
+          {
+            "skill": "S1 cheapest of 2",
+            "got": "d.",
+            "want": "The price is $951 delivered."
+          },
+          {
+            "skill": "S2 priciest of 2",
+            "got": "d.8 d.",
+            "want": "The price is $956 delivered."
+          },
+          {
+            "skill": "S1m cheapest, mixed digits",
+            "got": "$1789 d.",
+            "want": "The price is $661 delivered."
+          },
+          {
+            "skill": "S2m priciest, mixed digits",
+            "got": "d.906 d.2.ly d.ly othely d.29298",
+            "want": "The price is $7449 delivered."
+          },
+          {
+            "skill": "S1t cheapest of 3, mixed",
+            "got": "d.",
+            "want": "The price is $92 delivered."
+          },
+          {
+            "skill": "S2t priciest of 3, mixed",
+            "got": "d.",
+            "want": "The price is $432 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "d.",
+            "want": "The price is $936 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "d.",
+            "want": "The price is $645 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "d.",
+            "want": "The price is $823 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "d.",
+            "want": "The price is $320 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "$150014 $4 $4 $25 d.",
+            "want": "The price is $465 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "m.",
+            "want": "The price is $493 delivered."
+          }
+        ]
+      },
+      "probe400": {
+        "promptTokens": 2048,
+        "contextLength": 2048,
+        "truncated": true,
+        "text": "d",
+        "correct": false,
+        "ms": 36095
+      },
+      "probe10000": {
+        "promptTokens": 2048,
+        "contextLength": 2048,
+        "truncated": true,
+        "text": "d",
+        "correct": false,
+        "ms": 35796
+      },
+      "rssDeltaMb": 16
+    },
+    {
+      "artifact": "tools/entangle/derived/ctx4096.gguf",
+      "sha256": "eb57002e33448771a3a99b6baf0177dd94e5b5cb71e38218bc58f80c8afb4232",
+      "bytes": 4674080,
+      "declaredContext": 4096,
+      "ropeScalingFactor": 0.125,
+      "effectiveWindow": 4096,
+      "suite": {
+        "passed": 0,
+        "n": 200,
+        "accuracy": 0,
+        "ms": 48302,
+        "byFamily": {
+          "lookup": [
+            0,
+            34
+          ],
+          "cheapest": [
+            0,
+            34
+          ],
+          "priciest": [
+            0,
+            33
+          ],
+          "diff": [
+            0,
+            33
+          ],
+          "total": [
+            0,
+            33
+          ],
+          "pct": [
+            0,
+            33
+          ]
+        }
+      },
+      "selfTest": {
+        "passed": 0,
+        "n": 14,
+        "failures": [
+          {
+            "skill": "S0 price lookup",
+            "got": "d.",
+            "want": "The price is $692 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "d.",
+            "want": "The price is $419 delivered."
+          },
+          {
+            "skill": "S1 cheapest of 2",
+            "got": "d.8 d.",
+            "want": "The price is $951 delivered."
+          },
+          {
+            "skill": "S2 priciest of 2",
+            "got": "$5 $5 $51500000404040 $2 $2 $2 $",
+            "want": "The price is $956 delivered."
+          },
+          {
+            "skill": "S1m cheapest, mixed digits",
+            "got": "$9 $9 $9 $9 $9133232515145110101",
+            "want": "The price is $661 delivered."
+          },
+          {
+            "skill": "S2m priciest, mixed digits",
+            "got": "d.23t.2f.2f.22222222222222222222",
+            "want": "The price is $7449 delivered."
+          },
+          {
+            "skill": "S1t cheapest of 3, mixed",
+            "got": "d.",
+            "want": "The price is $92 delivered."
+          },
+          {
+            "skill": "S2t priciest of 3, mixed",
+            "got": "d.1 d.1 d.1 d.1 d.1 d.1 d.1 d.1 ",
+            "want": "The price is $432 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "d.",
+            "want": "The price is $936 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "$1 $1 d.",
+            "want": "The price is $645 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "d.",
+            "want": "The price is $823 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "d.2 d.2 d.2 d.2 d.11010101802818",
+            "want": "The price is $320 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "$1 $1 d.",
+            "want": "The price is $465 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "d.o.o.o.o.o.o.565555555555555555",
+            "want": "The price is $493 delivered."
+          }
+        ]
+      },
+      "probe400": {
+        "promptTokens": 4096,
+        "contextLength": 4096,
+        "truncated": true,
+        "text": "d",
+        "correct": false,
+        "ms": 129571
+      },
+      "probe10000": {
+        "promptTokens": 4096,
+        "contextLength": 4096,
+        "truncated": true,
+        "text": "$",
+        "correct": false,
+        "ms": 119841
+      },
+      "rssDeltaMb": 49
+    },
+    {
+      "artifact": "tools/entangle/derived/ntk1024.gguf",
+      "sha256": "9af5c071a0ddff2652b6b69697dde6a8aa57bc7465f0cacc06147dccb15618e7",
+      "bytes": 4674016,
+      "declaredContext": 1024,
+      "ropeScalingFactor": 1,
+      "effectiveWindow": 1024,
+      "suite": {
+        "passed": 91,
+        "n": 200,
+        "accuracy": 0.455,
+        "ms": 55229,
+        "byFamily": {
+          "lookup": [
+            27,
+            34
+          ],
+          "cheapest": [
+            32,
+            34
+          ],
+          "priciest": [
+            29,
+            33
+          ],
+          "diff": [
+            3,
+            33
+          ],
+          "total": [
+            0,
+            33
+          ],
+          "pct": [
+            0,
+            33
+          ]
+        }
+      },
+      "selfTest": {
+        "passed": 13,
+        "n": 14,
+        "failures": [
+          {
+            "skill": "S0 price lookup",
+            "got": "The price is $419 delivered.51.4",
+            "want": "The price is $419 delivered."
+          }
+        ]
+      },
+      "probe400": {
+        "promptTokens": 1024,
+        "contextLength": 1024,
+        "truncated": true,
+        "text": "d",
+        "correct": false,
+        "ms": 8685
+      },
+      "probe10000": {
+        "promptTokens": 1024,
+        "contextLength": 1024,
+        "truncated": true,
+        "text": "$",
+        "correct": false,
+        "ms": 9326
+      },
+      "rssDeltaMb": 13
+    },
+    {
+      "artifact": "tools/entangle/derived/ntk2048.gguf",
+      "sha256": "4482e2db20b52391229460a4493998ba90959fee3c90bf9cbb6709370e11846c",
+      "bytes": 4674016,
+      "declaredContext": 2048,
+      "ropeScalingFactor": 1,
+      "effectiveWindow": 2048,
+      "suite": {
+        "passed": 1,
+        "n": 200,
+        "accuracy": 0.005,
+        "ms": 55058,
+        "byFamily": {
+          "lookup": [
+            0,
+            34
+          ],
+          "cheapest": [
+            0,
+            34
+          ],
+          "priciest": [
+            0,
+            33
+          ],
+          "diff": [
+            1,
+            33
+          ],
+          "total": [
+            0,
+            33
+          ],
+          "pct": [
+            0,
+            33
+          ]
+        }
+      },
+      "selfTest": {
+        "passed": 0,
+        "n": 14,
+        "failures": [
+          {
+            "skill": "S0 price lookup",
+            "got": "$108 more",
+            "want": "The price is $692 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "$40 pre",
+            "want": "The price is $419 delivered."
+          },
+          {
+            "skill": "S1 cheapest of 2",
+            "got": "The price price price is $7039 d",
+            "want": "The price is $951 delivered."
+          },
+          {
+            "skill": "S2 priciest of 2",
+            "got": "The price is $758 de d.",
+            "want": "The price is $956 delivered."
+          },
+          {
+            "skill": "S1m cheapest, mixed digits",
+            "got": "The price price price is $661 de",
+            "want": "The price is $661 delivered."
+          },
+          {
+            "skill": "S2m priciest, mixed digits",
+            "got": "The price is $413 de d.9 d.",
+            "want": "The price is $7449 delivered."
+          },
+          {
+            "skill": "S1t cheapest of 3, mixed",
+            "got": "The price pre $50 $59 delivered.",
+            "want": "The price is $92 delivered."
+          },
+          {
+            "skill": "S2t priciest of 3, mixed",
+            "got": "The tonl preal p91 $4 delilivede",
+            "want": "The price is $432 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "The price is $93 de d.5 delivere",
+            "want": "The price is $936 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "The 48 otal iceal is iskice othe",
+            "want": "The price is $645 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "The price is $82 de d.5 delivere",
+            "want": "The price is $823 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "The price is $320 de d.4 d.40 de",
+            "want": "The price is $320 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "The price is $465 de",
+            "want": "The price is $465 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "The price is $49 de",
+            "want": "The price is $493 delivered."
+          }
+        ]
+      },
+      "probe400": {
+        "promptTokens": 2048,
+        "contextLength": 2048,
+        "truncated": true,
+        "text": "d",
+        "correct": false,
+        "ms": 30692
+      },
+      "probe10000": {
+        "promptTokens": 2048,
+        "contextLength": 2048,
+        "truncated": true,
+        "text": "$",
+        "correct": false,
+        "ms": 36563
+      },
+      "rssDeltaMb": 49
+    },
+    {
+      "artifact": "tools/entangle/derived/ntk4096.gguf",
+      "sha256": "b8a17271a92f1599c4c6576076a29acb0ca787a1c9516e8a2b87940a37376ac2",
+      "bytes": 4674016,
+      "declaredContext": 4096,
+      "ropeScalingFactor": 1,
+      "effectiveWindow": 4096,
+      "suite": {
+        "passed": 0,
+        "n": 200,
+        "accuracy": 0,
+        "ms": 55364,
+        "byFamily": {
+          "lookup": [
+            0,
+            34
+          ],
+          "cheapest": [
+            0,
+            34
+          ],
+          "priciest": [
+            0,
+            33
+          ],
+          "diff": [
+            0,
+            33
+          ],
+          "total": [
+            0,
+            33
+          ],
+          "pct": [
+            0,
+            33
+          ]
+        }
+      },
+      "selfTest": {
+        "passed": 0,
+        "n": 14,
+        "failures": [
+          {
+            "skill": "S0 price lookup",
+            "got": "The prece prece prece is $692 $6",
+            "want": "The price is $692 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "The price pre",
+            "want": "The price is $419 delivered."
+          },
+          {
+            "skill": "S1 cheapest of 2",
+            "got": "The price price price is $7039 $",
+            "want": "The price is $951 delivered."
+          },
+          {
+            "skill": "S2 priciest of 2",
+            "got": "The total Tal preal $1.5 de d.",
+            "want": "The price is $956 delivered."
+          },
+          {
+            "skill": "S1m cheapest, mixed digits",
+            "got": "The total price price is $661 de",
+            "want": "The price is $661 delivered."
+          },
+          {
+            "skill": "S2m priciest, mixed digits",
+            "got": "The to2929 ice price pr2.",
+            "want": "The price is $7449 delivered."
+          },
+          {
+            "skill": "S1t cheapest of 3, mixed",
+            "got": "The prel pre0261 de $52 de d.53 ",
+            "want": "The price is $92 delivered."
+          },
+          {
+            "skill": "S2t priciest of 3, mixed",
+            "got": "The tothe pre prece $43 ive d.",
+            "want": "The price is $432 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "The ototal is maly $1eali2 de52.",
+            "want": "The price is $936 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "T.4188 otal dealy dea5300 delive",
+            "want": "The price is $645 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "The to303 pre",
+            "want": "The price is $823 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "The price price price is 532 5 5",
+            "want": "The price is $320 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "The 481 ototal dealy de00005 del",
+            "want": "The price is $465 delivered."
+          },
+          {
+            "skill": "S0 price lookup",
+            "got": "The .",
+            "want": "The price is $493 delivered."
+          }
+        ]
+      },
+      "probe400": {
+        "promptTokens": 4096,
+        "contextLength": 4096,
+        "truncated": true,
+        "text": "d",
+        "correct": false,
+        "ms": 123616
+      },
+      "probe10000": {
+        "promptTokens": 4096,
+        "contextLength": 4096,
+        "truncated": true,
+        "text": "d",
+        "correct": false,
+        "ms": 122840
+      },
+      "rssDeltaMb": 12
+    }
+  ],
+  "verdicts": [
+    {
+      "artifact": "apps/web/public/rarext-entangled-chi48.gguf",
+      "suiteDelta": 0,
+      "selfTestPassed": 14,
+      "probe400Held": false,
+      "probe400Correct": false,
+      "probe10000Held": false,
+      "noRegression": true
+    },
+    {
+      "artifact": "tools/entangle/derived/ctx1024.gguf",
+      "suiteDelta": -110,
+      "selfTestPassed": 0,
+      "probe400Held": false,
+      "probe400Correct": false,
+      "probe10000Held": false,
+      "noRegression": false
+    },
+    {
+      "artifact": "tools/entangle/derived/ctx2048.gguf",
+      "suiteDelta": -110,
+      "selfTestPassed": 0,
+      "probe400Held": false,
+      "probe400Correct": false,
+      "probe10000Held": false,
+      "noRegression": false
+    },
+    {
+      "artifact": "tools/entangle/derived/ctx4096.gguf",
+      "suiteDelta": -110,
+      "selfTestPassed": 0,
+      "probe400Held": false,
+      "probe400Correct": false,
+      "probe10000Held": false,
+      "noRegression": false
+    },
+    {
+      "artifact": "tools/entangle/derived/ntk1024.gguf",
+      "suiteDelta": -19,
+      "selfTestPassed": 13,
+      "probe400Held": false,
+      "probe400Correct": false,
+      "probe10000Held": false,
+      "noRegression": false
+    },
+    {
+      "artifact": "tools/entangle/derived/ntk2048.gguf",
+      "suiteDelta": -109,
+      "selfTestPassed": 0,
+      "probe400Held": false,
+      "probe400Correct": false,
+      "probe10000Held": false,
+      "noRegression": false
+    },
+    {
+      "artifact": "tools/entangle/derived/ntk4096.gguf",
+      "suiteDelta": -110,
+      "selfTestPassed": 0,
+      "probe400Held": false,
+      "probe400Correct": false,
+      "probe10000Held": false,
+      "noRegression": false
+    }
+  ]
+}

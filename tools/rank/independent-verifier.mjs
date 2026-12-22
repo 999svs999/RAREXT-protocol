@@ -266,6 +266,7 @@ function independentVerify(prompt, cert) {
 const EXT = new Set(["mean", "median", "range", "topk", "tax", "convert", "second-min", "second-max", "count-above", "count-below", "count-exact", "three-cheapest-sum", "two-cheapest-sum", "two-priciest-sum", "count-between", "first-last-sum",
   "rank-min", "rank-max", "subset-sum-min", "subset-sum-max", "min-max-sum",
   "two-cheapest-mean", "all-but-priciest", "rank-diff-min", "rank-diff-max",
+  "three-cheapest-mean", "three-cheapest-median", "two-cheapest-range",
   "count-items", "count-distinct", "name-of-min", "name-of-max"]);
 
 // The ordinal POSITION words and the cardinal COUNT words, written again from
@@ -335,6 +336,18 @@ function extExpect(prompt) {
   if (/^what(?: is|'s) the (?:average|mean) of the two cheapest prices$/i.test(qq)) {
     if (rows.length < 2) return null;
     return { family: "two-cheapest-mean", rows };
+  }
+  if (/^what(?: is|'s) the (?:average|mean) of the three cheapest prices$/i.test(qq)) {
+    if (rows.length < 3) return null;
+    return { family: "three-cheapest-mean", rows };
+  }
+  if (/^what(?: is|'s) the median of the three cheapest prices$/i.test(qq)) {
+    if (rows.length < 3) return null;
+    return { family: "three-cheapest-median", rows };
+  }
+  if (/^what(?: is|'s) the range of the two cheapest prices$/i.test(qq)) {
+    if (rows.length < 2) return null;
+    return { family: "two-cheapest-range", rows };
   }
   if (/^what(?: is|'s) the total of all items except the (?:most expensive|priciest)$/i.test(qq)) {
     if (rows.length < 2) return null;
@@ -522,6 +535,18 @@ function extRecompute(cert) {
     case "two-cheapest-mean": {
       if (n < 2) return null;
       return `The average of the two cheapest is ${money((sorted[0] + sorted[1]) / 2 / 100)} delivered.`;
+    }
+    case "three-cheapest-mean": {
+      if (n < 3) return null;
+      return `The average of the three cheapest is ${money((sorted[0] + sorted[1] + sorted[2]) / 3 / 100)} delivered.`;
+    }
+    case "three-cheapest-median": {
+      if (n < 3) return null;
+      return `The median of the three cheapest is ${money(sorted[1] / 100)} delivered.`;
+    }
+    case "two-cheapest-range": {
+      if (n < 2) return null;
+      return `The range of the two cheapest is ${money((sorted[1] - sorted[0]) / 100)} delivered.`;
     }
     case "all-but-priciest": {
       if (n < 2) return null;

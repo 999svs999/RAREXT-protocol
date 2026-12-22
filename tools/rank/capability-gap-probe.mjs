@@ -11,7 +11,7 @@
  * SAME order the page routes them (apps/web/public/entangled.html):
  *
  *   certifiedAnswer → certifiedMultiHop → certifiedExtended → certifiedLogic
- *   → certifiedLinear
+ *   → certifiedLinear → certifiedFormal2
  *
  * Every shape carries a REFERENCE ANSWER computed HERE, from this file's own
  * numbers, never by calling the page. `want: null` means the shape must be
@@ -29,7 +29,8 @@
  *               than the one asked (e.g. the price of the cheapest item when
  *               the question asked WHICH item is cheapest)
  *   GAP         the deployed path REFUSED a shape whose answer is known here —
- *               a capability the system does not have yet
+ *               a capability the system does not have yet (the campaign's
+ *               record showed six; they are now certified)
  *   REFUSED     the deployed path refused a shape that must be refused — the
  *               named refusal working as intended
  *
@@ -85,9 +86,13 @@ const LAYERS = [
   ["breadth", "certifiedExtended"],
   ["logic", "certifiedLogic"],
   ["linear", "certifiedLinear"],
+  ["formal2", "certifiedFormal2"],
 ];
 function route(prompt) {
   for (const [layer, fn] of LAYERS) {
+    // A module measured `--at` an older ref may not export a newer layer;
+    // that is the absence of the capability, which is exactly what GAP records.
+    if (typeof m[fn] !== "function") continue;
     const c = m[fn](prompt);
     if (c) return { layer, cert: c };
   }
@@ -148,6 +153,73 @@ const threeCheapestMeanC = Math.round(threeCheapestC / 3);    // 4600
 const threeCheapestMedianC = sortedC[1];                      // 4500
 const twoCheapestRangeC = sortedC[1] - sortedC[0];            // 2700
 const twoCheapestMeanC = Math.round(twoCheapestC / 2);        // 3150
+
+// Reference answers for the four additive formal shapes. Computed here by
+// algorithms that are NOT the page's: solving for the second variable instead
+// of a double loop, transitive closure instead of BFS, Julian Day Numbers
+// instead of civil-days, and Pascal's triangle instead of the multiplicative
+// binomial. A page bug cannot agree with its own bug here.
+const refLinear2 = (a, b, c, lo, hi) => {
+  const pairs = [];
+  for (let x = lo; x <= hi; x += 1) {
+    if (b !== 0) {
+      const num = c - a * x;
+      if (num % b !== 0) continue;
+      const y = num / b;
+      if (y >= lo && y <= hi) pairs.push([x, y]);
+    } else if (a !== 0) {
+      if (a * x !== c) continue;
+      for (let y = lo; y <= hi; y += 1) pairs.push([x, y]);
+    } else if (c === 0) {
+      for (let y = lo; y <= hi; y += 1) pairs.push([x, y]);
+    }
+  }
+  const box = `[${lo}, ${hi}] x [${lo}, ${hi}]`;
+  if (!pairs.length) return `No integer pair in ${box} is a solution.`;
+  if (pairs.length === (hi - lo + 1) ** 2) return `Every integer pair in ${box} is a solution.`;
+  return `(x, y) in {${pairs.map(([x, y]) => `(${x}, ${y})`).join(", ")}}`;
+};
+const refGraph = (nodes, arcs, from, to) => {
+  const reach = new Map(nodes.map((n) => [n, new Set([n])]));
+  for (const [a, b] of arcs) reach.get(a).add(b);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const [a, b] of arcs) {
+      const before = reach.get(a).size;
+      for (const n of reach.get(b)) reach.get(a).add(n);
+      if (reach.get(a).size !== before) changed = true;
+    }
+  }
+  return reach.get(from).has(to)
+    ? `Yes, a path from ${from} to ${to} exists.`
+    : `No path from ${from} to ${to} exists.`;
+};
+const refDays = (y, m, d) => {
+  // Fliegel–Van Flandern Julian Day Number.
+  const a = Math.floor((14 - m) / 12);
+  const yy = y + 4800 - a;
+  const mm = m + 12 * a - 3;
+  return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+};
+const refDates = (from, to) => {
+  const [y1, m1, d1] = from.split("-").map(Number);
+  const [y2, m2, d2] = to.split("-").map(Number);
+  const days = Math.abs(refDays(y1, m1, d1) - refDays(y2, m2, d2));
+  return `The two dates are ${days} day${days === 1 ? "" : "s"} apart.`;
+};
+const refSubsets = (n, k) => {
+  // Pascal's triangle, built by addition.
+  let row = [1];
+  for (let i = 1; i <= n; i += 1) {
+    const next = [1];
+    for (let j = 1; j < row.length; j += 1) next.push(row[j - 1] + row[j]);
+    next.push(1);
+    row = next;
+  }
+  const count = k <= n ? row[k] : 0;
+  return `There ${count === 1 ? "is" : "are"} ${count} subset${count === 1 ? "" : "s"} of size ${k}.`;
+};
 
 // ── the candidate shapes ────────────────────────────────────────────────────
 // want: the reference answer, or null when the shape must be refused.
@@ -277,17 +349,17 @@ const SHAPES = [
   { id: "formal/quadratic-none", domain: "formal", q: "solve for integer x in [-10, 10]", want: "No integer solutions in [-10, 10].", raw: "eq: x^2=2\nq: solve for integer x in [-10, 10]\na: " },
   { id: "formal/modular", domain: "formal", q: "solve for integer x in [0, 20]", want: "x in {3, 8, 13, 18}", raw: "eq: x mod 5 = 3\nq: solve for integer x in [0, 20]\na: " },
   { id: "formal/modular-empty", domain: "formal", q: "solve for integer x in [0, 20]", want: "No integer solutions in [0, 20].", raw: "eq: x mod 5 = 7\nq: solve for integer x in [0, 20]\na: " },
-  // The equation shapes this layer does NOT own. The answer is known here —
-  // x^3 = 8 has the integer root 2, and 2^x = 8 has the integer root 3 — but
-  // the certificate only covers a linear, a quadratic and a modular equation.
-  // These stay NAMED GAPS: the answer must not be guessed by a shape that
-  // cannot re-enumerate it.
+  // The equation shapes that USED to be named gaps. The answer is known here —
+  // x^3 = 8 has the integer root 2, and 2^x = 8 has the integer root 3 — and
+  // both are now enumeration/factor certificates rather than guesses.
   { id: "formal/cubic", domain: "gap", q: "solve for integer x in [-10, 10]", want: "x in {2}", raw: "eq: x^3=8\nq: solve for integer x in [-10, 10]\na: " },
   { id: "formal/exponential", domain: "gap", q: "solve for integer x in [-10, 10]", want: "x in {3}", raw: "eq: 2^x=8\nq: solve for integer x in [-10, 10]\na: " },
-  { id: "formal/two-vars", domain: "gap", q: "solve for integer x and y in [0, 5]", want: null, raw: "eq: x+y=4\nq: solve for integer x and y in [0, 5]\na: " },
-  { id: "formal/graph", domain: "gap", q: "is there a path from A to D?", want: null, raw: "graph: A-B\nB-C\nC-D\nq: is there a path from A to D?\na: " },
-  { id: "formal/dates", domain: "gap", q: "how many days are between the two dates?", want: null, raw: "dates: 2026-01-01..2026-01-31\nq: how many days are between the two dates?\na: " },
-  { id: "formal/combinatorics", domain: "gap", q: "how many subsets of size 2?", want: null, raw: "set: a,b,c,d\nq: how many subsets of size 2?\na: " },
+  // The four shapes that USED to be want:null refusals. Their answers are
+  // known here by independent reference algebra and are now certified.
+  { id: "formal/two-vars", domain: "formal", q: "solve for integer x and y in [0, 5]", want: refLinear2(1, 1, 4, 0, 5), raw: "eq: x+y=4\nq: solve for integer x and y in [0, 5]\na: " },
+  { id: "formal/graph", domain: "formal", q: "is there a path from A to D?", want: refGraph(["A", "B", "C", "D"], [["A", "B"], ["B", "A"], ["B", "C"], ["C", "B"], ["C", "D"], ["D", "C"]], "A", "D"), raw: "graph: A-B\nB-C\nC-D\nq: is there a path from A to D?\na: " },
+  { id: "formal/dates", domain: "formal", q: "how many days are between the two dates?", want: refDates("2026-01-01", "2026-01-31"), raw: "dates: 2026-01-01..2026-01-31\nq: how many days are between the two dates?\na: " },
+  { id: "formal/combinatorics", domain: "formal", q: "how many subsets of size 2?", want: refSubsets(4, 2), raw: "set: a,b,c,d\nq: how many subsets of size 2?\na: " },
 
   // ── domain: outside the certified algebra (must refuse, never guess) ──
   { id: "outside/prose", domain: "outside", q: "write a haiku about the sea.", want: null },

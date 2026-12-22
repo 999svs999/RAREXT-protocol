@@ -47,3 +47,7 @@ agent-key.json
 .apesdaily-identity/
 .bapeclub-identity/
 .saikougoods-identity/
+
+# Local Python env for the entangle tools — never commit a venv
+.cpu-env/
+tools/entangle/.cpu-env/

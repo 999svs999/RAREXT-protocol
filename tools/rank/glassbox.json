@@ -1,0 +1,118 @@
+{
+  "kind": "rarext.glassbox-eval.v1",
+  "generatedAt": "2026-12-22T14:41:50.628Z",
+  "command": "node tools/rank/eval-glassbox.mjs",
+  "artifact": {
+    "weights": "6867538db452539ecefa8a14d8da651b18ed8f61099b91cb6db0831d719964b6",
+    "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
+    "weightsBytes": 4673760,
+    "context": 512
+  },
+  "manifest": {
+    "weights": "6867538db452539ecefa8a14d8da651b18ed8f61099b91cb6db0831d719964b6",
+    "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
+    "config": "671f1451cf2b03a23f0873332113762c582d3a94685df172ef7754c1efebeb33",
+    "tokenizer": "195a15b6d8e62ed7b19620b94692add41638f450448be9dd5eb7f3fc74d61655",
+    "tensors": "db104f7c97b744f8c570f39d2b0742eda6479d83be35fca6019b81b350a19eb0",
+    "layers": 8,
+    "embedding": 128,
+    "heads": 4,
+    "vocab": 257,
+    "context": 512,
+    "storedWeights": 1165568,
+    "denseParameters": 2132224,
+    "provenance": {
+      "license": null,
+      "trainingData": null
+    }
+  },
+  "suite": {
+    "n": 24,
+    "certified": 24,
+    "pageVerified": 24,
+    "independentVerified": 24,
+    "modelExact": 24,
+    "modelAccuracy": 1,
+    "families": {
+      "lookup": {
+        "n": 8,
+        "certified": 8,
+        "exact": 8
+      },
+      "cheapest": {
+        "n": 8,
+        "certified": 8,
+        "exact": 8
+      },
+      "priciest": {
+        "n": 8,
+        "certified": 8,
+        "exact": 8
+      }
+    }
+  },
+  "coverage": {
+    "totalPositions": 2540,
+    "totalWitnesses": 20320,
+    "attentionWitnessesPerPosition": 8,
+    "totalAttentionWitnesses": 20320,
+    "layersPerPosition": 8,
+    "totalGeneratedTokens": 695,
+    "totalLogitRoots": 695,
+    "topAlternativesPerToken": 8,
+    "totalTopAlternativeEntries": 5560,
+    "totalLinearMacs": 2955015680,
+    "totalAttentionMacs": 283277312,
+    "totalMacs": 3238292992,
+    "linearMacsPerPosition": 1163392,
+    "minPositions": 65,
+    "maxPositions": 133,
+    "positionsChecked": 2540,
+    "layerWitnessesChecked": 20320,
+    "attentionWitnessesChecked": 20320,
+    "tokenEntriesChecked": 695,
+    "sample": {
+      "promptType": "held-out ledger lookup",
+      "positions": 65,
+      "promptTokens": 36,
+      "generatedTokens": 29,
+      "layerWitnesses": 520,
+      "attentionWitnesses": 520,
+      "logitRoots": 29,
+      "linearMacs": 75620480,
+      "attentionMacs": 4392960,
+      "totalMacs": 80013440,
+      "traceRoot": "b0dbc48bc8a55b4787462a3d5913ded9acbf0cd122a5a7cfcff21e4f7736b843"
+    }
+  },
+  "longRun": {
+    "steps": 128,
+    "tokens": 128,
+    "positions": 130,
+    "pageVerified": true,
+    "independentVerified": true,
+    "attentionWitnesses": 1040,
+    "logitRoots": 128
+  },
+  "determinism": {
+    "runs": 2,
+    "identical": true
+  },
+  "engineAgreement": {
+    "runs": 24,
+    "greedyTokenIdsMatched": 695,
+    "topTokenIdsMatched": 5560,
+    "maxLogprobDiff": 0.000001920734721494455,
+    "maxTopLogprobDiff": 0.000010572502251449123
+  },
+  "mutations": {
+    "total": 57,
+    "rejectedByBoth": 57,
+    "representatives": 3
+  },
+  "refusals": {
+    "total": 47,
+    "refusedByBoth": 47
+  },
+  "failures": 0
+}

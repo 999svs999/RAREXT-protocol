@@ -1,0 +1,29 @@
+{
+ "schema_version": "0.1",
+ "name": "RAREXT Proof",
+ "description": "RAREXT Proof is the public face of the RAREXT protocol: a verifiable-AI showcase where the weights, the engine and a token trace are content-addressed and every answer can be recomputed in the browser. No account, no server, no upload.",
+ "url": "https://rarext.com",
+ "links": {
+  "home": "https://rarext.com/",
+  "llms_txt": "https://rarext.com/llms.txt",
+  "workbench": "https://rarext.com/mirror/ai.html",
+  "verifier": "https://rarext.com/mirror/verify.html",
+  "registry": "https://rarext.com/registry/",
+  "registry_bundle": "https://rarext.co/registry/bundle.json",
+  "proof_run": "https://rarext.com/play/",
+  "source": "https://github.com/999svs999/RAREXT-protocol",
+  "consultancy": "https://rarext.co"
+ },
+ "interfaces": {
+  "mcp": null,
+  "note": "No MCP server on rarext.com. The RAREXT MCP server lives at https://rarext.co/mcp (read-only: rarext_health, rarext_company_info, rarext_ask_consultant)."
+ },
+ "authentication": {
+  "read": {"type": "none"},
+  "write": {"type": "none", "note": "Everything on this host runs client-side; there is no write API."}
+ },
+ "related": {
+  "consultancy": "https://rarext.co",
+  "mcp_discovery": "https://rarext.co/.well-known/mcp.json"
+ }
+}

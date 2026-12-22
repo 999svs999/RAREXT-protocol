@@ -1,0 +1,61 @@
+{
+  "kind": "rarext.prose-context-eval.v1",
+  "generatedAt": "2026-12-18T03:56:23.534Z",
+  "command": "node tools/rank/eval-prose-context.mjs",
+  "suite": {
+    "n": 42,
+    "certified": 42,
+    "pageVerified": 42,
+    "independentVerified": 42,
+    "families": {
+      "prose-fact-lookup": {
+        "n": 6,
+        "ok": 6
+      },
+      "prose-fact-max-name": {
+        "n": 6,
+        "ok": 6
+      },
+      "prose-fact-min-name": {
+        "n": 6,
+        "ok": 6
+      },
+      "prose-fact-total": {
+        "n": 6,
+        "ok": 6
+      },
+      "prose-fact-rank-name": {
+        "n": 6,
+        "ok": 6
+      },
+      "prose-fact-count-above": {
+        "n": 6,
+        "ok": 6
+      },
+      "prose-fact-difference": {
+        "n": 6,
+        "ok": 6
+      }
+    }
+  },
+  "scale": {
+    "n": 7,
+    "lines": 10000,
+    "chars": 450574,
+    "facts": 7000,
+    "distractors": 3000
+  },
+  "mutations": {
+    "total": 504,
+    "rejectedByBoth": 504
+  },
+  "refusals": {
+    "total": 14,
+    "refusedByBoth": 14
+  },
+  "neuralAlone": {
+    "n": 10,
+    "exact": 0
+  },
+  "failures": 0
+}

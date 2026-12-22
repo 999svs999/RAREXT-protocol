@@ -41,52 +41,97 @@ const COLORS = {
 };
 const COLOR_NAMES = Object.keys(COLORS);
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const MAX_PIXELS = 16777216;
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n += 1) {
+    let c = n;
+    for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (const byte of bytes) c = CRC_TABLE[(c ^ byte) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
 
 /** Decode a standard PNG with node's inflate. Returns null when refused. */
 function decode(bytes) {
-  if (!bytes || bytes.length < 8) return null;
+  bytes = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes ?? []);
+  if (bytes.length < 8) return null;
   const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
   for (let i = 0; i < 8; i += 1) if (bytes[i] !== sig[i]) return null;
 
   let width = 0, height = 0, depth = 0, colorType = 0, interlace = 0;
-  let sawIhdr = false;
+  let sawIhdr = false, sawIend = false, idatEnded = false;
   const idat = [];
+  let idatBytes = 0;
   let palette = null;
   let trns = null;
 
   let at = 8;
-  while (at + 8 <= bytes.length) {
+  while (at < bytes.length) {
+    if (at + 12 > bytes.length) return null;
     const len = bytes.readUInt32BE(at);
     const type = bytes.toString("ascii", at + 4, at + 8);
     const dataAt = at + 8;
-    if (dataAt + len > bytes.length) return null;
-    const data = bytes.subarray(dataAt, dataAt + len);
+    const crcAt = dataAt + len;
+    if (crcAt + 4 > bytes.length) return null;
+    const data = bytes.subarray(dataAt, crcAt);
+    if (crc32(bytes.subarray(at + 4, crcAt)) !== bytes.readUInt32BE(crcAt)) return null;
+
+    if (!sawIhdr && type !== "IHDR") return null;
     if (type === "IHDR") {
-      if (len !== 13) return null;
+      if (sawIhdr || at !== 8 || len !== 13) return null;
       width = data.readUInt32BE(0);
       height = data.readUInt32BE(4);
       depth = data[8]; colorType = data[9];
       if (data[10] !== 0 || data[11] !== 0) return null;
       interlace = data[12];
       sawIhdr = true;
-    } else if (type === "PLTE") palette = Buffer.from(data);
-    else if (type === "tRNS") trns = Buffer.from(data);
-    else if (type === "IDAT") idat.push(Buffer.from(data));
-    else if (type === "IEND") break;
-    at = dataAt + len + 4;
+    } else if (type === "PLTE") {
+      if (palette || idatBytes || len === 0 || len % 3 !== 0 || len > 768) return null;
+      palette = Buffer.from(data);
+    } else if (type === "tRNS") {
+      if (trns || idatBytes) return null;
+      trns = Buffer.from(data);
+    } else if (type === "IDAT") {
+      if (idatEnded) return null;
+      idat.push(Buffer.from(data));
+      idatBytes += len;
+      if (!Number.isSafeInteger(idatBytes)) return null;
+    } else if (type === "IEND") {
+      if (len !== 0 || !idatBytes) return null;
+      sawIend = true;
+      at = crcAt + 4;
+      break;
+    } else {
+      if ((type.charCodeAt(0) & 0x20) === 0) return null;
+      if (idatBytes) idatEnded = true;
+    }
+    at = crcAt + 4;
   }
-  if (!sawIhdr || !width || !height || interlace !== 0 || depth !== 8 || !idat.length) return null;
+  if (!sawIhdr || !sawIend || at !== bytes.length || !width || !height || interlace !== 0 || depth !== 8) return null;
   const channels = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[colorType];
   if (!channels) return null;
+  const pixelCount = width * height;
+  if (!Number.isSafeInteger(pixelCount) || pixelCount > MAX_PIXELS) return null;
   if (colorType === 3 && !palette) return null;
-
-  let raw;
-  try {
-    raw = inflateSync(Buffer.concat(idat));
-  } catch { return null; }
+  if (colorType !== 3 && trns && ((colorType === 0 && trns.length !== 2)
+    || (colorType === 2 && trns.length !== 6) || colorType === 4 || colorType === 6)) return null;
+  if (colorType === 3 && trns && palette && trns.length > palette.length / 3) return null;
 
   const stride = width * channels;
-  if (raw.length < height * (stride + 1)) return null;
+  const expected = height * (stride + 1);
+  if (!Number.isSafeInteger(expected) || expected <= 0) return null;
+  let raw;
+  try {
+    raw = inflateSync(Buffer.concat(idat, idatBytes), { maxOutputLength: expected });
+  } catch { return null; }
+  if (raw.length !== expected) return null;
+
   const lines = Buffer.alloc(height * stride);
   const paeth = (a, b, c) => {
     const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
@@ -111,14 +156,14 @@ function decode(bytes) {
     }
   }
 
-  const pixels = Buffer.alloc(width * height * 4);
-  for (let i = 0, p = 0; i < width * height; i += 1, p += 4) {
+  const pixels = Buffer.alloc(pixelCount * 4);
+  for (let i = 0, p = 0; i < pixelCount; i += 1, p += 4) {
     const o = i * channels;
     let r = 0, g = 0, b = 0, a = 255;
-    if (colorType === 0) { r = g = b = lines[o]; if (trns && trns.length >= 2 && lines[o] === (trns[0] << 8 | trns[1])) a = 0; }
+    if (colorType === 0) { r = g = b = lines[o]; if (trns && lines[o] === (trns[0] << 8 | trns[1])) a = 0; }
     else if (colorType === 2) {
       r = lines[o]; g = lines[o + 1]; b = lines[o + 2];
-      if (trns && trns.length >= 6) {
+      if (trns) {
         const kr = trns[0] << 8 | trns[1], kg = trns[2] << 8 | trns[3], kb = trns[4] << 8 | trns[5];
         if (r === kr && g === kg && b === kb) a = 0;
       }
@@ -231,7 +276,8 @@ export function independentVerifyPixel(pngBytes, question, cert) {
   const mine = answer(img, params);
   if (!mine) return "no decidable answer";
   if (mine !== cert.text) return `answer mismatch: mine ${mine}, certificate ${cert.text}`;
-  if (cert.proof.answer !== undefined && cert.proof.answer !== mine) return "proof answer mismatch";
+  if (cert.proof.answer === undefined) return "no proof answer";
+  if (cert.proof.answer !== mine) return "proof answer mismatch";
   return null;
 }
 

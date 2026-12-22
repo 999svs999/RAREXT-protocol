@@ -1,13 +1,14 @@
 # The three limits, from the future
 
-The today-frame scorecard named three losses: context (512 free-form tokens),
-vision (none), open-ended reasoning (not competitive). Read them again. Those
-are not RAREXT's limits — they are **the current limits of the state of the
-art**, printed on every lab's roadmap: a bigger window needs more memory, a
-vision tower needs Petabytes, breadth needs 10¹² parameters. We are building
-RAREXT AI precisely because the future does not solve these by out-scaling.
-It solves them the way the certified layer solved exactness: **by changing the
-shape of the problem until the scale race dissolves.**
+The today-frame scorecard once named three losses: context (512 free-form
+tokens), vision (none), open-ended reasoning (not competitive). Read them
+again. Those were not RAREXT's permanent limits — they were **the current
+limits of the state of the art**, printed on every lab's roadmap: a bigger
+window needs more memory, a vision tower needs Petabytes, breadth needs 10¹²
+parameters. We are building RAREXT AI precisely because the future does not
+solve these by out-scaling. It solves them the way the certified layer solved
+exactness: **by changing the shape of the problem until the scale race
+dissolves.**
 
 Two of those three axes have since been **re-measured against live frontier
 rivals**, on a scope that can be decided — standard PNG read to the pixel, and
@@ -43,6 +44,24 @@ measured ladder (certifiedAnswer + verifyCertificate, one pass):
   1,000 rows    21 KiB → CERTIFIED-CORRECT in 15 ms
  10,000 rows   222 KiB → CERTIFIED-CORRECT in 58 ms
 100,000 rows 2,321 KiB → CERTIFIED-CORRECT in 566 ms
+```
+
+The context layer now also reads **controlled-language documents**, not just
+ledger rows: 10,000 sentences (307,293 characters) whose answer is found at the
+end of the document, with every byte committed in the proof. The model alone
+still truncates at 512 tokens; the deterministic path re-parses all 10,000
+sentences and a second implementation re-verifies the certificate. This is not
+a free-form 1M-token window — sentences the shape does not own are refused —
+but it moves the same scale from a private grammar to ordinary English
+sentences.
+
+```console
+$ node tools/rank/eval-longcontext.mjs
+  [ok] 42/42 certified-correct against independently computed golds
+  [ok] 7/7 scale proofs commit to all 10000 lines / 307293 chars
+  [ok] 294/294 mutations rejected — 0 false accepts
+  [ok] 8/8 out-of-fragment questions refused
+  [ok] neural alone: 0/8 exact — the certified path is doing the work
 ```
 
 A hosted 1M-token window rents you *retention*. The certified path gives
@@ -298,21 +317,21 @@ generator AND an independent verifier:
 rank-min/max, subset-sum-min/max, min-max-sum, two-cheapest-mean,
 all-but-priciest, rank-diff-min/max, count-items, count-distinct, and the
 ranked name families (`name-of-min` / `name-of-max`, which answer with a NAME
-and refuse a tie at the rank). The layer now carries **29 families**:
+and refuse a tie at the rank). The layer now carries **32 families**:
 
 ```console
 $ npm run eval:extended
-  [ok] 1450/1450 extended answers certified-correct (third-party gold)
-  [ok] 1450/1450 extended certificates verify on the page
-  [ok] 1450/1450 re-verified by the independent implementation
-  [ok] 7250 mutations rejected by BOTH verifiers — 0 false accepts
+  [ok] 1600/1600 extended answers certified-correct (third-party gold)
+  [ok] 1600/1600 extended certificates verify on the page
+  [ok] 1600/1600 re-verified by the independent implementation
+  [ok] 8000 mutations rejected by BOTH verifiers — 0 false accepts
 
-GENERATOR-ALONE CONTROL — the neural model, free decoding, same 1450 tasks
-  neural alone: 0/1450 exact
+GENERATOR-ALONE CONTROL — the neural model, free decoding, same 1600 tasks
+  neural alone: 0/1600 exact
 ```
 
-The pattern repeats: where the neural generator alone is at 0/1450, the
-verifier-backed layer is at 1450/1450 with zero silent errors. Ambiguity and
+The pattern repeats: where the neural generator alone is at 0/1600, the
+verifier-backed layer is at 1600/1600 with zero silent errors. Ambiguity and
 out-of-range operands are refused, never guessed; `k > rows`, a non-positive
 rate, and a "% off" question (owned by the composition layer) all return null.
 

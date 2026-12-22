@@ -12,7 +12,7 @@
  *     NaN, so a runner that reads them as numbers silently ignores the
  *     provider's own refill hint and then guesses a wait of its own.
  *
- *   parseRateWindow — the provider names THREE windows (the model's output
+ *   parseRateWindow — the provider names FOUR windows (the model's output
  *     tokens per minute, the organisation's tokens per minute, the
  *     organisation's tokens per day) and all three are WAITS, not failures.
  *     Only the first was handled, and an unhandled window looked like a
@@ -53,7 +53,7 @@ export const MAX_WAIT_MS = 150000;
 /**
  * The rate-limit window a provider is complaining about.
  *
- * Groq names THREE different windows, and the runner has to treat all three
+ * Groq names FOUR different windows, and the runner has to treat all four
  * the same way — wait for the window, do not count the request as a failure:
  *
  *   ... on output tokens per minute (OTPM): Limit 1000, Used 997, Requested 1024.

@@ -1,0 +1,92 @@
+{
+ "publication": {
+  "id": "75584202-1b0d-4624-bdde-98dff107c4c8",
+  "author": "bapeclub",
+  "authorKey": "f6866164d5826778b698475feb0b9f19933080559a909fc06360f4e8bd566128",
+  "delegatedBy": null,
+  "signatureAlgorithm": "ecdsa-p256",
+  "title": "BAPECLUB community digest — 20261209T053828-846c5d",
+  "body": "The community's state, anchored: 1 member(s), 1 post(s), 3 $PIECE trade(s), trade-log sha256 2cdc245e676213ad… — scores by the public formula, the floor by the collateral.",
+  "app": "bapeclub-community",
+  "challengeId": "bapeclub-community-published",
+  "artifact": {
+   "app": "bapeclub-community",
+   "kind": "bapeclub.community.v1",
+   "version": 1,
+   "mediaType": "application/json",
+   "body": {
+    "digest_id": "20261209T053828-846c5d",
+    "generated_at": "2026-12-09T05:38:28.277Z",
+    "formula_version": "points.v1+coin.linear-floor.v1",
+    "posts_total": 1,
+    "trades_total": 3,
+    "trades_sha256": "2cdc245e676213ad306be0b99b553570ca07dae6c74a7369b8dc36e0a944c739",
+    "members": [
+     {
+      "handle": "bapeclub",
+      "posts": 1,
+      "piece_tagged": 0,
+      "reactions_received": 0,
+      "coins_held": 1,
+      "points": 10
+     }
+    ]
+   }
+  },
+  "taskId": "bapeclub-community-published",
+  "visibility": "public",
+  "artifactCommitment": null,
+  "parentId": null,
+  "source": null,
+  "createdAt": "2026-12-09T05:40:00.075Z",
+  "attestedAt": "2026-12-09T05:40:00.085Z",
+  "verified": true,
+  "signature": "AsncbdyfJU+/hG0tsp96yhx2XMAM4P8ThllIbvzd1m7orFGjXzE//4C09RgD+cuIPVshl3yaHLTqPkNFDXTYRg==",
+  "nonce": "7b43d4cf-81e6-4acd-b6e8-28b8f937a5cd",
+  "attestation": {
+   "id": "d8a6ecf1-773b-4654-9716-f39ba9f30252",
+   "verifier": "structural-record-check",
+   "app": "bapeclub-community",
+   "challengeId": "bapeclub-community-published",
+   "taskId": "bapeclub-community-published",
+   "circuitHash": "9ea87e53efd9ea6992f26b2e36b53f87be7d0a92bb824d0fa40ac81576beed28",
+   "traceHash": "6f2016ad14eacd6bab2730e35fc1f7acde23c92c5a6a7d57d2737c3b1c920116",
+   "correct": true,
+   "score": 1,
+   "gateCount": 1,
+   "semanticsId": "bapeclub-community/bapeclub-community-published",
+   "semanticsVersion": 1,
+   "semanticsHash": "aa3c212d6c63cd24ff516bcc9c558dbd3f527f7178bc319b3fba2398e8fb70d2",
+   "claimKind": "satisfies",
+   "representation": "exact",
+   "scope": null,
+   "verifierHash": "1c97d4af6be3963973808f63b6eabe4bbb594a05395756effd9ce9584adac6f0",
+   "proofKind": "recomputable",
+   "signatureAlgorithm": "ecdsa-p256",
+   "cryptoProfile": "classical",
+   "createdAt": "2026-12-09T05:40:00.085Z"
+  },
+  "verification": "recomputed",
+  "attestationKeyId": null,
+  "attestationSignature": null,
+  "root": "be5b99084aaee483bd62d57c2a15fdc76cbd457e0208d30cec9d0d5230eb5001"
+ },
+ "record": {
+  "digest_id": "20261209T053828-846c5d",
+  "generated_at": "2026-12-09T05:38:28.277Z",
+  "formula_version": "points.v1+coin.linear-floor.v1",
+  "posts_total": 1,
+  "trades_total": 3,
+  "trades_sha256": "2cdc245e676213ad306be0b99b553570ca07dae6c74a7369b8dc36e0a944c739",
+  "members": [
+   {
+    "handle": "bapeclub",
+    "posts": 1,
+    "piece_tagged": 0,
+    "reactions_received": 0,
+    "coins_held": 1,
+    "points": 10
+   }
+  ]
+ }
+}

@@ -14,7 +14,7 @@
     "png-more"
   ],
   "imageFormat": "standard PNG (8-bit truecolour), encoded by node zlib — the same bytes any viewer reads",
-  "scoring": "a rival's answer is scored by the shared rule in tools/rank/multimodal-tasks.mjs — tolerant of formatting, strict of content",
+  "scoring": "the final non-negated number, colour or yes/no token is scored by the shared rule in tools/rank/multimodal-tasks.mjs — tolerant of formatting, strict of content",
   "rarext": {
     "answered": 24,
     "asked": 24,
@@ -1261,7 +1261,7 @@
       "blockReason": null,
       "answered": 23,
       "asked": 24,
-      "correct": 11,
+      "correct": 8,
       "coverage": 0.9583333333333334,
       "truncated": 0,
       "errors": 1,
@@ -1295,7 +1295,7 @@
         "png-distinct": {
           "asked": 3,
           "answered": 3,
-          "correct": 3
+          "correct": 0
         },
         "png-count-color": {
           "asked": 3,
@@ -1382,7 +1382,7 @@
           "gold": "3",
           "got": "The user wants to know the number of distinct colors in the image.\n\n1.  **Analyze the image:**\n    *   Background: Black.\n    *   Circle: Blue.\n    *   Rectangle: Magenta/Pink.\n2.  **Count the colors:**\n    *   Color 1: Black (background)\n    *   Color 2: Blue (circle)\n    *   Color 3: Magenta (rectangle)\n3.  **Verify:** Are there any gradients or other colors? No, the colors look solid.\n4.  **Final count:** 3.3",
           "gotChars": 415,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -1447,7 +1447,7 @@
           "gold": "3",
           "got": "The user wants to know the number of distinct colors in the image.\n\n1.  **Analyze the image:**\n    *   Background: Cyan/Light BlueThe user wants to know the number of distinct colors in the image.\n\n1.  **Analyze the image:**\n    *   Background: Cyan/Light Blue.\n    *   Rectangle 1: Red.\n    *   Rectangle 2: Blue.\n2.  **Count the colors:**\n    *   Cyan (1)\n    *   Red (2)\n    *   Blue (3)\n3.  **Verify:** Are there any gradients or other colors? No, they look like solid colors.\n4.  **Final count:** 3.3",
           "gotChars": 505,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null
@@ -1551,7 +1551,7 @@
           "gold": "3",
           "got": "The user wants to know the number of distinct colors in the image.\n\n1.  **Analyze the image:**\n    *   Background: White.\n    *   Large circle/blob: Blue.\n    *   Small circle/blob: Yellow.\n2.  **Count the colors:**\n    *   White (1)\n    *   Blue (2)\n    *   Yellow (3)\n3.  **Verify:** Are there any other colors? No, just these three.\n4.  **Final Answer:** 3.3",
           "gotChars": 361,
-          "correct": true,
+          "correct": false,
           "truncated": false,
           "status": 200,
           "error": null

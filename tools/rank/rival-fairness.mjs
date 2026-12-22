@@ -139,13 +139,49 @@ export function nextAskAfterOversize(budget, floor = 64) {
 }
 
 /**
+ * A provider's two truncation spellings are the SAME outcome.
+ *
+ * OpenAI-compatible routes finish with "length"; Google's native route
+ * finishes with "MAX_TOKENS". Treating only the first as truncation gives the
+ * other provider less room to finish and then scores its cut-off answer.
+ */
+export function isTruncatedFinish(reason) {
+  const normalized = String(reason ?? "").trim().toLowerCase().replace(/[ -]/g, "_");
+  return normalized === "length" || normalized === "max_tokens";
+}
+
+/** True when the final value is explicitly NEGATED ("not 180", "not red"). */
+function finalValueIsNegated(text, index) {
+  const before = text.slice(0, index).trimEnd();
+  return /(?:\bnot|\bn['’]t|\brather than|\binstead of)\s*(?:(?:about|approximately|exactly|precisely|roughly)\s+)?$/i.test(before);
+}
+
+/**
+ * Score a short enumerated answer (a colour, or yes/no) by its FINAL token.
+ *
+ * "red, not blue" is red; "not red; the answer is blue" is blue. Looking for
+ * the requested word anywhere would mark both answers right for both colours.
+ */
+export function finalWordAnswerOk(got, gold, words) {
+  const text = String(got ?? "").toLowerCase().trim();
+  if (!text) return false;
+  const wanted = String(gold ?? "").toLowerCase();
+  const vocabulary = [...new Set(words)].map((word) => String(word).toLowerCase());
+  if (!vocabulary.includes(wanted)) return false;
+  const tokens = [...text.matchAll(/[a-z]+/g)].map((m) => ({ word: m[0], index: m.index }));
+  const candidates = tokens.filter((token) => vocabulary.includes(token.word) && !finalValueIsNegated(text, token.index));
+  if (!candidates.length) return false;
+  return candidates[candidates.length - 1].word === wanted;
+}
+
+/**
  * The scoring rule for a free-text answer, shared by both live runners.
  *
- * Tolerant of FORMATTING and strict of CONTENT: a rival that writes
- * "There are 180 pixels." gave the right number and is right. A rival that
- * writes "about 180" is right. A rival that writes "many" is wrong. The
- * comparison must never err in the direction that flatters RAREXT, so
- * formatting is never held against a rival.
+ * Tolerant of FORMATTING and strict of CONTENT. Reasoning may contain many
+ * numbers; the FINAL numeric value is the answer. This accepts "30 × 2 = 60"
+ * and "about 60", while refusing "60 is wrong; the answer is 61", a negative
+ * lookalike, and a malformed final value such as "60.60" when the gold is 60.
+ * Searching for the gold anywhere would accept all three contradictions.
  *
  * @returns {boolean}
  */
@@ -157,10 +193,10 @@ export function numericAnswerOk(got, gold) {
   const clean = text
     .replace(/(\d)[ \u00a0\u202f\u2009](?=\d{3}(?!\d))/g, "$1")
     .replace(/(\d),(?=\d{3}(?!\d))/g, "$1");
-  for (const m of clean.matchAll(/(\d+(?:\.\d+)?)/g)) {
-    if (Math.abs(Number(m[1]) - want) < 1e-9) return true;
-  }
-  return false;
+  const values = [...clean.matchAll(/[-+]?\d+(?:\.\d+)?/g)]
+    .filter((match) => !finalValueIsNegated(clean, match.index));
+  if (!values.length) return false;
+  return Math.abs(Number(values[values.length - 1][0]) - want) < 1e-9;
 }
 
 /**

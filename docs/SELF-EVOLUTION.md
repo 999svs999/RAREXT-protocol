@@ -94,11 +94,11 @@ the capability with a generator AND an independent verifier:
 
 ```
 $ npm run eval:extended
-  29 families × 50 tasks: 1450/1450 certified-correct (third-party gold)
-  [ok] 1450/1450 extended certificates verify on the page
-  [ok] 1450/1450 re-verified by the independent implementation
-  [ok] 7250 mutations rejected by BOTH verifiers — 0 false accepts
-  [ok] extended layer lifts this breadth 0/1450 → 1450/1450 with 0 silent errors
+  32 families × 50 tasks: 1600/1600 certified-correct (third-party gold)
+  [ok] 1600/1600 extended certificates verify on the page
+  [ok] 1600/1600 re-verified by the independent implementation
+  [ok] 8000 mutations rejected by BOTH verifiers — 0 false accepts
+  [ok] extended layer lifts this breadth 0/1600 → 1600/1600 with 0 silent errors
 ```
 
 - the composition layer grew by **nine additive plans** on their own list —

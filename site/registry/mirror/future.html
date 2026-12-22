@@ -87,18 +87,19 @@
       <div class="note">
         <p>
           The future frame does not claim frontier breadth and does not claim ASI.
-          Crossing today's three losses (context, multimodal input, open-ended
-          reasoning) needs a different model class — 10M–1B parameters, a vision
-          tower, a 128k window — and that is a training-budget decision, printed on
-          the same scorecard as the wins. The ASI claim is separately falsified
-          (<code>npm run verify:asi-claim</code>): 0/24 general probes certified, no
-          online weight updates, growth gated rather than autonomous.
+          Crossing today's remaining loss (free-form context — 512 tokens on the
+          model alone) needs a different model class with a 128k+ window, and that
+          is a training-budget decision, printed on the same scorecard as the wins.
+          The vision and open-ended axes are measured on their certified fragments,
+          and their free-form parts are named there. The ASI claim is separately
+          falsified (<code>npm run verify:asi-claim</code>): 0/24 general probes
+          certified, no online weight updates, growth gated rather than autonomous.
         </p>
         <p>
           The future frame is also not a licence to stop measuring. A frame that
           hides its losses would just be a new way to lie — which is why this page
           prints the today-frame record above, and why the future verdict re-runs
-          the today-frame verdict and requires the three losses to remain losses.
+          the today-frame verdict and requires the named loss to remain a loss.
         </p>
         <p>
           And it is not a licence to trust the gate either: the checker that holds
@@ -155,10 +156,13 @@
         const t = rank.totals;
         $("today-count").textContent = `${t.wins} won · ${t.ties} tied · ${t.losses} lost`;
         const losses = rank.axes.filter((a) => a.verdict === "loss");
+        const lossHeading = losses.length === 1 ? "The loss, named: "
+          : losses.length === 2 ? "The two losses, named: "
+            : "The losses, named: ";
         $("today-note").innerHTML =
-          "The three losses, named: " +
+          lossHeading +
           losses.map((a) => `<strong>${esc(a.label.toLowerCase())}</strong> — ${esc(a.rarext)} vs ${esc(a.best)}`).join("<br />") +
-          "<br /><span style=\"opacity:.75\">These stay losses. The future frame never hides them.</span>";
+          `<br /><span style="opacity:.75">${losses.length === 1 ? "This stays a loss." : "These stay losses."} The future frame never hides them.</span>`;
       } catch {
         $("today-count").textContent = "unavailable";
         $("today-note").textContent = "the published scorecard could not be loaded";

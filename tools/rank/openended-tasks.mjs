@@ -34,6 +34,7 @@
  */
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
+import { numericAnswerOk } from "./rival-fairness.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..", "..");
@@ -229,15 +230,7 @@ export function openEndedTasks(perFamily = 5, seed = 0x51a7c0de) {
  * for. A rival that writes no number is wrong.
  */
 export function openEndedAnswerOk(got, gold) {
-  const text = String(got ?? "").toLowerCase().trim();
-  if (!text) return false;
-  const want = Number(gold);
-  if (!Number.isFinite(want)) return false;
-  const clean = text.replace(/(\d)[ \u00a0\u202f\u2009](?=\d{3}(?!\d))/g, "$1").replace(/(\d),(?=\d{3}(?!\d))/g, "$1");
-  for (const m of clean.matchAll(/(\d+(?:\.\d+)?)/g)) {
-    if (Math.abs(Number(m[1]) - want) < 1e-9) return true;
-  }
-  return false;
+  return numericAnswerOk(got, gold);
 }
 
 /** The answer, exactly as the contract asks for it. */

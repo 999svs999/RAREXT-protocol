@@ -4,12 +4,12 @@
  *
  * "RAREXT AI is the best AI in the world" is frame-dependent. Measured in the
  * TODAY frame (benchmarks of breadth: context length, vision, open-ended
- * recall), a 2.1M-parameter artifact loses 3 of 12 axes — and verify-
- * world-best.mjs keeps those losses printed. But an artifact "from the future"
- * is not measured by today's commodity axes. It is measured by the constraints
- * that bind deployments when intelligence itself is rented: proof, sovereignty,
- * determinism, zero silent errors, replayability, and growth that cannot
- * regress. This script measures THAT frame, on this machine, every run.
+ * recall), a 2.1M-parameter artifact loses 1 of 12 axes — free-form context —
+ * and verify-world-best.mjs keeps that loss printed. But an artifact "from the
+ * future" is not measured by today's commodity axes. It is measured by the
+ * constraints that bind deployments when intelligence itself is rented: proof,
+ * sovereignty, determinism, zero silent errors, replayability, and growth that
+ * cannot regress. This script measures THAT frame, on this machine, every run.
  *
  * FUTURE FRAME (every check must hold):
  *   1. proof-carrying  — every published answer ships a certificate (200/200)
@@ -27,8 +27,10 @@
  *        context    — certified grammar at 10,000 rows (no window)
  *        perception — bounded visual format + round-trip verifier (no tower)
  *        reasoning  — multi-hop certified composition (no chain-of-thought)
- *        breadth    — twenty-nine families, each additive and verifier-backed
- *        formal     — four decidable shapes, sound AND complete
+ *        breadth    — thirty-two families, each additive and verifier-backed
+ *        formal     — ten decidable shapes, sound AND complete (logic,
+ *                     five equation kinds, two-variable equations, graph
+ *                     reachability, date intervals, subset counting)
  *        memory     — a fixed-size holographic trace, instant acquisition
  *   8c. device-attested sovereignty — the pocket device boots only the
  *        published bytes, writes the attestation, and refuses a flipped byte
@@ -36,11 +38,11 @@
  *  10. suites hold     — the committed adversarial suites exit 0:
  *                        eval-certified (200 + 10,000 fuzz + 40,000 mutations
  *                        + 1,000 refusals), independent-verifier (200 + 1,400),
- *                        verify-world-best (8 wins, 1 tie, 3 named losses)
+ *                        verify-world-best (9 wins, 2 ties, 1 named loss)
  *
  * The run also writes the RECEIPT (apps/web/public/future-frame.json): the same
  * measurement as data — every axis, its measured value and its command, with
- * the TODAY frame (8 wins, 1 tie, the 3 named losses) printed next to it.
+ * the TODAY frame (9 wins, 2 ties, the 1 named loss) printed next to it.
  *
  * TODAY FRAME (no conflation): the three general losses must STILL be losses.
  *
@@ -66,8 +68,8 @@ const check = (ok, label, detail) => {
 };
 
 const { loadEntangledModel, answerWith, answerExact, certifiedAnswer, certifiedMultiHop, certifiedExtended,
-  certifiedLogic, certifiedLinear, verifyCertificate, verifyMultiHopCertificate, verifyExtendedCertificate,
-  verifyLogicCertificate, verifyLinearCertificate, encodeLedgerCode,
+  certifiedLogic, certifiedLinear, certifiedFormal2, verifyCertificate, verifyMultiHopCertificate, verifyExtendedCertificate,
+  verifyLogicCertificate, verifyLinearCertificate, verifyFormal2Certificate, encodeLedgerCode,
   certifiedImageAnswer, verifyImageCertificate,
   HRR_DIM, hrrEncodeTable, hrrDifferenceSelfTest } =
   await import(pathToFileURL(join(WEB, "entangled.js")).href);
@@ -236,9 +238,9 @@ check(
 // verifier — the frozen 200-task benchmark is not touched
 //
 // One case per family, all on ONE ledger, so the count in the label below is
-// MEASURED (29 cases in, 29 certified out) and not a claim about a number
+// MEASURED (32 cases in, 32 certified out) and not a claim about a number
 // typed into a label. The families are the sixteen promoted by the
-// self-evolution loop plus the thirteen added by the gap-map campaign.
+// self-evolution loop plus the sixteen added by the gap-map campaign.
 const extCases = [
   // ── the sixteen promoted families ──
   ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the average price?\na: ", "The average is $106.25 delivered."],
@@ -257,13 +259,16 @@ const extCases = [
   ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the total of the two cheapest prices?\na: ", "The total of the two cheapest is $150 delivered."],
   ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the total of the two most expensive prices?\na: ", "The total of the two most expensive is $300 delivered."],
   ["rows: -a|$100\n-b|$200\n-c|$50\nq: what is the total of the first and last items?\na: ", "The total of the first and last is $150 delivered."],
-  // ── the thirteen gap-map families ──
+  // ── the sixteen gap-map families ──
   ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the third cheapest price?\na: ", "The third cheapest is $100 delivered."],
   ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the third most expensive price?\na: ", "The third most expensive is $75 delivered."],
   ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the total of the four cheapest prices?\na: ", "The total of the four cheapest is $425 delivered."],
   ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the total of the three most expensive prices?\na: ", "The total of the three most expensive is $375 delivered."],
   ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the total of the cheapest and the most expensive prices?\na: ", "The total of the cheapest and the most expensive is $250 delivered."],
   ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the average of the two cheapest prices?\na: ", "The average of the two cheapest is $62.5 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the average of the three cheapest prices?\na: ", "The average of the three cheapest is $75 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the median of the three cheapest prices?\na: ", "The median of the three cheapest is $75 delivered."],
+  ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the range of the two cheapest prices?\na: ", "The range of the two cheapest is $25 delivered."],
   ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: what is the total of all items except the most expensive?\na: ", "The total except the most expensive is $225 delivered."],
   ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: how much more is the third cheapest than the cheapest?\na: ", "$50 more"],
   ["rows: -a|$100\n-b|$200\n-c|$50\n-d|$75\nq: how much more is the most expensive than the second most expensive?\na: ", "$100 more"],
@@ -281,9 +286,10 @@ check(extOk === extCases.length,
   `breadth, by shape — ${extCases.length} families certify, each with its verifier (additive to the frozen benchmark)`,
   `${extOk}/${extCases.length} certified-correct`);
 
-// formal reasoning: soundness AND completeness inside four decidable shapes —
+// formal reasoning: soundness AND completeness inside six decidable shapes —
 // propositional logic (truth table) and integer equations over a declared
-// interval, whose certificate NAMES its shape: linear, quadratic, modular.
+// interval, whose certificate NAMES its shape: linear, quadratic, modular,
+// cubic and exponential.
 const logicPrompt = "formula: (p -> q) & p -> q\nq: is it a tautology?\na: ";
 const logicCert = certifiedLogic(logicPrompt);
 const linPrompt = "eq: 3x - 4 = 8\nq: solve for integer x in [-50, 50]\na: ";
@@ -292,15 +298,47 @@ const quadPrompt = "eq: x^2=16\nq: solve for integer x in [-10, 10]\na: ";
 const quadCert = certifiedLinear(quadPrompt);
 const modPrompt = "eq: x mod 5 = 3\nq: solve for integer x in [0, 20]\na: ";
 const modCert = certifiedLinear(modPrompt);
+const cubicPrompt = "eq: x^3=8\nq: solve for integer x in [-10, 10]\na: ";
+const cubicCert = certifiedLinear(cubicPrompt);
+const expPrompt = "eq: 2^x=8\nq: solve for integer x in [-10, 10]\na: ";
+const expCert = certifiedLinear(expPrompt);
 check(
   !!logicCert && logicCert.text === "The formula is a tautology." && verifyLogicCertificate(logicPrompt, logicCert.proof)
     && !!linCert && linCert.text === "x in {4}" && verifyLinearCertificate(linPrompt, linCert.proof)
     && !!quadCert && quadCert.text === "x in {-4, 4}" && quadCert.proof.kind === "quadratic"
     && verifyLinearCertificate(quadPrompt, quadCert.proof)
     && !!modCert && modCert.text === "x in {3, 8, 13, 18}" && modCert.proof.kind === "modular"
-    && verifyLinearCertificate(modPrompt, modCert.proof),
-  "formal, by shape — sound and complete inside four decidable shapes (truth table; linear, quadratic, modular interval enumeration)",
-  "tautology certified · 3x − 4 = 8 → x in {4} · x² = 16 → x in {-4, 4} · x mod 5 = 3 → x in {3, 8, 13, 18}"
+    && verifyLinearCertificate(modPrompt, modCert.proof)
+    && !!cubicCert && cubicCert.text === "x in {2}" && cubicCert.proof.kind === "cubic"
+    && verifyLinearCertificate(cubicPrompt, cubicCert.proof)
+    && !!expCert && expCert.text === "x in {3}" && expCert.proof.kind === "exponential"
+    && verifyLinearCertificate(expPrompt, expCert.proof),
+  "formal, by shape — sound and complete inside six decidable shapes (truth table; linear, quadratic, modular, cubic and exponential enumeration)",
+  "tautology certified · 3x − 4 = 8 → x in {4} · x² = 16 → x in {-4, 4} · x mod 5 = 3 → x in {3, 8, 13, 18} · x³ = 8 → x in {2} · 2^x = 8 → x in {3}"
+);
+
+// four MORE decidable shapes: two-variable integer equations over a box,
+// directed reachability with a witness path, ISO date intervals, and subset
+// counting. Each names its own shape and is re-derived by the verifier.
+const lin2Prompt = "eq: x+y=4\nq: solve for integer x and y in [0, 5]\na: ";
+const lin2Cert = certifiedFormal2(lin2Prompt);
+const graphPrompt = "graph: A-B\nB-C\nC-D\nq: is there a path from A to D?\na: ";
+const graphCert = certifiedFormal2(graphPrompt);
+const datesPrompt = "dates: 2026-01-01..2026-01-31\nq: how many days are between the two dates?\na: ";
+const datesCert = certifiedFormal2(datesPrompt);
+const combPrompt = "set: a,b,c,d\nq: how many subsets of size 2?\na: ";
+const combCert = certifiedFormal2(combPrompt);
+check(
+  !!lin2Cert && lin2Cert.text === "(x, y) in {(0, 4), (1, 3), (2, 2), (3, 1), (4, 0)}"
+    && lin2Cert.proof.op === "linear2" && verifyFormal2Certificate(lin2Prompt, lin2Cert.proof)
+    && !!graphCert && graphCert.text === "Yes, a path from A to D exists."
+    && graphCert.proof.op === "graph" && verifyFormal2Certificate(graphPrompt, graphCert.proof)
+    && !!datesCert && datesCert.text === "The two dates are 30 days apart."
+    && datesCert.proof.op === "dates" && verifyFormal2Certificate(datesPrompt, datesCert.proof)
+    && !!combCert && combCert.text === "There are 6 subsets of size 2."
+    && combCert.proof.op === "combinatorics" && verifyFormal2Certificate(combPrompt, combCert.proof),
+  "formal, four more shapes — two-variable equations, graph reachability, date intervals, subset counting (each shape-named)",
+  "x+y=4 in [0,5]² → 5 pairs · A-B-C-D reaches A→D · 2026-01-01..2026-01-31 → 30 days · 4 elements choose 2 → 6"
 );
 
 // memory: a fixed-size holographic trace — storage does not grow with content,
@@ -364,7 +402,7 @@ check(/per-family floors/.test(gateSrc) && /regressed/.test(gateSrc) && /(restor
 console.log("\nCOMMITTED SUITES — the adversarial evidence, re-run");
 for (const script of ["tools/rank/eval-certified.mjs", "tools/rank/independent-verifier.mjs",
   "tools/rank/eval-visual.mjs", "tools/rank/eval-multihop.mjs", "tools/rank/eval-extended.mjs",
-  "tools/rank/independent-multihop-verifier.mjs", "tools/rank/eval-formal.mjs", "tools/rank/eval-world-model.mjs"]) {
+  "tools/rank/independent-multihop-verifier.mjs", "tools/rank/eval-formal.mjs", "tools/rank/eval-formal2.mjs", "tools/rank/eval-world-model.mjs"]) {
   const r = spawnSync(process.execPath, [join(REPO, script)], { cwd: REPO, encoding: "utf8" });
   const tail = (r.stdout ?? "").trim().split("\n").filter(Boolean).pop() ?? "";
   check(r.status === 0, `${script} exits 0`, tail.slice(0, 140));
