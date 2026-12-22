@@ -34,7 +34,13 @@ export const sha256Hex = (buf) => createHash("sha256").update(buf).digest("hex")
  * re-renders off the certified snapshot, so pinning it as if it were static ships
  * a commit every cycle: 13 of 14 commits in one day were timestamp-only re-pins.
  */
-export const LIVE_DATA_PAGES = Object.freeze({ apesdaily: ["/launchpad"] });
+export const LIVE_DATA_PAGES = Object.freeze({
+  apesdaily: ["/launchpad"],
+  // The BAPECLUB home rotates its hero slideshow and the curated rows on each
+  // load (by design, 2026-12) — it is anchored, but byte-equality is not a
+  // drift signal, exactly like APESDAILY's launchpad.
+  bapeclub: ["/"],
+});
 
 export const isLiveDataPage = (brand, path) => (LIVE_DATA_PAGES[brand.handle] ?? []).includes(path);
 
