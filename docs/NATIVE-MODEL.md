@@ -124,12 +124,15 @@ Same architecture, more training steps, measured on this host
 | `scale-s` | 99,418 | 1,000 | 99.4 M | 2.4534 | 3.539 | 36 s |
 | `scale-m` | 99,418 | 4,000 | 397.7 M | 2.3218 | 3.350 | 125 s |
 | `rarext-native-1` | 99,418 | 12,000 | 1.193 B | 2.0552 | 2.965 | 362 s |
-| `rarext-native-2` | 99,418 | 18,000 | 1.790 B | **1.9867** | **2.866** | 543 s |
+| `rarext-native-2` | 99,418 | 18,000 | 1.790 B | 1.9867 | 2.866 | 543 s |
+| `rarext-native-3` | 99,418 | 24,000 | 2.386 B | **1.9254** | **2.778** | 695 s |
 
 The loss falls with compute across these runs, on four cores, with no borrowed
 weights anywhere in the loop — but **not monotonically at every checkpoint**.
 `rarext-native-2`'s best observed checkpoint was 1.9597 at step 17,250; the
-committed final at step 18,000 measured 1.9867. The published artifact and every
+committed final at step 18,000 measured 1.9867. `rarext-native-3`'s best
+observed checkpoint was 1.9151 at step 23,750; the committed final at step
+24,000 measured 1.9254. The published artifact and every
 release package use the final checkpoint's measured number. Give RAREXT more
 cores, or more hours, and this table has more points and a lower floor. That is
 the honest sense in which the hardware does not *limit* RAREXT AI: it sets the
@@ -157,7 +160,15 @@ The earlier `rarext-native-1` run emitted:
 "inster in the dectide inded to not the recompt the server the recompt the and the recorded in in"
 ```
 
-That is a byte-level model at ~2.87 bits/byte: it has learned RAREXT's vocabulary —
+And the newest run, `rarext-native-3` (24,000 steps, held out of the release for
+now — the published release stays `rarext-native-2` until its distribution is
+deliberately re-keyed), through the same engine loader:
+
+```text
+"on the verified it fixes by can a binded is the "
+```
+
+That is a byte-level model at ~2.8–2.9 bits/byte: it has learned RAREXT's vocabulary —
 *server*, *recorded*, *deploy*, *protocol* surface constantly — and the local
 shape of its sentences, and nothing more. It does not answer questions. It cannot
 be told it is wrong. Anyone who reads a fluent completion into it is reading
@@ -206,6 +217,10 @@ npm run bench:native      # collect the runs into bench/native/scaling.json
 # the published release (rarext-native-2, 18,000 steps)
 node scripts/train-native-lm.mjs --steps 18000 --batch 32 --lr 0.003 \
   --context 24 --dim 16 --hidden 192 --seed 1380012613 --label rarext-native-2
+
+# the newest scaling point (rarext-native-3, 24,000 steps — new from-scratch floor)
+node scripts/train-native-lm.mjs --steps 24000 --batch 32 --lr 0.003 \
+  --context 24 --dim 16 --hidden 192 --seed 1380012614 --label rarext-native-3
 
 # validate provenance, write models/rarext-native-2/ and the website/mirror page,
 # and stage Hugging Face / Kaggle / RAREXT-network packages under release/ (git-ignored)
