@@ -54,7 +54,7 @@
       <header>
         <div class="mark"><h1>FUTURISTIC</h1></div>
         <p class="tagline">One-line prompts. No edits, no qualifiers. Published forever.</p>
-        <div class="address"><b>rarext:futuristic@</b>4138863dcf1a595f0902cee79ed0c595c2e4d7143c7479aaa61fcac8549f8c4e</div>
+        <div class="address"><b>rarext:futuristic@</b>e0d02ceb5af0625e654fa3da1adff4dc385a7d4309ad3d5e907cfe0708b31461</div>
         <span id="status" class="chip" role="status" aria-live="polite">VERIFYING…</span>
       </header>
 
@@ -62,10 +62,10 @@
       <section id="site">
     <article class="card site">
       <h3><a href="https://futuristiclive.pages.dev/" rel="noopener">FUTURISTIC — we film the tomorrows we want to live in</a></h3>
-      <p class="meta">https://futuristiclive.pages.dev/ · 5 pages · 66088 bytes anchored · rev 0fab141ea04c</p>
+      <p class="meta">https://futuristiclive.pages.dev/ · 5 pages · 65579 bytes anchored · rev 0fab141ea04c</p>
       <div class="chips">
         <span>/ · 39616b</span>
-        <span>/styles.css · 18944b</span>
+        <span>/styles.css · 18435b</span>
         <span>/app.js · 5462b</span>
         <span>/favicon.svg · 476b</span>
         <span>/og.svg · 1590b</span>
@@ -307,7 +307,7 @@
 
       <footer>
         Anchored on RAREXT — the record survives the operator. Recompute the root yourself:
-        <a href="./verify.html?root=4138863dcf1a595f0902cee79ed0c595c2e4d7143c7479aaa61fcac8549f8c4e">run the pinned verifier</a> ·
+        <a href="./verify.html?root=e0d02ceb5af0625e654fa3da1adff4dc385a7d4309ad3d5e907cfe0708b31461">run the pinned verifier</a> ·
         <a href="./bundle.json">bundle.json</a> ·
         <a href="./future.html">RAREXT AI is from the future</a> ·
         <a href="https://www.youtube.com/@futuristiclive">@futuristiclive</a>
@@ -322,7 +322,7 @@
           if (!res.ok) throw new Error("bundle fetch " + res.status);
           const verdict = await verifyBundle(await res.json());
           if (verdict.valid) {
-            status.textContent = "ROOT VERIFIED · 4138863dcf1a…";
+            status.textContent = "ROOT VERIFIED · e0d02ceb5af0…";
             status.classList.remove("bad");
           } else if (attempt < 2) {
             // A fresh deploy can serve a stale cached bundle for a moment;
