@@ -44,12 +44,14 @@ host cannot hold one, and the ladder says so instead of pretending.
 [NATIVE-MODEL.md](NATIVE-MODEL.md), the capable model on RAREXT's path — the one
 this audit actually ran — was *borrowed*: Qwen2.5-0.5B, trained by someone else
 for someone else's purpose. RAREXT could verify and receipt a borrowed model; it
-could not grow one. It now can. `bench/native/rarext-native-1.rnlm` is a language
-model RAREXT trained from a seeded initialization on its own prose, with no
+could not grow one. It now can. The published `rarext-native-2`
+(`models/rarext-native-2/`, mirrored from `bench/native/rarext-native-2.rnlm`) is a
+language model RAREXT trained from a seeded initialization on its own prose, with no
 pretrained checkpoint (`pretrained=false`, `externalModelBytes=0`), and RAREXT's
-own engine runs it. It is 99,418 parameters and ~3 bits/byte — small, and the
+own engine runs it. It is 99,418 parameters and ~2.87 bits/byte — small, and the
 document says so — but it is RAREXT's, and its loss falls as training compute
-rises. The audit's capability finding is unchanged; the *dependency* finding is.
+rises (the newest run, `rarext-native-3` at 24,000 steps, reaches 2.778 bits/byte).
+The audit's capability finding is unchanged; the *dependency* finding is.
 
 ## What was measured
 

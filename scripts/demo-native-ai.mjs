@@ -8,8 +8,8 @@
  * by RAREXT's own engine artifact inside a `node:vm` with no `require` and no
  * filesystem. This script checks that end to end and prints the receipt.
  *
- *   npm run demo:native
- *   npm run demo:native -- bench/native/rarext-native-1.rnlm
+ *   npm run demo:native                      # the published release, rarext-native-2
+ *   npm run demo:native -- bench/native/rarext-native-1.rnlm   # an earlier run
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -19,7 +19,11 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..") + "/";
 const { loadEngine } = await import(root + "apps/runtime/src/engine-bundle.ts");
 
-const containerPath = process.argv[2] ?? join(root, "bench/native/rarext-native-1.rnlm");
+// The demo showcases RAREXT's CURRENT self-owned release by default — the
+// canonical rarext-native-2 artifact — not an earlier scaling run. An explicit
+// argument still points it at any container.
+const containerPath =
+  process.argv[2] ?? join(root, "models/rarext-native-2/rarext-native-2.rnlm");
 const reportPath = containerPath.replace(/\.rnlm$/, ".json");
 
 let failed = 0;
@@ -107,7 +111,7 @@ const embB = engine.embed(model, { text: "verifiable builds" });
 check(embA.dimensions === info.dim && JSON.stringify(embA.embedding) === JSON.stringify(embB.embedding), "embeddings come from the model's own weights and are reproducible", `${embA.dimensions} dims`);
 
 // ── the scaling dial: capability moves with compute, nothing is borrowed ────
-const points = ["scale-s", "scale-m", "rarext-native-1"]
+const points = ["scale-s", "scale-m", "rarext-native-1", "rarext-native-2", "rarext-native-3"]
   .map((label) => {
     const p = join(root, "bench/native", `${label}.json`);
     return existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null;

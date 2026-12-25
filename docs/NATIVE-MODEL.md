@@ -47,7 +47,7 @@ RAREXT AI · a model RAREXT trained itself
   [ok  ] not a pretrained model   pretrained=false
   [ok  ] zero external model bytes on the path   0
   [ok  ] container holds no third-party model vocabulary
-  [ok  ] container matches its training report   615fb449c4a5a2bd…
+  [ok  ] container matches its training report   0c25bf39536a769a…
   [ok  ] trained on RAREXT's own corpus snapshot   sha256 1eddb9f745964ef6…
   [ok  ] greedy run is deterministic
   [ok  ] sampled run replays byte-for-byte from its seed
@@ -95,12 +95,12 @@ independent nodes, and never executed on the caller's machine.
 $ npm run demo:native-web4
 The AI lives on RAREXT, purely — weights and engine are network artifacts
 
-  [OK] commit — weights sha256:615fb449c4a… and engine sha256:57d2ba48811… are RAREXT shards
+  [OK] commit — weights sha256:0c25bf39536… and engine sha256:57d2ba48811… are RAREXT shards
   [OK] nodes — 2 node(s) fetched and verified the shards from RAREXT and serve ai-on-rarext
-  [OK] infer — both nodes answered "inster i" from the committed weights
-  [OK] agree — the same canonical trace 97e793f6f50549e216… on every node
-  [OK] replay — a re-run on node A reproduced trace 97e793f6f50549e216…
-  [OK] weights — perturbing 24855 committed weight bytes changed the run (97e793f6f505… -> 75735583717e…)
+  [OK] infer — both nodes answered "the prov" from the committed weights
+  [OK] agree — the same canonical trace 6e8778f1f4f07e05bc… on every node
+  [OK] replay — a re-run on node A reproduced trace 6e8778f1f4f07e05bc…
+  [OK] weights — perturbing 24855 committed weight bytes changed the run (6e8778f1f4f0… -> 12411f461e75…)
 ```
 
 Two nodes fetched the model *and the engine* from RAREXT, verified both digests,

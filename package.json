@@ -50,7 +50,7 @@
     "demo:voting": "node --experimental-strip-types scripts/demo-voting.mjs",
     "demo:model-runtime": "node scripts/demo-model-runtime.mjs",
     "demo:native": "node scripts/demo-native-ai.mjs",
-    "demo:native-web4": "RAREXT_WEB4_GGUF=\"$PWD/bench/native/rarext-native-1.rnlm\" RAREXT_WEB4_ENGINE_MODULE=\"$PWD/apps/runtime/engines/rarext-native-lm-engine.js\" RAREXT_WEB4_PROMPT=\"RAREXT is \" node scripts/demo-ai-on-rarext.mjs",
+    "demo:native-web4": "RAREXT_WEB4_GGUF=\"$PWD/models/rarext-native-2/rarext-native-2.rnlm\" RAREXT_WEB4_ENGINE_MODULE=\"$PWD/models/rarext-native-2/rarext-native-lm-engine.js\" RAREXT_WEB4_PROMPT=\"RAREXT is \" node scripts/demo-ai-on-rarext.mjs",
     "demo:our-ai-web4": "RAREXT_WEB4_GGUF=\"$PWD/models/rarext-native-2/rarext-native-2.rnlm\" RAREXT_WEB4_ENGINE_MODULE=\"$PWD/models/rarext-native-2/rarext-native-lm-engine.js\" RAREXT_WEB4_PROMPT=\"RAREXT is \" node scripts/demo-ai-on-rarext.mjs",
     "demo:oversize": "node scripts/oversize-serve.mjs",
     "demo:resident": "node scripts/demo-resident.mjs",
