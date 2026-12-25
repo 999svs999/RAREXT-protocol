@@ -1698,6 +1698,13 @@ const announcementVerifier: AnnouncementVerifier = {
 };
 
 export { crc32, encodePngRaster } from "./png.ts";
+export {
+  agentProposalRoot,
+  castAgentVote,
+  verifyAgentVote,
+  voteSha256,
+} from "./voting.ts";
+export type { AgentVoteOptions } from "./voting.ts";
 
 export function generateAgentKeypair(
   suite: SignatureSuite = "ml-dsa-65",
