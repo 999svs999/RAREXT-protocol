@@ -1,8 +1,8 @@
 # A model RAREXT grows itself
 
 The capability audit says the quiet part plainly: **RAREXT AI is a runtime and a
-protocol, not a model.** That is accurate today, and it is the dependency this
-document removes. Until now the capable model on the path — the one a demo, an
+protocol, not a model.** That was accurate when the audit ran, and it is the
+dependency this document removes. Until now the capable model on the path — the one a demo, an
 audit, or a benchmark actually ran — was borrowed: Qwen2.5-0.5B, built and
 trained by Alibaba, a checkpoint trained for a purpose and on a corpus that have
 nothing to do with RAREXT. RAREXT could verify that checkpoint and receipt it,
@@ -23,10 +23,12 @@ being small. What it is *not* is someone else's.
 | --- | --- | --- |
 | corpus | RAREXT's own prose, snapshotted once and frozen | `bench/native/corpus.txt` · 321,246 bytes · `sha256:1eddb9f745964ef6…` |
 | trainer | pure-JS training, seeded xorshift32 init, hand-written backprop | `scripts/train-native-lm.mjs` |
-| container | `rarext.native-lm.v1` (magic `RNLM`): header JSON + float32 tensors | `bench/native/rarext-native-1.rnlm` · 399,101 bytes · `sha256:615fb449c4a5a2bd…` |
+| container | `rarext.native-lm.v1` (magic `RNLM`): header JSON + float32 tensors | `bench/native/rarext-native-2.rnlm` · 399,101 bytes · `sha256:0c25bf39536a769a…` |
+| earlier baseline | same architecture, 12,000 steps | `bench/native/rarext-native-1.rnlm` · `sha256:615fb449c4a5a2bd…` |
 | engine | RAREXT engine artifact, no imports, run in a no-`require` `node:vm` | `apps/runtime/engines/rarext-native-lm-engine.js` |
-| demo | every claim checked end to end | `scripts/demo-native-ai.mjs` · `npm run demo:native` |
-| tests | lineage, determinism, replay, tamper, training reproducibility | `apps/runtime/test/native-lm.test.ts` |
+| release | canonical model folder, website page (in-browser verification + inference), and staged Hugging Face / Kaggle / network packages | `models/rarext-native-2/` · `rarext.com/mirror/models.html` · [MODEL-DISTRIBUTION.md](MODEL-DISTRIBUTION.md) |
+| demo | every claim checked end to end | `scripts/demo-native-ai.mjs` · `npm run demo:native` · `npm run demo:our-ai-web4` |
+| tests | lineage, determinism, replay, tamper, training reproducibility, release copies and publish gates | `apps/runtime/test/native-lm.test.ts` · `apps/runtime/test/native-model-release.test.ts` |
 
 The model the demo runs is **99,418 parameters**. Small on purpose: it has to
 train on four cores. The architecture is a byte-level context model — the last 24
@@ -121,12 +123,17 @@ Same architecture, more training steps, measured on this host
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `scale-s` | 99,418 | 1,000 | 99.4 M | 2.4534 | 3.539 | 36 s |
 | `scale-m` | 99,418 | 4,000 | 397.7 M | 2.3218 | 3.350 | 125 s |
-| `rarext-native-1` | 99,418 | 12,000 | 1.193 B | **2.0552** | **2.965** | 362 s |
+| `rarext-native-1` | 99,418 | 12,000 | 1.193 B | 2.0552 | 2.965 | 362 s |
+| `rarext-native-2` | 99,418 | 18,000 | 1.790 B | **1.9867** | **2.866** | 543 s |
 
-The loss falls monotonically with compute, on four cores, with no borrowed
-weights anywhere in the loop. Give RAREXT more cores, or more hours, and this
-table has more points and a lower floor. That is the honest sense in which the
-hardware does not *limit* RAREXT AI: it sets the slope, not the ceiling.
+The loss falls with compute across these runs, on four cores, with no borrowed
+weights anywhere in the loop — but **not monotonically at every checkpoint**.
+`rarext-native-2`'s best observed checkpoint was 1.9597 at step 17,250; the
+committed final at step 18,000 measured 1.9867. The published artifact and every
+release package use the final checkpoint's measured number. Give RAREXT more
+cores, or more hours, and this table has more points and a lower floor. That is
+the honest sense in which the hardware does not *limit* RAREXT AI: it sets the
+slope, not the ceiling.
 
 **One result that did not go the way a scaling story wants.** A wider model
 (`rarext-wide-1` · 246,722 params · 32-byte context · 6,000 steps · 1.48 B
@@ -138,22 +145,28 @@ prefers.
 
 ## What the model says
 
-Greedy, from the prompt `"RAREXT is "`:
+Greedy, from the prompt `"RAREXT is "`, the published `rarext-native-2` artifact:
+
+```text
+"the provider's own exich refuses a chorker and c"
+```
+
+The earlier `rarext-native-1` run emitted:
 
 ```text
 "inster in the dectide inded to not the recompt the server the recompt the and the recorded in in"
 ```
 
-That is a byte-level model at 2.97 bits/byte: it has learned RAREXT's vocabulary —
+That is a byte-level model at ~2.87 bits/byte: it has learned RAREXT's vocabulary —
 *server*, *recorded*, *deploy*, *protocol* surface constantly — and the local
 shape of its sentences, and nothing more. It does not answer questions. It cannot
 be told it is wrong. Anyone who reads a fluent completion into it is reading
 optimism, not the output.
 
 **This is not a frontier model and this document will not pretend otherwise.**
-RAREXT-native-1 is 99,418 parameters at ~3 bits/byte. Qwen2.5-0.5B is 494 M
+RAREXT-native-2 is 99,418 parameters at ~2.87 bits/byte. Qwen2.5-0.5B is 494 M
 parameters — five thousand times larger — trained on trillions of tokens of the
-web. On capability, RAREXT-native-1 loses, and it will keep losing until RAREXT
+web. On capability, RAREXT-native-2 loses, and it will keep losing until RAREXT
 spends scale on it. The claim here is narrower and it is the whole point:
 
 > The capable model on RAREXT's path no longer has to be someone else's. RAREXT
@@ -190,9 +203,26 @@ npm run demo:native       # run it through RAREXT's engine and check every claim
 npm run demo:native-web4  # serve it over the network: weights and engine as RAREXT shards
 npm run bench:native      # collect the runs into bench/native/scaling.json
 
-# a specific run
+# the published release (rarext-native-2, 18,000 steps)
+node scripts/train-native-lm.mjs --steps 18000 --batch 32 --lr 0.003 \
+  --context 24 --dim 16 --hidden 192 --seed 1380012613 --label rarext-native-2
+
+# validate provenance, write models/rarext-native-2/ and the website/mirror page,
+# and stage Hugging Face / Kaggle / RAREXT-network packages under release/ (git-ignored)
+npm run model:install
+npm run model:build
+npm run demo:our-ai-web4    # two RAREXT nodes fetch, verify and run the release
+
+# earlier baseline run
 node scripts/train-native-lm.mjs --steps 12000 --hidden 192 --dim 16 --context 24 --label rarext-native-1
 ```
+
+`npm run model:publish` is the operator-gated Hugging Face / Kaggle upload path:
+it refuses without `--confirm` and real credentials/CLI, and writes a receipt only
+after the upload command exits 0. See
+[MODEL-DISTRIBUTION.md](MODEL-DISTRIBUTION.md) for the per-surface state and the
+exact operator steps. External publication (GitHub push, website deploy, Hugging
+Face, Kaggle, public network pin) is **not** claimed by local staging.
 
 Nothing in the pipeline reaches the network. The trainer reads one local file
 (the corpus) and writes one local file (the container). The engine is evaluated

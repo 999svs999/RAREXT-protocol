@@ -79,6 +79,24 @@
       "heldBitsPerByte": 3.4147,
       "pretrained": false,
       "externalModelBytes": 0
+    },
+    {
+      "label": "rarext-native-2",
+      "container": "bench/native/rarext-native-2.rnlm",
+      "containerSha256": "0c25bf39536a769a3aaf14a1b4fd3357358406f6cca8bf0eea1988d4b894a968",
+      "architecture": {
+        "context": 24,
+        "dim": 16,
+        "hidden": 192
+      },
+      "params": 99418,
+      "steps": 18000,
+      "compute": 1789524000,
+      "seconds": 543.4,
+      "heldLossNatsPerByte": 1.9867,
+      "heldBitsPerByte": 2.8662,
+      "pretrained": false,
+      "externalModelBytes": 0
     }
   ]
 }
