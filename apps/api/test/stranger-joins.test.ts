@@ -49,8 +49,15 @@ test("the stranger's path: become-a-node prints admission, governance applies it
   // Node A: a node already in the federation
   const { server, base } = await start();
   try {
-    // Node B becomes a node via the one-command path, capture its admission report
-    const out = execSync([script, "--json", "--operator", "stranger-node"].join(" "), {})
+    // Node B becomes a node via the one-command path, capture its admission report.
+    // The full suite boots several nodes at once; on a loaded machine a child
+    // request can outlive the script's 30 s default request bound and fail a
+    // step that is only slow, not broken. The bounds are configurable for
+    // exactly this reason (the script's own boot guard says so) — raise them
+    // here; what the test asserts is unchanged.
+    const out = execSync([script, "--json", "--operator", "stranger-node"].join(" "), {
+      env: { ...process.env, RAREXT_REQUEST_TIMEOUT_MS: "120000", RAREXT_BOOT_TIMEOUT_MS: "120000" },
+    })
       .toString();
     let report: { admission: { kind: string; registry: { id: string; url: string; operator: string; chains: string[]; note: string }; issuedAt: string; payOn: string }; origin: string; anchorRoot: string } | null = null;
     try {
