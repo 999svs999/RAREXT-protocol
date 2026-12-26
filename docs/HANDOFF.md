@@ -56,9 +56,14 @@ is `docs/MODEL-LEARNING.md`.
   `svs168/rarext-gpu-diff` version 17 is built and ready to push from
   `/tmp/kaggle-kernel-v17` (same v16 recipe: 36k × 64, replay 0.45, lr 3e-4,
   from the shipped ctx-512 checkpoint). A 1,200-step CPU probe confirmed the
-  direction (held diff 4→21–33%, total 0→12%, page 14/14 throughout) but not
-  the capacity (best snapshot 105/200, pct 0) — full record in
-  `docs/MODEL-LEARNING.md`.
+  direction (held diff 4→21–33%, total 0→12%, page 14/14 throughout) and a
+  3,600-step probe proved it on the published tasks: runB snap-3000 scores
+  **109/200 with published diff 5→9/33** (page 14/14, lookup/cheapest intact)
+  — one item short of the shipped record. The measured blockers are pct (wiped
+  to 0 and NOT rebuildable by two dedicated repairs), priciest 31 (−1) and
+  total 1 (−1) — exactly the families the GPU run trains from step 1. Full
+  record in `docs/MODEL-LEARNING.md`; floor-walk any GPU checkpoint with
+  `tools/entangle/repair_v17_floors.py`.
 
 * **PROMOTED 2026-11-27**: v15 + diff repair put pct on the board (3/33) with
   every other family at baseline — 107/200. `total` remains 0/33: at χ=48 the

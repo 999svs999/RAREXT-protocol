@@ -479,8 +479,10 @@ Measured CPU probe (no GPU needed for the direction check): 1,200 steps ×
 batch 32, lr 1.5e-4, replay 0.50, from the shipped ctx-512 checkpoint
 (`tools/entangle/ctx-v10-snap-400.pt`). Fresh published-grammar held scores
 climbed diff 4%→21–33% and total 0→8–12% while every eval kept the page at
-14/14 and the eight old skills within the 0.07 gate. The published gate on the
-snapshots (page 14/14 · 56 factor pairs · ctx 512):
+14/14 and the eight old skills within the 0.07 gate. A second, longer probe
+(3,600 steps × batch 32, lr 2.5e-4, tasks diff+total, replay 0.50) pushed
+further — held diff 38%, and the published gate on its snapshots (page 14/14 ·
+56 factor pairs · ctx 512 in every row):
 
 | snapshot | suite | lookup | cheapest | priciest | diff | total | pct |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -488,11 +490,28 @@ snapshots (page 14/14 · 56 factor pairs · ctx 512):
 | runA snap-150 | 104/200 | 34 | 34 | 32 | 3 | 1 | 0 |
 | runA snap-1050 | 104/200 | 34 | 34 | 31 | 3 | 2 | 0 |
 | runA snap-1200 | 105/200 | 34 | 34 | 31 | 5 | 1 | 0 |
+| runB snap-300 | 102/200 | 34 | 33 | 32 | 2 | 1 | 0 |
+| runB snap-900 | 102/200 | 34 | 34 | 31 | 3 | 0 | 0 |
+| **runB snap-3000** | **109/200** | 34 | 34 | 31 | **9** | 1 | 0 |
+| runB snap-3600 | 105/200 | 34 | 34 | 30 | 7 | 0 | 0 |
 
-Reading: 1,200 local steps (≈94k examples) move the families the right way but
-cannot clear the floors — pct never left 0 and priciest paid a 1-item tax the
-short run did not repay. The direction is confirmed; the capacity is not. The
-grammar-corrected 36k × 64 GPU run (kernel `svs168/rarext-gpu-diff` v17, built
-from this file with the v16 recipe) is the vehicle. Commands:
+Reading: the grammar fix is real on the published tasks — runB snap-3000 lifts
+published diff 5→9/33 (+4, the largest single-family movement of the whole
+campaign) at 109/200, one item short of the shipped record, with lookup and
+cheapest intact. But the blockers are now measured precisely:
+
+* published pct is wiped to 0/33 within the first ~300 steps of diff/total
+  training and two dedicated repairs could not rebuild it —
+  `repair_v17_floors.py` at lr 4e-5 (600 steps, pct 2/24 of every batch) and
+  at lr 1.2e-4 (500 steps, pct 6/24) both held held-out pct at 0% throughout;
+* priciest pays a 1-item tax (31) that low-LR protective replay did not repay;
+* total sits at 1.
+
+These are exactly the three families the queued grammar-corrected GPU run
+trains simultaneously (pct 8.3% of task examples for 36k steps, anchored from
+step 1 — the local runs trained pct never or too late). The v17 kernel
+(`svs168/rarext-gpu-diff`, built from this trainer with the v16 recipe) is the
+vehicle; `tools/entangle/repair_v17_floors.py` + `--counts` is the
+reproduction path for floor-walking any GPU checkpoint. Commands:
 `tools/entangle/export_ctx.py --ckpt <snap> --chi 48 --skip-refine` then
 `node tools/entangle/measure_candidate.mjs --candidate <gguf>`.
