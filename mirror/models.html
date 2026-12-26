@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>rarext-native-2 — RAREXT's own model</title>
+    <title>rarext-native-3 — RAREXT's own model</title>
     <link rel="stylesheet" href="./styles.css" />
     <link rel="icon" href="./favicon.svg" />
   </head>
   <body>
     <main>
       <p class="eyebrow">Open model · trained by RAREXT</p>
-      <h1>rarext-native-2 — a model RAREXT trained from scratch</h1>
+      <h1>rarext-native-3 — a model RAREXT trained from scratch</h1>
       <p>
         A byte-level language model grown from a seeded initialization on RAREXT's frozen own
         corpus. No pretrained checkpoint, no borrowed tokenizer, no framework and no network
@@ -19,15 +19,15 @@
       </p>
 
       <div class="cards three">
-        <a class="card" href="./rarext-native-2.rnlm" download>
+        <a class="card" href="./rarext-native-3.rnlm" download>
           <h3>Download weights</h3>
-          <p><code>rarext-native-2.rnlm</code> · 399,101 bytes</p>
+          <p><code>rarext-native-3.rnlm</code> · 399,101 bytes</p>
         </a>
-        <a class="card" href="./rarext-native-2.json" download>
+        <a class="card" href="./rarext-native-3.json" download>
           <h3>Training report</h3>
-          <p>JSON receipt · held loss 1.9867 nats/byte</p>
+          <p>JSON receipt · held loss 1.9254 nats/byte</p>
         </a>
-        <a class="card" href="https://github.com/999svs999/RAREXT-protocol/tree/main/models/rarext-native-2">
+        <a class="card" href="https://github.com/999svs999/RAREXT-protocol/tree/main/models/rarext-native-3">
           <h3>Source &amp; model card</h3>
           <p>GitHub · training code, checksums and honest limits</p>
         </a>
@@ -38,17 +38,17 @@
         This page fetches the weights beside it and computes SHA-256 with your browser's
         <code>crypto.subtle</code>. It compares the result with the pinned digest below.
       </p>
-      <pre>pinned sha256 0c25bf39536a769a3aaf14a1b4fd3357358406f6cca8bf0eea1988d4b894a968</pre>
-      <button id="verify-model" type="button">Download and verify rarext-native-2</button>
+      <pre>pinned sha256 1ebedfc800aca1b08ba4783ed50acd6ecdb52c25b8ea8ed98199d6f3714fb55d</pre>
+      <button id="verify-model" type="button">Download and verify rarext-native-3</button>
       <p id="model-verdict" role="status">Not checked yet.</p>
       <details>
         <summary>Provenance and limits</summary>
         <ul>
           <li>Parameters: 99,418 (24-byte context, dim 16, hidden 192)</li>
-          <li>Training: 18,000 steps on RAREXT's corpus · sha256 <code>1eddb9f745964ef647929046a8ca9ac1aa07567f87bed42bda7ecf89564952ed</code></li>
+          <li>Training: 24,000 steps on RAREXT's corpus · sha256 <code>1eddb9f745964ef647929046a8ca9ac1aa07567f87bed42bda7ecf89564952ed</code></li>
           <li>Engine artifact: <code>rarext-native-lm-engine.js</code> · sha256 <code>57d2ba488111ef09f9c87cae10ed0aec16eddbd08db932eb067c2061e9cb2054</code></li>
           <li>Lineage: <code>pretrained=false</code>, <code>externalModelBytes=0</code></li>
-          <li>Held-out loss: 1.9867 nats/byte · 2.8662 bits/byte</li>
+          <li>Held-out loss: 1.9254 nats/byte · 2.7777 bits/byte</li>
           <li>No <code>training-run</code> / transformer training certificate is attached; those shapes certify their own fixed workloads and are reported separately from model loss.</li>
           <li>Small and not frontier: no instruction-following, reasoning, safety or benchmark accuracy is claimed.</li>
         </ul>
@@ -63,7 +63,7 @@
       <form id="run-form" onsubmit="return false">
         <label>Prompt <input id="run-prompt" type="text" value="RAREXT is " /></label>
         <label>Steps <input id="run-steps" type="number" min="1" max="256" step="1" value="48" /></label>
-        <button id="run-model" type="button">Run rarext-native-2 here</button>
+        <button id="run-model" type="button">Run rarext-native-3 here</button>
       </form>
       <pre id="run-output" aria-label="model output"></pre>
       <p id="run-verdict" role="status">Not run yet.</p>
@@ -91,10 +91,10 @@
 
     <script src="./rarext-native-lm-engine.js"></script>
     <script>
-      const PINNED = "0c25bf39536a769a3aaf14a1b4fd3357358406f6cca8bf0eea1988d4b894a968";
-      const LABEL = "rarext-native-2";
+      const PINNED = "1ebedfc800aca1b08ba4783ed50acd6ecdb52c25b8ea8ed98199d6f3714fb55d";
+      const LABEL = "rarext-native-3";
       const ENGINE_FILE = "rarext-native-lm-engine.js";
-      const REPORT_PINNED = "0c25bf39536a769a3aaf14a1b4fd3357358406f6cca8bf0eea1988d4b894a968";
+      const REPORT_PINNED = "1ebedfc800aca1b08ba4783ed50acd6ecdb52c25b8ea8ed98199d6f3714fb55d";
       const ENGINE_PINNED = "57d2ba488111ef09f9c87cae10ed0aec16eddbd08db932eb067c2061e9cb2054";
       const verdict = document.getElementById("model-verdict");
       const runVerdict = document.getElementById("run-verdict");
