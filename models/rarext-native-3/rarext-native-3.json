@@ -1,0 +1,546 @@
+{
+  "kind": "rarext.native-lm-training.v1",
+  "label": "rarext-native-3",
+  "container": "bench/native/rarext-native-3.rnlm",
+  "containerSha256": "1ebedfc800aca1b08ba4783ed50acd6ecdb52c25b8ea8ed98199d6f3714fb55d",
+  "containerBytes": 399101,
+  "params": 99418,
+  "config": {
+    "context": 24,
+    "dim": 16,
+    "hidden": 192,
+    "steps": 24000,
+    "batch": 32,
+    "lr": 0.003,
+    "seed": 1380012614,
+    "vocab": 122
+  },
+  "corpus": {
+    "path": "bench/native/corpus.txt",
+    "bytes": 321246,
+    "sha256": "1eddb9f745964ef647929046a8ca9ac1aa07567f87bed42bda7ecf89564952ed"
+  },
+  "lineage": {
+    "pretrained": false,
+    "externalModelBytes": 0,
+    "initialization": "xorshift32 seeded in scripts/train-native-lm.mjs",
+    "corpus": "RAREXT's own documents, snapshotted in-repo",
+    "trainedBy": "scripts/train-native-lm.mjs (pure JS, no framework)"
+  },
+  "final": {
+    "heldLoss": 1.9254,
+    "bitsPerByte": 2.7777,
+    "seconds": 694.9
+  },
+  "history": [
+    {
+      "step": 1,
+      "batchLoss": 4.7957,
+      "heldLoss": 4.7917
+    },
+    {
+      "step": 250,
+      "batchLoss": 2.8075,
+      "heldLoss": 2.6952
+    },
+    {
+      "step": 500,
+      "batchLoss": 2.4855,
+      "heldLoss": 2.5518
+    },
+    {
+      "step": 750,
+      "batchLoss": 2.0809,
+      "heldLoss": 2.4966
+    },
+    {
+      "step": 1000,
+      "batchLoss": 2.5973,
+      "heldLoss": 2.4476,
+      "sample": "and and the med romins the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the t"
+    },
+    {
+      "step": 1250,
+      "batchLoss": 2.107,
+      "heldLoss": 2.444
+    },
+    {
+      "step": 1500,
+      "batchLoss": 2.7012,
+      "heldLoss": 2.3972
+    },
+    {
+      "step": 1750,
+      "batchLoss": 2.5905,
+      "heldLoss": 2.4071
+    },
+    {
+      "step": 2000,
+      "batchLoss": 2.7746,
+      "heldLoss": 2.3904,
+      "sample": "the serend and ar and the and the cone the seres and the seste the seres and the seste the seres and the seste the seres and the seste the seres and the seste t"
+    },
+    {
+      "step": 2250,
+      "batchLoss": 1.949,
+      "heldLoss": 2.3778
+    },
+    {
+      "step": 2500,
+      "batchLoss": 2.5632,
+      "heldLoss": 2.3593
+    },
+    {
+      "step": 2750,
+      "batchLoss": 2.5203,
+      "heldLoss": 2.3727
+    },
+    {
+      "step": 3000,
+      "batchLoss": 2.5835,
+      "heldLoss": 2.3458,
+      "sample": "the coment and rof ist a cores and the prover forengithe soment and res ares and rof ist and rof rof ist and rof rof ist and rof rof ist and rof rof ist and rof"
+    },
+    {
+      "step": 3250,
+      "batchLoss": 2.4815,
+      "heldLoss": 2.3628
+    },
+    {
+      "step": 3500,
+      "batchLoss": 2.2694,
+      "heldLoss": 2.3514
+    },
+    {
+      "step": 3750,
+      "batchLoss": 2.215,
+      "heldLoss": 2.3512
+    },
+    {
+      "step": 4000,
+      "batchLoss": 2.7147,
+      "heldLoss": 2.3386,
+      "sample": "the ment ment mate the sore the s ane the coren the s ans and fion the pand cores and an and the provine cand the cont ing ant and ant an inge the prove inge th"
+    },
+    {
+      "step": 4250,
+      "batchLoss": 2.2628,
+      "heldLoss": 2.3297
+    },
+    {
+      "step": 4500,
+      "batchLoss": 2.5845,
+      "heldLoss": 2.294
+    },
+    {
+      "step": 4750,
+      "batchLoss": 2.6653,
+      "heldLoss": 2.302
+    },
+    {
+      "step": 5000,
+      "batchLoss": 2.3803,
+      "heldLoss": 2.2875,
+      "sample": "and an who ded and the pare the pate the sere the sempremed the pare the chale med the pares and the pable the anded and the ande the some the the the the sed a"
+    },
+    {
+      "step": 5250,
+      "batchLoss": 2.4939,
+      "heldLoss": 2.2865
+    },
+    {
+      "step": 5500,
+      "batchLoss": 2.253,
+      "heldLoss": 2.2831
+    },
+    {
+      "step": 5750,
+      "batchLoss": 2.008,
+      "heldLoss": 2.2778
+    },
+    {
+      "step": 6000,
+      "batchLoss": 2.0472,
+      "heldLoss": 2.2546,
+      "sample": "and the romes the ses at repus the rope the proved rongithe coder and the red reathe proved ront and the ronging the minted ropes the redes ront romes repus the"
+    },
+    {
+      "step": 6250,
+      "batchLoss": 2.3596,
+      "heldLoss": 2.2585
+    },
+    {
+      "step": 6500,
+      "batchLoss": 1.8666,
+      "heldLoss": 2.2182
+    },
+    {
+      "step": 6750,
+      "batchLoss": 2.2715,
+      "heldLoss": 2.2177
+    },
+    {
+      "step": 7000,
+      "batchLoss": 2.0175,
+      "heldLoss": 2.2079,
+      "sample": "recling the ded corend the cald the comples the prom ched ing it corend the prover ance the cament tokey the cally the ded the cond tore ded it read read red th"
+    },
+    {
+      "step": 7250,
+      "batchLoss": 1.87,
+      "heldLoss": 2.1892
+    },
+    {
+      "step": 7500,
+      "batchLoss": 2.1617,
+      "heldLoss": 2.1898
+    },
+    {
+      "step": 7750,
+      "batchLoss": 1.8586,
+      "heldLoss": 2.1892
+    },
+    {
+      "step": 8000,
+      "batchLoss": 2.3044,
+      "heldLoss": 2.1819,
+      "sample": "and the sigen the sing the sing and the sigen the sing the sing and the sigen the sing the sing and the sigen the sing the sing and the sigen the sing the sing "
+    },
+    {
+      "step": 8250,
+      "batchLoss": 2.0675,
+      "heldLoss": 2.1781
+    },
+    {
+      "step": 8500,
+      "batchLoss": 1.681,
+      "heldLoss": 2.1649
+    },
+    {
+      "step": 8750,
+      "batchLoss": 1.5008,
+      "heldLoss": 2.1375
+    },
+    {
+      "step": 9000,
+      "batchLoss": 1.6062,
+      "heldLoss": 2.1543,
+      "sample": "and the So norker fors the the loyer the mates the round the same fore dored by roofered botes, and the dotes rotes the sage dotes and the roon its a coring cha"
+    },
+    {
+      "step": 9250,
+      "batchLoss": 2.0098,
+      "heldLoss": 2.1474
+    },
+    {
+      "step": 9500,
+      "batchLoss": 2.0001,
+      "heldLoss": 2.1137
+    },
+    {
+      "step": 9750,
+      "batchLoss": 1.9865,
+      "heldLoss": 2.11
+    },
+    {
+      "step": 10000,
+      "batchLoss": 1.6412,
+      "heldLoss": 2.0913,
+      "sample": "when the proved or the proved the proved the conter the stont on a server and on the provider the proved the proved the conter the stont on a server and on the "
+    },
+    {
+      "step": 10250,
+      "batchLoss": 2.2665,
+      "heldLoss": 2.0857
+    },
+    {
+      "step": 10500,
+      "batchLoss": 1.4542,
+      "heldLoss": 2.0853
+    },
+    {
+      "step": 10750,
+      "batchLoss": 2.0623,
+      "heldLoss": 2.0817
+    },
+    {
+      "step": 11000,
+      "batchLoss": 1.9957,
+      "heldLoss": 2.0787,
+      "sample": "a reallengine and the really the roon readion real read rean reas recoment on a sertor and the reans and the rest reader the record the read rest the signed rea"
+    },
+    {
+      "step": 11250,
+      "batchLoss": 2.3407,
+      "heldLoss": 2.0746
+    },
+    {
+      "step": 11500,
+      "batchLoss": 2.1763,
+      "heldLoss": 2.0532
+    },
+    {
+      "step": 11750,
+      "batchLoss": 2.6001,
+      "heldLoss": 2.0615
+    },
+    {
+      "step": 12000,
+      "batchLoss": 1.7297,
+      "heldLoss": 2.0514,
+      "sample": "Qhemente a decore courte and conded in the sead come its a core ind co in the dead in the dead in the decores the courles the project counle it the selled cond "
+    },
+    {
+      "step": 12250,
+      "batchLoss": 1.6976,
+      "heldLoss": 2.043
+    },
+    {
+      "step": 12500,
+      "batchLoss": 1.6353,
+      "heldLoss": 2.0451
+    },
+    {
+      "step": 12750,
+      "batchLoss": 1.8693,
+      "heldLoss": 2.026
+    },
+    {
+      "step": 13000,
+      "batchLoss": 2.3994,
+      "heldLoss": 2.0345,
+      "sample": "a readions and the committed bunded it camest read report bund the pardict paivinger a sot cover the same ( GG the committed — she committed — and a pustion"
+    },
+    {
+      "step": 13250,
+      "batchLoss": 1.9421,
+      "heldLoss": 2.035
+    },
+    {
+      "step": 13500,
+      "batchLoss": 2.1109,
+      "heldLoss": 2.0207
+    },
+    {
+      "step": 13750,
+      "batchLoss": 1.5844,
+      "heldLoss": 2.0119
+    },
+    {
+      "step": 14000,
+      "batchLoss": 1.9445,
+      "heldLoss": 1.9884,
+      "sample": "a record one the signed and conter ind the served fail the sement and the prot the signst and conter the same from the content and the committed not a provider "
+    },
+    {
+      "step": 14250,
+      "batchLoss": 1.5675,
+      "heldLoss": 2.0116
+    },
+    {
+      "step": 14500,
+      "batchLoss": 1.4772,
+      "heldLoss": 2.005
+    },
+    {
+      "step": 14750,
+      "batchLoss": 2.4237,
+      "heldLoss": 2.0072
+    },
+    {
+      "step": 15000,
+      "batchLoss": 1.9576,
+      "heldLoss": 2.0068,
+      "sample": "a fingont and and for a proot and and a reas weigh and and a fing a from the committed weigh and a fing ing age provider so the and a proot and a fingent and an"
+    },
+    {
+      "step": 15250,
+      "batchLoss": 1.5103,
+      "heldLoss": 1.9926
+    },
+    {
+      "step": 15500,
+      "batchLoss": 2.1053,
+      "heldLoss": 1.9966
+    },
+    {
+      "step": 15750,
+      "batchLoss": 1.5746,
+      "heldLoss": 1.9839
+    },
+    {
+      "step": 16000,
+      "batchLoss": 1.8968,
+      "heldLoss": 1.9681,
+      "sample": "the committed bate the commits it the content the for the forment in — and the reading the content a contence in the copert a read the committed cally the ver"
+    },
+    {
+      "step": 16250,
+      "batchLoss": 2.4292,
+      "heldLoss": 1.982
+    },
+    {
+      "step": 16500,
+      "batchLoss": 2.1559,
+      "heldLoss": 1.9686
+    },
+    {
+      "step": 16750,
+      "batchLoss": 2.3746,
+      "heldLoss": 1.9812
+    },
+    {
+      "step": 17000,
+      "batchLoss": 1.6229,
+      "heldLoss": 1.9847,
+      "sample": "a mate the request the canned that not the sinder the contreat on the same is and that a note the request the canliting a refused and agrent the pactation a new"
+    },
+    {
+      "step": 17250,
+      "batchLoss": 2.2621,
+      "heldLoss": 1.9803
+    },
+    {
+      "step": 17500,
+      "batchLoss": 1.4154,
+      "heldLoss": 1.9708
+    },
+    {
+      "step": 17750,
+      "batchLoss": 1.4294,
+      "heldLoss": 1.9617
+    },
+    {
+      "step": 18000,
+      "batchLoss": 2.0933,
+      "heldLoss": 1.9659,
+      "sample": "a now reno in in the record is not ine is the mate is is nomped compages the same reported in the same is is a provider with then the same is is a model so the "
+    },
+    {
+      "step": 18250,
+      "batchLoss": 1.6339,
+      "heldLoss": 1.9614
+    },
+    {
+      "step": 18500,
+      "batchLoss": 2.1718,
+      "heldLoss": 1.9551
+    },
+    {
+      "step": 18750,
+      "batchLoss": 1.4226,
+      "heldLoss": 1.9624
+    },
+    {
+      "step": 19000,
+      "batchLoss": 1.7936,
+      "heldLoss": 1.9525,
+      "sample": "the served in the protoce. Now and the loote-the commitry commits is the verified the serves itsed is streaging the sommits and it is the contentions the sore i"
+    },
+    {
+      "step": 19250,
+      "batchLoss": 1.8742,
+      "heldLoss": 1.9559
+    },
+    {
+      "step": 19500,
+      "batchLoss": 1.6791,
+      "heldLoss": 1.9493
+    },
+    {
+      "step": 19750,
+      "batchLoss": 1.9446,
+      "heldLoss": 1.9538
+    },
+    {
+      "step": 20000,
+      "batchLoss": 1.782,
+      "heldLoss": 1.944,
+      "sample": "the chain loot both the challenge the lixked by ste the stopped both the challenge the lixked by ste the stopped both the challenge the lixked by ste the stoppe"
+    },
+    {
+      "step": 20250,
+      "batchLoss": 1.726,
+      "heldLoss": 1.962
+    },
+    {
+      "step": 20500,
+      "batchLoss": 2.0707,
+      "heldLoss": 1.9472
+    },
+    {
+      "step": 20750,
+      "batchLoss": 1.7553,
+      "heldLoss": 1.9436
+    },
+    {
+      "step": 21000,
+      "batchLoss": 1.6442,
+      "heldLoss": 1.951,
+      "sample": "a sizel to erat a pablished and arter and a committed arter and token bytes are the decode are dest a sealled a pushing the deployment bet an a parted a poor ar"
+    },
+    {
+      "step": 21250,
+      "batchLoss": 1.4243,
+      "heldLoss": 1.9384
+    },
+    {
+      "step": 21500,
+      "batchLoss": 1.6532,
+      "heldLoss": 1.9357
+    },
+    {
+      "step": 21750,
+      "batchLoss": 1.4182,
+      "heldLoss": 1.9332
+    },
+    {
+      "step": 22000,
+      "batchLoss": 2.0469,
+      "heldLoss": 1.9395,
+      "sample": "when the pranot and the proves a plomment and and the same publications the promingrens a copeing and the provider records the seall and the semplenged the enop"
+    },
+    {
+      "step": 22250,
+      "batchLoss": 1.931,
+      "heldLoss": 1.939
+    },
+    {
+      "step": 22500,
+      "batchLoss": 2.0132,
+      "heldLoss": 1.9398
+    },
+    {
+      "step": 22750,
+      "batchLoss": 1.3175,
+      "heldLoss": 1.9423
+    },
+    {
+      "step": 23000,
+      "batchLoss": 1.269,
+      "heldLoss": 1.9229,
+      "sample": "the same promustes the engine and provider provider a to the cont the engine the engine the published published the care (the proted to the cont the provider pr"
+    },
+    {
+      "step": 23250,
+      "batchLoss": 2.2492,
+      "heldLoss": 1.9564
+    },
+    {
+      "step": 23500,
+      "batchLoss": 1.6333,
+      "heldLoss": 1.9235
+    },
+    {
+      "step": 23750,
+      "batchLoss": 1.399,
+      "heldLoss": 1.9151
+    },
+    {
+      "step": 24000,
+      "batchLoss": 1.8808,
+      "heldLoss": 1.9254,
+      "sample": "on the verified it fixes by can a binded is the model in the maccederation — so it is the maction betes in the verified it one compared the maction dotes to t"
+    }
+  ]
+}

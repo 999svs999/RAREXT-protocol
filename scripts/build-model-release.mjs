@@ -18,8 +18,8 @@
  * External upload is NOT performed here. Use publish-model-release.mjs with
  * credentials and --confirm for Hugging Face / Kaggle.
  *
- *   node scripts/build-model-release.mjs --model rarext-native-2
- *   node scripts/build-model-release.mjs --model rarext-native-2 --install-repo --install-site
+ *   node scripts/build-model-release.mjs --model rarext-native-3
+ *   node scripts/build-model-release.mjs --model rarext-native-3 --install-repo --install-site
  */
 import {
   DEFAULT_LABEL,

@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
-export const DEFAULT_LABEL = "rarext-native-2";
+export const DEFAULT_LABEL = "rarext-native-3";
 export const MODEL_FILES = {
   engine: "rarext-native-lm-engine.js",
   infer: "infer.mjs",

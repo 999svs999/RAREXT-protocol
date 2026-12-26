@@ -30,7 +30,7 @@ import {
  * external upload cannot happen without both --confirm and credentials.
  */
 const REPO = fileURLToPath(new URL("../../../", import.meta.url));
-const LABEL = "rarext-native-2";
+const LABEL = "rarext-native-3";
 const sha = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
 
 test("native-2 validates its report, corpus, lineage and deterministic engine run", () => {
@@ -43,8 +43,8 @@ test("native-2 validates its report, corpus, lineage and deterministic engine ru
   assert.equal(model.report.containerSha256, sha(model.bytes));
   assert.equal(model.report.corpus.sha256, sha(model.corpus));
   assert.equal(model.header.training.corpusSha256, sha(model.corpus));
-  assert.ok(model.report.config.steps > 12000, "new run is longer than rarext-native-1");
-  assert.ok(model.report.final.heldLoss < 2.0552, "new run improves held-out loss over rarext-native-1");
+  assert.ok(model.report.config.steps > 18000, "new run is longer than rarext-native-2");
+  assert.ok(model.report.final.heldLoss < 1.9867, "new run improves held-out loss over rarext-native-2");
 
   const run = inspectNativeRun(model);
   assert.equal(run.finishReason, "length");
@@ -133,7 +133,7 @@ test("GitHub, HF, Kaggle, network and website copies are byte-identical and chec
   assert.match(sitePage, /src="\.\/rarext-native-lm-engine\.js"/);
   assert.match(sitePage, /RAREXT_NATIVE_LM/);
   assert.match(sitePage, /engine\.run\(handle/);
-  assert.match(sitePage, /Run rarext-native-2 here/);
+  assert.match(sitePage, /Run rarext-native-3 here/);
   assert.deepEqual(
     readFileSync(join(REPO, "apps", "web", "public", "rarext-native-lm-engine.js")),
     model.engineBytes,

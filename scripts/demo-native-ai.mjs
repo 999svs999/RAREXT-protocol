@@ -8,7 +8,7 @@
  * by RAREXT's own engine artifact inside a `node:vm` with no `require` and no
  * filesystem. This script checks that end to end and prints the receipt.
  *
- *   npm run demo:native                      # the published release, rarext-native-2
+ *   npm run demo:native                      # the published release, rarext-native-3
  *   npm run demo:native -- bench/native/rarext-native-1.rnlm   # an earlier run
  */
 import { createHash } from "node:crypto";
@@ -20,10 +20,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..") + "/";
 const { loadEngine } = await import(root + "apps/runtime/src/engine-bundle.ts");
 
 // The demo showcases RAREXT's CURRENT self-owned release by default — the
-// canonical rarext-native-2 artifact — not an earlier scaling run. An explicit
+// canonical rarext-native-3 artifact — not an earlier scaling run. An explicit
 // argument still points it at any container.
 const containerPath =
-  process.argv[2] ?? join(root, "models/rarext-native-2/rarext-native-2.rnlm");
+  process.argv[2] ?? join(root, "models/rarext-native-3/rarext-native-3.rnlm");
 const reportPath = containerPath.replace(/\.rnlm$/, ".json");
 
 let failed = 0;

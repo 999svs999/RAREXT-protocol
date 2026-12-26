@@ -23,10 +23,11 @@ being small. What it is *not* is someone else's.
 | --- | --- | --- |
 | corpus | RAREXT's own prose, snapshotted once and frozen | `bench/native/corpus.txt` · 321,246 bytes · `sha256:1eddb9f745964ef6…` |
 | trainer | pure-JS training, seeded xorshift32 init, hand-written backprop | `scripts/train-native-lm.mjs` |
-| container | `rarext.native-lm.v1` (magic `RNLM`): header JSON + float32 tensors | `bench/native/rarext-native-2.rnlm` · 399,101 bytes · `sha256:0c25bf39536a769a…` |
+| container | `rarext.native-lm.v1` (magic `RNLM`): header JSON + float32 tensors | `bench/native/rarext-native-3.rnlm` · 399,101 bytes · `sha256:1ebedfc800aca1b0…` |
+| prior release | same architecture, 18,000 steps, 1.9867 nats/byte | `bench/native/rarext-native-2.rnlm` · `sha256:0c25bf39536a769a…` |
 | earlier baseline | same architecture, 12,000 steps | `bench/native/rarext-native-1.rnlm` · `sha256:615fb449c4a5a2bd…` |
 | engine | RAREXT engine artifact, no imports, run in a no-`require` `node:vm` | `apps/runtime/engines/rarext-native-lm-engine.js` |
-| release | canonical model folder, website page (in-browser verification + inference), and staged Hugging Face / Kaggle / network packages | `models/rarext-native-2/` · `rarext.com/mirror/models.html` · [MODEL-DISTRIBUTION.md](MODEL-DISTRIBUTION.md) |
+| release | canonical model folder, website page (in-browser verification + inference), and staged Hugging Face / Kaggle / network packages | `models/rarext-native-3/` · `rarext.com/mirror/models.html` · [MODEL-DISTRIBUTION.md](MODEL-DISTRIBUTION.md) |
 | demo | every claim checked end to end | `scripts/demo-native-ai.mjs` · `npm run demo:native` · `npm run demo:our-ai-web4` |
 | tests | lineage, determinism, replay, tamper, training reproducibility, release copies and publish gates | `apps/runtime/test/native-lm.test.ts` · `apps/runtime/test/native-model-release.test.ts` |
 
@@ -47,7 +48,7 @@ RAREXT AI · a model RAREXT trained itself
   [ok  ] not a pretrained model   pretrained=false
   [ok  ] zero external model bytes on the path   0
   [ok  ] container holds no third-party model vocabulary
-  [ok  ] container matches its training report   0c25bf39536a769a…
+  [ok  ] container matches its training report   1ebedfc800aca1b0…
   [ok  ] trained on RAREXT's own corpus snapshot   sha256 1eddb9f745964ef6…
   [ok  ] greedy run is deterministic
   [ok  ] sampled run replays byte-for-byte from its seed
@@ -95,12 +96,12 @@ independent nodes, and never executed on the caller's machine.
 $ npm run demo:native-web4
 The AI lives on RAREXT, purely — weights and engine are network artifacts
 
-  [OK] commit — weights sha256:0c25bf39536… and engine sha256:57d2ba48811… are RAREXT shards
+  [OK] commit — weights sha256:1ebedfc800a… and engine sha256:57d2ba48811… are RAREXT shards
   [OK] nodes — 2 node(s) fetched and verified the shards from RAREXT and serve ai-on-rarext
-  [OK] infer — both nodes answered "the prov" from the committed weights
-  [OK] agree — the same canonical trace 6e8778f1f4f07e05bc… on every node
-  [OK] replay — a re-run on node A reproduced trace 6e8778f1f4f07e05bc…
-  [OK] weights — perturbing 24855 committed weight bytes changed the run (6e8778f1f4f0… -> 12411f461e75…)
+  [OK] infer — both nodes answered "on the v" from the committed weights
+  [OK] agree — the same canonical trace 382657dd197d52091d… on every node
+  [OK] replay — a re-run on node A reproduced trace 382657dd197d52091d…
+  [OK] weights — perturbing 24855 committed weight bytes changed the run (382657dd197d… -> c4026358ae70…)
 ```
 
 Two nodes fetched the model *and the engine* from RAREXT, verified both digests,
@@ -148,24 +149,22 @@ prefers.
 
 ## What the model says
 
-Greedy, from the prompt `"RAREXT is "`, the published `rarext-native-2` artifact:
+Greedy, from the prompt `"RAREXT is "`, the published `rarext-native-3` artifact:
+
+```text
+"on the verified it fixes by can a binded is the model in the maccederation — so it is the mact"
+```
+
+The prior release, `rarext-native-2`, emitted:
 
 ```text
 "the provider's own exich refuses a chorker and c"
 ```
 
-The earlier `rarext-native-1` run emitted:
+The original `rarext-native-1` run emitted:
 
 ```text
 "inster in the dectide inded to not the recompt the server the recompt the and the recorded in in"
-```
-
-And the newest run, `rarext-native-3` (24,000 steps, held out of the release for
-now — the published release stays `rarext-native-2` until its distribution is
-deliberately re-keyed), through the same engine loader:
-
-```text
-"on the verified it fixes by can a binded is the "
 ```
 
 That is a byte-level model at ~2.8–2.9 bits/byte: it has learned RAREXT's vocabulary —
@@ -214,15 +213,15 @@ npm run demo:native       # run it through RAREXT's engine and check every claim
 npm run demo:native-web4  # serve it over the network: weights and engine as RAREXT shards
 npm run bench:native      # collect the runs into bench/native/scaling.json
 
-# the published release (rarext-native-2, 18,000 steps)
-node scripts/train-native-lm.mjs --steps 18000 --batch 32 --lr 0.003 \
-  --context 24 --dim 16 --hidden 192 --seed 1380012613 --label rarext-native-2
-
-# the newest scaling point (rarext-native-3, 24,000 steps — new from-scratch floor)
+# the published release (rarext-native-3, 24,000 steps)
 node scripts/train-native-lm.mjs --steps 24000 --batch 32 --lr 0.003 \
   --context 24 --dim 16 --hidden 192 --seed 1380012614 --label rarext-native-3
 
-# validate provenance, write models/rarext-native-2/ and the website/mirror page,
+# the prior release (rarext-native-2, 18,000 steps)
+node scripts/train-native-lm.mjs --steps 18000 --batch 32 --lr 0.003 \
+  --context 24 --dim 16 --hidden 192 --seed 1380012613 --label rarext-native-2
+
+# validate provenance, write models/rarext-native-3/ and the website/mirror page,
 # and stage Hugging Face / Kaggle / RAREXT-network packages under release/ (git-ignored)
 npm run model:install
 npm run model:build
