@@ -1,4 +1,4 @@
-"""GPU training for the χ=48 rebuild's `diff` family — same math as
+"""GPU training for the χ=48 rebuild's arithmetic families — same math as
 train_diff.py, sized for a CUDA accelerator (Kaggle T4 / Colab).
 
 What is different from train_diff.py:
@@ -8,13 +8,19 @@ What is different from train_diff.py:
     artifact must stay exactly on the χ=48 manifold;
   * greedy evaluation is a per-prompt loop on device (a 2.1M-param model decodes
     >1000 tok/s there), so no padding/masking machinery is needed;
-  * the batch is `--batch` fresh diff examples plus replay — a bigger batch with
-    the same LR is what the probes said this function needs: 2-digit needed
-    ~2,500 steps at batch 16, and 4-digit has 8,010x the answer entropy
-    (13.0 bits vs 6.2), so it gets 30k steps x 64 here.
+  * every training example and every validation prompt uses the EXACT published
+    grammar (tools/rank/gen-tasks.mjs): its word list, the 34/33/33 upper/lower/
+    Title case mix, 2-4 row shapes and uniform 5..9999 prices. Earlier runs
+    generated task examples from task.WORDS (uppercase, different words) with
+    no lowercase and legacy width curricula — published diff collapsed to 1/33
+    while the wrong-grammar held bucket read 80%. Checkpoint selection is on a
+    fresh published-grammar suite (`--suite-seed`), never the scored 20261123
+    tasks.
 
 Same promotion gates as always: no deployed skill regresses by more than 0.07
-on 24 held-out samples, and the per-width numbers are reported, never pooled.
+on 24 held-out samples, and the per-family numbers are reported, never pooled.
+Snapshots (`--snapshot-every`) and the best checkpoint are written as they
+appear so the gate can search intermediates even after a timeout.
 
     python tools/entangle/gpu_train_diff.py --steps 30000 --batch 64
 """
@@ -34,106 +40,102 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO / "models/live-host-lm"))
 sys.path.insert(0, str(REPO / "agents/self-evolve"))
 from train import TinyLM, VOCAB, EOS, encode  # noqa: E402
-from train_diff import diff_example, held_sets, project  # noqa: E402
-from train_diff import WORDS  # suite_example reads the deployed vocabulary
+from train_diff import held_sets, project  # noqa: E402
 import task  # noqa: E402
 
 
-def suite_example(rng):
-    """One replay example drawn from the PUBLISHED suite's own grammar
-    (tools/rank/gen-tasks.mjs): prices uniform on 5..9999, 2-3 word names with
-    the same case styling, one of the three keep-families.
+# The published suite's vocabulary and grammar (tools/rank/gen-tasks.mjs).
+# task.WORDS is the deployed host's older uppercase vocabulary; using it here
+# trained "published grammar" examples in the wrong words and never produced
+# lowercase names. The published case mix is 34% upper / 33% lower / 33% Title.
+SUITE_WORDS = [
+    "tee", "cap", "jacket", "shorts", "pants", "hoodie", "vest", "bag",
+    "belt", "socks", "coat", "crew", "shark", "tiger", "college", "camo",
+    "city", "mega", "mini", "classic", "high", "low", "big", "white",
+    "black", "navy", "grey", "red", "green", "store", "baby", "gift",
+    "down", "shirt", "chain",
+]
+SUITE_FAMILIES = ["lookup", "cheapest", "priciest", "diff", "total", "pct"]
 
-    This exists because the deployed trainers' generators sample prices from
-    49..999 (task.make_price) — replaying only those collapsed published lookup
-    from 97.1% to 58.8% (run v4, refused by the promotion gate)."""
-    n = rng.choice([2, 2, 2, 3])
-    parts = []
+
+def _suite_name(rng):
+    """One 2-3 word name in the published case mix (34/34/33)."""
+    n = rng.choice([2, 3])  # gen-tasks: const n = int(2, 3)
+    parts, seen = [], set()
     while len(parts) < n:
-        w = rng.choice(WORDS)
-        if w not in parts:
+        w = rng.choice(SUITE_WORDS)
+        if w not in seen:
+            seen.add(w)
             parts.append(w)
     joined = " ".join(parts)
-    r = rng.random()
-    name = joined.upper() if r < 0.34 else (joined.title() if r < 0.67 else joined)
-    rows_n = rng.choice([1, 2, 2, 3, 3, 4])
-    names, prices = [], []
-    while len(names) < rows_n:
-        m = rng.choice([2, 2, 2, 3])
-        ps = []
-        while len(ps) < m:
-            w = rng.choice(WORDS)
-            if w not in ps:
-                ps.append(w)
-        j = " ".join(ps)
-        q = rng.random()
-        nm = j.upper() if q < 0.34 else (j.title() if q < 0.67 else j)
-        if nm not in names:
-            names.append(nm)
-            prices.append(rng.randint(5, 9999))
-    body = "\n".join(f"-{nm}|${p}" for nm, p in zip(names, prices))
-    # kind weights match the published suite's family sizes exactly
-    # (lookup 34, cheapest 34, priciest 33 of 200), not a 40/30/30 guess
-    kind = rng.random()
-    if kind < 0.34:
-        i = rng.randrange(rows_n)
-        prompt = f"rows: {body}\nq: how much is the {names[i]}?\na: "
-        return prompt, f"The price is ${prices[i]} delivered."
-    if kind < 0.7:
-        prompt = f"rows: {body}\nq: which is cheapest?\na: "
-        return prompt, f"The price is ${min(prices)} delivered."
-    prompt = f"rows: {body}\nq: which is most expensive?\na: "
-    return prompt, f"The price is ${max(prices)} delivered."
-
-def _styled_name(rng):
-    """A 2-3 word ledger name in the published suite's case mix (34/34/33)."""
-    m = rng.choice([2, 2, 2, 3])
-    parts = []
-    while len(parts) < m:
-        w = rng.choice(WORDS)
-        if w not in parts:
-            parts.append(w)
-    joined = " ".join(parts)
-    r = rng.random()
-    return joined.upper() if r < 0.34 else (joined.title() if r < 0.67 else joined)
+    style = rng.random()
+    if style < 0.34:
+        return joined.upper()
+    if style < 0.67:
+        return joined
+    return joined.title()
 
 
-def _ledger_rows(rng, k):
-    names, prices = [], []
+def _suite_rows(rng, k):
+    names = []
     while len(names) < k:
-        nm = _styled_name(rng)
+        nm = _suite_name(rng)
         if nm not in names:
             names.append(nm)
-            prices.append(rng.randint(5, 9999))
-    body = "\n".join(f"-{nm}|${p}" for nm, p in zip(names, prices))
+    prices = [rng.randint(5, 9999) for _ in names]
+    body = "\n".join(f"-{n}|${p}" for n, p in zip(names, prices))
     return body, names, prices
 
 
+def published_example(rng, family):
+    """One example in the EXACT grammar of tools/rank/gen-tasks.mjs."""
+    if family == "lookup":
+        body, names, prices = _suite_rows(rng, 1)
+        return (f"rows: {body}\nq: how much is the {names[0]}?\na: ",
+                f"The price is ${prices[0]} delivered.")
+    if family in ("cheapest", "priciest"):
+        body, _, prices = _suite_rows(rng, rng.randint(2, 4))
+        q = "which is cheapest?" if family == "cheapest" else "which is most expensive?"
+        v = min(prices) if family == "cheapest" else max(prices)
+        return f"rows: {body}\nq: {q}\na: ", f"The price is ${v} delivered."
+    if family == "diff":
+        body, names, (a, b) = _suite_rows(rng, 2)
+        if a == b:
+            b = a - 1 if a > 5 else a + 1
+        hi, lo = (names[0], names[1]) if a >= b else (names[1], names[0])
+        return (f"rows: {body}\nq: how much more is the {hi} than the {lo}?\na: ",
+                f"${abs(a - b)} more")
+    if family == "total":
+        body, _, prices = _suite_rows(rng, rng.randint(2, 3))
+        return (f"rows: {body}\nq: what is the total of all items?\na: ",
+                f"The total is ${sum(prices)} delivered.")
+    if family == "pct":
+        body, _, prices = _suite_rows(rng, 1)
+        p = prices[0]
+        off = rng.choice([10, 15, 20, 25, 30, 40, 50])
+        # Math.round(p*(100-off))/100; p and off are ints, so this is an exact
+        # two-decimal value printed the way JS prints a Number.
+        text = f"{p * (100 - off) / 100:.2f}".rstrip("0").rstrip(".")
+        return (f"rows: {body}\nq: what is the price after {off}% off?\na: ",
+                f"The price is ${text} delivered.")
+    raise ValueError(f"unknown published family: {family!r}")
+
+
+def suite_example(rng, family=None):
+    """Published-grammar replay example for the keep families."""
+    return published_example(rng, family or rng.choice(("lookup", "cheapest", "priciest")))
+
+
 def total_example(rng):
-    """One `total` example from the published grammar: 2-3 rows, prices uniform
-    on 5..9999, answer `The total is $<sum> delivered.` — the family the shipped
-    model has never been trained on."""
-    body, _, prices = _ledger_rows(rng, rng.choice([2, 2, 3]))
-    return (f"rows: {body}\nq: what is the total of all items?\na: ",
-            f"The total is ${sum(prices)} delivered.")
+    return published_example(rng, "total")
 
 
 def pct_example(rng):
-    """One `pct` example from the published grammar. The gold is
-    `Math.round(p*(100-off))/100` in gen-tasks.mjs; p is an integer, so that is
-    exactly p*(100-off)/100, printed the way JS prints a Number (no trailing
-    zeros, up to two decimals)."""
-    body, _, prices = _ledger_rows(rng, 1)
-    p = prices[0]
-    off = rng.choice([10, 15, 20, 25, 30, 40, 50])
-    after = p * (100 - off) / 100
-    text = f"{after:.2f}".rstrip("0").rstrip(".")
-    return (f"rows: {body}\nq: what is the price after {off}% off?\na: ",
-            f"The price is ${text} delivered.")
+    return published_example(rng, "pct")
 
 
 def held_extra(seed, n=40):
-    """Held-out total/pct prompts, full grammar, same cap as held_sets."""
+    """Held-out total/pct prompts, full published grammar."""
     rng = random.Random(seed)
     out = {}
     for name, make in (("total", total_example), ("pct", pct_example)):
@@ -144,6 +146,12 @@ def held_extra(seed, n=40):
                 bucket.append((p, a))
         out[name] = bucket
     return out
+
+
+def suite_held_sets(seed, n=12):
+    """Held-out published-grammar tasks, n per family, fresh seed."""
+    rng = random.Random(seed)
+    return {f: [published_example(rng, f) for _ in range(n)] for f in SUITE_FAMILIES}
 
 
 def parse_mix(spec, tasks):
@@ -251,6 +259,11 @@ def main():
     ap.add_argument("--eval-every", type=int, default=1000)
     ap.add_argument("--eval-cap", type=int, default=24)
     ap.add_argument("--old-cap", type=int, default=24)
+    ap.add_argument("--suite-seed", type=int, default=20261226,
+                    help="fresh published-grammar validation seed (never the scored 20261123 set)")
+    ap.add_argument("--snapshot-every", type=int, default=2000,
+                    help="save snap-<step>.pt every N steps so the gate can search intermediates")
+    ap.add_argument("--threads", type=int, default=0, help="torch CPU threads (0 = torch default)")
     ap.add_argument("--seed", type=int, default=4242)
     ap.add_argument("--device", default=None)
     ap.add_argument("--out", default=".")
@@ -258,6 +271,9 @@ def main():
                     help="starting weights, relative to --out (Kaggle dataset layout)")
     args = ap.parse_args()
 
+    if args.threads > 0:
+        torch.set_num_threads(args.threads)
+    Path(args.out).mkdir(parents=True, exist_ok=True)
     device = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
     torch.manual_seed(args.seed)
     print(f"device {device} | torch {torch.__version__}", flush=True)
@@ -274,28 +290,28 @@ def main():
         raise SystemExit(f"--tasks must be a comma list from diff,total,pct (got {args.tasks!r})")
     mix = parse_mix(args.task_mix, tasks)
     held = held_sets(999) if "diff" in tasks else {}
-    extra = held_extra(999) if ({"total", "pct"} & set(tasks)) else {}
+    # checkpoint selection is on a FRESH published-grammar suite (the real
+    # target); the legacy width bucket is diagnostic only.
+    suite = suite_held_sets(args.suite_seed, n=max(args.eval_cap, 24))
     replay_sets = task.eval_sets(args.seed)
     page = page_skills()
     print(f"page anchor: {len(page)} prompt(s) — inlined runs must find the dataset's page-skills.json",
           flush=True)
+    print(f"published-grammar validation seed: {args.suite_seed} "
+          f"(suite vocab {len(SUITE_WORDS)} words, 34/33/33 case mix)", flush=True)
 
     model.eval()
 
-    def eval_all(cap):
+    def eval_all(cap, with_widths=True):
         """Every enabled family, measured separately — never pooled."""
         out = {}
-        if "diff" in tasks:
+        for t in tasks:
+            # answers are ~31 bytes for total/pct/price families; diff is
+            # `$<n> more` (~7 bytes).
+            out[t] = score_gpu(model, suite[t][:cap], max_new=24 if t == "diff" else 48)[0]
+        if with_widths and "diff" in tasks:
             widths = {d: score_gpu(model, bucket[:cap])[0] for d, bucket in held.items()}
-            out["diff"] = sum(widths.values()) / len(widths)
             out["diff_by_width"] = widths
-        # total/pct answers are ~31 bytes ("The total is $19998 delivered."),
-        # so the diff family's 24-token cap would score them as wrong even when
-        # the number is right.
-        if "total" in tasks:
-            out["total"] = score_gpu(model, extra["total"][:cap], max_new=48)[0]
-        if "pct" in tasks:
-            out["pct"] = score_gpu(model, extra["pct"][:cap], max_new=48)[0]
         return out
 
     def combined(scores):
@@ -319,7 +335,6 @@ def main():
     t0 = time.time()
 
     for step in range(1, args.steps + 1):
-        progress = step / args.steps
         # warmup, then cosine
         if step <= args.warmup:
             lr_now = args.lr * step / args.warmup
@@ -332,32 +347,17 @@ def main():
         frac_replay = args.early_replay if step <= args.early_replay_steps else args.replay
         replay_n = int(args.batch * frac_replay / (1 - frac_replay))
 
-        # curriculum — the published suite is 4-digit-dominated
-        if progress < 0.05:
-            width, noborrow = 2, False
-        elif progress < 0.15:
-            width, noborrow = 3, False
-        elif progress < 0.25:
-            width, noborrow = 4, True   # seed column alignment, no borrows
-        else:
-            width, noborrow = 4, False
-
+        # every task example is the EXACT published grammar (tools/rank/
+        # gen-tasks.mjs): its word list, 34/33/33 case mix, 2-4 row shapes and
+        # uniform 5..9999 prices. The legacy generators sampled the wrong
+        # vocabulary, only upper-ish names and widths 1..4 — measured to be why
+        # published diff collapsed while the legacy held bucket looked fine.
         counts = {t: int(round(args.batch * mix[t])) for t in tasks}
         while sum(counts.values()) < args.batch:
             counts[max(tasks, key=lambda t: mix[t])] += 1
-        batch = []
-        if "diff" in tasks:
-            batch += [diff_example(rng, rng.randint(1, width), noborrow=noborrow)
-                      for _ in range(counts["diff"])]
-        if "total" in tasks:
-            batch += [total_example(rng) for _ in range(counts["total"])]
-        if "pct" in tasks:
-            batch += [pct_example(rng) for _ in range(counts["pct"])]
-        if len(batch) < args.batch:
-            filler = diff_example if "diff" in tasks else (
-                total_example if "total" in tasks else pct_example)
-            while len(batch) < args.batch:
-                batch.append(filler(rng, rng.randint(1, width)) if filler is diff_example else filler(rng))
+        batch = [published_example(rng, t) for t in tasks for _ in range(counts[t])]
+        while len(batch) < args.batch:
+            batch.append(published_example(rng, tasks[0]))
         for _ in range(replay_n):
             # replay from the PUBLISHED grammar (suite_example: prices uniform
             # on 5..9999), plus a draw from the canonical sets and the page's
@@ -370,7 +370,7 @@ def main():
                 nm = rng.choice(list(replay_sets))
                 batch.append(replay_sets[nm][rng.randrange(24)])
         batch.extend(page_skills())
-        batch = [(p, a) for p, a in batch if len(encode(p)) + len(encode(a)) <= 186]
+        batch = [(p, a) for p, a in batch if len(encode(p)) + len(encode(a)) <= cfg["ctx"] - 16]
 
         model.train()
         loss = batch_loss_gpu(model, batch, device)
@@ -387,18 +387,18 @@ def main():
 
         if step % args.eval_every == 0:
             model.eval()
-            scores = eval_all(args.eval_cap)
+            # per-width buckets are diagnostics — skip them mid-run (they
+            # double the eval cost) and keep the suite scores tight
+            scores = eval_all(args.eval_cap, with_widths=False)
             score = combined(scores)
             sps = step / (time.time() - t0)
             widths_txt = (" " + " ".join(f"{k}d={v:.0%}" for k, v in scores["diff_by_width"].items())
-                          if "diff" in tasks else "")
-            print(f"  step {step:>6} w<={width}{' nb' if noborrow else '  '} "
-                  f"loss {float(loss):.3f} "
+                          if scores.get("diff_by_width") else "")
+            print(f"  step {step:>6} suite  loss {float(loss):.3f} "
                   + " ".join(f"{t}={scores[t]:.0%}" for t in tasks)
                   + widths_txt
                   + f" mean={score:.1%} {sps:.1f} it/s [{time.time()-t0:.0f}s]", flush=True)
-            history.append({"step": step, "width": width, "noborrow": noborrow,
-                            "loss": round(float(loss), 4), "lr": round(lr_now, 6),
+            history.append({"step": step, "loss": round(float(loss), 4), "lr": round(lr_now, 6),
                             "scores": {t: scores[t] for t in tasks},
                             "diff_by_width": scores.get("diff_by_width"),
                             "mean": score})
@@ -415,7 +415,14 @@ def main():
                 if eligible:
                     best = {"score": score, "step": step, "scores": scores, "old": old,
                             "state": {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}}
+                    # save immediately — a later timeout must not lose the best
+                    torch.save({"config": cfg, "state": best["state"]},
+                               Path(args.out) / "gpu-refined-diff.pt")
             torch.save({"config": cfg, "state": model.state_dict()}, Path(args.out) / "gpu-diff-last.pt")
+
+        if args.snapshot_every > 0 and step % args.snapshot_every == 0:
+            torch.save({"config": cfg, "state": model.state_dict()},
+                       Path(args.out) / f"snap-{step}.pt")
 
     model.eval()
     final = eval_all(40)

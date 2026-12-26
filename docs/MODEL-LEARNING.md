@@ -445,3 +445,54 @@ Nothing was rewritten in history: the deleted blobs remain in past commits, so
 any pruned candidate can still be recovered with
 `git show <commit>:tools/entangle/<file>`. The prune is a working-tree and
 keep-set decision, not a history rewrite.
+
+## v17: the trainer grammar bug, fixed and measured (2026-12-26)
+
+Decomposing v15's published-diff failure (1/33 while its legacy held bucket
+read 80%) exposed a second, larger grammar bug on top of the missing TitleCase:
+`gpu_train_diff.py` built its task and replay examples from `task.WORDS` — the
+deployed host's UPPERCASE vocabulary (`BAPE STA MILO…`), which is a different
+word list from the published suite's `tools/rank/gen-tasks.mjs` (`tee cap
+jacket…`) — and its `_styled_name` upper/title/else branch therefore never
+produced a lowercase name. So every "published grammar" example the GPU runs
+trained on had the wrong words, a 67/33 upper/Title case mix instead of the
+published 34/33/33 upper/lower/Title, and legacy width curricula instead of
+the published uniform-5..9999 prices. Checkpoint selection made it worse: the
+eligibility check scored the SAME wrong-grammar bucket that training
+over-learned (legacy `held_sets` diff widths), which is how v15 reported
+diff 80% held-out while publishing diff 1/33.
+
+v17 fixes the trainer at the root:
+
+* `published_example(rng, family)` reimplements `tools/rank/gen-tasks.mjs`
+  exactly — its 35-word list, `int(2,3)`/`int(2,4)` row shapes, 34/33/33 case
+  mix, `Math.round(p*(100-off))/100` pct formatting (verified equal to JS for
+  every p×off) and `$<a-b> more` diff ordering;
+* training examples for diff/total/pct are only ever published-grammar;
+* checkpoint selection is a FRESH published-grammar suite (`--suite-seed`,
+  default 20261226 — never the scored 20261123 tasks), with the legacy width
+  bucket demoted to a diagnostic;
+* `--snapshot-every` writes `snap-<step>.pt` and the best eligible checkpoint
+  is saved the moment it appears, so a timed-out run still yields candidates.
+
+Measured CPU probe (no GPU needed for the direction check): 1,200 steps ×
+batch 32, lr 1.5e-4, replay 0.50, from the shipped ctx-512 checkpoint
+(`tools/entangle/ctx-v10-snap-400.pt`). Fresh published-grammar held scores
+climbed diff 4%→21–33% and total 0→8–12% while every eval kept the page at
+14/14 and the eight old skills within the 0.07 gate. The published gate on the
+snapshots (page 14/14 · 56 factor pairs · ctx 512):
+
+| snapshot | suite | lookup | cheapest | priciest | diff | total | pct |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| shipped base | 110/200 | 34 | 34 | 32 | 5 | 2 | 3 |
+| runA snap-150 | 104/200 | 34 | 34 | 32 | 3 | 1 | 0 |
+| runA snap-1050 | 104/200 | 34 | 34 | 31 | 3 | 2 | 0 |
+| runA snap-1200 | 105/200 | 34 | 34 | 31 | 5 | 1 | 0 |
+
+Reading: 1,200 local steps (≈94k examples) move the families the right way but
+cannot clear the floors — pct never left 0 and priciest paid a 1-item tax the
+short run did not repay. The direction is confirmed; the capacity is not. The
+grammar-corrected 36k × 64 GPU run (kernel `svs168/rarext-gpu-diff` v17, built
+from this file with the v16 recipe) is the vehicle. Commands:
+`tools/entangle/export_ctx.py --ckpt <snap> --chi 48 --skip-refine` then
+`node tools/entangle/measure_candidate.mjs --candidate <gguf>`.

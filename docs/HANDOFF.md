@@ -45,19 +45,33 @@ is `docs/MODEL-LEARNING.md`.
 
 ## The next lever
 
+* **v17 = the grammar-corrected GPU run (2026-12-26)**. Root cause of v15/v16's
+  published-diff collapse was measured and fixed in the trainer itself:
+  `gpu_train_diff.py` generated its "published grammar" examples from
+  `task.WORDS` (uppercase deployed vocabulary, a different word list than
+  `tools/rank/gen-tasks.mjs`) with no lowercase names, and selected checkpoints
+  on that same wrong bucket. v17 trains and validates ONLY on the exact
+  published grammar (`published_example` + `--suite-seed`) and saves periodic
+  snapshots plus the best checkpoint as they appear. Kernel
+  `svs168/rarext-gpu-diff` version 17 is built and ready to push from
+  `/tmp/kaggle-kernel-v17` (same v16 recipe: 36k × 64, replay 0.45, lr 3e-4,
+  from the shipped ctx-512 checkpoint). A 1,200-step CPU probe confirmed the
+  direction (held diff 4→21–33%, total 0→12%, page 14/14 throughout) but not
+  the capacity (best snapshot 105/200, pct 0) — full record in
+  `docs/MODEL-LEARNING.md`.
+
 * **PROMOTED 2026-11-27**: v15 + diff repair put pct on the board (3/33) with
   every other family at baseline — 107/200. `total` remains 0/33: at χ=48 the
   capacity for 5-digit sums collides with cheapest's digit alignment (33
   refused candidates measured it; `docs/MODEL-LEARNING.md`). Do not retry
   post-hoc low-LR repair or gentle local growth — both are measured negatives.
-  A `total` gain needs either a v16-style run with even stronger cheapest
+  A `total` gain needs either a v17-style run with even stronger cheapest
   anchoring or a bigger model (which costs the deployable-size win).
 
-* **Diff is nonzero but weak**: 4/33 published (held-out by width after v13:
-  1d 100% · 2d 100% · 3d 92% · 4d 50%, then the repair moved the deployed
-  published number to 4/33). More steps or a curriculum that holds width-4
-  longer is the lever; always re-run `tools/rank/eval-neural.mjs`, then
-  `scripts/promote-entangled.mjs`.
+* **Diff is nonzero but weak**: 5/33 published. The v17 grammar fix is the
+  lever; always re-run `tools/rank/eval-neural.mjs`, then
+  `scripts/promote-entangled.mjs`, and gate-search every snapshot with
+  `tools/entangle/gate_ctx_snapshots.mjs`.
 * **Total and pct have never been trained** — 0/33 each. They are the largest
   remaining numeric families.
 * **Context extension is a measured negative** — 10k GPU steps produced 0% at
