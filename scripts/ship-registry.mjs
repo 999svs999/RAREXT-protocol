@@ -354,7 +354,7 @@ try {
 
   // The full monorepo suite takes many minutes — longer than the ship's budget — so
   // every cycle died at "test ✗" and the registry stopped shipping. What actually
-  // guards a ship is the web/mirror, core contract and proof-run surface: 216
+  // guards a ship is the web/mirror, core contract and proof-run surface: 221
   // tests in ~15 s. The whole suite still runs on demand with RAREXT_FULL_TESTS=1.
   if (process.env.RAREXT_FULL_TESTS === "1") {
     step("test", "npm", ["test"]);
@@ -377,6 +377,15 @@ try {
   }
 
   step("deploy:site", "npm", ["run", "deploy:site"]);
+  // The brand front door is a second origin serving the same committed tree.
+  // deploy:site only updates gh-pages; before this step rarext.com was updated
+  // by hand, and a ship could succeed while the brand site still served the
+  // previous release (measured 2026-12-26: native-3 returned 404 there and
+  // models.html still named native-2). deploy-brand-com.mjs deploys when an
+  // operator token is available (env or ~/.hermes/.env) and then verifies the
+  // served root, weights, engine and model page; without a token it skips.
+  const brand = step("brand:com", "node", ["scripts/deploy-brand-com.mjs"]);
+  outcome.brand = /^brand: skipped/m.test(brand) ? "operator-gated" : "verified";
   const peer = step("peer", "node", ["scripts/deploy-mirror-repo.mjs"]);
   outcome.peer = /peer bundle verified/.test(peer) ? "verified" : "unknown";
   outcome.steps = steps.map((s) => s.name);
@@ -387,6 +396,7 @@ try {
     console.log(`✓ registry shipped — root ${String(outcome.root).slice(0, 16)}…`);
     console.log(`  reason: ${outcome.reason}`);
     console.log(`  steps : ${outcome.steps.join(" → ")}`);
+    if (outcome.brand) console.log(`  brand : ${outcome.brand}`);
     console.log(`  peer  : ${outcome.peer}`);
   }
 } catch (error) {
