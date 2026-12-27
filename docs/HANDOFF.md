@@ -53,8 +53,8 @@ is `docs/MODEL-LEARNING.md`.
   on that same wrong bucket. v17 trains and validates ONLY on the exact
   published grammar (`published_example` + `--suite-seed`) and saves periodic
   snapshots plus the best checkpoint as they appear. Kernel
-  `svs168/rarext-gpu-diff` version 17 is built and ready to push from
-  `/tmp/kaggle-kernel-v17` (same v16 recipe: 36k × 64, replay 0.45, lr 3e-4,
+  `svs168/rarext-gpu-diff` version 17 was pushed 2026-12-26 20:33
+  (`/tmp/kaggle-kernel-v17`; same v16 recipe: 36k × 64, replay 0.45, lr 3e-4,
   from the shipped ctx-512 checkpoint). A 1,200-step CPU probe confirmed the
   direction (held diff 4→21–33%, total 0→12%, page 14/14 throughout) and a
   3,600-step probe proved it on the published tasks: runB snap-3000 scores
@@ -63,7 +63,13 @@ is `docs/MODEL-LEARNING.md`.
   to 0 and NOT rebuildable by two dedicated repairs), priciest 31 (−1) and
   total 1 (−1) — exactly the families the GPU run trains from step 1. Full
   record in `docs/MODEL-LEARNING.md`; floor-walk any GPU checkpoint with
-  `tools/entangle/repair_v17_floors.py`.
+  `tools/entangle/repair_v17_floors.py`. The v17 session is queued behind
+  Kaggle's batch scheduler (same stall as the ten `fut-*` queued sessions —
+  one of them errored out only after 8 days); when it reaches COMPLETE:
+  `kaggle kernels output svs168/rarext-gpu-diff -p /tmp/rarext-v17-out`, read
+  the log for `page anchor: 14 prompt(s)`, then
+  `node tools/entangle/gate_ctx_snapshots.mjs --dir /tmp/rarext-v17-out` and
+  promote a passing snapshot via `scripts/promote-entangled.mjs`.
 
 * **PROMOTED 2026-11-27**: v15 + diff repair put pct on the board (3/33) with
   every other family at baseline — 107/200. `total` remains 0/33: at χ=48 the
