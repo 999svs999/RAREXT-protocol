@@ -10,7 +10,7 @@
  *
  * Boot contract, all of it checked before the server accepts a connection:
  *
- *   1. the weights digest equals the published pin (6867538d…);
+ *   1. the weights digest equals the published pin (9621170a…);
  *   2. the page self-test is 14/14 on this hardware;
  *   3. the attestation file (device-attestation.json) is written with the
  *      digests, the self-test result, and the boot time — the device's
@@ -31,7 +31,7 @@ import { pathToFileURL } from "node:url";
 
 const deviceDir = dirname(new URL(import.meta.url).pathname);
 const repoRoot = resolve(deviceDir, "..");
-const PINNED_WEIGHTS = "6867538db452539ecefa8a14d8da651b18ed8f61099b91cb6db0831d719964b6";
+const PINNED_WEIGHTS = "9621170af607df717af8eadbe0e9626b63d88c2e7ae5abc7c5c95cb32bcf4485";
 
 const args = process.argv.slice(2);
 const arg = (n, fb) => {
@@ -93,6 +93,11 @@ if (passed !== results.length) {
 // The attestation says WHERE it ran. A boot proof that does not name the
 // architecture it executed on is a claim waiting to be misread as "runs on the
 // Pi" when it only ever ran on a laptop.
+let suiteRecord = "published record unavailable (tools/rank/artifact-pins.json missing)";
+try {
+  const pins = JSON.parse(readFileSync(join(repoRoot, "tools/rank/artifact-pins.json"), "utf8"));
+  if (pins.suite) suiteRecord = `published record ${pins.suite} (tools/rank/neural-heldout.json)`;
+} catch { /* the attestation still records the device's own measurements */ }
 const attestation = {
   kind: "rarext.device-attestation.v1",
   device: arg("name", "rarext-pocket"),
@@ -106,7 +111,7 @@ const attestation = {
   weights: { sha256: weightsDigest, bytes: weightsBytes.length, context: loaded.parsed.kv["qwen2.context_length"] },
   engine: { sha256: createHash("sha256").update(readFileSync(ENGINE)).digest("hex") },
   selfTest: `${passed}/${results.length}`,
-  suite: "published record 110/200 (tools/rank/neural-heldout.json)",
+  suite: suiteRecord,
 };
 const attestPath = arg("attest", join(deviceDir, "device-attestation.json"));
 writeFileSync(attestPath, JSON.stringify(attestation, null, 1) + "\n");

@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..", "..");
 const WEB = join(root, "apps", "web", "public");
-const PIN = "6867538db452539ecefa8a14d8da651b18ed8f61099b91cb6db0831d719964b6";
+const PIN = "9621170af607df717af8eadbe0e9626b63d88c2e7ae5abc7c5c95cb32bcf4485";
 
 test("PWA manifest parses and points at real files", () => {
   const p = join(WEB, "manifest.webmanifest");

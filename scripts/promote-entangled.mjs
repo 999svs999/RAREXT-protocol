@@ -42,7 +42,8 @@ const PINNED = ["apps/web/public/entangled.js", "site/registry/mirror/entangled.
   "bench/ai-capability.json", "docs/AI-BRAND-PARITY.md",
   "docs/quantum-entanglement-rebuild.md", ".ai-proof/web4-model/receipt.json",
   "tools/rank/artifact-pins.json", "apps/web/public/sw.js", "site/registry/mirror/sw.js",
-  "device/serve.mjs", "device/test/device.test.mjs", "apps/web/public/future-frame.json"];
+  "device/serve.mjs", "device/test/device.test.mjs", "device/verify-remote.sh",
+  "device/device-attestation.json", "apps/web/public/future-frame.json"];
 
 const sha256 = (b) => createHash("sha256").update(b).digest("hex");
 const read = (p) => readFileSync(join(root, p));
@@ -84,6 +85,15 @@ for (const file of PINNED) {
   const before = read(file).toString("utf8");
   if (!before.includes(oldDigest)) continue;
   write(file, before.split(oldDigest).join(newDigest));
+}
+// The service worker names its cache after the first 8 hex of the weights
+// digest: a promoted artifact must not serve the previous cache bucket.
+for (const file of ["apps/web/public/sw.js", "site/registry/mirror/sw.js"]) {
+  if (!existsSync(join(root, file))) continue;
+  const before = read(file).toString("utf8");
+  const oldCache = `rarext-offline-${oldDigest.slice(0, 8)}`;
+  if (!before.includes(oldCache)) continue;
+  write(file, before.split(oldCache).join(`rarext-offline-${newDigest.slice(0, 8)}`));
 }
 
 // ── verify the way the page does: the repinned loader must accept the bytes ──
@@ -135,15 +145,22 @@ if (!SKIP_EVAL && baseline) {
   // the candidate is better or equal: its suite record becomes the published one
   copyFileSync(join(root, "tools/rank/neural-promote-candidate.json"), join(root, baselinePath));
   console.log(`neural-heldout.json updated to the promoted artifact's record`);
-  // and the published pin file records the new number too
-  const pinsPath = join(root, "tools/rank/artifact-pins.json");
-  if (existsSync(pinsPath)) {
-    const pins = JSON.parse(read(pinsPath).toString("utf8"));
-    pins.suite = `${cand.passed}/${cand.n}`;
-    pins.weightsBytes = newBytes.length;
-    pins.promotedAt = new Date().toISOString().slice(0, 10);
-    write(pinsPath, JSON.stringify(pins, null, 2) + "\n");
-    console.log(`artifact-pins.json updated (${pins.suite})`);
+  // and the published pin file records the new number too. read()/write()
+  // join paths onto root, so pinsPath must stay repo-relative (an absolute
+  // path here became root/root/... and crashed AFTER the swap with no
+  // restore). A failure inside this block now restores every touched file.
+  const pinsPath = "tools/rank/artifact-pins.json";
+  try {
+    if (existsSync(join(root, pinsPath))) {
+      const pins = JSON.parse(read(pinsPath).toString("utf8"));
+      pins.suite = `${cand.passed}/${cand.n}`;
+      pins.weightsBytes = newBytes.length;
+      pins.promotedAt = new Date().toISOString().slice(0, 10);
+      write(pinsPath, JSON.stringify(pins, null, 2) + "\n");
+      console.log(`artifact-pins.json updated (${pins.suite})`);
+    }
+  } catch (error) {
+    fail(`could not update artifact-pins.json: ${error instanceof Error ? error.message : error}`);
   }
 }
 

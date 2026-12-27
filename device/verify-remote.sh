@@ -6,7 +6,7 @@
 # Checks, over the wire, that a REAL pocket device is running the published
 # model. Produces the evidence that the physical-device goal is met:
 #   1. /attestation.json exists, names the device, and its weights.sha256
-#      equals the published pin 6867538d…;
+#      equals the published pin 9621170a…;
 #   2. attestation selfTest is 14/14 and context is 512;
 #   3. the weights bytes served by the device hash to the same pin;
 #   4. the offline page serves (HTTP 200);
@@ -17,7 +17,7 @@ set -euo pipefail
 
 HOST="${1:-}"
 PORT="${2:-8080}"
-PIN="6867538db452539ecefa8a14d8da651b18ed8f61099b91cb6db0831d719964b6"
+PIN="9621170af607df717af8eadbe0e9626b63d88c2e7ae5abc7c5c95cb32bcf4485"
 [[ -n "$HOST" ]] || { echo "usage: device/verify-remote.sh <device-ip> [port]"; exit 2; }
 BASE="http://$HOST:$PORT"
 fail(){ echo "FAIL: $*"; exit 1; }
@@ -52,4 +52,4 @@ OOD=$(curl -fsS --max-time 30 "$BASE/answer?rows=-tee%7C%2442&q=what%20is%20the%
 echo "$OOD" | grep -q '"certified": false' || fail "out-of-grammar did not abstain: $OOD"
 echo "  [ok] out-of-grammar abstains (certified: false)"
 
-echo "PASS — $HOST is a RAREXT Pocket running the published model (6867538d…, ctx 512, selfTest 14/14)."
+echo "PASS — $HOST is a RAREXT Pocket running the published model (9621170a…, ctx 512, selfTest 14/14)."

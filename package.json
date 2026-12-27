@@ -74,6 +74,8 @@
     "eval:multihop:independent": "node tools/rank/independent-multihop-verifier.mjs",
     "eval:frontier": "node tools/rank/eval-frontier-head-to-head.mjs",
     "eval:frontier:ledger": "node tools/rank/frontier-run-log.mjs tools/rank/frontier-runs/2026-12-08-run-a.log",
+    "eval:frontier:refresh": "node tools/rank/refresh-frontier-rarext.mjs",
+    "eval:frontier:refresh:check": "node tools/rank/refresh-frontier-rarext.mjs --check",
     "eval:frontier:rescore": "node tools/rank/independent-frontier-scorer.mjs apps/web/public/frontier-head-to-head.json",
     "eval:frontier:rederive": "node tools/rank/eval-frontier-head-to-head.mjs --rescore tools/rank/frontier-head-to-head.json",
     "eval:frontier:pacing": "node --test tools/rank/test/frontier-budget.test.mjs",

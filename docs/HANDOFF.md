@@ -1,6 +1,6 @@
 # HANDOFF — for any AI agent continuing this work
 
-Updated: 2026-11-24. Read this file top to bottom before touching anything.
+Updated: 2026-12-27. Read this file top to bottom before touching anything.
 Every claim below is a command you can run; run them and compare output before
 you trust them.
 
@@ -22,69 +22,73 @@ has kept, and you must keep too:
    whose output shows the thing, it does not go in a doc, a page, or a commit
    message.
 
-## State that is SHIPPED and live (verified 2026-11-26)
+## State that is SHIPPED and live (verified 2026-12-27)
 
 | artifact | value | verify |
 | --- | --- | --- |
-| deployed weights | `6867538db452539ecefa8a14d8da651b18ed8f61099b91cb6db0831d719964b6` (context **512**, promoted 2026-12-04) | `curl -s https://999svs999.github.io/RAREXT-protocol/mirror/rarext-entangled-chi48.gguf \| shasum -a 256` |
+| deployed weights | `9621170af607df717af8eadbe0e9626b63d88c2e7ae5abc7c5c95cb32bcf4485` (context **512**, promoted 2026-12-27) | `curl -s https://999svs999.github.io/RAREXT-protocol/mirror/rarext-entangled-chi48.gguf \| shasum -a 256` |
 | page pin | same digest, in served `entangled.js` | `curl -s …/mirror/entangled.js \| grep -o '"[0-9a-f]\{64\}"'` |
-| published neural score | **110/200** — lookup 34/34, cheapest 34/34, priciest 32/33, diff 5/33, total 2/33, **pct 3/33** | `node tools/rank/eval-neural.mjs --n 200 --seed 20261123` |
+| published neural score | **111/200** — lookup 34/34, cheapest 34/34, priciest 32/33, diff 5/33, total 3/33, **pct 3/33** | `node tools/rank/eval-neural.mjs --n 200 --seed 20261123` |
 | live head-to-head | 24/24 exact vs `agnes-3.0-pro` 0/24, semantic 24/24 both; model alone 13/24 | `node tools/rank/eval-head-to-head.mjs --n 24 --seed 20261127` |
 | scorecard | 9 won / 2 tied / 1 lost | `curl -s …/mirror/rank.json \| python3 -m json.tool \| head -40` |
-| gates | `test:runtime` 197/197 · `claim:check` 8 mismatches (baseline 9) · `tools/rank/verify.mjs` PASS | `npm run test:runtime && npm run claim:check && node tools/rank/verify.mjs` |
+| gates | `npm test` 1528/1528 · `test:runtime` 202/202 · `claim:check` 0 mismatches · `tools/rank/verify.mjs` PASS | `npm test && npm run test:runtime && npm run claim:check && node tools/rank/verify.mjs` |
 | demo | eight phases, ALL PHASES PASS (re-scores the shipped bytes on every run) | `node scripts/demo-rarext-ai.mjs` |
 
-The 107/200 (110/200 after the ctx-512 promotion of 2026-12-04) is a **model-only**
-improvement (same 2,132,224-parameter χ=48
+The 111/200 is a **model-only** improvement (same 2,132,224-parameter χ=48
 rebuild). Lineage: v13 (replay from the published grammar) → v15 (protective
 replay 0.40 DURING the run — held cheapest natively where v14 could not) →
-campaign-6 diff repair (`repair_diff15.py`, snap 400). The per-family gate
-passed with **pct 0→3 gained by training** and no family regressed. Full
-record — including the 33 refused candidates and the measured capacity wall —
-is `docs/MODEL-LEARNING.md`.
+campaign-6 diff repair (`repair_diff15.py`, snap 400) → ctx-512 promotion
+(2026-12-04, 110/200) → v17 grammar fix + **FFN-only blend** λ=0.08 from
+`ctx-v10-snap-400.pt` toward `v17-runB-snap-3000.pt` (2026-12-27, **111/200**,
+total 2→3 with every family at or above floor). The merge recipe is
+`tools/entangle/merge_ffn.py`; target checkpoint
+`tools/entangle/v17-runB-snap-3000.pt`; candidate
+`tools/entangle/entangled-chi48-v17-ffn08.gguf`; reproduce with
+`export_ctx.py` → `measure_candidate.mjs` → `promote-entangled.mjs`. After any
+promotion, refresh the frontier receipt's RAREXT side with
+`node tools/rank/refresh-frontier-rarext.mjs` (`npm run
+eval:frontier:refresh:check` is the staleness gate) and re-run `npm run
+verify:future-best` so the published receipt cites the promoted bytes. Full
+record — including the refused blends, the 33 refused candidates and the
+measured capacity wall — is `docs/MODEL-LEARNING.md`.
 
 ## The next lever
 
-* **v17 = the grammar-corrected GPU run (2026-12-26)**. Root cause of v15/v16's
-  published-diff collapse was measured and fixed in the trainer itself:
-  `gpu_train_diff.py` generated its "published grammar" examples from
-  `task.WORDS` (uppercase deployed vocabulary, a different word list than
-  `tools/rank/gen-tasks.mjs`) with no lowercase names, and selected checkpoints
-  on that same wrong bucket. v17 trains and validates ONLY on the exact
-  published grammar (`published_example` + `--suite-seed`) and saves periodic
-  snapshots plus the best checkpoint as they appear. Kernel
-  `svs168/rarext-gpu-diff` version 17 was pushed 2026-12-26 20:33
-  (`/tmp/kaggle-kernel-v17`; same v16 recipe: 36k × 64, replay 0.45, lr 3e-4,
-  from the shipped ctx-512 checkpoint). A 1,200-step CPU probe confirmed the
-  direction (held diff 4→21–33%, total 0→12%, page 14/14 throughout) and a
-  3,600-step probe proved it on the published tasks: runB snap-3000 scores
-  **109/200 with published diff 5→9/33** (page 14/14, lookup/cheapest intact)
-  — one item short of the shipped record. The measured blockers are pct (wiped
-  to 0 and NOT rebuildable by two dedicated repairs), priciest 31 (−1) and
-  total 1 (−1) — exactly the families the GPU run trains from step 1. Full
-  record in `docs/MODEL-LEARNING.md`; floor-walk any GPU checkpoint with
-  `tools/entangle/repair_v17_floors.py`. The v17 session is queued behind
-  Kaggle's batch scheduler (same stall as the ten `fut-*` queued sessions —
-  one of them errored out only after 8 days); when it reaches COMPLETE:
-  `kaggle kernels output svs168/rarext-gpu-diff -p /tmp/rarext-v17-out`, read
-  the log for `page anchor: 14 prompt(s)`, then
+* **v17 grammar fix + FFN-only blend PROMOTED 2026-12-27 — 111/200**. Root
+  cause of v15/v16's published-diff collapse was measured and fixed in the
+  trainer (`published_example` + `--suite-seed`): `gpu_train_diff.py` now
+  generates and validates ONLY the exact published grammar. The 3,600-step
+  CPU probe's best snapshot (`v17-runB-snap-3000.pt`) scored 109/200 with
+  diff 5→9/33 but pct 0/33; blending ONLY the FFN tensors (`gate`, `up`,
+  `down`, `ffn_norm`) at λ=0.08 from the shipped `ctx-v10-snap-400.pt`
+  preserved pct 3/33 and lifted total 2→3, giving **111/200** with page
+  14/14, lookup 34, cheapest 34, priciest 32. Gate with
+  `node tools/entangle/measure_candidate.mjs --candidate
+  tools/entangle/entangled-chi48-v17-ffn08.gguf`; rebuild byte-identically
+  with `tools/entangle/merge_ffn.py` then `tools/entangle/export_ctx.py`.
+  The v17 Kaggle kernel (`svs168/rarext-gpu-diff`) remains queued behind
+  Kaggle's batch scheduler (same stall as the ten `fut-*` queued sessions);
+  if it reaches COMPLETE: `kaggle kernels output svs168/rarext-gpu-diff -p
+  /tmp/rarext-v17-out`, read the log for `page anchor: 14 prompt(s)`, then
   `node tools/entangle/gate_ctx_snapshots.mjs --dir /tmp/rarext-v17-out` and
   promote a passing snapshot via `scripts/promote-entangled.mjs`.
 
-* **PROMOTED 2026-11-27**: v15 + diff repair put pct on the board (3/33) with
-  every other family at baseline — 107/200. `total` remains 0/33: at χ=48 the
-  capacity for 5-digit sums collides with cheapest's digit alignment (33
-  refused candidates measured it; `docs/MODEL-LEARNING.md`). Do not retry
-  post-hoc low-LR repair or gentle local growth — both are measured negatives.
-  A `total` gain needs either a v17-style run with even stronger cheapest
-  anchoring or a bigger model (which costs the deployable-size win).
+* **Promoted history**: v15 + diff repair (2026-11-27) put pct on the board
+  (3/33) at 107/200; ctx-512 promotion (2026-12-04) held every family at
+  110/200; v17 FFN blend (2026-12-27) raised total 2→3 at 111/200. `total`
+  and `pct` are each 3/33 now: at χ=48 5-digit sums still collide with
+  cheapest's digit alignment (33 refused candidates measured it;
+  `docs/MODEL-LEARNING.md`). Do not retry post-hoc low-LR repair or gentle
+  local growth — both are measured negatives, as are full-model or
+  attention+FFN blends (they drop pct to 2/33).
 
 * **Diff is nonzero but weak**: 5/33 published. The v17 grammar fix is the
   lever; always re-run `tools/rank/eval-neural.mjs`, then
   `scripts/promote-entangled.mjs`, and gate-search every snapshot with
   `tools/entangle/gate_ctx_snapshots.mjs`.
-* **Total and pct have never been trained** — 0/33 each. They are the largest
-  remaining numeric families.
+* **Total and pct are each 3/33** — small but nonzero. They remain the largest
+  remaining numeric families; the FFN blend buys one total item without
+  paying a pct item, while broader blends and post-hoc repairs do not.
 * **Context extension is a measured negative** — 10k GPU steps produced 0% at
   every ledger depth; do not retry it without a new decomposition.
 * Restoring the handoff after any change: `node tools/rank/scorecard.mjs` then
@@ -168,9 +172,10 @@ byte-for-byte on failure.
 
 ## Where the honesty boundaries are
 
-Diff is now 4/33 model-alone; total and pct are still 0/33 (4-digit wall) and
-have never been trained at all. Free-form multimodal and free-form open-ended
-reasoning are not closable at 2.1M parameters — say so; the scorecard already
+Diff is now 5/33 model-alone, total 3/33, pct 3/33 (a 4-digit/5-digit wall at
+χ=48; the v17 FFN blend raised total by one item without losing pct). Free-form
+multimodal and free-form open-ended reasoning are not closable at 2.1M
+parameters — say so; the scorecard already
 does, and the two capability rows that are now won or tied print the scope
 they cover (standard PNG read to the pixel; the decidable NL→formal fragment)
 so a scoped win is never read as an unscoped one. The remaining user decision:

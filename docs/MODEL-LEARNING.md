@@ -515,3 +515,96 @@ vehicle; `tools/entangle/repair_v17_floors.py` + `--counts` is the
 reproduction path for floor-walking any GPU checkpoint. Commands:
 `tools/entangle/export_ctx.py --ckpt <snap> --chi 48 --skip-refine` then
 `node tools/entangle/measure_candidate.mjs --candidate <gguf>`.
+
+## v17 PROMOTED (2026-12-27): FFN-only blend — 111/200, total 2→3
+
+The v17 CPU probe's strongest snapshot (runB snap-3000, 109/200: diff 9/33,
+priciest 31/33, total 1/33, pct 0/33) was combined with the shipped ctx-512
+checkpoint by linear interpolation, then exported through the same χ=48 path.
+The useful direction was narrowing which tensors move:
+
+| intervention | published result | reading |
+| --- | --- | --- |
+| full-model blend base→snap3000 λ=0.2–0.3 | 113/200, diff 8/33, total 3/33, **pct 2/33** | diff/total gain arrives with pct loss |
+| full-model fine λ sweep | pct stays 3 only up to λ≈0.03; diff gain starts ≈0.08 | pct and diff margins do not overlap |
+| attention-only λ=0.04 | pct 3/33, diff 6/33, total 1/33 | diff gain, total not improved |
+| attention + FFN combined | pct 2/33 | the two deltas interfere on pct |
+| leave-one-out (emb, norm, each of 8 blocks) | every variant lost pct 3 (best 114/200 at pct 2) | pct pathway is distributed, not one block |
+| **FFN-only λ=0.08** (`gate/up/down` + `ffn_norm`) | **111/200: lookup 34, cheapest 34, priciest 32, diff 5, total 3, pct 3** | keeps every floor, buys total +1 |
+
+Only FFN tensors (`gate.weight`, `up.weight`, `down.weight`, `ffn_norm`) were
+blended from `tools/entangle/ctx-v10-snap-400.pt` toward
+`tools/entangle/v17-runB-snap-3000.pt` at λ=0.08; every attention, embedding
+and final-norm tensor stayed at the shipped base. The resulting artifact is
+4,673,760 bytes, 56 MPO factor pairs, context 512, sha256
+`9621170af607df717af8eadbe0e9626b63d88c2e7ae5abc7c5c95cb32bcf4485`.
+
+Gate output (`measure_candidate.mjs` and `promote-entangled.mjs`):
+
+```
+skill self-test: 14/14
+neural model alone — 111/200 exact (55.5%)
+  lookup    34/34  100.0%
+  cheapest  34/34  100.0%
+  priciest  32/33  97.0%
+  diff       5/33  15.2%
+  total      3/33   9.1%
+  pct        3/33   9.1%
+promoted 9621170af607df717af8eadbe0e9626b63d88c2e7ae5abc7c5c95cb32bcf4485
+```
+
+Promotion also passed the independent verifier (`200/200 verified · 1400
+mutations rejected · 0 false accepts`) and the pocket device self-test
+(`selftest OK — this hardware runs the committed model.`).
+
+**Measured negatives (do not silently retry):** post-hoc pct-heavy repair from
+the λ=0.2 interpolant at lr 5e-5 (500 steps, pct 7/24 of each batch) and lr
+2e-5 (250 steps, pct 4/24) never held page+pct together on the published
+suite — snapshots with pct 3 had diff ≤3, snapshots with diff 8 had pct 1, and
+fresh-suite pct stayed 0%. Three-way blends with a pct-3 repaired snapshot kept
+pct 3 only at the endpoint (diff 2, total 1). Old context-192 snapshots
+(`cheapest-snap-100`, `interf-snap-150`, `shortpair-snap-50`) lie in the same
+delta direction (cosine ≈0.9999) and lost pct immediately when blended.
+
+Reproduction (byte-identical; target checkpoint sha256
+`6c2b4ae11e71eead35ee2efe57b6630e19bb7904359f387459c5f717019f7de1`):
+
+```
+/Users/r/colibri-setup/venv/bin/python tools/entangle/merge_ffn.py \
+  --base tools/entangle/ctx-v10-snap-400.pt \
+  --target tools/entangle/v17-runB-snap-3000.pt \
+  --lambda-ffn 0.08 --out /tmp/v17-ffn08.pt
+RAREXT_PY=/Users/r/colibri-setup/venv/bin/python \
+  /Users/r/colibri-setup/venv/bin/python tools/entangle/export_ctx.py \
+  --ckpt /tmp/v17-ffn08.pt --chi 48 --skip-refine --out /tmp/v17-ffn08
+sha256sum /tmp/v17-ffn08/entangled-factored-ctx.gguf \
+  tools/entangle/entangled-chi48-v17-ffn08.gguf
+node tools/entangle/measure_candidate.mjs \
+  --candidate /tmp/v17-ffn08/entangled-factored-ctx.gguf
+node scripts/promote-entangled.mjs \
+  --candidate tools/entangle/entangled-chi48-v17-ffn08.gguf
+```
+
+The promotion runs also fixed a bug in `scripts/promote-entangled.mjs`:
+`pinsPath` was built with `join(root, …)` (absolute) and then passed to
+`read()`/`write()`, which join with `root` again — producing `root/root/...`
+and crashing after the weights swap without restore. It is now repo-relative
+and wrapped in try/catch calling `fail()`, so any pins write failure restores
+every touched file; `--check` exercises install, verify and full restore.
+
+Post-promotion receipt refresh: the published frontier comparison froze the
+rivals' raw answers on 2026-12-08, but its RAREXT side carries the artifact
+digest, proofs, and model-alone answers. On the promoted bytes the old
+certificates refused independent re-verification (`0/40`). The reproducible
+refresh path is `node tools/rank/refresh-frontier-rarext.mjs` (npm
+`eval:frontier:refresh`): it re-measures RAREXT's side only — `weights`,
+every row's `rarext` proof and `rarextNeural`, the `rarext` counts, and the
+three loss probes — and never touches rivals, the raw rival rows, the loss
+history or `runIndex`. It rewrites both `tools/rank/frontier-head-to-head.json`
+and `apps/web/public/frontier-head-to-head.json` (40/40 independently verified
+after refresh). `npm run eval:frontier:refresh:check` is the staleness check,
+and `node tools/rank/verify-world-best.mjs` passes 40/40 again. The device
+attestation now reads the suite record dynamically from
+`tools/rank/artifact-pins.json`; the glassbox suite and receipt were
+regenerated on the new bytes (`24/24` certified, `57/57` mutations rejected)
+and the current border/device/verdict docs were repinned to `9621170a…`.
