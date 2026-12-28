@@ -54,7 +54,7 @@
       <header>
         <div class="mark"><h1>FUTURISTIC</h1></div>
         <p class="tagline">One-line prompts. No edits, no qualifiers. Published forever.</p>
-        <div class="address"><b>rarext:futuristic@</b>e48f7eb82f6599674e7da384dc3a955facbfa7bcdde13e37cc8f9a8de3777bb6</div>
+        <div class="address"><b>rarext:futuristic@</b>1875c19cd24d124e8d1896146ee7790788de09df6266f6853be26ad230cfc96b</div>
         <span id="status" class="chip" role="status" aria-live="polite">VERIFYING…</span>
       </header>
 
@@ -307,7 +307,7 @@
 
       <footer>
         Anchored on RAREXT — the record survives the operator. Recompute the root yourself:
-        <a href="./verify.html?root=e48f7eb82f6599674e7da384dc3a955facbfa7bcdde13e37cc8f9a8de3777bb6">run the pinned verifier</a> ·
+        <a href="./verify.html?root=1875c19cd24d124e8d1896146ee7790788de09df6266f6853be26ad230cfc96b">run the pinned verifier</a> ·
         <a href="./bundle.json">bundle.json</a> ·
         <a href="./future.html">RAREXT AI is from the future</a> ·
         <a href="https://www.youtube.com/@futuristiclive">@futuristiclive</a>
@@ -322,7 +322,7 @@
           if (!res.ok) throw new Error("bundle fetch " + res.status);
           const verdict = await verifyBundle(await res.json());
           if (verdict.valid) {
-            status.textContent = "ROOT VERIFIED · e48f7eb82f65…";
+            status.textContent = "ROOT VERIFIED · 1875c19cd24d…";
             status.classList.remove("bad");
           } else if (attempt < 2) {
             // A fresh deploy can serve a stale cached bundle for a moment;
