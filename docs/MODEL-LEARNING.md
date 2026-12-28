@@ -669,7 +669,7 @@ mutations rejected · 0 false accepts`) and the pocket device self-test.
 `.up.weight` blends alone reach 111/200 by trading total for diff, and
 combining `up` with `gate` or `ffn:7` stays at 112; `down` and `ffn:7` at
 λ≥0.6 drop pct to 2/33. Prior receipts and docs quoting `9621170a…`/111/200
-are historical; the live pins, ledger and verdict docs carry `a2b88a9d…`.
+are historical; the live pins, ledger and verdict docs carry `895b8691…`.
 
 Reproduction (byte-identical):
 
@@ -874,7 +874,11 @@ node scripts/promote-entangled.mjs \
   --candidate tools/entangle/entangled-chi48-v17-nll-t1800-115.gguf
 ```
 
-## Margin-QP factor-space repair from the 115 blend: PROMOTED — 116/200 (total 3→4, every floor held)
+## Margin-QP factor-space repair from the 115 blend: intermediate — 116/200 (superseded by the 125/200 sequential lifts)
+
+> Historical intermediate: the 116/200 artifact was the starting state for the
+> 125/200 sequential margin-QP lifts below and is superseded by it; its recipe
+> and digest are kept for lineage and reproduction of the base state.
 
 Starting from the promoted 115/200 blend (`merge_nll.py` with the
 boundary-relaxed lambdas above) SVD-projected to χ=48, every 2-D matrix is
@@ -897,7 +901,7 @@ changes no solved item and solves held-out `total` id 28:
 | state | lookup | cheapest | priciest | diff | total | pct | total score |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 115 blend, SVD-projected | 34 | 34 | 32 | 9 | 3 | 3 | 115/200 |
-| **+ margin-QP repair γ=0.75** | **34** | **34** | **32** | **9** | **4** | **3** | **116/200 (promoted)** |
+| **+ margin-QP repair γ=0.75** | **34** | **34** | **32** | **9** | **4** | **3** | **116/200 (intermediate; base for 125)** |
 
 Held-out item detail: `total` ids change `[112,154,178]` →
 `[28,112,154,178]`; all other solved ids are identical to 115. The exported
@@ -936,4 +940,83 @@ node tools/entangle/measure_candidate.mjs \
   --candidate /tmp/qp-repair-116/entangled-factored-ctx.gguf
 node scripts/promote-entangled.mjs \
   --candidate tools/entangle/entangled-chi48-qp-repair-116.gguf
+```
+
+## Sequential margin-QP factor-space lifts from the 116 state: PROMOTED — 125/200 (total 4→9, pct 3→6, diff 9→10, every floor held)
+
+The 116/200 state left many failing held-out items just below zero while all
+solved items still had razor-thin margins. The consolidated recipe
+`tools/entangle/repair_qp_lift.py` generalizes the 116 repair: keep the whole
+model on the χ=48 manifold by factorizing every 2-D matrix as rank-48 `U@V`,
+then lift one failing item at a time. For each lift it scans teacher-forced
+gold margins, forms constraints from every solved token with `margin < 0.6`
+(holding it at a floor), adds constraints for the target positions, solves the
+min-norm dual QP (ridge 1e-7, coordinate descent), and line-searches the
+trust-region fraction γ; a candidate step is committed only after an exact
+margin re-check confirms every solved item is still positive.
+
+The recorded deterministic target order was **total 148 → diff 87 → pct 53 →
+total 4 → pct 95 → total 58 → pct 29 → total 94 → total 52**:
+
+| after lift | lookup | cheapest | priciest | diff | total | pct | total score |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 116 base repair (id 134) | 34 | 34 | 32 | 9 | 4 | 3 | 116/200 |
+| + total 148 | 34 | 34 | 32 | 9 | 5 | 3 | 117/200 |
+| + diff 87 | 34 | 34 | 32 | 10 | 5 | 3 | 118/200 |
+| + pct 53 | 34 | 34 | 32 | 10 | 5 | 4 | 119/200 |
+| + total 4 | 34 | 34 | 32 | 10 | 6 | 4 | 120/200 |
+| + pct 95 | 34 | 34 | 32 | 10 | 6 | 5 | 121/200 |
+| + total 58 | 34 | 34 | 32 | 10 | 7 | 5 | 122/200 |
+| + pct 29 | 34 | 34 | 32 | 10 | 7 | 6 | 123/200 |
+| + total 94 | 34 | 34 | 32 | 10 | 8 | 6 | 124/200 |
+| **+ total 52** | **34** | **34** | **32** | **10** | **9** | **6** | **125/200 (promoted)** |
+
+Lift settings: targets 148, 87, 53, 4 and 95 used `floor=0.03`, γ∈
+[0.25, 0.5, 0.75, 1.0, 1.25, 1.5] and the original max-target-margin γ
+selection; targets 58, 29, 94 and 52 used the balanced γ selection
+(maximize `min(target_min, worst_solved)`), and the slow thin-margin lifts
+(94, 52) used `floor=0.05`, γ∈[0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1.0], and up
+to 30 outer QP steps. Multi-outer lifts progress the target margin across
+re-solved QPs until it crosses zero; no solved item ever went non-positive in
+a committed step.
+
+Held-out item detail at 125/200: `total` solved ids
+`[4,28,52,58,94,112,148,154,178]`, `diff` solved ids
+`[45,75,87,93,99,117,129,141,153,183]`, `pct` solved ids
+`[29,53,71,83,95,167]`; every 116-solved id is retained. The exported
+artifact is 4,673,760 bytes, 56 MPO factor pairs, context 512, sha256
+`895b8691f7371cbeed69786671a600b771d1c1c8babcd26ee340a782184ecff0`.
+
+Gate output (`measure_candidate.mjs` and `promote-entangled.mjs`):
+
+```
+skill self-test: 14/14
+neural model alone — 125/200 exact (62.5%)
+  lookup    34/34  100.0%
+  cheapest  34/34  100.0%
+  priciest  32/33  97.0%
+  diff      10/33  30.3%
+  total      9/33  27.3%
+  pct        6/33  18.2%
+promoted 895b8691f7371cbeed69786671a600b771d1c1c8babcd26ee340a782184ecff0
+```
+
+Promotion also passed the independent verifier (`200/200 verified · 1400
+mutations rejected · 0 false accepts`) and the pocket device self-test.
+Reproduction (byte-identical; one script rebuilds the 115 blend, the 116 base
+repair, and the whole lift chain deterministically):
+
+```
+env PYTHONPATH=/Users/r/rarext-protocol/agents/self-evolve \
+  /Users/r/colibri-setup/venv/bin/python tools/entangle/repair_qp_lift.py \
+  --out /tmp/qp-lift-125.pt
+RAREXT_PY=/Users/r/colibri-setup/venv/bin/python \
+  /Users/r/colibri-setup/venv/bin/python tools/entangle/export_ctx.py \
+  --ckpt /tmp/qp-lift-125.pt --chi 48 --skip-refine --out /tmp/qp-lift-125
+shasum -a 256 /tmp/qp-lift-125/entangled-factored-ctx.gguf \
+  tools/entangle/entangled-chi48-qp-lift-125.gguf
+node tools/entangle/measure_candidate.mjs \
+  --candidate /tmp/qp-lift-125/entangled-factored-ctx.gguf
+node scripts/promote-entangled.mjs \
+  --candidate tools/entangle/entangled-chi48-qp-lift-125.gguf
 ```

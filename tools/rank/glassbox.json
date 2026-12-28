@@ -1,15 +1,15 @@
 {
   "kind": "rarext.glassbox-eval.v1",
-  "generatedAt": "2026-12-28T09:29:42.931Z",
+  "generatedAt": "2026-12-28T10:58:26.061Z",
   "command": "node tools/rank/eval-glassbox.mjs",
   "artifact": {
-    "weights": "a2b88a9d811dea390804cef533804cd8e12f06039abb408bcf77e01adc5d5ab1",
+    "weights": "895b8691f7371cbeed69786671a600b771d1c1c8babcd26ee340a782184ecff0",
     "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
     "weightsBytes": 4673760,
     "context": 512
   },
   "manifest": {
-    "weights": "a2b88a9d811dea390804cef533804cd8e12f06039abb408bcf77e01adc5d5ab1",
+    "weights": "895b8691f7371cbeed69786671a600b771d1c1c8babcd26ee340a782184ecff0",
     "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
     "config": "671f1451cf2b03a23f0873332113762c582d3a94685df172ef7754c1efebeb33",
     "tokenizer": "195a15b6d8e62ed7b19620b94692add41638f450448be9dd5eb7f3fc74d61655",
@@ -31,8 +31,8 @@
     "certified": 24,
     "pageVerified": 24,
     "independentVerified": 24,
-    "modelExact": 23,
-    "modelAccuracy": 0.9583333333333334,
+    "modelExact": 24,
+    "modelAccuracy": 1,
     "families": {
       "lookup": {
         "n": 8,
@@ -47,7 +47,7 @@
       "priciest": {
         "n": 8,
         "certified": 8,
-        "exact": 7
+        "exact": 8
       }
     }
   },
@@ -82,7 +82,7 @@
       "linearMacs": 75620480,
       "attentionMacs": 4392960,
       "totalMacs": 80013440,
-      "traceRoot": "f7af939b9d450b70b867ae7634e889df4916203337638001404a15b85cbe2686"
+      "traceRoot": "5aea6ecaeaf5baba42c88fd7a9b6fd65bc66ab2ffe378335e15b91eeb562a4d2"
     }
   },
   "longRun": {
@@ -102,8 +102,8 @@
     "runs": 24,
     "greedyTokenIdsMatched": 695,
     "topTokenIdsMatched": 5560,
-    "maxLogprobDiff": 3.6908138767444143e-7,
-    "maxTopLogprobDiff": 0.000011384817806714409
+    "maxLogprobDiff": 0.000003988422587752893,
+    "maxTopLogprobDiff": 0.00001502574157008496
   },
   "mutations": {
     "total": 57,
