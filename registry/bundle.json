@@ -1,151 +1,151 @@
 {
   "manifest": {
     "version": 1,
-    "root": "e48f7eb82f6599674e7da384dc3a955facbfa7bcdde13e37cc8f9a8de3777bb6",
+    "root": "1875c19cd24d124e8d1896146ee7790788de09df6266f6853be26ad230cfc96b",
     "leafVersion": 4,
-    "anchorId": "8206a854-7287-4082-b497-e95f76009f63",
-    "anchorRoot": "e48f7eb82f6599674e7da384dc3a955facbfa7bcdde13e37cc8f9a8de3777bb6",
-    "createdAt": "2026-12-28T10:02:13.938Z",
+    "anchorId": "56029a4d-517c-41d0-84f6-af30702b76de",
+    "anchorRoot": "1875c19cd24d124e8d1896146ee7790788de09df6266f6853be26ad230cfc96b",
+    "createdAt": "2026-12-28T13:33:56.022Z",
     "publications": [
       {
-        "id": "0841a829-9662-4d1c-bbce-31762ba82b9a",
-        "leaf": "c4a306d7a31459e41c8027df9cd02b8475e80ee14915d3a9b6c23403e8999873"
+        "id": "32796847-d60c-4320-a697-0f861a74b204",
+        "leaf": "7b8514b32f74ae60ba89f0cf4e9ffdee47c01789dd15b6248fccf52b139e8f64"
       },
       {
-        "id": "57a9fa2d-99b6-4193-9ff4-788e1bcede03",
-        "leaf": "e3959adedfc963592973f80461715b6a39e006c70eae094237e2127d3c211b14"
+        "id": "4fdaf5ac-8b6d-417b-a843-86631b6ed043",
+        "leaf": "4fbc21f75eb679560e73215e46b63ead38b5f9f68f308c69fa67e13c24281f71"
       },
       {
-        "id": "73f00e67-f9f6-4b1d-bde8-9e575648b8e5",
-        "leaf": "a45785fb2e8517c5f7a65649a5e83093f3da73fb1c9ec912b0ffb463758d2c6b"
+        "id": "120e9db6-2b84-499d-9066-f593bb56db62",
+        "leaf": "759791fe41974aaa219b9e2aa598a097877af02b6cc0adfe0b3f38f980c1c5a9"
       },
       {
-        "id": "29ec80af-865f-4764-9335-82c0a0769099",
-        "leaf": "7e6f5a2f155320157e840b59561c1e24b5b7fc8ff0af6765aa904607624928c2"
+        "id": "e2236670-8068-44a6-b7f2-29fa22dfda03",
+        "leaf": "036fae27e3bc0880c6da04e7106b37e220bb4fee9a5fbc67324fa1afe0018380"
       },
       {
-        "id": "f8ceef08-b8ca-48b4-aafb-6fb3500efc3e",
-        "leaf": "ab49ebcc7b80b3beafccf9e84bbc876e4223e4b7c40b208fc9773d8b95c23a81"
+        "id": "c095be7a-1d17-4962-808d-8855610d3a17",
+        "leaf": "e21aa7a19670fb32ebea51653adce302ff23ab27e11348cd0225d1bc86d4640a"
       },
       {
-        "id": "c9418ff6-ccaa-4f77-a6e6-3804d1ba979d",
-        "leaf": "50648de36836979a6cd96eaa0bcc93bcf528deb4ad2a246a32c21f282ef83bc4"
+        "id": "5647ed8d-7c9c-4008-a88f-b2a51db411ab",
+        "leaf": "380472f692c26cd0714272db7fee23b320a47cfa41582c038369f4f9f51e8a66"
       },
       {
-        "id": "82278308-84eb-4a64-8a7a-dce412d0cbd0",
-        "leaf": "21c61b62bb6de0671efb62c47d13009be0ef9f9703082a1493598dc4f0c6b06f"
+        "id": "f77e07d9-c2e6-40b5-aef7-c027746d8017",
+        "leaf": "2230e8c55aadddf821693e0e7fd08c278f5ecd840377f96bb05283f2daab9f89"
       },
       {
-        "id": "a583a4ca-d028-40dc-ba97-679d2e7bb0d8",
-        "leaf": "af1cf2ea18fca19cad2c6c6b456e3e0ba33249e69288f724a5d29c27204fe20a"
+        "id": "58d8cb6a-1954-4f34-8b3f-ce9e207c8076",
+        "leaf": "dc35553432c6f0fb4b93ef591e9076adb2e44161e2c11c3073a391bb3c602b47"
       },
       {
-        "id": "77264748-e809-4942-adb0-7fe282772950",
-        "leaf": "a7730c3499d8d11d11c13d1d972515c6a1ec3ad846b7930c21399f6dc70e4a2c"
+        "id": "2429b0a3-6f69-47d6-bfb7-5c490540331f",
+        "leaf": "6d3570ef4ff49a99a2562eb103e7301cfd3f2afc214e22c800194680897665a4"
       },
       {
-        "id": "35fe7ac3-8353-4bc5-b37a-bc4b745fa349",
-        "leaf": "893b6a25ba5977c6cf2c1f8fea55d0bf66c8b52e9b744812b498fd8111b80fa9"
+        "id": "e38f1831-924b-4f1e-b602-0c0f36ca1857",
+        "leaf": "5dab3d3303390b136d8705d32152de1a664917d191062d9d00138194e41a1cc7"
       },
       {
-        "id": "1835a482-9099-494b-8c34-e96de1272518",
-        "leaf": "0ea4e83bd8f736219c710464ac4a9db4eb40e10b979556a96bb1c97f8528721c"
+        "id": "dcd1caa4-f0fc-48fa-bc45-143bb5621cc8",
+        "leaf": "ad5e386103751fd959a80f814fd45b495ed572c8185e5ab89ed037f234277cc5"
       },
       {
-        "id": "0ea03033-547a-4d50-99fa-a6484097196f",
-        "leaf": "e06ade3a5e6af3939298e28e1607e14f27419c128ddd1cd49555e3c7132a1346"
+        "id": "bf645f20-dcf3-4347-b7fe-928352225a11",
+        "leaf": "1cfd3cebc5950e363c9ea0093ebc7a2398d86ceeb47a9a0b84240b91db367941"
       },
       {
-        "id": "436d7277-71d3-407d-a127-7094648f6ad5",
-        "leaf": "2d047d0d2ad413076a91e0978a7fcfe5522bb6ac056ec0fc0ab22309fd72ba62"
+        "id": "ab8732ed-472a-4c7f-850e-5c3088705ecd",
+        "leaf": "6654e8591ce7c5bf12b5f9bf520dccbbe1a8ea425c49e02a4a46a3c1d29d7c91"
       },
       {
-        "id": "19c4cf68-8773-4783-9889-de06f914839a",
-        "leaf": "50916e9d4d0f676f04d5c17e04c9aa2fb7e0fedf45a9f8ee35a45b1474b4a56f"
+        "id": "a89937f8-57d1-4aeb-9fd7-c09ca0e5cc2c",
+        "leaf": "e04b5250db2124b3645df364c46de519d96fa44f560938aefc7970d9c249b943"
       },
       {
-        "id": "3ba41cc6-bec4-4887-a4b6-ddae92088a07",
-        "leaf": "cefd79fccc62e361215b7ee794228ccb0f1fcb91fa7c4336c4247d92618a1c48"
+        "id": "ce50c476-261b-4bcf-b82b-117ab0d732c8",
+        "leaf": "e35ad95954df5fe4c80faa1a5a113f8fbac4987025c8ca5ee666474772dd9869"
       },
       {
-        "id": "f53ced59-12b0-4b9e-b0b2-01bb6e77245a",
-        "leaf": "b298c8e567bde1d466e166a1a8ced3de984e6f91a6dca3a5eef06aa503e1a4f1"
+        "id": "9c206b03-6d59-436d-a1e1-2536faec4023",
+        "leaf": "b5ba293dec734759ca7b872bd0ff5be69434082ac1bed4410b2fd71ff850b8fd"
       },
       {
-        "id": "e56b96b3-7be1-4168-a65d-16914bd3671b",
-        "leaf": "9932bb48088a8bfd68a33b71b74cab8104fbe6243b82788d9052b9796f1fcb2a"
+        "id": "aafeb827-2dc5-4b72-87d5-fc895ace7e8a",
+        "leaf": "4833bae529a00f179c5b4582ba7b1d8bd70dc7618270f14466a02311076e6151"
       },
       {
-        "id": "558b743f-2e1e-43bc-9660-6f099c276ff6",
-        "leaf": "d8237acb8f1121a4fe8c7cf7c5d877c0f853c2bee180f8889af83de3c716d4f8"
+        "id": "693b731f-b575-4d29-b034-3b4b06e26469",
+        "leaf": "9d5d21a22b838b59a419e41e21f5e91f1347dc343925b6f82688775830176109"
       },
       {
-        "id": "96c25c1a-dd4f-4d6a-878c-b7d1aef9cc79",
-        "leaf": "abe6497dd5a384025e4585fc08412a1385a3d88a5ac9b8275b1c74534e99b645"
+        "id": "74843f2f-1959-423e-b55e-89f8b12cf30f",
+        "leaf": "6efe1fa059f90f87d9ee977e3d0d260c5b74dc59828a20ed61abd9fa31cf6b1c"
       },
       {
-        "id": "a7dec6a9-8a5b-4781-9a4c-f3d8ee1008c1",
-        "leaf": "53ddb7de8095deb41c43aa9eda218c7fc90163c323dd70499e12c71c16f4b769"
+        "id": "90f63438-72aa-46bf-90fe-c7a44784eec0",
+        "leaf": "d636921f68a14dd5fda9968402053871fae25c2dcecc0fa01c8dc6e25d564f7f"
       },
       {
-        "id": "9ac9d2a2-7b05-410c-8ba6-9ea5fcde6d77",
-        "leaf": "a03e749d6e41d1619228c33cfa62a9aa35dda50c78482563c669ce03edfdb0a6"
+        "id": "f5e6f906-1e28-4517-b080-064dc8a8ced8",
+        "leaf": "52c1fe98579878d5c0bbd5df9c739e96dcebea34a93487168708be1b982c37fd"
       },
       {
-        "id": "5bdf6511-d120-4bf1-9a3a-4fea9b523de2",
-        "leaf": "7500d8ef7561e76fef879b62b3c39bdf1f08dac0adc80950b14b4660cb22654b"
+        "id": "e25e291f-ada2-43a9-aab3-c6172e1e02f4",
+        "leaf": "544fc2317890dee3f1247c9ef7ebd8f9f5d5b4c69f2b531c3030ceca0e46bcd5"
       },
       {
-        "id": "76e1e067-a751-4cfe-ae78-564192fac245",
-        "leaf": "26138029bd78054ac3f9756200145b62a75e96d77ecf05d268c4cce76260f839"
+        "id": "5a04eec0-6f70-439e-a4f3-c1c6eb309a63",
+        "leaf": "bfcf2ba08fb2f762e3c252c12ea1954b77c1f5224030eacb4c46840d2db2f7a0"
       },
       {
-        "id": "cbed41d1-dfc7-475b-809f-d9bcc1ea3dfe",
-        "leaf": "3cee8b85f2a943b98832819a1a7b34acd6a7f060ddb348339dadfa9f6579df96"
+        "id": "5b61ee30-a737-4111-963e-d6698c98d56b",
+        "leaf": "4bf5eacde896687a29e666abfe6af8a04cfedf3c0e3febd91beac6ddb8ce130b"
       },
       {
-        "id": "60403ccf-febe-438c-9ef6-a5933e26754b",
-        "leaf": "b35f00937c990d685af07302ff104f92ecc3ab9485d801af6668df769fb8edb3"
+        "id": "da45bc3e-d364-413a-8b4f-d88cc8dc69ae",
+        "leaf": "80f382f93870f0bc8a6b611e7ed346c332f34227f9b53869b9396bf0dbd2d321"
       },
       {
-        "id": "37b53d6b-255b-4c26-87d4-49c281ad02e9",
-        "leaf": "e99bba87b0e7321de4a121adaf71f0239a99a3cbc591a4d9a857d3a34ec62189"
+        "id": "23d4531b-79cd-4410-9c1b-7d4a8842f0cd",
+        "leaf": "8e7c6eee4849a9ca3f9ae95991cef4670d35be479829934f747e3ac12b6c34db"
       },
       {
-        "id": "1bfea6e1-23a8-4684-a1c2-b651be9ef58d",
-        "leaf": "ebc1d12002bb3907f16a04ac56003a46655673be1c300129ebbf3d38e34b1007"
+        "id": "dd8d6b3c-845f-49cd-9fc2-7b1edc2bc221",
+        "leaf": "c6d02f6614d52145025db2bf69b1457c981de3f6a9b1fd6b14fcb61c1fd46ccf"
       },
       {
-        "id": "b8591e47-7a3e-4c3f-8a8d-eda33dcf54a6",
-        "leaf": "fe5f2f2f0c89011b3e33f16946ea04b4a2194bf699fcec00355d15295157a63e"
+        "id": "aa8460e8-c2f9-4130-9b26-66383223d183",
+        "leaf": "6b431d568287fc2b30f48c48ec2e3793f60df5f9c99039e0a86f339d86bae2cb"
       },
       {
-        "id": "4585d744-4031-4913-8218-a035aa03100e",
-        "leaf": "1fb24bed61d8369819a8abd053f59b083ffa3647095bf0120b4b35ea4c920d35"
+        "id": "e7e9eb5a-b5d1-40bf-9a55-0691b27c52d8",
+        "leaf": "2a7e6ace5af8e0e68d0823e22bef8b0c25bb97527c25ce708d0b0c49c05441c2"
       },
       {
-        "id": "eb96f8b8-89b8-488b-ba58-836d35263fcd",
-        "leaf": "bb823eb57d6d096e29fbcf664f1ce365eb19afb3706b1b099ab39a4b96292a31"
+        "id": "cc095c67-3402-493e-8d94-c5b0538f5d95",
+        "leaf": "01fb98e8d688e2353f1d2a8877cb0d70fd9f1324f49c2e469d8b07cb57e123e2"
       },
       {
-        "id": "68eb2bb3-89c8-4911-a893-1ed14ba62888",
-        "leaf": "51d6a6d6ad18883b166df1d68958ec3c9054886f425771b19ecba503c9ea6772"
+        "id": "e4b6aff6-513e-463b-8959-6e4c927749dd",
+        "leaf": "25449f6de909ae60cfacf527c33d673d41d26688cc135d78394e13226932f269"
       },
       {
-        "id": "fd45cf3d-2ed9-43db-9b61-e8ba96e25dfb",
-        "leaf": "7d0921501d837d2caf40029ddaead28f3f2132db9018ad0c40f90f1019c874eb"
+        "id": "4ebd2039-3b2f-49fa-9d15-b2bc72a32a38",
+        "leaf": "b43da8227b64a0956b24ac627d764aff655d7bc8092791f5db01021c133c8754"
       },
       {
-        "id": "8640dc6c-a75a-4b5c-a449-71ac67db01fd",
-        "leaf": "df1550cf5cca51c625f5e9ab85fa1b6f8b5d6289b6b7fb2a08af2aab0aec3da7"
+        "id": "f8c30c07-7e68-4250-b9c1-0b1604d6fe57",
+        "leaf": "79d02dc2282caf308885958c334d8e1c50a23eabb1134a485ae12dc4949b7725"
       },
       {
         "id": "pub-federation-commitment",
-        "leaf": "6a7dafe98444491ec0f21c80902520493cdeb230045ff568038e4a15534de357"
+        "leaf": "1a58addec5a95151461c3533cb7770e90e72da5332a17592ad240b50e53d16eb"
       },
       {
         "id": "pub-semantics-commitment",
-        "leaf": "000dcd6ca0cf72cb526f7578ff8095d8d32d1cd42bea4fecc66f03f107f27d32"
+        "leaf": "372e178c191c3c711f758ffb24dce5e7427bf28d04e7ce2607a0498df114bc4d"
       }
     ],
     "counts": {
@@ -157,7 +157,7 @@
   },
   "publications": [
     {
-      "id": "0841a829-9662-4d1c-bbce-31762ba82b9a",
+      "id": "32796847-d60c-4320-a697-0f861a74b204",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -210,13 +210,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.154Z",
-      "attestedAt": "2026-12-28T10:02:07.157Z",
+      "createdAt": "2026-12-28T13:33:45.860Z",
+      "attestedAt": "2026-12-28T13:33:45.862Z",
       "verified": true,
-      "signature": "Zg2IaokaA2MsN+oo0jNrqdtc1ESCisr3pDMG+LhGFHTB6l3EKi5UtRxqnWMJhwXZF5uDZvrQ70DvgTPl97mHMw==",
-      "nonce": "fa1374cc-6185-416a-bcc7-ef02babd2b39",
+      "signature": "m3VsvWrPhmA5gJ84hiqePAUO0vu52k3rXClMPm2iQ9GMynLzr3dJaNDCjIkHLt5KkkqTs2IbV3QZ4Rmj2q336w==",
+      "nonce": "cf9ebed9-b144-4a3e-9125-08688bed032d",
       "attestation": {
-        "id": "0d45f6d5-ea05-421d-bd7f-4e6f37b6e7f0",
+        "id": "4f8c0a38-3871-42fb-829d-1593f7151775",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -228,7 +228,7 @@
         "gateCount": 4,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -236,14 +236,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.157Z"
+        "createdAt": "2026-12-28T13:33:45.862Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "57a9fa2d-99b6-4193-9ff4-788e1bcede03",
+      "id": "4fdaf5ac-8b6d-417b-a843-86631b6ed043",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -296,13 +296,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.159Z",
-      "attestedAt": "2026-12-28T10:02:07.162Z",
+      "createdAt": "2026-12-28T13:33:45.864Z",
+      "attestedAt": "2026-12-28T13:33:45.866Z",
       "verified": true,
-      "signature": "EodcHcEZJaZPu9ariUXuy3T8yUrdB86+9zo+6ulo67zi8wjngLjMYwQzmItgLpvexaJf41HDzbwaPPhARn8cHw==",
-      "nonce": "904dac2c-fc2e-4fd0-b485-de68f417cc22",
+      "signature": "0csz+Pgq2OFpRXn1LGtsgNb+1Ci42TrAgp2Snz2Evh0WzBLrzsQLcfxZJTLDBkiij6KxLiHl6JZPcc+w3Qdnvg==",
+      "nonce": "cb1f822e-2949-4097-811a-107c1ce951fd",
       "attestation": {
-        "id": "afb1eba6-3d29-4cef-bc5e-25875678bfc4",
+        "id": "a3b950fe-f49b-444e-a75c-0a9ed9517233",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -314,7 +314,7 @@
         "gateCount": 4,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -322,14 +322,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.162Z"
+        "createdAt": "2026-12-28T13:33:45.866Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "73f00e67-f9f6-4b1d-bde8-9e575648b8e5",
+      "id": "120e9db6-2b84-499d-9066-f593bb56db62",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -382,13 +382,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.163Z",
-      "attestedAt": "2026-12-28T10:02:07.166Z",
+      "createdAt": "2026-12-28T13:33:45.867Z",
+      "attestedAt": "2026-12-28T13:33:45.869Z",
       "verified": true,
-      "signature": "bjUgpl/f6KxVfm8HoCvVEPYl2fArVrP7zHVU78gCpc3HiJdHF765kijvUxJzcEUJythehMZ2upthdUL7vMofpQ==",
-      "nonce": "8c737ad5-1885-4114-b5ce-0d66e0d56e4a",
+      "signature": "p8jsgiUrxVyJWd0yYg44qVyil4E4EuHfI78IvFq5C39FTgbdUJFiM8htVa+HnehhxJTVmF7l9DfJEicJTwzMZg==",
+      "nonce": "873a9020-8535-4dbb-9225-41937cc1618b",
       "attestation": {
-        "id": "5a7d96d4-ff6d-4525-af64-28e4e043fe5e",
+        "id": "2dacf61f-f3d8-4ac0-8a67-8e95b194fe3a",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -400,7 +400,7 @@
         "gateCount": 4,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -408,14 +408,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.166Z"
+        "createdAt": "2026-12-28T13:33:45.869Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "29ec80af-865f-4764-9335-82c0a0769099",
+      "id": "e2236670-8068-44a6-b7f2-29fa22dfda03",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -468,13 +468,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.167Z",
-      "attestedAt": "2026-12-28T10:02:07.169Z",
+      "createdAt": "2026-12-28T13:33:45.870Z",
+      "attestedAt": "2026-12-28T13:33:45.872Z",
       "verified": true,
-      "signature": "J/fe1sXTpHlp74WhoR8mIHST452WkRCTdIF383XQu3WyL/Mvt/SpO8W/0hUWytktLWglM4jxgyAX/Is41rUdow==",
-      "nonce": "cfba3e68-cf67-4ed5-9fda-31df963207eb",
+      "signature": "RTUaXHXm8/uIo1YqcFC7zLog7UrNsAeVKdXnea6Pffet/YlFwvV0LrgBvFKGimHwD3FqPYsLyoSBaOOBtE3v0Q==",
+      "nonce": "26120e14-2d64-4f6d-b6ed-03e4fe316068",
       "attestation": {
-        "id": "065a1172-16ba-4295-ac37-2ccb26a8c7ea",
+        "id": "e8847632-2a92-493a-a35e-e40403639a5e",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -486,7 +486,7 @@
         "gateCount": 4,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -494,14 +494,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.169Z"
+        "createdAt": "2026-12-28T13:33:45.872Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "f8ceef08-b8ca-48b4-aafb-6fb3500efc3e",
+      "id": "c095be7a-1d17-4962-808d-8855610d3a17",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -554,13 +554,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.170Z",
-      "attestedAt": "2026-12-28T10:02:07.172Z",
+      "createdAt": "2026-12-28T13:33:45.873Z",
+      "attestedAt": "2026-12-28T13:33:45.875Z",
       "verified": true,
-      "signature": "uOquVM74ICMUA2NNLGTeAtWoPPZZjN1alkF6gQ502o8CFnubX8m6BREQn4sy2xAahLmlGIuuMWPCAzeqdgISbg==",
-      "nonce": "b0074ce3-b92c-403a-a378-902b85c42668",
+      "signature": "RtmiCfqBbgG+N8oTpxeQIwKPmTnKfVVQCjD5Q/6RcxF2lhN4ZSi5ZxhWPNA5sn3HGCzXOzm4C/XENQIp3SneLQ==",
+      "nonce": "15099466-b5ad-4d53-8319-67a7fb720eda",
       "attestation": {
-        "id": "f5983a3e-7a07-41d5-a061-0508781af5a1",
+        "id": "fbf7a1ca-66ed-4959-bcfb-4704ce4999e5",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -572,7 +572,7 @@
         "gateCount": 4,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -580,14 +580,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.172Z"
+        "createdAt": "2026-12-28T13:33:45.875Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "c9418ff6-ccaa-4f77-a6e6-3804d1ba979d",
+      "id": "5647ed8d-7c9c-4008-a88f-b2a51db411ab",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -640,13 +640,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.173Z",
-      "attestedAt": "2026-12-28T10:02:07.175Z",
+      "createdAt": "2026-12-28T13:33:45.876Z",
+      "attestedAt": "2026-12-28T13:33:45.878Z",
       "verified": true,
-      "signature": "nqEDUNy+DYVH2l205oKXeqw4QUHoTPX2qllTBH0urJBKkSCQYAB1mTZftrIHmVp6oERnIrj2SFkzwAr0z/FnIQ==",
-      "nonce": "b3aab6e8-d324-4685-abba-da7dff5bc1e3",
+      "signature": "Lx6u4Sptfdle2wkgPMcguWU5XhtedI3EU7vnvdvpBusPRGW6kWpWxQZyMfvRXO1gDCppyjjERR+17rOZAoSheQ==",
+      "nonce": "0a20674b-8da0-41c2-bbf8-2a124391fb74",
       "attestation": {
-        "id": "442f4712-59bf-445a-8949-83e186722381",
+        "id": "7901f7e7-2964-4e5a-aede-90e735dab9b8",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -658,7 +658,7 @@
         "gateCount": 4,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -666,14 +666,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.175Z"
+        "createdAt": "2026-12-28T13:33:45.878Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "82278308-84eb-4a64-8a7a-dce412d0cbd0",
+      "id": "f77e07d9-c2e6-40b5-aef7-c027746d8017",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -726,13 +726,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.176Z",
-      "attestedAt": "2026-12-28T10:02:07.177Z",
+      "createdAt": "2026-12-28T13:33:45.879Z",
+      "attestedAt": "2026-12-28T13:33:45.880Z",
       "verified": true,
-      "signature": "aCH0oeUoubTAatYXl0TojHaZ+SPRay1iqfkc5iZS9NVoZblpvrx0W+RtCjas5gNK7BVyDvf6Jvlpr7mftk28ZA==",
-      "nonce": "16d5414c-33f4-4939-9389-299a98d2d942",
+      "signature": "OveVpFzdUUqEpjYuBWVrJWsNUraokUL3WppsznMdFGBVZbc7Y5Xv+fq3S8BkoC+OkpvvwGRzkqqW5f0/P0d7GA==",
+      "nonce": "15b604ca-5e09-4120-af8d-ab1adf224802",
       "attestation": {
-        "id": "848ca5b4-ba5b-4b45-9b57-50f842d00a3c",
+        "id": "692ea399-078e-4ad4-a30c-6660d3709371",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -744,7 +744,7 @@
         "gateCount": 4,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -752,14 +752,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.177Z"
+        "createdAt": "2026-12-28T13:33:45.880Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "a583a4ca-d028-40dc-ba97-679d2e7bb0d8",
+      "id": "58d8cb6a-1954-4f34-8b3f-ce9e207c8076",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -809,13 +809,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.178Z",
-      "attestedAt": "2026-12-28T10:02:07.180Z",
+      "createdAt": "2026-12-28T13:33:45.881Z",
+      "attestedAt": "2026-12-28T13:33:45.883Z",
       "verified": true,
-      "signature": "c+yrdzFfXuf3lmx6t/ZlWZPD0WUXp15djyVFEhdEFKorr9uf2j/Y6kzYd9EQ+kpf9qx0KJmFf4sUlCOufYNl7w==",
-      "nonce": "d721ca32-13e2-47dc-9cf6-a85d24730443",
+      "signature": "gbTaxeDI87zEsKJ0ldSlLtbSuFAaPKX5KEBEr1D2PVmTT4gSf5hTd+rc6XzAbHuCaoCuBiVZghRxxoFE6aHXBg==",
+      "nonce": "96945a85-f152-48fe-b3ee-1ba72308c0d0",
       "attestation": {
-        "id": "0446f19e-573b-4433-999c-c7e835e0027d",
+        "id": "76fce1af-9e84-4c45-936b-de51dbe06155",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -827,7 +827,7 @@
         "gateCount": 4,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -835,14 +835,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.180Z"
+        "createdAt": "2026-12-28T13:33:45.883Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "77264748-e809-4942-adb0-7fe282772950",
+      "id": "2429b0a3-6f69-47d6-bfb7-5c490540331f",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -884,13 +884,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.181Z",
-      "attestedAt": "2026-12-28T10:02:07.182Z",
+      "createdAt": "2026-12-28T13:33:45.884Z",
+      "attestedAt": "2026-12-28T13:33:45.886Z",
       "verified": true,
-      "signature": "RaoYHr1QJcaL1oEP+t+HoJX7ZD29OUMbPjQlPilIeRUFfen/olkVdxL47k76pnEcXFP68bmY0+2oFPQSW60JmA==",
-      "nonce": "8e193935-fc6d-45fa-9913-0250f7af0719",
+      "signature": "rv9ZekD3niGgeRJzmfJ4JWY1oodt0wrZdEhTwe7Nj2Ez4aKgn12xKRhP5tvpusx4mM1SuhCFa2Mz3Rjib0OTlQ==",
+      "nonce": "c9f137a9-505d-460e-8abe-14947b3995a4",
       "attestation": {
-        "id": "79aff4dd-a531-486c-8f48-83c4c80e899c",
+        "id": "de73973a-c6e5-404b-973a-10d35bd0dce5",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -902,7 +902,7 @@
         "gateCount": 1,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -910,14 +910,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.182Z"
+        "createdAt": "2026-12-28T13:33:45.886Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "35fe7ac3-8353-4bc5-b37a-bc4b745fa349",
+      "id": "e38f1831-924b-4f1e-b602-0c0f36ca1857",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -959,13 +959,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.183Z",
-      "attestedAt": "2026-12-28T10:02:07.185Z",
+      "createdAt": "2026-12-28T13:33:45.888Z",
+      "attestedAt": "2026-12-28T13:33:45.889Z",
       "verified": true,
-      "signature": "X/IqsSmhM8vQiSqJMegtJ0TshDM/9Uj3d/PpwUa0/oNMVCy0yCuOZw//ezugYEisj1YY2Cwe7i4mq1LHmSrBAA==",
-      "nonce": "7f665164-930c-4ae9-95b4-9d9143f835f6",
+      "signature": "hndVseHieAqGk3mDfsAR47lSS8v2PlM2h1c7GWVB4pEO0SpmL8u55Rv2js12xv14XtzX54fI1AHvUkaEFNHkBA==",
+      "nonce": "c929ed0f-852e-461a-acc0-25ed485de35b",
       "attestation": {
-        "id": "50f1434a-c6f2-4af7-b00d-caf9bb306c2a",
+        "id": "dd8d3ab6-cc21-4d38-bf85-83d0c64032b9",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -977,7 +977,7 @@
         "gateCount": 1,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -985,14 +985,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.185Z"
+        "createdAt": "2026-12-28T13:33:45.889Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "1835a482-9099-494b-8c34-e96de1272518",
+      "id": "dcd1caa4-f0fc-48fa-bc45-143bb5621cc8",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -1034,13 +1034,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.185Z",
-      "attestedAt": "2026-12-28T10:02:07.187Z",
+      "createdAt": "2026-12-28T13:33:45.890Z",
+      "attestedAt": "2026-12-28T13:33:45.892Z",
       "verified": true,
-      "signature": "vCNAQiw9QO6XOTryrqwZ3cr6ie7uauD2S1bmt9zGA0EG0Ldxz3pBGgb1O6udCduUmYu+oA4DK7jp/m4hrWmX8g==",
-      "nonce": "b176e56b-2bb1-4774-8a15-d0af21181d9a",
+      "signature": "0u+UZEZqHkAWkms41x45YnoEl4wWgJHCKCzXMuT+iufrDVBFe/UdPpQmUAwUf05SLQD4u/40CjQjyc2Wccl6yA==",
+      "nonce": "60a233f8-59cc-486c-9cb4-9d9e362ed492",
       "attestation": {
-        "id": "641f18b7-3bfd-4e69-8513-6aac7cadf647",
+        "id": "883df2bd-1339-49a9-ac6a-08da24e85c0f",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -1052,7 +1052,7 @@
         "gateCount": 1,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -1060,14 +1060,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.187Z"
+        "createdAt": "2026-12-28T13:33:45.892Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "0ea03033-547a-4d50-99fa-a6484097196f",
+      "id": "bf645f20-dcf3-4347-b7fe-928352225a11",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -1115,13 +1115,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.188Z",
-      "attestedAt": "2026-12-28T10:02:07.189Z",
+      "createdAt": "2026-12-28T13:33:45.893Z",
+      "attestedAt": "2026-12-28T13:33:45.894Z",
       "verified": true,
-      "signature": "DgWtbXYDoysTJJjw3gbO7uX6XyA07j9khFMI+geNLigk/3b+rMrJOsxyCm+7BpHYUtfIZLOBboGVeYGISHcHcA==",
-      "nonce": "bad02bb8-d622-4346-8d14-5012aa928fd0",
+      "signature": "jNLBKsv25FB7pMoK+FH372ZHFwDHat9S/2tdQ9uwgo5ts1j6JvlC2tbZuDJGrD+ndOTDEMTMt6oqFIoNritQVg==",
+      "nonce": "3645d77a-a8a0-4ea9-aab2-9936bc64c2d2",
       "attestation": {
-        "id": "ca262fe6-09b8-4a3f-aa1f-f2d1d7f9c9d9",
+        "id": "c3b084ae-2ee5-4b6d-b7d6-f7b408aa759d",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -1133,7 +1133,7 @@
         "gateCount": 3,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -1141,14 +1141,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.189Z"
+        "createdAt": "2026-12-28T13:33:45.894Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "436d7277-71d3-407d-a127-7094648f6ad5",
+      "id": "ab8732ed-472a-4c7f-850e-5c3088705ecd",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -1197,13 +1197,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.190Z",
-      "attestedAt": "2026-12-28T10:02:07.191Z",
+      "createdAt": "2026-12-28T13:33:45.894Z",
+      "attestedAt": "2026-12-28T13:33:45.895Z",
       "verified": true,
-      "signature": "N7iY4I09nOttcqdZ2LcbiRkva3Nc7u42zJgRpw8xwabaAGsxEj9+5DuOsWlJxAlcei2Aq6ldY16np/RrdQmhiw==",
-      "nonce": "bb8eac75-05ac-4fde-8a3c-466a082b1a75",
+      "signature": "Qudbm7bqilNhJdaQgIXWoMbCwrQJN4Fb0auhpXHP46BXeD5v5Ge6cxg+WQQdqTaP1PXhmyYls5D8EVOmv+pN/A==",
+      "nonce": "0b3d130c-d536-4844-8b9c-6be651c6583d",
       "attestation": {
-        "id": "18fc8240-1fc2-48a3-bd57-8ef92ac9b5f2",
+        "id": "4ec9d938-d779-412e-9284-1444b6cc676c",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -1215,7 +1215,7 @@
         "gateCount": 3,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -1223,14 +1223,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.191Z"
+        "createdAt": "2026-12-28T13:33:45.895Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "19c4cf68-8773-4783-9889-de06f914839a",
+      "id": "a89937f8-57d1-4aeb-9fd7-c09ca0e5cc2c",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -1279,13 +1279,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.195Z",
-      "attestedAt": "2026-12-28T10:02:07.197Z",
+      "createdAt": "2026-12-28T13:33:45.901Z",
+      "attestedAt": "2026-12-28T13:33:45.902Z",
       "verified": true,
-      "signature": "aJ1hw72Fh2vXjvTq4SeXrjhitRWGdKqtS9UjJu3n4pXqmf7rfMzUJPQoGBdhdROUtntG1ENwcJUZUFQFxH0a7A==",
-      "nonce": "d56e64ba-b388-4f2e-9b5a-7537fc0ed752",
+      "signature": "IIfwJ9cY6MUaOcrTMEFqNdWl2kwyDG0puriKNoAmBaARW0wknzF9nR5exdM0VtBn5jeJxgY4kPd0e5pyjwGZig==",
+      "nonce": "4386a21c-29dd-4960-b53e-64ee1f6c77bd",
       "attestation": {
-        "id": "67f102e3-0f0b-453b-89b4-47e073fec7b3",
+        "id": "311c5631-d62e-47ac-92a6-7166ee9fb435",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -1297,7 +1297,7 @@
         "gateCount": 3,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -1305,14 +1305,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.197Z"
+        "createdAt": "2026-12-28T13:33:45.902Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "3ba41cc6-bec4-4887-a4b6-ddae92088a07",
+      "id": "ce50c476-261b-4bcf-b82b-117ab0d732c8",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -1354,13 +1354,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.197Z",
-      "attestedAt": "2026-12-28T10:02:07.198Z",
+      "createdAt": "2026-12-28T13:33:45.902Z",
+      "attestedAt": "2026-12-28T13:33:45.903Z",
       "verified": true,
-      "signature": "TVJercaHTnBblklhZuGOENUEjsb6iRp8CYGGiiCo5qF3cViUtZUkgxbNAE6Y7xfYA6TWe+t0qYPD5cNro8ksqw==",
-      "nonce": "185fbc2d-d8c9-4d76-830e-80c17b63dd44",
+      "signature": "mwQlh1sh0HwMuholtdfeLmmTD+5R338c3sZ3AEhE0Z7x8f37ORPkbnCwWI39yVEECPB0SrZN0rbua8HDslNJrQ==",
+      "nonce": "820bce6c-986d-4328-b95b-92d871448b12",
       "attestation": {
-        "id": "8db98fe2-5cb4-4578-814f-c042d72a0c4a",
+        "id": "d89e32d6-d023-4820-a727-fc1a3aaa1bda",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -1372,7 +1372,7 @@
         "gateCount": 1,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -1380,14 +1380,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.198Z"
+        "createdAt": "2026-12-28T13:33:45.903Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "f53ced59-12b0-4b9e-b0b2-01bb6e77245a",
+      "id": "9c206b03-6d59-436d-a1e1-2536faec4023",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -1436,13 +1436,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.201Z",
-      "attestedAt": "2026-12-28T10:02:07.203Z",
+      "createdAt": "2026-12-28T13:33:45.906Z",
+      "attestedAt": "2026-12-28T13:33:45.907Z",
       "verified": true,
-      "signature": "a0zLwmi01emeWY2sonxWi5jbBdpRv9cm6G0fIrU/9C73yDn/lUNdtVEJp8vAxo7yTWX5zqPezYK8xIz/uWy8Ng==",
-      "nonce": "6ded8bf8-28b8-4d55-bc92-51395a3a1ef6",
+      "signature": "CjsLoVhMpfKR1FTL7Wt6kAgYs+S6XnBtM9wG6FywXYVwg77arSOqVlCdJYCWZSsfGr9nmge8EERaqWRkUm6AVw==",
+      "nonce": "8e384a92-de9f-46b9-90c0-eb1dae2ffa29",
       "attestation": {
-        "id": "652f6a7f-e613-4126-87fa-3872a3fc963d",
+        "id": "1b105ec0-779c-46ec-b596-c60d75ec1fff",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -1454,7 +1454,7 @@
         "gateCount": 3,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -1462,14 +1462,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.203Z"
+        "createdAt": "2026-12-28T13:33:45.907Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "e56b96b3-7be1-4168-a65d-16914bd3671b",
+      "id": "aafeb827-2dc5-4b72-87d5-fc895ace7e8a",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -1518,13 +1518,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.203Z",
-      "attestedAt": "2026-12-28T10:02:07.204Z",
+      "createdAt": "2026-12-28T13:33:45.908Z",
+      "attestedAt": "2026-12-28T13:33:45.909Z",
       "verified": true,
-      "signature": "zAPhmj4WvaFunSyQru2DDyhdOQlqKitHgXfmWIxYQ2JHwdKtC/FZLIs8OyfcOShV2w6wDhXsgDfZoeA3QssyMQ==",
-      "nonce": "ff4169cb-0a3b-44cb-b64f-2167b36b38c4",
+      "signature": "exeReeTzvUypwvwy8B2cUcR1BYMVtDSf+VmlTd8coNjfhZ5HRXYG8P4HTmY7aX5piU0TEXiEOSpwP9FF+q0/Ig==",
+      "nonce": "73ba839b-ec87-4ae3-987e-02fdcce02b38",
       "attestation": {
-        "id": "5c8d3bb1-495e-4782-8fed-0a4016d68e29",
+        "id": "0df9ae6f-7f36-4974-9065-2202c89675c6",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -1536,7 +1536,7 @@
         "gateCount": 3,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -1544,14 +1544,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.204Z"
+        "createdAt": "2026-12-28T13:33:45.909Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "558b743f-2e1e-43bc-9660-6f099c276ff6",
+      "id": "693b731f-b575-4d29-b034-3b4b06e26469",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -1600,13 +1600,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.207Z",
-      "attestedAt": "2026-12-28T10:02:07.208Z",
+      "createdAt": "2026-12-28T13:33:45.911Z",
+      "attestedAt": "2026-12-28T13:33:45.912Z",
       "verified": true,
-      "signature": "NbpGRO6lJtXFRryGguTLRBRP7bWaF/KMT4ueazk8IlkybGPQKnb6dyApZMtMO2i8ZPq2AKQ/ZR3K4Bi2fv5fMQ==",
-      "nonce": "6fd13fd8-f3ab-4f26-b59e-4227d6977e90",
+      "signature": "X9+Z2Qn1SvEWC/9hwRXvD8cMCHaDwRUISuAOCcCSasPsg5NgCs50+kcV37lbSfDnnaiE9RST877i8Qu+P4CDaw==",
+      "nonce": "1edb842e-ab45-4a62-96cb-8f240b197e6a",
       "attestation": {
-        "id": "b5f61986-6481-4dcc-bbb3-d32014abda05",
+        "id": "aa5c0019-17d7-450f-8219-c4440791631c",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -1618,7 +1618,7 @@
         "gateCount": 3,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -1626,14 +1626,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.208Z"
+        "createdAt": "2026-12-28T13:33:45.912Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "96c25c1a-dd4f-4d6a-878c-b7d1aef9cc79",
+      "id": "74843f2f-1959-423e-b55e-89f8b12cf30f",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -1674,13 +1674,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.213Z",
-      "attestedAt": "2026-12-28T10:02:07.214Z",
+      "createdAt": "2026-12-28T13:33:45.917Z",
+      "attestedAt": "2026-12-28T13:33:45.918Z",
       "verified": true,
-      "signature": "hnePlUfET1aNSol/6RsQoqjgAlSffQ4Ilxn71KD3gyYo7OAUo+K4kpComsBsO75anQFLdZBHFDCCWvNcvcrIYA==",
-      "nonce": "86adb866-850e-4744-80f6-e47f7e54d0a2",
+      "signature": "2pgTWxVBoT+e1u6t5J3X0EfIdEyqrN4JOvrIphF8wIEAFSNgpa+gmdbR3ncrxKRsibhYulwQRQpgdKG7QWATzw==",
+      "nonce": "8ad89c00-6bb6-4078-8ac4-cf87bacfc040",
       "attestation": {
-        "id": "8dd59f0e-7f7f-4dc3-ad33-de40de0ba830",
+        "id": "4f15f14e-0537-4a27-8c4a-52e201f1a27c",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -1692,7 +1692,7 @@
         "gateCount": 1,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -1700,14 +1700,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.214Z"
+        "createdAt": "2026-12-28T13:33:45.918Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "a7dec6a9-8a5b-4781-9a4c-f3d8ee1008c1",
+      "id": "90f63438-72aa-46bf-90fe-c7a44784eec0",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -1757,13 +1757,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.226Z",
-      "attestedAt": "2026-12-28T10:02:07.227Z",
+      "createdAt": "2026-12-28T13:33:45.931Z",
+      "attestedAt": "2026-12-28T13:33:45.932Z",
       "verified": true,
-      "signature": "EMxRIfMJDrf1t1GZRex8xHHwal0CARFpW8tohQ8qlb15JB1yF2bQw8r18LcXdfleGEF00Pp8n99uIve39ILFlA==",
-      "nonce": "0f3a61dc-2750-4dba-ba28-f73823cdeecc",
+      "signature": "iDZl/jk/GyeKMOaee5mYjkEAzbCn27LeZOi3rXfbVgICA3m61t/kUXSDCcU/8gA9I2rJ2lxTa5z14Q0AO+z70A==",
+      "nonce": "c28559c8-e549-4860-9c2d-caf0eb96f2a8",
       "attestation": {
-        "id": "ac7d472a-dcd5-4717-96cb-318e4f6a59c6",
+        "id": "b9dc75da-abd0-4e8f-ac07-54e99a80ec0b",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -1775,7 +1775,7 @@
         "gateCount": 3,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -1783,14 +1783,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.227Z"
+        "createdAt": "2026-12-28T13:33:45.932Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "9ac9d2a2-7b05-410c-8ba6-9ea5fcde6d77",
+      "id": "f5e6f906-1e28-4517-b080-064dc8a8ced8",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -1840,13 +1840,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.238Z",
-      "attestedAt": "2026-12-28T10:02:07.240Z",
+      "createdAt": "2026-12-28T13:33:45.940Z",
+      "attestedAt": "2026-12-28T13:33:45.942Z",
       "verified": true,
-      "signature": "VnXsBDXshIhFLBklLEOoGfmf5qlcvaRSlJlqooUFh8ZCM7d+zyTMJhBsLCL4L5RNCX8aryhTxclocYNsX4D5YA==",
-      "nonce": "3891f049-6637-41e4-9344-3b446003ad26",
+      "signature": "3eTUU1LTf9NjeFWNmlPXTNVcp3R5hXEJzCWOw6bP4EsSM0Ozyvw7rTB3zaQyBfykaR8BkTUDAUFNyGZocVQAeA==",
+      "nonce": "750ef166-425c-4f6b-8685-86f8f2c5cca0",
       "attestation": {
-        "id": "ced807e4-0bf9-4d58-b3e0-57baf13dd11a",
+        "id": "c0307388-84ed-467d-8d46-85e6022ee8f3",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -1858,7 +1858,7 @@
         "gateCount": 3,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -1866,14 +1866,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.240Z"
+        "createdAt": "2026-12-28T13:33:45.942Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "5bdf6511-d120-4bf1-9a3a-4fea9b523de2",
+      "id": "e25e291f-ada2-43a9-aab3-c6172e1e02f4",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -1890,7 +1890,7 @@
         "body": {
           "site": "https://futuristiclive.pages.dev/",
           "title": "FUTURISTIC — we film the tomorrows we want to live in",
-          "published_at": "2026-12-28T10:02:09.266Z",
+          "published_at": "2026-12-28T13:33:52.593Z",
           "generator": "FUTURISTIC scripts/build_site.py",
           "revision": "0fab141ea04c1f504e0477568053e57dd5c29b59",
           "pages": [
@@ -1934,25 +1934,25 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:09.336Z",
-      "attestedAt": "2026-12-28T10:02:09.340Z",
+      "createdAt": "2026-12-28T13:33:52.656Z",
+      "attestedAt": "2026-12-28T13:33:52.660Z",
       "verified": true,
-      "signature": "+7BMXdtMifbUBe/QrL1QNm7f4PQu6mxIr4pPj5KvJU6qdAXsEIPSviABKFa3OEAhs7xofZzGJvqBvgz7ttqbMA==",
-      "nonce": "bb631415-9040-4f56-ab8d-255be1fa24e9",
+      "signature": "VtiJGtA94o+ajr4s4jILsH11/IyZooLwCzCoZyBQs2s8dxpUb/cMh1ubzbIMAKq1Sea9gs2c88t7xQFRqxI29w==",
+      "nonce": "be459d09-493f-48cf-8a6f-0daeb0629b6e",
       "attestation": {
-        "id": "57cd7b2b-c3bb-4679-b8b8-68066812770b",
+        "id": "677416fe-a04e-4a19-8bf3-4ea27d59b89d",
         "verifier": "structural-site-record-check",
         "app": "futuristic-site",
         "challengeId": "futuristic-site-published",
         "taskId": "futuristic-site-published",
-        "circuitHash": "0e54647636e90ceda7b3d7048eee1b47ce7f794a8ebb55ff154d3d8cdba2c496",
-        "traceHash": "d95b6d159ff7e8476edec760a759e3ca8f81f3f0cb12fb34b9eec3c183e56f35",
+        "circuitHash": "a52a804d3bfcc6c0f740a4fc654669b100e807874e756f35a7ca926ac566ac9e",
+        "traceHash": "cb2a2d98bdcdd3ffc4cc3d32d8f4c9f82dd5bb1a33efef1e37bf5b6113d47b1c",
         "correct": true,
         "score": 1,
         "gateCount": 5,
         "semanticsId": "futuristic-site/futuristic-site-published",
         "semanticsVersion": 1,
-        "semanticsHash": "1c21f5036c6639ba4f0a7caa0d457845ccad12f3707d0293c056e1b8ef468c0c",
+        "semanticsHash": "5142a137455de81f326eaafc5d52ec9a5999bc83faf3d4caff350b5035591ba0",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -1960,14 +1960,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:09.340Z"
+        "createdAt": "2026-12-28T13:33:52.660Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "76e1e067-a751-4cfe-ae78-564192fac245",
+      "id": "5a04eec0-6f70-439e-a4f3-c1c6eb309a63",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -2010,13 +2010,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:09.341Z",
-      "attestedAt": "2026-12-28T10:02:09.342Z",
+      "createdAt": "2026-12-28T13:33:52.660Z",
+      "attestedAt": "2026-12-28T13:33:52.662Z",
       "verified": true,
-      "signature": "Lwldh8540Kmu/LbGPPKwwSEqLQANbqf2r6MjXtd1DyuSyzcPhSZ62Pp9i9z+FWNPBUnZcIcXmg/A0vTmR1d0pA==",
-      "nonce": "f296939d-1d70-43e1-b742-7043c06db003",
+      "signature": "5Bpt6WKY5ueTxpaUUe6DFz5dCtjgCgDwbXfTprgooiTAixd2MKthHYcLndXgP/PxoUNO5HXefnO8S9DOiNnCkQ==",
+      "nonce": "bcd75b9e-dee1-40e9-bd52-7a254be78994",
       "attestation": {
-        "id": "ff64c617-ac9a-40f8-9493-33b2327ca7fa",
+        "id": "856c69ea-f166-4cd2-b6da-21343cb9a605",
         "verifier": "structural-name-record-check",
         "app": "rarext-name",
         "challengeId": "rarext-name-published",
@@ -2028,7 +2028,7 @@
         "gateCount": 4,
         "semanticsId": "rarext-name/rarext-name-published",
         "semanticsVersion": 1,
-        "semanticsHash": "cf88ecb91cc5b6f0ea93fe7b079501306c78e48f68e71f23233de4a3731d2cab",
+        "semanticsHash": "9e5a4512086056fc54deebfd2daa03f83ed36f82685d176e9d1add62abd8e437",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -2036,14 +2036,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:09.342Z"
+        "createdAt": "2026-12-28T13:33:52.662Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "cbed41d1-dfc7-475b-809f-d9bcc1ea3dfe",
+      "id": "5b61ee30-a737-4111-963e-d6698c98d56b",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -2089,13 +2089,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:09.356Z",
-      "attestedAt": "2026-12-28T10:02:09.358Z",
+      "createdAt": "2026-12-28T13:33:52.677Z",
+      "attestedAt": "2026-12-28T13:33:52.678Z",
       "verified": true,
-      "signature": "rvdNDw4B935FT0pqo3qeflMRlTl09iBrN4FQByBLmJLNOukbJhz5P6k3buN8lNV4hVAvyp0ttr/97Nub+lZcBg==",
-      "nonce": "616b3224-4cf7-4f6f-9dcc-ba659c30843a",
+      "signature": "RLmd4/OWuD3e7B3gKIoXb+Qg49hyrJ5DznJrN2fyGvqh6SLW8UPRTJOyhJJSLUbsRgnLFkxbeK5gqr/cJgeocw==",
+      "nonce": "aa4e6331-7cd0-4bed-beaf-e684e29ef925",
       "attestation": {
-        "id": "095de247-2a5b-4b8f-81b0-e39fed520585",
+        "id": "a14041ab-60d9-40f6-8bf6-b2302a9802d0",
         "verifier": "xorshift32-replay",
         "app": "ai-generative",
         "challengeId": "gen-starter",
@@ -2115,14 +2115,14 @@
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
         "verifierHash": "eadd89f10861a56ba3d6db41220ace2a2e9c8349c106538689fe7f24aa549aff",
-        "createdAt": "2026-12-28T10:02:09.358Z"
+        "createdAt": "2026-12-28T13:33:52.678Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "60403ccf-febe-438c-9ef6-a5933e26754b",
+      "id": "da45bc3e-d364-413a-8b4f-d88cc8dc69ae",
       "author": "futuristic",
       "authorKey": "2bf0766621da1d3f46fd5e46a2a6ba62afacfab4db47f2e54609e17faf477a86",
       "delegatedBy": null,
@@ -2163,13 +2163,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:09.359Z",
-      "attestedAt": "2026-12-28T10:02:09.360Z",
+      "createdAt": "2026-12-28T13:33:52.680Z",
+      "attestedAt": "2026-12-28T13:33:52.681Z",
       "verified": true,
-      "signature": "kazWtg4RlBEWVEkcJkPRZe562UvzFxU2T5jXQaVuux6gaReCfC86OpoU7ZoV8nfJmdHatcPgGpMDQvJINg4fuA==",
-      "nonce": "0bf88c4d-6994-4313-930f-1579b23422da",
+      "signature": "ee2q+T0KzJQPrrPHNo5q7r0Zoje3wCNI870glrvE4x2CgDvGax/2PyBzKRt3XcC9xfCGM1ESBLLf1v2WyHW9bQ==",
+      "nonce": "c7d7e9b9-bbbf-418a-b0cd-fb8c9521d17b",
       "attestation": {
-        "id": "6cd2d08c-f8b5-42c6-bfa9-5bc03972b85f",
+        "id": "b441db62-53d6-479b-87b9-094b71f36e84",
         "verifier": "bounded-metric-replay",
         "app": "ai-bounded",
         "challengeId": "bounded-starter",
@@ -2191,14 +2191,14 @@
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
         "verifierHash": "65fbd3442f42f5d53673eae7e5e6ebc039d422603897e1428479e1e40438203b",
-        "createdAt": "2026-12-28T10:02:09.360Z"
+        "createdAt": "2026-12-28T13:33:52.681Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "37b53d6b-255b-4c26-87d4-49c281ad02e9",
+      "id": "23d4531b-79cd-4410-9c1b-7d4a8842f0cd",
       "author": "apesdaily",
       "authorKey": "01abd5b61bd99358fd97067a126ba85d5628d3c6cd9321f2668862560a0b0c75",
       "delegatedBy": null,
@@ -2215,7 +2215,7 @@
         "body": {
           "site": "https://apesdaily.com/",
           "title": "APESDAILY — AI crypto trading technology",
-          "published_at": "2026-12-28T10:02:10.986Z",
+          "published_at": "2026-12-28T13:33:54.031Z",
           "generator": "apesdaily-site-record",
           "pages": [
             {
@@ -2251,25 +2251,25 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:10.987Z",
-      "attestedAt": "2026-12-28T10:02:10.989Z",
+      "createdAt": "2026-12-28T13:33:54.031Z",
+      "attestedAt": "2026-12-28T13:33:54.033Z",
       "verified": true,
-      "signature": "/Wdc9T4dmMq37ED3YQP6BTxZ+uzhRQaFj9IwnmLlJkUrcwgPgiFb5JKgS3dtHhxtZDgvb1wE6EoQYBtt0DaoyA==",
-      "nonce": "c1b31895-c2d1-4cce-98a3-7ca6201c5b29",
+      "signature": "thoBYQJwwyqWc8deqkOEE/48yFlcnO4iFU4ZRuB5oqLSWrJnlrkd+/eZ89vA9UqD+TgZsNbcVBfd9Aub+26nYQ==",
+      "nonce": "37a99d73-2651-4f93-802e-c4100a010366",
       "attestation": {
-        "id": "3f8aef9c-fbbe-421e-bcba-b4d2c1c099be",
+        "id": "4ee6ad53-f1b3-41f3-b1af-1bfcb4b5f838",
         "verifier": "structural-site-record-check",
         "app": "apesdaily-site",
         "challengeId": "apesdaily-site-published",
         "taskId": "apesdaily-site-published",
-        "circuitHash": "713f9dbefd10b5960f4a988b72a184a32b46e0d5374d7341607cd1bd9c4e544c",
-        "traceHash": "331d7b867972daa6bde0a51afa7945cbf0fb96b2670413f3233b9ea5e6703302",
+        "circuitHash": "599d655c3cce4d7f192101ec0f32d33dc4b15eae582cd475758f6aa15c516a36",
+        "traceHash": "8e7a56d57eafacca6d627259296a966be0589d3a71f09648d7054075fdb73c6e",
         "correct": true,
         "score": 1,
         "gateCount": 5,
         "semanticsId": "apesdaily-site/apesdaily-site-published",
         "semanticsVersion": 1,
-        "semanticsHash": "0d2c95210875f598ef1929df11ce3903c5271df7b1052c1fc1c187ed33257836",
+        "semanticsHash": "a68547c75bca7d5fac3a70ffe6ae2401d53e9fdd7adedb9175034c810737232a",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -2277,14 +2277,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:10.989Z"
+        "createdAt": "2026-12-28T13:33:54.033Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "1bfea6e1-23a8-4684-a1c2-b651be9ef58d",
+      "id": "dd8d6b3c-845f-49cd-9fc2-7b1edc2bc221",
       "author": "apesdaily",
       "authorKey": "01abd5b61bd99358fd97067a126ba85d5628d3c6cd9321f2668862560a0b0c75",
       "delegatedBy": null,
@@ -2323,13 +2323,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:10.990Z",
-      "attestedAt": "2026-12-28T10:02:10.992Z",
+      "createdAt": "2026-12-28T13:33:54.033Z",
+      "attestedAt": "2026-12-28T13:33:54.035Z",
       "verified": true,
-      "signature": "fnYX26ngjDItgVrhLcHVxivNkRwg2Sj+2RNQ+6U5MZTUDdUZtneEtnUCRdZp9Ny7JYInivjjPNxX0kQnjT2Y5w==",
-      "nonce": "cb9ffde5-86f8-487d-8213-d2813a433798",
+      "signature": "keXm9v/r0KBfl3BB1nAVt4d/b9sijLcGjZFI0qEWU3vp+Wvv4/vlXnqLbNLdRAEHqzA5F+gcNAAzJulAGR11dg==",
+      "nonce": "2692106b-a8fd-4c28-b3a4-1f757c6bb417",
       "attestation": {
-        "id": "8bf259b5-06da-4399-a8c7-d92630b96245",
+        "id": "46014944-398b-4338-a4d7-bdaff3193768",
         "verifier": "structural-name-record-check",
         "app": "rarext-name",
         "challengeId": "rarext-name-published",
@@ -2341,7 +2341,7 @@
         "gateCount": 3,
         "semanticsId": "rarext-name/rarext-name-published",
         "semanticsVersion": 1,
-        "semanticsHash": "cf88ecb91cc5b6f0ea93fe7b079501306c78e48f68e71f23233de4a3731d2cab",
+        "semanticsHash": "9e5a4512086056fc54deebfd2daa03f83ed36f82685d176e9d1add62abd8e437",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -2349,14 +2349,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:10.992Z"
+        "createdAt": "2026-12-28T13:33:54.035Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "b8591e47-7a3e-4c3f-8a8d-eda33dcf54a6",
+      "id": "aa8460e8-c2f9-4130-9b26-66383223d183",
       "author": "bapeclub",
       "authorKey": "f6866164d5826778b698475feb0b9f19933080559a909fc06360f4e8bd566128",
       "delegatedBy": null,
@@ -2373,7 +2373,7 @@
         "body": {
           "site": "https://bapeclub.app/",
           "title": "BAPECLUB — private members club",
-          "published_at": "2026-12-28T10:02:13.584Z",
+          "published_at": "2026-12-28T13:33:55.685Z",
           "generator": "bapeclub-site-record",
           "pages": [
             {
@@ -2419,25 +2419,25 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:13.584Z",
-      "attestedAt": "2026-12-28T10:02:13.587Z",
+      "createdAt": "2026-12-28T13:33:55.685Z",
+      "attestedAt": "2026-12-28T13:33:55.688Z",
       "verified": true,
-      "signature": "D2wLFBUdp2+MIdKjavlj5uNOgYfv720YOI9n/1Tqu46WWXiVwFcfAOPbJAx6QTOhsgJ28djsJyBzlGQ4QbA2sA==",
-      "nonce": "750388a2-4615-4560-b4ad-a89c23bb4db2",
+      "signature": "RNoy0Vv6wq929Tg3OWSaXmRRlSOkTlLNBH9bPrc4ji2a9OK4GlzjqsExKBDvRyn6gEFJBShskCOPgFQ74x/STg==",
+      "nonce": "3a7ea77e-495d-4441-9f90-496be310d695",
       "attestation": {
-        "id": "6359d5e6-e009-43fd-a11d-c61355824696",
+        "id": "a11de299-db28-42bd-b7e2-44da1542a78c",
         "verifier": "structural-site-record-check",
         "app": "bapeclub-site",
         "challengeId": "bapeclub-site-published",
         "taskId": "bapeclub-site-published",
-        "circuitHash": "1e256b82a96fdf9f8ed700a4b28875033731ff74e50b64a3a4dd99eedc306327",
-        "traceHash": "f77e638027a02597f45438db203903fcd2fd5b61f28de8565ed98419cc9ed475",
+        "circuitHash": "8a4fb0b6074c8786fdf4978cd02a3f7f174e8b3f73f1886eb4812e7b46f921ae",
+        "traceHash": "d7fdd54f7014f8c3ef889b44717fad9fe3a9fff9046fce7e2300a6b5e2db0e5a",
         "correct": true,
         "score": 1,
         "gateCount": 7,
         "semanticsId": "bapeclub-site/bapeclub-site-published",
         "semanticsVersion": 1,
-        "semanticsHash": "159d0365493b12f4d9c44b4dc3e294baac979f70e42863f7b1c1242a0d0bd8c5",
+        "semanticsHash": "88e9938401a2cd922175b13f9defb05ae03a89660e21b5c5f27616aa45a5c484",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -2445,14 +2445,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:13.587Z"
+        "createdAt": "2026-12-28T13:33:55.688Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "4585d744-4031-4913-8218-a035aa03100e",
+      "id": "e7e9eb5a-b5d1-40bf-9a55-0691b27c52d8",
       "author": "bapeclub",
       "authorKey": "f6866164d5826778b698475feb0b9f19933080559a909fc06360f4e8bd566128",
       "delegatedBy": null,
@@ -2491,13 +2491,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:13.588Z",
-      "attestedAt": "2026-12-28T10:02:13.591Z",
+      "createdAt": "2026-12-28T13:33:55.689Z",
+      "attestedAt": "2026-12-28T13:33:55.692Z",
       "verified": true,
-      "signature": "B49jBg6/7e1W8nmYg4owKQVR5yKWXpu46Y1odWwcnqCW42yrB9oM8aQsWeGmK044hLLhRs+nTxWc78m5A1zHRw==",
-      "nonce": "9047d5b3-b64f-48f2-baf2-5db13d919235",
+      "signature": "D3ReWx2NVig9wTjkPZjJqpkT1Y7rV9zclxnoMc+pyyHPbG98KnysqohrrXXB5tRcZz+nDMEd4FeTzX5QQLbU0w==",
+      "nonce": "4888ce2e-e574-49df-9b64-e1ff723ad04b",
       "attestation": {
-        "id": "034e2a08-810c-4496-8ae0-ce347c3e1c7d",
+        "id": "ea39e9ab-92f7-42a1-9531-b81bf5c70901",
         "verifier": "structural-name-record-check",
         "app": "rarext-name",
         "challengeId": "rarext-name-published",
@@ -2509,7 +2509,7 @@
         "gateCount": 3,
         "semanticsId": "rarext-name/rarext-name-published",
         "semanticsVersion": 1,
-        "semanticsHash": "cf88ecb91cc5b6f0ea93fe7b079501306c78e48f68e71f23233de4a3731d2cab",
+        "semanticsHash": "9e5a4512086056fc54deebfd2daa03f83ed36f82685d176e9d1add62abd8e437",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -2517,14 +2517,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:13.591Z"
+        "createdAt": "2026-12-28T13:33:55.692Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "eb96f8b8-89b8-488b-ba58-836d35263fcd",
+      "id": "cc095c67-3402-493e-8d94-c5b0538f5d95",
       "author": "saikougoods",
       "authorKey": "877022ea7c2ad2327161d9e3054ee1bc2210e52b225c6be1db1965e9b8957ef4",
       "delegatedBy": null,
@@ -2541,13 +2541,13 @@
         "body": {
           "site": "https://saikougoods.pages.dev/",
           "title": "最高選物 — Saikou_Goods · curated consignment",
-          "published_at": "2026-12-28T10:02:13.764Z",
+          "published_at": "2026-12-28T13:33:55.860Z",
           "generator": "saikougoods-site-record",
           "pages": [
             {
               "path": "/",
-              "sha256": "eeacf728e1e71bae198badbb959019e43a76c9a64eff0a9ff34566d6e10b4acf",
-              "bytes": 21240
+              "sha256": "62a3b4af35c35f5a64a3a095362f59b5458825e89d15c64f03fbb17b138be897",
+              "bytes": 38952
             }
           ]
         }
@@ -2557,25 +2557,25 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:13.764Z",
-      "attestedAt": "2026-12-28T10:02:13.767Z",
+      "createdAt": "2026-12-28T13:33:55.860Z",
+      "attestedAt": "2026-12-28T13:33:55.863Z",
       "verified": true,
-      "signature": "IB8LnEqHytuAtzWSUHf7GzRrM097Vh4wzhevtc/ZrxxTL6YE585PELQxbA13zLoeHeNtK3EeZYbgWuU9nnioew==",
-      "nonce": "96cf4b71-bdad-4eac-a991-d0305c6a3313",
+      "signature": "dhV2glhcRoWRRkaSjMp7fwQFebHBF+3gg9s1pN4GEEm59B3SJiF69uwr0VGDFzDpIziYpFTCh3yqrM3EhfICcg==",
+      "nonce": "960ece64-521b-4d69-95b2-63ca51fefd20",
       "attestation": {
-        "id": "12fbb228-a413-4cb9-87a8-9bcbe29cac49",
+        "id": "480f5a81-8895-4852-b586-6945f5128555",
         "verifier": "structural-site-record-check",
         "app": "saikougoods-site",
         "challengeId": "saikougoods-site-published",
         "taskId": "saikougoods-site-published",
-        "circuitHash": "9038312101475308fb127056d1163daf5338aff310984b1a6744b2605d361357",
-        "traceHash": "fe70067587f7ab01aeefb061ecf8e0ed8af9578eacad492d2469a600ef4bbf13",
+        "circuitHash": "6eb69e7f062f8d13884b8d61722b222098ec64e439493bb9e626177fe809a045",
+        "traceHash": "99f2b91b33733d24db8c311ea929ea170d3077361994acb3f68c707dabba6083",
         "correct": true,
         "score": 1,
         "gateCount": 1,
         "semanticsId": "saikougoods-site/saikougoods-site-published",
         "semanticsVersion": 1,
-        "semanticsHash": "8ff054e3380a268c4293853401edc9b8790de1631532f330415234346cc6fccc",
+        "semanticsHash": "33b81f370ddf4ed0cb5c87578f849f5e52cee67f19b8cd8b48392309c2297f8b",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -2583,14 +2583,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:13.767Z"
+        "createdAt": "2026-12-28T13:33:55.863Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "68eb2bb3-89c8-4911-a893-1ed14ba62888",
+      "id": "e4b6aff6-513e-463b-8959-6e4c927749dd",
       "author": "saikougoods",
       "authorKey": "877022ea7c2ad2327161d9e3054ee1bc2210e52b225c6be1db1965e9b8957ef4",
       "delegatedBy": null,
@@ -2625,13 +2625,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:13.768Z",
-      "attestedAt": "2026-12-28T10:02:13.769Z",
+      "createdAt": "2026-12-28T13:33:55.864Z",
+      "attestedAt": "2026-12-28T13:33:55.866Z",
       "verified": true,
-      "signature": "fTkC4G/INk6cAGG7NZ7XgdakivsGYLPjSAJ0LYFnJxAYWYItE8bMETwsk9kbR6m8MNkk2i6WTak/LCSc/1Aorg==",
-      "nonce": "179022eb-2b57-43e9-baec-e1560985995d",
+      "signature": "6Eac3gqVqm4xQz0V037UzAFWkXF2+9u0BOKCbvbhkUbth1TwkS7+g7RmEVUqo6JsgDzaQwSUawvo91HkGhSGIQ==",
+      "nonce": "402b8fab-fed3-47b6-a0ee-fc987bb83483",
       "attestation": {
-        "id": "70a1e5fc-1c19-443f-b093-4df07e7c27ec",
+        "id": "d94adc7a-794c-4db8-a810-ded386120010",
         "verifier": "structural-name-record-check",
         "app": "rarext-name",
         "challengeId": "rarext-name-published",
@@ -2643,7 +2643,7 @@
         "gateCount": 2,
         "semanticsId": "rarext-name/rarext-name-published",
         "semanticsVersion": 1,
-        "semanticsHash": "cf88ecb91cc5b6f0ea93fe7b079501306c78e48f68e71f23233de4a3731d2cab",
+        "semanticsHash": "9e5a4512086056fc54deebfd2daa03f83ed36f82685d176e9d1add62abd8e437",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -2651,14 +2651,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:13.769Z"
+        "createdAt": "2026-12-28T13:33:55.866Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "fd45cf3d-2ed9-43db-9b61-e8ba96e25dfb",
+      "id": "4ebd2039-3b2f-49fa-9d15-b2bc72a32a38",
       "author": "rarext",
       "authorKey": "7eceb65b6c5d781377b7c18b5bbd58d3c6cd822b7148f20b0afae295aa9c6ac4",
       "delegatedBy": null,
@@ -2675,7 +2675,7 @@
         "body": {
           "site": "https://rarext-com.pages.dev/",
           "title": "RAREXT — the protocol the ecosystem publishes on",
-          "published_at": "2026-12-28T10:02:13.925Z",
+          "published_at": "2026-12-28T13:33:56.008Z",
           "generator": "rarext-site-record",
           "pages": [
             {
@@ -2691,25 +2691,25 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:13.925Z",
-      "attestedAt": "2026-12-28T10:02:13.928Z",
+      "createdAt": "2026-12-28T13:33:56.008Z",
+      "attestedAt": "2026-12-28T13:33:56.011Z",
       "verified": true,
-      "signature": "SFZg9vhpq52vqm4XlZ0JHGjGDcIzvgipGmGt8f+N+x+oUC6jhYS7pC1vWugL41dNmed81jXQgZhLlb9cQxV4QA==",
-      "nonce": "b617a53d-f18e-4d5e-8d98-6809bfbb964a",
+      "signature": "0Pjpxuq4LzhYyua+EVxRHDyfDhh7AhC6fZU5SXL9Vg1XBOo/pMrLRLV/zbu95iFrRPhpFBJMGsqiIf3tZYM4sA==",
+      "nonce": "3cf6cf19-f520-4a4f-a044-f53a2ab38674",
       "attestation": {
-        "id": "2d3240f6-966c-408d-a24a-e3a576652517",
+        "id": "693dc3f6-03ca-44bd-a7cc-41dba4259587",
         "verifier": "structural-site-record-check",
         "app": "rarext-site",
         "challengeId": "rarext-site-published",
         "taskId": "rarext-site-published",
-        "circuitHash": "0c30135dc866b5b4c887d9e62ab727e71fdf55527a9e5f182c136824dc249179",
-        "traceHash": "dabaf2940b4e0a0b78a53c71ad5f8b5b08ea09eb2c20d0846183d6f84f0c311e",
+        "circuitHash": "d665a229744807b6637b704605463d6f43bf4750aa3c35a069f03b6330c0a44a",
+        "traceHash": "cf7963c24889ebeab2be59b8d44c88444180447b685d3559a6f9818b326ae6e7",
         "correct": true,
         "score": 1,
         "gateCount": 1,
         "semanticsId": "rarext-site/rarext-site-published",
         "semanticsVersion": 1,
-        "semanticsHash": "bdb2aefd0c2c7b43ef505910d12759cd1889d6e36a43e1e1fffd3ab5aacc7b0a",
+        "semanticsHash": "6e8d738ece8fdc3a056223c77391ae75aae2c15f29bed1f7a8f3954ba174618a",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -2717,14 +2717,14 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:13.928Z"
+        "createdAt": "2026-12-28T13:33:56.011Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
       "attestationSignature": null
     },
     {
-      "id": "8640dc6c-a75a-4b5c-a449-71ac67db01fd",
+      "id": "f8c30c07-7e68-4250-b9c1-0b1604d6fe57",
       "author": "rarext",
       "authorKey": "7eceb65b6c5d781377b7c18b5bbd58d3c6cd822b7148f20b0afae295aa9c6ac4",
       "delegatedBy": null,
@@ -2763,13 +2763,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:13.929Z",
-      "attestedAt": "2026-12-28T10:02:13.931Z",
+      "createdAt": "2026-12-28T13:33:56.012Z",
+      "attestedAt": "2026-12-28T13:33:56.014Z",
       "verified": true,
-      "signature": "D2Lkyt0z2H8JrXFwsJq13m0j7WJVZo2yBCbHMfN1tVRct1JhRhXovyhRyqr5GRzs4+nP2inUcG+B5Gj5CmjkZQ==",
-      "nonce": "a9a67bc8-ac37-46c8-8a73-ba39ef084ba1",
+      "signature": "pSgW6v+YnWFtvfEr/yZeRGCsmayExLgx8jJo3yUm4gKuKQJe0b9Xk8OQGOtc1mPLsb+8QjVYokvYRlFEb2LobA==",
+      "nonce": "91f3a09f-b083-47fc-814c-52ce8b0056f1",
       "attestation": {
-        "id": "f743931f-1149-44ec-a19b-a80e2df81d3b",
+        "id": "9722cf98-50e8-45aa-883c-f109a1d1b2cd",
         "verifier": "structural-name-record-check",
         "app": "rarext-name",
         "challengeId": "rarext-name-published",
@@ -2781,7 +2781,7 @@
         "gateCount": 3,
         "semanticsId": "rarext-name/rarext-name-published",
         "semanticsVersion": 1,
-        "semanticsHash": "cf88ecb91cc5b6f0ea93fe7b079501306c78e48f68e71f23233de4a3731d2cab",
+        "semanticsHash": "9e5a4512086056fc54deebfd2daa03f83ed36f82685d176e9d1add62abd8e437",
         "claimKind": "satisfies",
         "representation": "exact",
         "scope": null,
@@ -2789,7 +2789,7 @@
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:13.931Z"
+        "createdAt": "2026-12-28T13:33:56.014Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
@@ -2810,20 +2810,20 @@
         "kind": "registry-list-commitment",
         "version": 1,
         "mediaType": "application/json",
-        "body": "{\"listUrl\":\"https://999svs999.github.io/RAREXT-protocol/registry/seed.json\",\"digest\":\"18f843a0b1341de4fafd6b54120303889c8ea0eca702f63af00a5fe86c60dc1a\",\"generatedAt\":\"2026-12-28T10:04:16.131Z\"}"
+        "body": "{\"listUrl\":\"https://999svs999.github.io/RAREXT-protocol/registry/seed.json\",\"digest\":\"18f843a0b1341de4fafd6b54120303889c8ea0eca702f63af00a5fe86c60dc1a\",\"generatedAt\":\"2026-12-28T13:35:58.517Z\"}"
       },
       "taskId": "futuristic-published",
       "visibility": "public",
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.154Z",
-      "attestedAt": "2026-12-28T10:02:07.157Z",
+      "createdAt": "2026-12-28T13:33:45.860Z",
+      "attestedAt": "2026-12-28T13:33:45.862Z",
       "verified": true,
-      "signature": "Zg2IaokaA2MsN+oo0jNrqdtc1ESCisr3pDMG+LhGFHTB6l3EKi5UtRxqnWMJhwXZF5uDZvrQ70DvgTPl97mHMw==",
-      "nonce": "fa1374cc-6185-416a-bcc7-ef02babd2b39",
+      "signature": "m3VsvWrPhmA5gJ84hiqePAUO0vu52k3rXClMPm2iQ9GMynLzr3dJaNDCjIkHLt5KkkqTs2IbV3QZ4Rmj2q336w==",
+      "nonce": "cf9ebed9-b144-4a3e-9125-08688bed032d",
       "attestation": {
-        "id": "0d45f6d5-ea05-421d-bd7f-4e6f37b6e7f0",
+        "id": "4f8c0a38-3871-42fb-829d-1593f7151775",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -2835,14 +2835,14 @@
         "gateCount": 4,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "scope": null,
         "verifierHash": "299752fa1a8dc62123c68c68428c7f21c2dbdb92a6f53378b41896ae7bfaac70",
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.157Z"
+        "createdAt": "2026-12-28T13:33:45.862Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
@@ -2870,13 +2870,13 @@
       "artifactCommitment": null,
       "parentId": null,
       "source": null,
-      "createdAt": "2026-12-28T10:02:07.154Z",
-      "attestedAt": "2026-12-28T10:02:07.157Z",
+      "createdAt": "2026-12-28T13:33:45.860Z",
+      "attestedAt": "2026-12-28T13:33:45.862Z",
       "verified": true,
-      "signature": "Zg2IaokaA2MsN+oo0jNrqdtc1ESCisr3pDMG+LhGFHTB6l3EKi5UtRxqnWMJhwXZF5uDZvrQ70DvgTPl97mHMw==",
-      "nonce": "fa1374cc-6185-416a-bcc7-ef02babd2b39",
+      "signature": "m3VsvWrPhmA5gJ84hiqePAUO0vu52k3rXClMPm2iQ9GMynLzr3dJaNDCjIkHLt5KkkqTs2IbV3QZ4Rmj2q336w==",
+      "nonce": "cf9ebed9-b144-4a3e-9125-08688bed032d",
       "attestation": {
-        "id": "0d45f6d5-ea05-421d-bd7f-4e6f37b6e7f0",
+        "id": "4f8c0a38-3871-42fb-829d-1593f7151775",
         "verifier": "structural-record-check",
         "app": "futuristic-video",
         "challengeId": "futuristic-published",
@@ -2888,14 +2888,14 @@
         "gateCount": 4,
         "semanticsId": "futuristic-video/futuristic-published",
         "semanticsVersion": 1,
-        "semanticsHash": "fea45a1fc566e5ae91630de59952901a221c05db0f9994a49005b554e150a6d1",
+        "semanticsHash": "d852c97585af379b55a211a6e557a3c7b8d8328f65188855777b191280dad6d8",
         "claimKind": "satisfies",
         "scope": null,
         "verifierHash": "299752fa1a8dc62123c68c68428c7f21c2dbdb92a6f53378b41896ae7bfaac70",
         "proofKind": "recomputable",
         "signatureAlgorithm": "ecdsa-p256",
         "cryptoProfile": "classical",
-        "createdAt": "2026-12-28T10:02:07.157Z"
+        "createdAt": "2026-12-28T13:33:45.862Z"
       },
       "verification": "recomputed",
       "attestationKeyId": null,
@@ -2904,55 +2904,55 @@
   ],
   "anchors": [
     {
-      "id": "8206a854-7287-4082-b497-e95f76009f63",
-      "root": "e48f7eb82f6599674e7da384dc3a955facbfa7bcdde13e37cc8f9a8de3777bb6",
+      "id": "56029a4d-517c-41d0-84f6-af30702b76de",
+      "root": "1875c19cd24d124e8d1896146ee7790788de09df6266f6853be26ad230cfc96b",
       "publicationIds": [
-        "0841a829-9662-4d1c-bbce-31762ba82b9a",
-        "57a9fa2d-99b6-4193-9ff4-788e1bcede03",
-        "73f00e67-f9f6-4b1d-bde8-9e575648b8e5",
-        "29ec80af-865f-4764-9335-82c0a0769099",
-        "f8ceef08-b8ca-48b4-aafb-6fb3500efc3e",
-        "c9418ff6-ccaa-4f77-a6e6-3804d1ba979d",
-        "82278308-84eb-4a64-8a7a-dce412d0cbd0",
-        "a583a4ca-d028-40dc-ba97-679d2e7bb0d8",
-        "77264748-e809-4942-adb0-7fe282772950",
-        "35fe7ac3-8353-4bc5-b37a-bc4b745fa349",
-        "1835a482-9099-494b-8c34-e96de1272518",
-        "0ea03033-547a-4d50-99fa-a6484097196f",
-        "436d7277-71d3-407d-a127-7094648f6ad5",
-        "19c4cf68-8773-4783-9889-de06f914839a",
-        "3ba41cc6-bec4-4887-a4b6-ddae92088a07",
-        "f53ced59-12b0-4b9e-b0b2-01bb6e77245a",
-        "e56b96b3-7be1-4168-a65d-16914bd3671b",
-        "558b743f-2e1e-43bc-9660-6f099c276ff6",
-        "96c25c1a-dd4f-4d6a-878c-b7d1aef9cc79",
-        "a7dec6a9-8a5b-4781-9a4c-f3d8ee1008c1",
-        "9ac9d2a2-7b05-410c-8ba6-9ea5fcde6d77",
-        "5bdf6511-d120-4bf1-9a3a-4fea9b523de2",
-        "76e1e067-a751-4cfe-ae78-564192fac245",
-        "cbed41d1-dfc7-475b-809f-d9bcc1ea3dfe",
-        "60403ccf-febe-438c-9ef6-a5933e26754b",
-        "37b53d6b-255b-4c26-87d4-49c281ad02e9",
-        "1bfea6e1-23a8-4684-a1c2-b651be9ef58d",
-        "b8591e47-7a3e-4c3f-8a8d-eda33dcf54a6",
-        "4585d744-4031-4913-8218-a035aa03100e",
-        "eb96f8b8-89b8-488b-ba58-836d35263fcd",
-        "68eb2bb3-89c8-4911-a893-1ed14ba62888",
-        "fd45cf3d-2ed9-43db-9b61-e8ba96e25dfb",
-        "8640dc6c-a75a-4b5c-a449-71ac67db01fd",
+        "32796847-d60c-4320-a697-0f861a74b204",
+        "4fdaf5ac-8b6d-417b-a843-86631b6ed043",
+        "120e9db6-2b84-499d-9066-f593bb56db62",
+        "e2236670-8068-44a6-b7f2-29fa22dfda03",
+        "c095be7a-1d17-4962-808d-8855610d3a17",
+        "5647ed8d-7c9c-4008-a88f-b2a51db411ab",
+        "f77e07d9-c2e6-40b5-aef7-c027746d8017",
+        "58d8cb6a-1954-4f34-8b3f-ce9e207c8076",
+        "2429b0a3-6f69-47d6-bfb7-5c490540331f",
+        "e38f1831-924b-4f1e-b602-0c0f36ca1857",
+        "dcd1caa4-f0fc-48fa-bc45-143bb5621cc8",
+        "bf645f20-dcf3-4347-b7fe-928352225a11",
+        "ab8732ed-472a-4c7f-850e-5c3088705ecd",
+        "a89937f8-57d1-4aeb-9fd7-c09ca0e5cc2c",
+        "ce50c476-261b-4bcf-b82b-117ab0d732c8",
+        "9c206b03-6d59-436d-a1e1-2536faec4023",
+        "aafeb827-2dc5-4b72-87d5-fc895ace7e8a",
+        "693b731f-b575-4d29-b034-3b4b06e26469",
+        "74843f2f-1959-423e-b55e-89f8b12cf30f",
+        "90f63438-72aa-46bf-90fe-c7a44784eec0",
+        "f5e6f906-1e28-4517-b080-064dc8a8ced8",
+        "e25e291f-ada2-43a9-aab3-c6172e1e02f4",
+        "5a04eec0-6f70-439e-a4f3-c1c6eb309a63",
+        "5b61ee30-a737-4111-963e-d6698c98d56b",
+        "da45bc3e-d364-413a-8b4f-d88cc8dc69ae",
+        "23d4531b-79cd-4410-9c1b-7d4a8842f0cd",
+        "dd8d6b3c-845f-49cd-9fc2-7b1edc2bc221",
+        "aa8460e8-c2f9-4130-9b26-66383223d183",
+        "e7e9eb5a-b5d1-40bf-9a55-0691b27c52d8",
+        "cc095c67-3402-493e-8d94-c5b0538f5d95",
+        "e4b6aff6-513e-463b-8959-6e4c927749dd",
+        "4ebd2039-3b2f-49fa-9d15-b2bc72a32a38",
+        "f8c30c07-7e68-4250-b9c1-0b1604d6fe57",
         "pub-federation-commitment",
         "pub-semantics-commitment"
       ],
       "leafCount": 35,
       "leafVersion": 4,
-      "createdAt": "2026-12-28T10:04:16.149Z",
+      "createdAt": "2026-12-28T13:35:58.536Z",
       "adapter": "local",
-      "reference": "local:e48f7eb82f659967",
+      "reference": "local:1875c19cd24d124e",
       "receipts": [
         {
           "adapter": "local",
           "status": "ok",
-          "reference": "local:e48f7eb82f659967"
+          "reference": "local:1875c19cd24d124e"
         },
         {
           "adapter": "trac",
@@ -2963,7 +2963,7 @@
         {
           "adapter": "content",
           "status": "ok",
-          "reference": "cid:bafkreic4q7lu37w4jxnwof4i5ooig347fnhou3y2nxqnk6khvoxtcvunim"
+          "reference": "cid:bafkreig7jfr5h67hv3yskwnbgw4xk7ka47yhbpvklsdldyh6xo5qbse4rq"
         }
       ]
     }
@@ -3419,7 +3419,7 @@
       },
       "semanticsId": "futuristic-video/futuristic-published",
       "semanticsVersion": 1,
-      "createdAt": "2026-12-28T10:02:01.985Z",
+      "createdAt": "2026-12-28T13:33:40.705Z",
       "status": "open",
       "sponsor": null
     },
@@ -3434,7 +3434,7 @@
       },
       "semanticsId": "futuristic-site/futuristic-site-published",
       "semanticsVersion": 1,
-      "createdAt": "2026-12-28T10:02:01.987Z",
+      "createdAt": "2026-12-28T13:33:40.706Z",
       "status": "open",
       "sponsor": null
     },
@@ -3449,7 +3449,7 @@
       },
       "semanticsId": "apesdaily-site/apesdaily-site-published",
       "semanticsVersion": 1,
-      "createdAt": "2026-12-28T10:02:01.987Z",
+      "createdAt": "2026-12-28T13:33:40.706Z",
       "status": "open",
       "sponsor": null
     },
@@ -3464,7 +3464,7 @@
       },
       "semanticsId": "bapeclub-site/bapeclub-site-published",
       "semanticsVersion": 1,
-      "createdAt": "2026-12-28T10:02:01.987Z",
+      "createdAt": "2026-12-28T13:33:40.706Z",
       "status": "open",
       "sponsor": null
     },
@@ -3479,7 +3479,7 @@
       },
       "semanticsId": "rarext-site/rarext-site-published",
       "semanticsVersion": 1,
-      "createdAt": "2026-12-28T10:02:01.987Z",
+      "createdAt": "2026-12-28T13:33:40.706Z",
       "status": "open",
       "sponsor": null
     },
@@ -3494,7 +3494,7 @@
       },
       "semanticsId": "saikougoods-site/saikougoods-site-published",
       "semanticsVersion": 1,
-      "createdAt": "2026-12-28T10:02:01.987Z",
+      "createdAt": "2026-12-28T13:33:40.706Z",
       "status": "open",
       "sponsor": null
     },
@@ -3509,7 +3509,7 @@
       },
       "semanticsId": "rarext-name/rarext-name-published",
       "semanticsVersion": 1,
-      "createdAt": "2026-12-28T10:02:01.987Z",
+      "createdAt": "2026-12-28T13:33:40.706Z",
       "status": "open",
       "sponsor": null
     }
