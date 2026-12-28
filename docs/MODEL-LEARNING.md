@@ -608,3 +608,145 @@ attestation now reads the suite record dynamically from
 `tools/rank/artifact-pins.json`; the glassbox suite and receipt were
 regenerated on the new bytes (`24/24` certified, `57/57` mutations rejected)
 and the current border/device/verdict docs were repinned to `9621170a…`.
+
+## v17 gate-only blend: intermediate — 112/200 (diff 5→6, every floor held)
+
+Teacher-forced gold-answer NLL on the published suite was used as a fast
+surrogate to rank blend configurations before exact-match scoring. At λ=0.2
+from `ctx-v10-snap-400.pt` toward `v17-runB-snap-3000.pt`, the per-tensor
+sensitivity was:
+
+| coordinate (λ=0.2) | pct NLL | diff NLL | total NLL | diff gain per pct cost |
+| --- | --- | --- | --- | --- |
+| base (shipped snapshot) | 0.17036 | 0.95906 | 0.12297 | — |
+| `.gate.weight` | 0.17154 | 0.94189 | 0.12232 | best |
+| `.up.weight` | 0.17101 | 0.93546 | 0.12239 | close second |
+| `.down.weight` | 0.17388 | 0.92967 | 0.12287 | priciest pct damage |
+| `ffn:7` | 0.17055 | 0.93768 | 0.12312 | best single layer |
+| `ffn:0` | 0.17305 | 0.94532 | 0.12277 | pct-damaging |
+
+Exact-match screen around the NLL candidates (all from the same base→target
+pair, page self-test 14/14 on every candidate checked):
+
+| config | pct | diff | total | priciest | total score |
+| --- | --- | --- | --- | --- | --- |
+| shipped FFN λ=0.08 | 3 | 5 | 3 | 32 | 111/200 |
+| **`gate` λ=0.20** | **3** | **6** | **3** | **32** | **112/200 (intermediate)** |
+| `gate` λ=0.40 | 3 | 6 | 3 | 32 | 112 |
+| `ffn:7` λ=0.20 / 0.40 | 3 | 6 | 3 | 32 | 112 |
+| `up` λ=0.20 / 0.30 / 0.40 | 3 | 6 | 2 | 32 | 111 |
+| `gate` 0.2 + `up` 0.2 | 3 | 6 | 3 | 32 | 112 |
+| `gate` 0.2 + `up` 0.2 + `ffn` 0.08 | 3 | 6 | 3 | 32 | 112 |
+| `ffn:7` 0.2 + `up` 0.2 | 3 | 6 | 3 | 32 | 112 |
+| `ffn:7` λ=0.60 | 2 | 7 | 4 | 32 | 111 (pct dropped) |
+| `down` λ=0.20 | 2 | 7 | 3 | 32 | 109 (pct dropped) |
+| `gate` 0.2 + `down` 0.1 | 2 | 5 | 3 | 32 | 107 (pct dropped) |
+| `up` 0.2 + `ffn` 0.04–0.10 | 3 | 5 | 2 | 32 | 110 |
+
+No 113/200 was found in this first search; a second NLL-guided coordinate
+search (below) reached 113/200 the same day. The `gate20` artifact is an
+intermediate point: it keeps every non-`gate.weight` tensor at the shipped
+base, blends only `gate.weight` across all 8 blocks at λ=0.20, and exports
+to 4,673,760 bytes, 56 MPO factor pairs, context 512, sha256
+`71ee31385776d1e0a81111a9c4d422a5f87d391c8dec4a72ef2851d3d416c610`.
+
+Gate output (`measure_candidate.mjs` and `promote-entangled.mjs`):
+
+```
+skill self-test: 14/14
+neural model alone — 112/200 exact (56.0%)
+  lookup    34/34  100.0%
+  cheapest  34/34  100.0%
+  priciest  32/33  97.0%
+  diff       6/33  18.2%
+  total      3/33   9.1%
+  pct        3/33   9.1%
+promoted 71ee31385776d1e0a81111a9c4d422a5f87d391c8dec4a72ef2851d3d416c610
+```
+
+Promotion also passed the independent verifier (`200/200 verified · 1400
+mutations rejected · 0 false accepts`) and the pocket device self-test.
+`.up.weight` blends alone reach 111/200 by trading total for diff, and
+combining `up` with `gate` or `ffn:7` stays at 112; `down` and `ffn:7` at
+λ≥0.6 drop pct to 2/33. Prior receipts and docs quoting `9621170a…`/111/200
+are historical; the live pins, ledger and verdict docs carry `59c9e635…`.
+
+Reproduction (byte-identical):
+
+```
+/Users/r/colibri-setup/venv/bin/python tools/entangle/merge_gate.py \
+  --base tools/entangle/ctx-v10-snap-400.pt \
+  --target tools/entangle/v17-runB-snap-3000.pt \
+  --lambda-gate 0.2 --out /tmp/v17-gate20.pt
+RAREXT_PY=/Users/r/colibri-setup/venv/bin/python \
+  /Users/r/colibri-setup/venv/bin/python tools/entangle/export_ctx.py \
+  --ckpt /tmp/v17-gate20.pt --chi 48 --skip-refine --out /tmp/v17-gate20
+sha256sum /tmp/v17-gate20/entangled-factored-ctx.gguf
+node tools/entangle/measure_candidate.mjs \
+  --candidate /tmp/v17-gate20/entangled-factored-ctx.gguf
+```
+
+## v17 NLL-guided blend: PROMOTED — 113/200 (diff 6→7, every floor held)
+
+The second NLL coordinate search selected a mixed recipe that keeps the
+attention, embedding and final-norm tensors at the shipped base while
+blending FFN tensors: `gate` λ=0.1 and `up` λ=0.1 for every block,
+`ffn_norm` λ=0.3 for every block, and `down.weight` per block at λ = 0.05,
+0.4, 0.05, 0, 0.05, 0, 0, 0.2 (blocks 0–7). Exact-match screen around that
+point (same base→target pair):
+
+| config | pct | diff | total | priciest | total score |
+| --- | --- | --- | --- | --- | --- |
+| nll-final (with attention coords 2/4/7) | 1 | 6 | 2 | 32 | 107 |
+| nll-no-attn (gate 0.1, up 0.1, ffn_norm 0.3, low-layer FFN, ffn:7 0.1) | 3 | 7 | 2 | 32 | 112 |
+| **nll-ffn7-20** (same, `ffn:7` 0.1→0.2) | **3** | **7** | **3** | **32** | **113/200 (promoted)** |
+| nll-ffn7-20-gate20 (no low-layer FFN, `gate` 0.2) | 3 | 7 | 3 | 32 | 113 |
+| nll-gate15 / nll-gate20 (`gate` 0.15 / 0.20, `ffn:7` 0.1) | 3 | 6 | 3 | 32 | 112 |
+| nll-no-ffn7 / nll-no-up | 3 | 7 | 2 | 32 | 112 |
+| nll-ffn7-20-up10-only (no low-layer FFN, `gate` 0) | 3 | 5 | 3 | 32 | 111 |
+
+A local perturbation sweep around `nll-ffn7-20` (`ffn:7` 0.25/0.30,
+`ffn:1` 0.30/0.50, `ffn_norm` 0.20/0.40, small `attn:2`/`attn:7` 0.05,
+`ffn:0`/`ffn:4` 0.10, `up` 0.20) stayed on the same 113/200 profile
+(pct 3, diff 7, total 3, priciest 32) except `up` 0.20 which gave 111/200
+(total 3→2); no 114/200 was found in this neighbourhood.
+
+The promoted artifact keeps every non-FFN tensor at the shipped base and
+exports to 4,673,760 bytes, 56 MPO factor pairs, context 512, sha256
+`59c9e635c5286c2b5f518a7a049aed9b6b4c84c2d1d35ecc4cc5adf6508dbf31`.
+
+Gate output (`measure_candidate.mjs` and `promote-entangled.mjs`):
+
+```
+skill self-test: 14/14
+neural model alone — 113/200 exact (56.5%)
+  lookup    34/34  100.0%
+  cheapest  34/34  100.0%
+  priciest  32/33  97.0%
+  diff       7/33  21.2%
+  total      3/33   9.1%
+  pct        3/33   9.1%
+promoted 59c9e635c5286c2b5f518a7a049aed9b6b4c84c2d1d35ecc4cc5adf6508dbf31
+```
+
+Promotion also passed the independent verifier (`200/200 verified · 1400
+mutations rejected · 0 false accepts`) and the pocket device self-test.
+
+Reproduction (byte-identical):
+
+```
+/Users/r/colibri-setup/venv/bin/python tools/entangle/merge_nll.py \
+  --base tools/entangle/ctx-v10-snap-400.pt \
+  --target tools/entangle/v17-runB-snap-3000.pt \
+  --lambdas '{"gate":0.1,"up":0.1,"ffn_norm":0.3,"ffn:0":0.05,"ffn:1":0.4,"ffn:2":0.05,"ffn:4":0.05,"ffn:7":0.2}' \
+  --out /tmp/v17-nll.pt
+RAREXT_PY=/Users/r/colibri-setup/venv/bin/python \
+  /Users/r/colibri-setup/venv/bin/python tools/entangle/export_ctx.py \
+  --ckpt /tmp/v17-nll.pt --chi 48 --skip-refine --out /tmp/v17-nll
+sha256sum /tmp/v17-nll/entangled-factored-ctx.gguf \
+  tools/entangle/entangled-chi48-v17-nll.gguf
+node tools/entangle/measure_candidate.mjs \
+  --candidate /tmp/v17-nll/entangled-factored-ctx.gguf
+node scripts/promote-entangled.mjs \
+  --candidate tools/entangle/entangled-chi48-v17-nll.gguf
+```

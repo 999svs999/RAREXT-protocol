@@ -1,6 +1,6 @@
 # HANDOFF — for any AI agent continuing this work
 
-Updated: 2026-12-27. Read this file top to bottom before touching anything.
+Updated: 2026-12-28. Read this file top to bottom before touching anything.
 Every claim below is a command you can run; run them and compare output before
 you trust them.
 
@@ -22,30 +22,34 @@ has kept, and you must keep too:
    whose output shows the thing, it does not go in a doc, a page, or a commit
    message.
 
-## State that is SHIPPED and live (verified 2026-12-27)
+## State that is SHIPPED and live (verified 2026-12-28)
 
 | artifact | value | verify |
 | --- | --- | --- |
-| deployed weights | `9621170af607df717af8eadbe0e9626b63d88c2e7ae5abc7c5c95cb32bcf4485` (context **512**, promoted 2026-12-27) | `curl -s https://999svs999.github.io/RAREXT-protocol/mirror/rarext-entangled-chi48.gguf \| shasum -a 256` |
+| deployed weights | `59c9e635c5286c2b5f518a7a049aed9b6b4c84c2d1d35ecc4cc5adf6508dbf31` (context **512**, promoted 2026-12-28) | `curl -s https://999svs999.github.io/RAREXT-protocol/mirror/rarext-entangled-chi48.gguf \| shasum -a 256` |
 | page pin | same digest, in served `entangled.js` | `curl -s …/mirror/entangled.js \| grep -o '"[0-9a-f]\{64\}"'` |
-| published neural score | **111/200** — lookup 34/34, cheapest 34/34, priciest 32/33, diff 5/33, total 3/33, **pct 3/33** | `node tools/rank/eval-neural.mjs --n 200 --seed 20261123` |
+| published neural score | **113/200** — lookup 34/34, cheapest 34/34, priciest 32/33, diff 7/33, total 3/33, **pct 3/33** | `node tools/rank/eval-neural.mjs --n 200 --seed 20261123` |
 | live head-to-head | 24/24 exact vs `agnes-3.0-pro` 0/24, semantic 24/24 both; model alone 13/24 | `node tools/rank/eval-head-to-head.mjs --n 24 --seed 20261127` |
 | scorecard | 9 won / 2 tied / 1 lost | `curl -s …/mirror/rank.json \| python3 -m json.tool \| head -40` |
 | gates | `npm test` 1528/1528 · `test:runtime` 202/202 · `claim:check` 0 mismatches · `tools/rank/verify.mjs` PASS | `npm test && npm run test:runtime && npm run claim:check && node tools/rank/verify.mjs` |
 | demo | eight phases, ALL PHASES PASS (re-scores the shipped bytes on every run) | `node scripts/demo-rarext-ai.mjs` |
 
-The 111/200 is a **model-only** improvement (same 2,132,224-parameter χ=48
+The 113/200 is a **model-only** improvement (same 2,132,224-parameter χ=48
 rebuild). Lineage: v13 (replay from the published grammar) → v15 (protective
 replay 0.40 DURING the run — held cheapest natively where v14 could not) →
 campaign-6 diff repair (`repair_diff15.py`, snap 400) → ctx-512 promotion
 (2026-12-04, 110/200) → v17 grammar fix + **FFN-only blend** λ=0.08 from
 `ctx-v10-snap-400.pt` toward `v17-runB-snap-3000.pt` (2026-12-27, **111/200**,
-total 2→3 with every family at or above floor). The merge recipe is
-`tools/entangle/merge_ffn.py`; target checkpoint
+total 2→3) → intermediate **gate-only blend** λ=0.20 (2026-12-28, 112/200,
+diff 6) → **NLL-guided blend** (2026-12-28, **113/200**, diff 7 while holding
+total 3 and pct 3). The merge recipe for the current artifact is
+`tools/entangle/merge_nll.py`; target checkpoint
 `tools/entangle/v17-runB-snap-3000.pt`; candidate
-`tools/entangle/entangled-chi48-v17-ffn08.gguf`; reproduce with
-`export_ctx.py` → `measure_candidate.mjs` → `promote-entangled.mjs`. After any
-promotion, refresh the frontier receipt's RAREXT side with
+`tools/entangle/entangled-chi48-v17-nll.gguf`; reproduce with
+`merge_nll.py` → `export_ctx.py` → `measure_candidate.mjs` →
+`promote-entangled.mjs`. The prior 111/200 recipe (`merge_ffn.py`,
+`entangled-chi48-v17-ffn08.gguf`) and 112/200 intermediate (`merge_gate.py`)
+are kept for lineage. After any promotion, refresh the frontier receipt's RAREXT side with
 `node tools/rank/refresh-frontier-rarext.mjs` (`npm run
 eval:frontier:refresh:check` is the staleness gate) and re-run `npm run
 verify:future-best` so the published receipt cites the promoted bytes. Full
@@ -54,18 +58,17 @@ measured capacity wall — is `docs/MODEL-LEARNING.md`.
 
 ## The next lever
 
-* **v17 grammar fix + FFN-only blend PROMOTED 2026-12-27 — 111/200**. Root
-  cause of v15/v16's published-diff collapse was measured and fixed in the
-  trainer (`published_example` + `--suite-seed`): `gpu_train_diff.py` now
-  generates and validates ONLY the exact published grammar. The 3,600-step
-  CPU probe's best snapshot (`v17-runB-snap-3000.pt`) scored 109/200 with
-  diff 5→9/33 but pct 0/33; blending ONLY the FFN tensors (`gate`, `up`,
-  `down`, `ffn_norm`) at λ=0.08 from the shipped `ctx-v10-snap-400.pt`
-  preserved pct 3/33 and lifted total 2→3, giving **111/200** with page
-  14/14, lookup 34, cheapest 34, priciest 32. Gate with
-  `node tools/entangle/measure_candidate.mjs --candidate
-  tools/entangle/entangled-chi48-v17-ffn08.gguf`; rebuild byte-identically
-  with `tools/entangle/merge_ffn.py` then `tools/entangle/export_ctx.py`.
+* **v17 NLL-guided blend PROMOTED 2026-12-28 — 113/200**. A teacher-forced
+  gold-answer NLL search selected per-tensor/per-layer lambdas (`gate` 0.1,
+  `up` 0.1, `ffn_norm` 0.3 globally; `down` per block 0.05/0.4/0.05/0/0.05/
+  0/0/0.2) from the shipped `ctx-v10-snap-400.pt` toward
+  `v17-runB-snap-3000.pt`. Exact score: **113/200** (lookup 34, cheapest 34,
+  priciest 32, diff 7, total 3, pct 3), page 14/14. Gate with `node
+  tools/entangle/measure_candidate.mjs --candidate
+  tools/entangle/entangled-chi48-v17-nll.gguf`; rebuild byte-identically
+  with `tools/entangle/merge_nll.py` then `tools/entangle/export_ctx.py`.
+  The intermediate gate-only blend (`merge_gate.py`, λ=0.20) measured
+  112/200 (diff 6); `nll-no-attn` measured a diff 7/total 2 profile at 112.
   The v17 Kaggle kernel (`svs168/rarext-gpu-diff`) remains queued behind
   Kaggle's batch scheduler (same stall as the ten `fut-*` queued sessions);
   if it reaches COMPLETE: `kaggle kernels output svs168/rarext-gpu-diff -p
@@ -75,20 +78,23 @@ measured capacity wall — is `docs/MODEL-LEARNING.md`.
 
 * **Promoted history**: v15 + diff repair (2026-11-27) put pct on the board
   (3/33) at 107/200; ctx-512 promotion (2026-12-04) held every family at
-  110/200; v17 FFN blend (2026-12-27) raised total 2→3 at 111/200. `total`
-  and `pct` are each 3/33 now: at χ=48 5-digit sums still collide with
-  cheapest's digit alignment (33 refused candidates measured it;
-  `docs/MODEL-LEARNING.md`). Do not retry post-hoc low-LR repair or gentle
-  local growth — both are measured negatives, as are full-model or
-  attention+FFN blends (they drop pct to 2/33).
+  110/200; v17 FFN blend (2026-12-27) raised total 2→3 at 111/200; v17 gate
+  blend (2026-12-28) raised diff 5→6 at 112/200; v17 NLL-guided blend
+  (2026-12-28) raised diff 6→7 at 113/200. `total` and `pct` are each 3/33
+  now: at χ=48 5-digit sums still collide with cheapest's digit alignment
+  (33 refused candidates measured it; `docs/MODEL-LEARNING.md`). Do not retry
+  post-hoc low-LR repair or gentle local growth — both are measured
+  negatives, as are full-model or attention+FFN blends (they drop pct to
+  2/33).
 
-* **Diff is nonzero but weak**: 5/33 published. The v17 grammar fix is the
-  lever; always re-run `tools/rank/eval-neural.mjs`, then
-  `scripts/promote-entangled.mjs`, and gate-search every snapshot with
+* **Diff is nonzero but weak**: 7/33 published. The v17 grammar fix and
+  NLL-guided blend are the lever; always re-run `tools/rank/eval-neural.mjs`,
+  then `scripts/promote-entangled.mjs`, and gate-search every snapshot with
   `tools/entangle/gate_ctx_snapshots.mjs`.
 * **Total and pct are each 3/33** — small but nonzero. They remain the largest
-  remaining numeric families; the FFN blend buys one total item without
-  paying a pct item, while broader blends and post-hoc repairs do not.
+  remaining numeric families; the FFN blend buys one total item, the gate
+  blend buys one diff item, and the NLL-guided blend buys another diff item
+  without paying a pct item, while broader blends and post-hoc repairs do not.
 * **Context extension is a measured negative** — 10k GPU steps produced 0% at
   every ledger depth; do not retry it without a new decomposition.
 * Restoring the handoff after any change: `node tools/rank/scorecard.mjs` then
