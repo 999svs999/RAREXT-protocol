@@ -46,7 +46,7 @@ An answer is released only as a certificate:
   "answer": "The price is $20 delivered.",
   "inputRoot": "21220b1d…",
   "promptRoot": "70b43ffc…",
-  "weights": "59c9e635c5286c2b…",
+  "weights": "e7c6bc96a0b3c67b…",
   "engine": "83b666cfe3cf72f3…"
 }
 ```

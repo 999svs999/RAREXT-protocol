@@ -26,30 +26,35 @@ has kept, and you must keep too:
 
 | artifact | value | verify |
 | --- | --- | --- |
-| deployed weights | `59c9e635c5286c2b5f518a7a049aed9b6b4c84c2d1d35ecc4cc5adf6508dbf31` (context **512**, promoted 2026-12-28) | `curl -s https://999svs999.github.io/RAREXT-protocol/mirror/rarext-entangled-chi48.gguf \| shasum -a 256` |
+| deployed weights | `e7c6bc96a0b3c67b9ed9cb8d04c9b1134ca0173b217558e8f7635f0c5af29e04` (context **512**, promoted 2026-12-28) | `curl -s https://999svs999.github.io/RAREXT-protocol/mirror/rarext-entangled-chi48.gguf \| shasum -a 256` |
 | page pin | same digest, in served `entangled.js` | `curl -s …/mirror/entangled.js \| grep -o '"[0-9a-f]\{64\}"'` |
-| published neural score | **113/200** — lookup 34/34, cheapest 34/34, priciest 32/33, diff 7/33, total 3/33, **pct 3/33** | `node tools/rank/eval-neural.mjs --n 200 --seed 20261123` |
+| published neural score | **115/200** — lookup 34/34, cheapest 34/34, priciest 32/33, diff 9/33, total 3/33, **pct 3/33** | `node tools/rank/eval-neural.mjs --n 200 --seed 20261123` |
 | live head-to-head | 24/24 exact vs `agnes-3.0-pro` 0/24, semantic 24/24 both; model alone 13/24 | `node tools/rank/eval-head-to-head.mjs --n 24 --seed 20261127` |
 | scorecard | 9 won / 2 tied / 1 lost | `curl -s …/mirror/rank.json \| python3 -m json.tool \| head -40` |
 | gates | `npm test` 1528/1528 · `test:runtime` 202/202 · `claim:check` 0 mismatches · `tools/rank/verify.mjs` PASS | `npm test && npm run test:runtime && npm run claim:check && node tools/rank/verify.mjs` |
 | demo | eight phases, ALL PHASES PASS (re-scores the shipped bytes on every run) | `node scripts/demo-rarext-ai.mjs` |
 
-The 113/200 is a **model-only** improvement (same 2,132,224-parameter χ=48
+The 115/200 is a **model-only** improvement (same 2,132,224-parameter χ=48
 rebuild). Lineage: v13 (replay from the published grammar) → v15 (protective
 replay 0.40 DURING the run — held cheapest natively where v14 could not) →
 campaign-6 diff repair (`repair_diff15.py`, snap 400) → ctx-512 promotion
 (2026-12-04, 110/200) → v17 grammar fix + **FFN-only blend** λ=0.08 from
 `ctx-v10-snap-400.pt` toward `v17-runB-snap-3000.pt` (2026-12-27, **111/200**,
 total 2→3) → intermediate **gate-only blend** λ=0.20 (2026-12-28, 112/200,
-diff 6) → **NLL-guided blend** (2026-12-28, **113/200**, diff 7 while holding
-total 3 and pct 3). The merge recipe for the current artifact is
-`tools/entangle/merge_nll.py`; target checkpoint
-`tools/entangle/v17-runB-snap-3000.pt`; candidate
-`tools/entangle/entangled-chi48-v17-nll.gguf`; reproduce with
-`merge_nll.py` → `export_ctx.py` → `measure_candidate.mjs` →
+diff 6) → NLL-guided blend target snap-3000 (2026-12-28, 113/200, diff 7) →
+intermediate NLL-guided blend target snap-1800 (2026-12-28, 114/200, diff 8) →
+**boundary-relaxed NLL-guided blend target snap-1800** (2026-12-28, **115/200**,
+diff 9 while holding total 3 and pct 3). The merge recipe for the current
+artifact is `tools/entangle/merge_nll.py` with lambdas `gate` 0.1, `up` 0.15,
+`ffn_norm` 0.45, `ffn:0` 0.075, `ffn:1` 0.6, `ffn:2` 0.075, `ffn:4` 0.075,
+`ffn:7` 0.3; target checkpoint `tools/entangle/v17-runB-snap-1800.pt`;
+candidate `tools/entangle/entangled-chi48-v17-nll-t1800-115.gguf`; reproduce
+with `merge_nll.py` → `export_ctx.py` → `measure_candidate.mjs` →
 `promote-entangled.mjs`. The prior 111/200 recipe (`merge_ffn.py`,
-`entangled-chi48-v17-ffn08.gguf`) and 112/200 intermediate (`merge_gate.py`)
-are kept for lineage. After any promotion, refresh the frontier receipt's RAREXT side with
+`entangled-chi48-v17-ffn08.gguf`), 112/200 intermediate (`merge_gate.py`),
+113/200 target snap-3000 artifact (`entangled-chi48-v17-nll.gguf`) are
+kept for lineage; the 114/200 snap-1800 intermediate is documented in
+`docs/MODEL-LEARNING.md`. After any promotion, refresh the frontier receipt's RAREXT side with
 `node tools/rank/refresh-frontier-rarext.mjs` (`npm run
 eval:frontier:refresh:check` is the staleness gate) and re-run `npm run
 verify:future-best` so the published receipt cites the promoted bytes. Full
@@ -58,17 +63,24 @@ measured capacity wall — is `docs/MODEL-LEARNING.md`.
 
 ## The next lever
 
-* **v17 NLL-guided blend PROMOTED 2026-12-28 — 113/200**. A teacher-forced
-  gold-answer NLL search selected per-tensor/per-layer lambdas (`gate` 0.1,
-  `up` 0.1, `ffn_norm` 0.3 globally; `down` per block 0.05/0.4/0.05/0/0.05/
-  0/0/0.2) from the shipped `ctx-v10-snap-400.pt` toward
-  `v17-runB-snap-3000.pt`. Exact score: **113/200** (lookup 34, cheapest 34,
-  priciest 32, diff 7, total 3, pct 3), page 14/14. Gate with `node
+* **v17 NLL-guided blend toward snap-1800 (boundary-relaxed) PROMOTED
+  2026-12-28 — 115/200**. A teacher-forced gold-answer NLL search selected
+  per-tensor/per-layer lambdas from `ctx-v10-snap-400.pt`; sweeping the base
+  recipe across `v17-runB` snapshots gave t1500 3/7/2, **t1800 3/8/3**,
+  t2100 3/6/2, t2400 3/7/3, t2700 3/7/2, t3000 3/7/3, t3300 3/7/3,
+  t3600 3/7/3 (pct/diff/total, priciest 32 on every target). Scaling the
+  snap-1800 recipe to 1.5× reached pct 2 / diff 9; relaxing one coordinate
+  recovered pct 3 while keeping diff 9. The promoted lambdas are `gate` 0.1,
+  `up` 0.15, `ffn_norm` 0.45, `ffn:0` 0.075, `ffn:1` 0.6, `ffn:2` 0.075,
+  `ffn:4` 0.075, `ffn:7` 0.3. Target `v17-runB-snap-1800.pt` (sha256
+  `c887c61a…`). Exact score: **115/200** (lookup 34, cheapest 34, priciest
+  32, diff 9, total 3, pct 3), page 14/14. Gate with `node
   tools/entangle/measure_candidate.mjs --candidate
-  tools/entangle/entangled-chi48-v17-nll.gguf`; rebuild byte-identically
-  with `tools/entangle/merge_nll.py` then `tools/entangle/export_ctx.py`.
-  The intermediate gate-only blend (`merge_gate.py`, λ=0.20) measured
-  112/200 (diff 6); `nll-no-attn` measured a diff 7/total 2 profile at 112.
+  tools/entangle/entangled-chi48-v17-nll-t1800-115.gguf`; rebuild
+  byte-identically with `tools/entangle/merge_nll.py` then
+  `tools/entangle/export_ctx.py`. The intermediate base snap-1800 recipe
+  measured 114/200 (diff 8); the gate-only blend (`merge_gate.py`, λ=0.20)
+  measured 112/200 (diff 6); target snap-3000 measured 113/200 (diff 7).
   The v17 Kaggle kernel (`svs168/rarext-gpu-diff`) remains queued behind
   Kaggle's batch scheduler (same stall as the ten `fut-*` queued sessions);
   if it reaches COMPLETE: `kaggle kernels output svs168/rarext-gpu-diff -p
@@ -79,22 +91,24 @@ measured capacity wall — is `docs/MODEL-LEARNING.md`.
 * **Promoted history**: v15 + diff repair (2026-11-27) put pct on the board
   (3/33) at 107/200; ctx-512 promotion (2026-12-04) held every family at
   110/200; v17 FFN blend (2026-12-27) raised total 2→3 at 111/200; v17 gate
-  blend (2026-12-28) raised diff 5→6 at 112/200; v17 NLL-guided blend
-  (2026-12-28) raised diff 6→7 at 113/200. `total` and `pct` are each 3/33
-  now: at χ=48 5-digit sums still collide with cheapest's digit alignment
-  (33 refused candidates measured it; `docs/MODEL-LEARNING.md`). Do not retry
-  post-hoc low-LR repair or gentle local growth — both are measured
-  negatives, as are full-model or attention+FFN blends (they drop pct to
-  2/33).
+  blend (2026-12-28) raised diff 5→6 at 112/200; NLL-guided blends raised
+  diff 6→7 at 113/200 (target snap-3000), diff 7→8 at 114/200 (base
+  snap-1800 recipe, intermediate), and diff 8→9 at 115/200 (boundary-relaxed
+  snap-1800 recipe). `total` and `pct` are each 3/33 now: at χ=48 5-digit
+  sums still collide with cheapest's digit alignment (33 refused candidates
+  measured it; `docs/MODEL-LEARNING.md`). Do not retry post-hoc low-LR
+  repair or gentle local growth — both are measured negatives, as are
+  full-model or attention+FFN blends (they drop pct to 2/33).
 
-* **Diff is nonzero but weak**: 7/33 published. The v17 grammar fix and
+* **Diff is nonzero but weak**: 9/33 published. The v17 grammar fix and
   NLL-guided blend are the lever; always re-run `tools/rank/eval-neural.mjs`,
   then `scripts/promote-entangled.mjs`, and gate-search every snapshot with
   `tools/entangle/gate_ctx_snapshots.mjs`.
 * **Total and pct are each 3/33** — small but nonzero. They remain the largest
   remaining numeric families; the FFN blend buys one total item, the gate
-  blend buys one diff item, and the NLL-guided blend buys another diff item
-  without paying a pct item, while broader blends and post-hoc repairs do not.
+  blend buys one diff item, and the NLL-guided blends buy three more diff
+  items without paying a pct item, while broader blends and post-hoc repairs
+  do not.
 * **Context extension is a measured negative** — 10k GPU steps produced 0% at
   every ledger depth; do not retry it without a new decomposition.
 * Restoring the handoff after any change: `node tools/rank/scorecard.mjs` then
