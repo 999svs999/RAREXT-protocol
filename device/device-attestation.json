@@ -1,7 +1,7 @@
 {
  "kind": "rarext.device-attestation.v1",
  "device": "rarext-pocket-promote",
- "bootedAt": "2026-12-28T04:30:15.113Z",
+ "bootedAt": "2026-12-28T06:32:02.715Z",
  "hardware": {
   "arch": "x64",
   "platform": "darwin",
@@ -9,7 +9,7 @@
   "node": "v24.15.0"
  },
  "weights": {
-  "sha256": "e7c6bc96a0b3c67b9ed9cb8d04c9b1134ca0173b217558e8f7635f0c5af29e04",
+  "sha256": "a2b88a9d811dea390804cef533804cd8e12f06039abb408bcf77e01adc5d5ab1",
   "bytes": 4673760,
   "context": 512
  },
@@ -17,5 +17,5 @@
   "sha256": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
  },
  "selfTest": "14/14",
- "suite": "published record 115/200 (tools/rank/neural-heldout.json)"
+ "suite": "published record 116/200 (tools/rank/neural-heldout.json)"
 }

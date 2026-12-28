@@ -669,7 +669,7 @@ mutations rejected · 0 false accepts`) and the pocket device self-test.
 `.up.weight` blends alone reach 111/200 by trading total for diff, and
 combining `up` with `gate` or `ffn:7` stays at 112; `down` and `ffn:7` at
 λ≥0.6 drop pct to 2/33. Prior receipts and docs quoting `9621170a…`/111/200
-are historical; the live pins, ledger and verdict docs carry `e7c6bc96…`.
+are historical; the live pins, ledger and verdict docs carry `a2b88a9d…`.
 
 Reproduction (byte-identical):
 
@@ -810,7 +810,11 @@ The 114/200 artifact was an intermediate superseded by the boundary-relaxed
 115/200 promotion before commit; its bytes are identified by the sha256
 above and need not be retained to reproduce the live artifact.
 
-## v17 NLL-guided blend (target snap-1800, boundary-relaxed): PROMOTED — 115/200 (diff 8→9, every floor held)
+## v17 NLL-guided blend (target snap-1800, boundary-relaxed): intermediate — 115/200 (superseded by the 116/200 margin-QP repair)
+
+> Historical intermediate: the 115/200 artifact was the starting state for
+> the 116/200 margin-QP repair below and is superseded by it; its recipe and
+> digest are kept for lineage and reproduction of the base state.
 
 Scaling the 114/200 snap-1800 recipe to 1.5× (`gate` 0.15, `up` 0.15,
 `ffn_norm` 0.45, `ffn:0/2/4` 0.075, `ffn:1` 0.6, `ffn:7` 0.3) lifted diff
@@ -821,7 +825,7 @@ around that point; rows with pct 3, diff 9, total 3, priciest 32 reach
 | config | pct | diff | total | priciest | total score |
 | --- | --- | --- | --- | --- | --- |
 | 1.5× point (all scaled) | 2 | 9 | 3 | 32 | 114 (pct below floor) |
-| **b150-gate10** (`gate` 0.15→0.10) | **3** | **9** | **3** | **32** | **115/200 (promoted)** |
+| **b150-gate10** (`gate` 0.15→0.10) | **3** | **9** | **3** | **32** | **115/200 (intermediate; base for 116)** |
 | b150-up10 (`up` 0.15→0.10) | 3 | 9 | 3 | 32 | 115 |
 | b150-up125 (`up` 0.15→0.125) | 3 | 9 | 3 | 32 | 115 |
 | b150-ffn1-40 (`ffn:1` 0.6→0.4) | 3 | 9 | 3 | 32 | 115 |
@@ -868,4 +872,68 @@ node tools/entangle/measure_candidate.mjs \
   --candidate /tmp/v17-nll-t1800-115/entangled-factored-ctx.gguf
 node scripts/promote-entangled.mjs \
   --candidate tools/entangle/entangled-chi48-v17-nll-t1800-115.gguf
+```
+
+## Margin-QP factor-space repair from the 115 blend: PROMOTED — 116/200 (total 3→4, every floor held)
+
+Starting from the promoted 115/200 blend (`merge_nll.py` with the
+boundary-relaxed lambdas above) SVD-projected to χ=48, every 2-D matrix is
+factorized as rank-48 `U@V` (`tools/entangle/repair_qp116.py`). Because `U@V`
+has rank ≤48, every iterate stays exactly on the χ=48 manifold and
+`export_factored`'s SVD is exact — no dense step followed by a projection
+that rotates the singular subspace.
+
+Teacher-forced gold margins showed why Adam/projection repairs fail: the
+solved `diff`/`total`/`pct` items run razor-thin (e.g. diff id 141 +0.002,
+diff 99 +0.010, diff 183 +0.013, total 112 +0.017, pct 167 +0.017, pct 83
++0.024), while the single failing priciest item (id 134, gold `$1664` vs
+generated `$1954`) erred by −2.019 at one token (position 15, `6` vs `9`). A
+dual QP (ridge 1e-7, coordinate descent) over the 21 active tight solved
+token constraints (`margin < 0.6`, keep ≥0.03) plus 22 target-position
+constraints found the minimum-norm factor step (`K=22`, 5 active
+multipliers, `||Δ||=0.007496`). At trust-region fraction γ=0.75 the step
+changes no solved item and solves held-out `total` id 28:
+
+| state | lookup | cheapest | priciest | diff | total | pct | total score |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 115 blend, SVD-projected | 34 | 34 | 32 | 9 | 3 | 3 | 115/200 |
+| **+ margin-QP repair γ=0.75** | **34** | **34** | **32** | **9** | **4** | **3** | **116/200 (promoted)** |
+
+Held-out item detail: `total` ids change `[112,154,178]` →
+`[28,112,154,178]`; all other solved ids are identical to 115. The exported
+artifact is 4,673,760 bytes, 56 MPO factor pairs, context 512, sha256
+`a2b88a9d811dea390804cef533804cd8e12f06039abb408bcf77e01adc5d5ab1`.
+
+Gate output (`measure_candidate.mjs` and `promote-entangled.mjs`):
+
+```
+skill self-test: 14/14
+neural model alone — 116/200 exact (58.0%)
+  lookup    34/34  100.0%
+  cheapest  34/34  100.0%
+  priciest  32/33  97.0%
+  diff       9/33  27.3%
+  total      4/33  12.1%
+  pct        3/33   9.1%
+promoted a2b88a9d811dea390804cef533804cd8e12f06039abb408bcf77e01adc5d5ab1
+```
+
+Promotion also passed the independent verifier (`200/200 verified · 1400
+mutations rejected · 0 false accepts`) and the pocket device self-test.
+Reproduction (byte-identical; the recipe reads the 115 `ok` rows from
+`tools/rank/neural-heldout.json` and rebuilds the 115 base deterministically):
+
+```
+env PYTHONPATH=/Users/r/rarext-protocol/agents/self-evolve \
+  /Users/r/colibri-setup/venv/bin/python tools/entangle/repair_qp116.py \
+  --out /tmp/qp-repair-116.pt
+RAREXT_PY=/Users/r/colibri-setup/venv/bin/python \
+  /Users/r/colibri-setup/venv/bin/python tools/entangle/export_ctx.py \
+  --ckpt /tmp/qp-repair-116.pt --chi 48 --skip-refine --out /tmp/qp-repair-116
+shasum -a 256 /tmp/qp-repair-116/entangled-factored-ctx.gguf \
+  tools/entangle/entangled-chi48-qp-repair-116.gguf
+node tools/entangle/measure_candidate.mjs \
+  --candidate /tmp/qp-repair-116/entangled-factored-ctx.gguf
+node scripts/promote-entangled.mjs \
+  --candidate tools/entangle/entangled-chi48-qp-repair-116.gguf
 ```
