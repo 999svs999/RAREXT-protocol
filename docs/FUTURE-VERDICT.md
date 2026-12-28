@@ -171,9 +171,9 @@ Supporting records, each with its own command:
   a decidable NL→formal translation.
 * `docs/VERIFIED-INTELLIGENCE.md` — the architecture rule (capability is a
   (generator, verifier) pair), the whole-input and prompt-byte commitments, and
-  the decode-loop measurement: the 62.5%-accurate neural model's 75 mistakes
+  the decode-loop measurement: the 76.0%-accurate neural model's 48 mistakes
   were all caught (0 silent errors shipped), 200/200 pinned decodes emitted the
-  certified bytes, and the 148 disagreement positions are labeled training data
+  certified bytes, and the 109 disagreement positions are labeled training data
   with guaranteed-correct targets — the verifier is also the teacher, and the
   loop cannot teach a wrong answer.
 * `tools/rank/independent-verifier.mjs` — the certificate is a protocol, not

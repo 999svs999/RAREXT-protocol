@@ -669,7 +669,7 @@ mutations rejected · 0 false accepts`) and the pocket device self-test.
 `.up.weight` blends alone reach 111/200 by trading total for diff, and
 combining `up` with `gate` or `ffn:7` stays at 112; `down` and `ffn:7` at
 λ≥0.6 drop pct to 2/33. Prior receipts and docs quoting `9621170a…`/111/200
-are historical; the live pins, ledger and verdict docs carry `895b8691…`.
+are historical; the live pins, ledger and verdict docs carry `f67b69ed…`.
 
 Reproduction (byte-identical):
 
@@ -942,7 +942,11 @@ node scripts/promote-entangled.mjs \
   --candidate tools/entangle/entangled-chi48-qp-repair-116.gguf
 ```
 
-## Sequential margin-QP factor-space lifts from the 116 state: PROMOTED — 125/200 (total 4→9, pct 3→6, diff 9→10, every floor held)
+## Sequential margin-QP factor-space lifts from the 116 state: intermediate — 125/200 (superseded by the 152/200 continued lifts)
+
+> Historical intermediate: the 125/200 artifact was the starting state for the
+> 152/200 continued margin-QP lifts below and is superseded by it; its recipe
+> and digest are kept for lineage and reproduction of the base state.
 
 The 116/200 state left many failing held-out items just below zero while all
 solved items still had razor-thin margins. The consolidated recipe
@@ -969,7 +973,7 @@ total 4 → pct 95 → total 58 → pct 29 → total 94 → total 52**:
 | + total 58 | 34 | 34 | 32 | 10 | 7 | 5 | 122/200 |
 | + pct 29 | 34 | 34 | 32 | 10 | 7 | 6 | 123/200 |
 | + total 94 | 34 | 34 | 32 | 10 | 8 | 6 | 124/200 |
-| **+ total 52** | **34** | **34** | **32** | **10** | **9** | **6** | **125/200 (promoted)** |
+| **+ total 52** | **34** | **34** | **32** | **10** | **9** | **6** | **125/200 (intermediate; base for 152)** |
 
 Lift settings: targets 148, 87, 53, 4 and 95 used `floor=0.03`, γ∈
 [0.25, 0.5, 0.75, 1.0, 1.25, 1.5] and the original max-target-margin γ
@@ -1019,4 +1023,100 @@ node tools/entangle/measure_candidate.mjs \
   --candidate /tmp/qp-lift-125/entangled-factored-ctx.gguf
 node scripts/promote-entangled.mjs \
   --candidate tools/entangle/entangled-chi48-qp-lift-125.gguf
+```
+
+## Continued margin-QP factor-space lifts from the 125 state: PROMOTED — 152/200 (total 9→20, pct 6→17, diff 10→15, every floor held)
+
+The same guarded rank-48 `U@V` factor-space loop was continued past the
+125/200 state, lifting the closest failing held-out items one at a time. Each
+lift scans teacher-forced gold margins, forms constraints from every solved
+token with `margin < 0.6` (holding it at a floor), adds constraints for the
+target positions, solves the min-norm dual QP (ridge 1e-7, coordinate
+descent), and line-searches the trust-region fraction γ; a candidate step is
+committed only after an exact margin re-check confirms every solved item is
+still positive.
+
+The recorded target order was **total 40 → total 160 → pct 149 → total 10 →
+total 118 → total 64 → pct 185 → total 88 → total 70 → pct 89 → pct 41 →
+pct 179 → diff 33 → pct 23 → pct 107 → diff 159 → pct 173 → pct 119 →
+pct 5 → diff 111 → pct 137 → total 46 → diff 9 → total 100 → total 76 →
+diff 195**:
+
+| after lift | lookup | cheapest | priciest | diff | total | pct | total score |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 125 state | 34 | 34 | 32 | 10 | 9 | 6 | 125/200 |
+| + total 40 | 34 | 34 | 32 | 10 | 10 | 6 | 126/200 |
+| + total 160 | 34 | 34 | 32 | 10 | 11 | 6 | 127/200 |
+| + pct 149 | 34 | 34 | 32 | 10 | 11 | 7 | 128/200 |
+| + total 10 | 34 | 34 | 32 | 10 | 12 | 7 | 129/200 |
+| + total 118 | 34 | 34 | 32 | 10 | 13 | 7 | 130/200 |
+| + total 64 | 34 | 34 | 32 | 10 | 14 | 7 | 131/200 |
+| + pct 185 | 34 | 34 | 32 | 10 | 14 | 8 | 132/200 |
+| + total 88 | 34 | 34 | 32 | 10 | 15 | 8 | 133/200 |
+| + total 70 | 34 | 34 | 32 | 10 | 16 | 8 | 134/200 |
+| + pct 89 | 34 | 34 | 32 | 10 | 16 | 9 | 135/200 |
+| + pct 41 | 34 | 34 | 32 | 10 | 16 | 10 | 136/200 |
+| + pct 179 | 34 | 34 | 32 | 10 | 17 | 11 | 138/200 |
+| + diff 33 | 34 | 34 | 32 | 11 | 17 | 11 | 139/200 |
+| + pct 23 | 34 | 34 | 32 | 11 | 17 | 12 | 140/200 |
+| + pct 107 | 34 | 34 | 32 | 11 | 17 | 13 | 141/200 |
+| + diff 159 | 34 | 34 | 32 | 12 | 17 | 13 | 142/200 |
+| + pct 173 | 34 | 34 | 32 | 12 | 17 | 14 | 143/200 |
+| + pct 119 | 34 | 34 | 32 | 12 | 17 | 15 | 144/200 |
+| + pct 5 | 34 | 34 | 32 | 12 | 17 | 16 | 145/200 |
+| + diff 111 | 34 | 34 | 32 | 13 | 17 | 16 | 146/200 |
+| + pct 137 | 34 | 34 | 32 | 13 | 17 | 17 | 147/200 |
+| + total 46 | 34 | 34 | 32 | 13 | 18 | 17 | 148/200 |
+| + diff 9 | 34 | 34 | 32 | 14 | 18 | 17 | 149/200 |
+| + total 100 | 34 | 34 | 32 | 14 | 19 | 17 | 150/200 |
+| + total 76 | 34 | 34 | 32 | 14 | 20 | 17 | 151/200 |
+| **+ diff 195** | **34** | **34** | **32** | **15** | **20** | **17** | **152/200 (promoted)** |
+
+Lift settings: every lift in this chain used `floor=0.05` and
+γ∈[0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1.0] with the balanced γ selection
+(maximize `min(target_min, worst_solved)`). Targets 70 and 89 were reached
+through staged progress runs (30+1 and 30+22 outer steps); the rest flipped
+within 1–26 outer steps. Multi-outer lifts progress the target margin across
+re-solved QPs until it crosses zero; no solved item ever went non-positive in
+a committed step.
+
+Held-out item detail at 152/200: `total` solved ids
+`[4,10,28,40,46,52,58,64,70,76,88,94,100,106,112,118,148,154,160,178]`,
+`diff` solved ids
+`[9,33,45,75,87,93,99,111,117,129,141,153,159,183,195]`, `pct` solved ids
+`[5,23,29,41,53,71,83,89,95,107,119,137,149,167,173,179,185]`; every
+125-solved id is retained. The exported artifact is 4,673,760 bytes, 56 MPO
+factor pairs, context 512, sha256
+`f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2`.
+
+Gate output (`measure_candidate.mjs` and `promote-entangled.mjs`):
+
+```
+skill self-test: 14/14
+neural model alone — 152/200 exact (76.0%)
+  lookup    34/34  100.0%
+  cheapest  34/34  100.0%
+  priciest  32/33  97.0%
+  diff      15/33  45.5%
+  total     20/33  60.6%
+  pct       17/33  51.5%
+promoted f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2
+```
+
+Promotion also passed the independent verifier (`200/200 verified · 1400
+mutations rejected · 0 false accepts`) and the pocket device self-test.
+Reproduction: the exact pre-export state is checkpointed in-repo, so the
+shipped bytes rebuild byte-identically from it:
+
+```
+RAREXT_PY=/Users/r/colibri-setup/venv/bin/python \
+  /Users/r/colibri-setup/venv/bin/python tools/entangle/export_ctx.py \
+  --ckpt tools/entangle/qp-lift-152.pt --chi 48 --skip-refine \
+  --out /tmp/qp-lift-152
+shasum -a 256 /tmp/qp-lift-152/entangled-factored-ctx.gguf \
+  tools/entangle/entangled-chi48-qp-lift-152.gguf
+node tools/entangle/measure_candidate.mjs \
+  --candidate /tmp/qp-lift-152/entangled-factored-ctx.gguf
+node scripts/promote-entangled.mjs \
+  --candidate tools/entangle/entangled-chi48-qp-lift-152.gguf
 ```

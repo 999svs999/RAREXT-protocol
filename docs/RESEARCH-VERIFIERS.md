@@ -516,9 +516,9 @@ MANIFEST — layers 8 · embedding 128 · heads 4 · vocab 257 · context 512 ·
   [ok] 24/24 traces certified across 3/3 families — lookup 8/8 · cheapest 8/8 · priciest 8/8
   [ok] 24/24 certificates verify on the page
   [ok] 24/24 certificates re-verify under the independent implementation (own GGUF reader, tokenizer, dense χ reconstruction, Merkle)
-  [ok] 24/24 engine runs match the canonical trace: 695 greedy token ids, 5560 top-8 ids, max logprob diff 1.92e-6, max alternative diff 1.06e-5
-  [ok] coverage: 2540 positions · 20320 post-layer activation witnesses (8 per position) · 20320 layer attention-distribution witnesses · 695 generated-token entries · 695 full-vocabulary logit digests · 5560 top-8 alternatives · 3,238,292,992 MACs accounted (2,955,015,680 linear + 283,277,312 attention)
-  [ok] answer accuracy (separate from trace certification): 24/24 certified runs equal the generator's own golds — lookup 8/8 · cheapest 8/8 · priciest 8/8
+  [ok] 24/24 engine runs match the canonical trace: 698 greedy token ids, 5584 top-8 ids, max logprob diff 2.78e-6, max alternative diff 3.32e-5
+  [ok] coverage: 2542 positions · 20336 post-layer activation witnesses (8 per position) · 20336 layer attention-distribution witnesses · 698 generated-token entries · 698 full-vocabulary logit digests · 5584 top-8 alternatives · 3,241,043,712 MACs accounted (2,957,342,464 linear + 283,701,248 attention)
+  [ok] answer accuracy (separate from trace certification): 22/24 certified runs equal the generator's own golds — lookup 7/8 · cheapest 8/8 · priciest 7/8
   [ok] determinism: two independent certifications of the same prompt are byte-identical
   [ok] step cap removed: a 128-step run certifies (64 < 128 <= context) — 128 generated tokens, 130 positions, 1040 attention witnesses
   [ok] steps beyond the model context (513) are refused by both implementations

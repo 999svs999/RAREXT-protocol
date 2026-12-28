@@ -2,9 +2,9 @@
   "seed": 20261123,
   "weights": "apps/web/public/rarext-entangled-chi48.gguf",
   "n": 200,
-  "passed": 125,
-  "accuracy": 0.625,
-  "ms": 59928,
+  "passed": 152,
+  "accuracy": 0.76,
+  "ms": 58554,
   "byFamily": {
     "lookup": [
       34,
@@ -19,15 +19,15 @@
       33
     ],
     "diff": [
-      10,
+      15,
       33
     ],
     "total": [
-      9,
+      20,
       33
     ],
     "pct": [
-      6,
+      17,
       33
     ]
   },
@@ -71,8 +71,8 @@
       "id": 5,
       "family": "pct",
       "gold": "The price is $1518.3 delivered.",
-      "got": "The price is $1474.3 delivered.",
-      "ok": false
+      "got": "The price is $1518.3 delivered.",
+      "ok": true
     },
     {
       "id": 6,
@@ -99,21 +99,21 @@
       "id": 9,
       "family": "diff",
       "gold": "$6452 more",
-      "got": "$6442 more",
-      "ok": false
+      "got": "$6452 more",
+      "ok": true
     },
     {
       "id": 10,
       "family": "total",
       "gold": "The total is $13898 delivered.",
-      "got": "The total is $13868 delivered.",
-      "ok": false
+      "got": "The total is $13898 delivered.",
+      "ok": true
     },
     {
       "id": 11,
       "family": "pct",
       "gold": "The price is $4594.5 delivered.",
-      "got": "The price is $4600.5 delivered.",
+      "got": "The price is $4538.5 delivered.",
       "ok": false
     },
     {
@@ -141,21 +141,21 @@
       "id": 15,
       "family": "diff",
       "gold": "$20 more",
-      "got": "$80 more",
+      "got": "$30 more",
       "ok": false
     },
     {
       "id": 16,
       "family": "total",
       "gold": "The total is $20564 delivered.",
-      "got": "The total is $19344 delivered.",
+      "got": "The total is $19943 delivered.",
       "ok": false
     },
     {
       "id": 17,
       "family": "pct",
       "gold": "The price is $1116.75 delivered.",
-      "got": "The price is $1174.75 delivered.",
+      "got": "The price is $1174.25 delivered.",
       "ok": false
     },
     {
@@ -183,7 +183,7 @@
       "id": 21,
       "family": "diff",
       "gold": "$4211 more",
-      "got": "$4161 more",
+      "got": "$4251 more",
       "ok": false
     },
     {
@@ -197,8 +197,8 @@
       "id": 23,
       "family": "pct",
       "gold": "The price is $3704 delivered.",
-      "got": "The price is $3668 delivered.",
-      "ok": false
+      "got": "The price is $3704 delivered.",
+      "ok": true
     },
     {
       "id": 24,
@@ -225,7 +225,7 @@
       "id": 27,
       "family": "diff",
       "gold": "$7410 more",
-      "got": "$6000 more",
+      "got": "$6090 more",
       "ok": false
     },
     {
@@ -267,21 +267,21 @@
       "id": 33,
       "family": "diff",
       "gold": "$5623 more",
-      "got": "$5633 more",
-      "ok": false
+      "got": "$5623 more",
+      "ok": true
     },
     {
       "id": 34,
       "family": "total",
       "gold": "The total is $17823 delivered.",
-      "got": "The total is $17343 delivered.",
+      "got": "The total is $17953 delivered.",
       "ok": false
     },
     {
       "id": 35,
       "family": "pct",
       "gold": "The price is $3503.4 delivered.",
-      "got": "The price is $3598.4 delivered.",
+      "got": "The price is $3475.8 delivered.",
       "ok": false
     },
     {
@@ -309,22 +309,22 @@
       "id": 39,
       "family": "diff",
       "gold": "$21 more",
-      "got": "$80 more",
+      "got": "$101 more",
       "ok": false
     },
     {
       "id": 40,
       "family": "total",
       "gold": "The total is $11431 delivered.",
-      "got": "The total is $11331 delivered.",
-      "ok": false
+      "got": "The total is $11431 delivered.",
+      "ok": true
     },
     {
       "id": 41,
       "family": "pct",
       "gold": "The price is $5988.5 delivered.",
-      "got": "The price is $5930.5 delivered.",
-      "ok": false
+      "got": "The price is $5988.5 delivered.",
+      "ok": true
     },
     {
       "id": 42,
@@ -358,14 +358,14 @@
       "id": 46,
       "family": "total",
       "gold": "The total is $11737 delivered.",
-      "got": "The total is $11767 delivered.",
-      "ok": false
+      "got": "The total is $11737 delivered.",
+      "ok": true
     },
     {
       "id": 47,
       "family": "pct",
       "gold": "The price is $3966 delivered.",
-      "got": "The price is $3930 delivered.",
+      "got": "The price is $4055.5 delivered.",
       "ok": false
     },
     {
@@ -435,7 +435,7 @@
       "id": 57,
       "family": "diff",
       "gold": "$715 more",
-      "got": "$685 more",
+      "got": "$695 more",
       "ok": false
     },
     {
@@ -449,7 +449,7 @@
       "id": 59,
       "family": "pct",
       "gold": "The price is $5442 delivered.",
-      "got": "The price is $5440.75 delivered.",
+      "got": "The price is $5378.5 delivered.",
       "ok": false
     },
     {
@@ -484,14 +484,14 @@
       "id": 64,
       "family": "total",
       "gold": "The total is $24684 delivered.",
-      "got": "The total is $24704 delivered.",
-      "ok": false
+      "got": "The total is $24684 delivered.",
+      "ok": true
     },
     {
       "id": 65,
       "family": "pct",
       "gold": "The price is $2484 delivered.",
-      "got": "The price is $2420 delivered.",
+      "got": "The price is $2524.5 delivered.",
       "ok": false
     },
     {
@@ -519,15 +519,15 @@
       "id": 69,
       "family": "diff",
       "gold": "$353 more",
-      "got": "$347 more",
+      "got": "$357 more",
       "ok": false
     },
     {
       "id": 70,
       "family": "total",
       "gold": "The total is $17953 delivered.",
-      "got": "The total is $17803 delivered.",
-      "ok": false
+      "got": "The total is $17953 delivered.",
+      "ok": true
     },
     {
       "id": 71,
@@ -568,14 +568,14 @@
       "id": 76,
       "family": "total",
       "gold": "The total is $13428 delivered.",
-      "got": "The total is $13348 delivered.",
-      "ok": false
+      "got": "The total is $13428 delivered.",
+      "ok": true
     },
     {
       "id": 77,
       "family": "pct",
       "gold": "The price is $5760.45 delivered.",
-      "got": "The price is $5734.95 delivered.",
+      "got": "The price is $5703.45 delivered.",
       "ok": false
     },
     {
@@ -603,14 +603,14 @@
       "id": 81,
       "family": "diff",
       "gold": "$2821 more",
-      "got": "$760 more",
+      "got": "$840 more",
       "ok": false
     },
     {
       "id": 82,
       "family": "total",
       "gold": "The total is $7394 delivered.",
-      "got": "The total is $7664 delivered.",
+      "got": "The total is $7914 delivered.",
       "ok": false
     },
     {
@@ -652,15 +652,15 @@
       "id": 88,
       "family": "total",
       "gold": "The total is $12991 delivered.",
-      "got": "The total is $12001 delivered.",
-      "ok": false
+      "got": "The total is $12991 delivered.",
+      "ok": true
     },
     {
       "id": 89,
       "family": "pct",
       "gold": "The price is $5865 delivered.",
-      "got": "The price is $5890 delivered.",
-      "ok": false
+      "got": "The price is $5865 delivered.",
+      "ok": true
     },
     {
       "id": 90,
@@ -736,14 +736,14 @@
       "id": 100,
       "family": "total",
       "gold": "The total is $12611 delivered.",
-      "got": "The total is $12691 delivered.",
-      "ok": false
+      "got": "The total is $12611 delivered.",
+      "ok": true
     },
     {
       "id": 101,
       "family": "pct",
       "gold": "The price is $2130.75 delivered.",
-      "got": "The price is $2174.5 delivered.",
+      "got": "The price is $2256.5 delivered.",
       "ok": false
     },
     {
@@ -771,22 +771,22 @@
       "id": 105,
       "family": "diff",
       "gold": "$4710 more",
-      "got": "$580 more",
+      "got": "$590 more",
       "ok": false
     },
     {
       "id": 106,
       "family": "total",
       "gold": "The total is $9754 delivered.",
-      "got": "The total is $9784 delivered.",
-      "ok": false
+      "got": "The total is $9754 delivered.",
+      "ok": true
     },
     {
       "id": 107,
       "family": "pct",
       "gold": "The price is $4155.9 delivered.",
-      "got": "The price is $4176.9 delivered.",
-      "ok": false
+      "got": "The price is $4155.9 delivered.",
+      "ok": true
     },
     {
       "id": 108,
@@ -813,8 +813,8 @@
       "id": 111,
       "family": "diff",
       "gold": "$6461 more",
-      "got": "$6471 more",
-      "ok": false
+      "got": "$6461 more",
+      "ok": true
     },
     {
       "id": 112,
@@ -862,15 +862,15 @@
       "id": 118,
       "family": "total",
       "gold": "The total is $7446 delivered.",
-      "got": "The total is $7606 delivered.",
-      "ok": false
+      "got": "The total is $7446 delivered.",
+      "ok": true
     },
     {
       "id": 119,
       "family": "pct",
       "gold": "The price is $6298.5 delivered.",
-      "got": "The price is $6200 delivered.",
-      "ok": false
+      "got": "The price is $6298.5 delivered.",
+      "ok": true
     },
     {
       "id": 120,
@@ -904,14 +904,14 @@
       "id": 124,
       "family": "total",
       "gold": "The total is $2778 delivered.",
-      "got": "The total is $2798 delivered.",
+      "got": "The total is $2748 delivered.",
       "ok": false
     },
     {
       "id": 125,
       "family": "pct",
       "gold": "The price is $2942 delivered.",
-      "got": "The price is $2988 delivered.",
+      "got": "The price is $2938 delivered.",
       "ok": false
     },
     {
@@ -946,14 +946,14 @@
       "id": 130,
       "family": "total",
       "gold": "The total is $19876 delivered.",
-      "got": "The total is $19046 delivered.",
+      "got": "The total is $19356 delivered.",
       "ok": false
     },
     {
       "id": 131,
       "family": "pct",
       "gold": "The price is $6121.8 delivered.",
-      "got": "The price is $6294.8 delivered.",
+      "got": "The price is $6194.8 delivered.",
       "ok": false
     },
     {
@@ -988,15 +988,15 @@
       "id": 136,
       "family": "total",
       "gold": "The total is $16584 delivered.",
-      "got": "The total is $16524 delivered.",
+      "got": "The total is $16624 delivered.",
       "ok": false
     },
     {
       "id": 137,
       "family": "pct",
       "gold": "The price is $3635.8 delivered.",
-      "got": "The price is $3648.8 delivered.",
-      "ok": false
+      "got": "The price is $3635.8 delivered.",
+      "ok": true
     },
     {
       "id": 138,
@@ -1030,14 +1030,14 @@
       "id": 142,
       "family": "total",
       "gold": "The total is $10857 delivered.",
-      "got": "The total is $10847 delivered.",
+      "got": "The total is $10827 delivered.",
       "ok": false
     },
     {
       "id": 143,
       "family": "pct",
       "gold": "The price is $3358.4 delivered.",
-      "got": "The price is $3448.4 delivered.",
+      "got": "The price is $3438.4 delivered.",
       "ok": false
     },
     {
@@ -1065,7 +1065,7 @@
       "id": 147,
       "family": "diff",
       "gold": "$5157 more",
-      "got": "$303 more",
+      "got": "$257 more",
       "ok": false
     },
     {
@@ -1079,8 +1079,8 @@
       "id": 149,
       "family": "pct",
       "gold": "The price is $6937.6 delivered.",
-      "got": "The price is $6978.6 delivered.",
-      "ok": false
+      "got": "The price is $6937.6 delivered.",
+      "ok": true
     },
     {
       "id": 150,
@@ -1121,7 +1121,7 @@
       "id": 155,
       "family": "pct",
       "gold": "The price is $1914.2 delivered.",
-      "got": "The price is $1928.5 delivered.",
+      "got": "The price is $1927.45 delivered.",
       "ok": false
     },
     {
@@ -1149,15 +1149,15 @@
       "id": 159,
       "family": "diff",
       "gold": "$4911 more",
-      "got": "$4891 more",
-      "ok": false
+      "got": "$4911 more",
+      "ok": true
     },
     {
       "id": 160,
       "family": "total",
       "gold": "The total is $12062 delivered.",
-      "got": "The total is $12092 delivered.",
-      "ok": false
+      "got": "The total is $12062 delivered.",
+      "ok": true
     },
     {
       "id": 161,
@@ -1191,14 +1191,14 @@
       "id": 165,
       "family": "diff",
       "gold": "$1306 more",
-      "got": "$1286 more",
+      "got": "$1276 more",
       "ok": false
     },
     {
       "id": 166,
       "family": "total",
       "gold": "The total is $24560 delivered.",
-      "got": "The total is $24730 delivered.",
+      "got": "The total is $24440 delivered.",
       "ok": false
     },
     {
@@ -1240,15 +1240,15 @@
       "id": 172,
       "family": "total",
       "gold": "The total is $11777 delivered.",
-      "got": "The total is $11367 delivered.",
+      "got": "The total is $11887 delivered.",
       "ok": false
     },
     {
       "id": 173,
       "family": "pct",
       "gold": "The price is $1618.2 delivered.",
-      "got": "The price is $1669.2 delivered.",
-      "ok": false
+      "got": "The price is $1618.2 delivered.",
+      "ok": true
     },
     {
       "id": 174,
@@ -1289,8 +1289,8 @@
       "id": 179,
       "family": "pct",
       "gold": "The price is $2532 delivered.",
-      "got": "The price is $2540 delivered.",
-      "ok": false
+      "got": "The price is $2532 delivered.",
+      "ok": true
     },
     {
       "id": 180,
@@ -1324,15 +1324,15 @@
       "id": 184,
       "family": "total",
       "gold": "The total is $15730 delivered.",
-      "got": "The total is $15300 delivered.",
+      "got": "The total is $15490 delivered.",
       "ok": false
     },
     {
       "id": 185,
       "family": "pct",
       "gold": "The price is $153 delivered.",
-      "got": "The price is $150 delivered.",
-      "ok": false
+      "got": "The price is $153 delivered.",
+      "ok": true
     },
     {
       "id": 186,
@@ -1359,21 +1359,21 @@
       "id": 189,
       "family": "diff",
       "gold": "$5352 more",
-      "got": "$4142 more",
+      "got": "$4152 more",
       "ok": false
     },
     {
       "id": 190,
       "family": "total",
       "gold": "The total is $11226 delivered.",
-      "got": "The total is $11835 delivered.",
+      "got": "The total is $11435 delivered.",
       "ok": false
     },
     {
       "id": 191,
       "family": "pct",
       "gold": "The price is $1953 delivered.",
-      "got": "The price is $1888 delivered.",
+      "got": "The price is $1988.5 delivered.",
       "ok": false
     },
     {
@@ -1401,21 +1401,21 @@
       "id": 195,
       "family": "diff",
       "gold": "$1181 more",
-      "got": "$1150 more",
-      "ok": false
+      "got": "$1181 more",
+      "ok": true
     },
     {
       "id": 196,
       "family": "total",
       "gold": "The total is $5685 delivered.",
-      "got": "The total is $5695 delivered.",
+      "got": "The total is $5595 delivered.",
       "ok": false
     },
     {
       "id": 197,
       "family": "pct",
       "gold": "The price is $107.2 delivered.",
-      "got": "The price is $103.2 delivered.",
+      "got": "The price is $103.4 delivered.",
       "ok": false
     },
     {

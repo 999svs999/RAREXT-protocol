@@ -156,15 +156,15 @@ certification.
 
 Measured by `npm run eval:glassbox`: 24/24 traces certified, page-verified and
 independently re-verified; 57/57 mutations rejected by both implementations
-and 47/47 malformed/out-of-fragment/cross-shape inputs refused; 2,540
-positions, 20,320 activation witnesses, 20,320 attention witnesses, 695 token
-entries, 695 full-vocabulary logit digests, 5,560 top-8 alternatives and
-3,238,292,992 MACs. A 128-step run beyond the old 64-step cap certifies 128
+and 47/47 malformed/out-of-fragment/cross-shape inputs refused; 2,542
+positions, 20,336 activation witnesses, 20,336 attention witnesses, 698 token
+entries, 698 full-vocabulary logit digests, 5,584 top-8 alternatives and
+3,241,043,712 MACs. A 128-step run beyond the old 64-step cap certifies 128
 tokens over 130 positions with 1,040 attention witnesses and is independently
 re-verified; 513 steps is refused. Model answers equal the generator's golds
-on 24/24, and the engine's own FP32 run matches all 695 greedy ids and all
-5,560 top-8 ids within maximum log-probability drift `1.92e-6` and
-alternative drift `1.06e-5`.
+on 22/24, and the engine's own FP32 run matches all 698 greedy ids and all
+5,584 top-8 ids within maximum log-probability drift `2.78e-6` and
+alternative drift `3.32e-5`.
 
 The limits are part of the claim, not a footnote: activation, attention and
 full-vocabulary logit witnesses are digests, not raw tensors, matrices or

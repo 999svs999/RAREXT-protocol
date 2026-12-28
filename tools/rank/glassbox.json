@@ -1,15 +1,15 @@
 {
   "kind": "rarext.glassbox-eval.v1",
-  "generatedAt": "2026-12-28T10:58:26.061Z",
+  "generatedAt": "2026-12-28T21:07:23.259Z",
   "command": "node tools/rank/eval-glassbox.mjs",
   "artifact": {
-    "weights": "895b8691f7371cbeed69786671a600b771d1c1c8babcd26ee340a782184ecff0",
+    "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
     "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
     "weightsBytes": 4673760,
     "context": 512
   },
   "manifest": {
-    "weights": "895b8691f7371cbeed69786671a600b771d1c1c8babcd26ee340a782184ecff0",
+    "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
     "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
     "config": "671f1451cf2b03a23f0873332113762c582d3a94685df172ef7754c1efebeb33",
     "tokenizer": "195a15b6d8e62ed7b19620b94692add41638f450448be9dd5eb7f3fc74d61655",
@@ -31,13 +31,13 @@
     "certified": 24,
     "pageVerified": 24,
     "independentVerified": 24,
-    "modelExact": 24,
-    "modelAccuracy": 1,
+    "modelExact": 22,
+    "modelAccuracy": 0.9166666666666666,
     "families": {
       "lookup": {
         "n": 8,
         "certified": 8,
-        "exact": 8
+        "exact": 7
       },
       "cheapest": {
         "n": 8,
@@ -47,30 +47,30 @@
       "priciest": {
         "n": 8,
         "certified": 8,
-        "exact": 8
+        "exact": 7
       }
     }
   },
   "coverage": {
-    "totalPositions": 2540,
-    "totalWitnesses": 20320,
+    "totalPositions": 2542,
+    "totalWitnesses": 20336,
     "attentionWitnessesPerPosition": 8,
-    "totalAttentionWitnesses": 20320,
+    "totalAttentionWitnesses": 20336,
     "layersPerPosition": 8,
-    "totalGeneratedTokens": 695,
-    "totalLogitRoots": 695,
+    "totalGeneratedTokens": 698,
+    "totalLogitRoots": 698,
     "topAlternativesPerToken": 8,
-    "totalTopAlternativeEntries": 5560,
-    "totalLinearMacs": 2955015680,
-    "totalAttentionMacs": 283277312,
-    "totalMacs": 3238292992,
+    "totalTopAlternativeEntries": 5584,
+    "totalLinearMacs": 2957342464,
+    "totalAttentionMacs": 283701248,
+    "totalMacs": 3241043712,
     "linearMacsPerPosition": 1163392,
     "minPositions": 65,
     "maxPositions": 133,
-    "positionsChecked": 2540,
-    "layerWitnessesChecked": 20320,
-    "attentionWitnessesChecked": 20320,
-    "tokenEntriesChecked": 695,
+    "positionsChecked": 2542,
+    "layerWitnessesChecked": 20336,
+    "attentionWitnessesChecked": 20336,
+    "tokenEntriesChecked": 698,
     "sample": {
       "promptType": "held-out ledger lookup",
       "positions": 65,
@@ -82,7 +82,7 @@
       "linearMacs": 75620480,
       "attentionMacs": 4392960,
       "totalMacs": 80013440,
-      "traceRoot": "5aea6ecaeaf5baba42c88fd7a9b6fd65bc66ab2ffe378335e15b91eeb562a4d2"
+      "traceRoot": "c55157f20395309f27bb74fba18c7cf8dfd0f99526aa1fe3371e58128bb6ae60"
     }
   },
   "longRun": {
@@ -100,10 +100,10 @@
   },
   "engineAgreement": {
     "runs": 24,
-    "greedyTokenIdsMatched": 695,
-    "topTokenIdsMatched": 5560,
-    "maxLogprobDiff": 0.000003988422587752893,
-    "maxTopLogprobDiff": 0.00001502574157008496
+    "greedyTokenIdsMatched": 698,
+    "topTokenIdsMatched": 5584,
+    "maxLogprobDiff": 0.000002780855375306146,
+    "maxTopLogprobDiff": 0.00003321607117889869
   },
   "mutations": {
     "total": 57,
