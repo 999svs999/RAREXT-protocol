@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-28T21:44:58.610Z",
+  "generatedAt": "2026-12-29T03:36:55.726Z",
   "blobs": [
     {
       "hash": "28afc922d062acc0660650cadd407234b57ebd4562b7d3d72f0beb8a0339a253",
@@ -11,7 +11,7 @@
       "ai": {
         "app": "ai-generative",
         "representation": "generative",
-        "publicationId": "a0aa2311-817c-411e-a725-b62eadc22272",
+        "publicationId": "0de36737-89f8-4e72-9535-5fbf92a4bf71",
         "challengeId": "gen-starter",
         "title": "Replay of the committed starter model (32 steps)",
         "raster": "cb9a5c2defbe4d7c720aa181e911f0d723a6e28c25d63f8583a3d8ba4242688c",
@@ -27,7 +27,7 @@
       "ai": {
         "app": "ai-bounded",
         "representation": "bounded",
-        "publicationId": "5629b7e7-fd7f-4b8c-9994-42dc995d5433",
+        "publicationId": "92cdf5af-c9e9-435f-b677-b0f74d106ef3",
         "challengeId": "bounded-starter",
         "title": "Bounded reconstruction of the committed reference (maxAbsError 2)",
         "raster": "f332682247d1fcf783264b6cc8830b84ed656bd9dff8be4cc0767645cbbb2767",
