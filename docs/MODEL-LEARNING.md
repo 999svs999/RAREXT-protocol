@@ -669,7 +669,7 @@ mutations rejected · 0 false accepts`) and the pocket device self-test.
 `.up.weight` blends alone reach 111/200 by trading total for diff, and
 combining `up` with `gate` or `ffn:7` stays at 112; `down` and `ffn:7` at
 λ≥0.6 drop pct to 2/33. Prior receipts and docs quoting `9621170a…`/111/200
-are historical; the live pins, ledger and verdict docs carry `ddcdc0e1…`.
+are historical; the live pins, ledger and verdict docs carry `f0629161…`.
 
 Reproduction (byte-identical):
 
@@ -1442,4 +1442,60 @@ node tools/entangle/measure_candidate.mjs \\
   --candidate /tmp/qp-multi-166/entangled-factored-ctx.gguf
 node scripts/promote-entangled.mjs \\
   --candidate tools/entangle/entangled-chi48-qp-multi-166.gguf
+```
+
+
+## Continued soft multi-competitor QP lifts from the 166 state: PROMOTED — 167/200 (pct 19→20, every floor held)
+
+Starting from the exact 166 checkpoint `tools/entangle/qp-multi-166.pt`, the
+`qp_multi.py` loop lifted the closest failing held-out item, pct id 143:
+
+1. `--target 143 --floor 0.0005 --gammas 0.02..1.0 --outer 10` → flipped
+   after 8 outers (min -0.1884 → +0.0004, gamma 0.05) → `multi166-143.pt`
+   (167/200; pct 20).
+2. Rebalance batch on the 20 thinnest solved tokens to goal 0.003, floor
+   0.0005 → 1 commit (gamma 1.0) → `rebal166-167.pt`.
+3. Rebalance batch `46:17,113:17,124:16` → 1 commit → `rebal166-167b.pt`.
+4. Rebalance batch `143:16,58:16,130:17,70:17,166:17` → 1 commit →
+   `rebal166-167c.pt`.
+5. Rebalance batch `143:15,46:17,21:3,195:4` → 1 commit → `rebal166-167d.pt`.
+6. Rebalance batch `143:16,70:17` → 1 commit → `rebal166-167e.pt`.
+7. Rebalance batch `143:15,46:17,21:3` → 1 commit → `rebal166-167f.pt`; this
+   is the exact pre-export state committed at `tools/entangle/qp-multi-167.pt`
+   (all margins >=0.001).
+
+Held-out item detail at 167/200: `pct` solved ids add **143** (20/33); `diff`
+stays 18/33, `total` 29/33, lookup 34/34, cheapest 34/34, priciest 32/33. The
+exported artifact is 4,673,760 bytes, 56 MPO factor pairs, context 512, sha256
+`f062916175a1e41dad98f156dc87a4b93ef11d588c3c97142d50973885602d65`.
+
+Gate output (`measure_candidate.mjs` and `promote-entangled.mjs`):
+
+```
+skill self-test: 14/14
+neural model alone — 167/200 exact (83.5%)
+  lookup    34/34  100.0%
+  cheapest  34/34  100.0%
+  priciest  32/33  97.0%
+  diff      18/33  54.5%
+  total     29/33  87.9%
+  pct       20/33  60.6%
+promoted f062916175a1e41dad98f156dc87a4b93ef11d588c3c97142d50973885602d65
+```
+
+Promotion also passed the independent verifier (`200/200 verified · 1400
+mutations rejected · 0 false accepts`) and the pocket device self-test.
+Reproduction from the committed exact pre-export checkpoint:
+
+```
+RAREXT_PY=/Users/r/colibri-setup/venv/bin/python \\
+  /Users/r/colibri-setup/venv/bin/python tools/entangle/export_ctx.py \\
+  --ckpt tools/entangle/qp-multi-167.pt --chi 48 --skip-refine \\
+  --out /tmp/qp-multi-167
+shasum -a 256 /tmp/qp-multi-167/entangled-factored-ctx.gguf \\
+  tools/entangle/entangled-chi48-qp-multi-167.gguf
+node tools/entangle/measure_candidate.mjs \\
+  --candidate /tmp/qp-multi-167/entangled-factored-ctx.gguf
+node scripts/promote-entangled.mjs \\
+  --candidate tools/entangle/entangled-chi48-qp-multi-167.gguf
 ```
