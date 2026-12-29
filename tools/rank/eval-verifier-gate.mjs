@@ -10,7 +10,7 @@
  *
  *   1. GENERATOR ALONE — the neural model answers every task freely
  *      (temperature 0, steps 32), scored exact-match. This is the honest
- *      capability number and must reproduce the published ~169/200.
+ *      capability number and must reproduce the published ~170/200.
  *
  *   2. THE GATE — every neural proposal is checked against the certificate
  *      recomputed from the operands (verifyCertificate). A proposal that
