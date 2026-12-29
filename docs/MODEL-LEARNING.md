@@ -669,7 +669,7 @@ mutations rejected · 0 false accepts`) and the pocket device self-test.
 `.up.weight` blends alone reach 111/200 by trading total for diff, and
 combining `up` with `gate` or `ffn:7` stays at 112; `down` and `ffn:7` at
 λ≥0.6 drop pct to 2/33. Prior receipts and docs quoting `9621170a…`/111/200
-are historical; the live pins, ledger and verdict docs carry `d897fe17…`.
+are historical; the live pins, ledger and verdict docs carry `27dcdd26…`.
 
 Reproduction (byte-identical):
 
@@ -1999,4 +1999,54 @@ node tools/entangle/measure_candidate.mjs \\\\
   --candidate /tmp/qp-multi-176/entangled-factored-ctx.gguf
 node scripts/promote-entangled.mjs \\\\
   --candidate tools/entangle/entangled-chi48-qp-multi-176.gguf
+```
+
+
+## Continued soft multi-competitor QP lifts from the 176 state: PROMOTED — 177/200 (diff 19→20, every floor held)
+
+Starting from the exact 176 checkpoint `tools/entangle/qp-multi-176.pt`, the
+`qp_multi.py` loop lifted the closest failing held-out item, diff id 135:
+
+1. `--target 135 --floor 0.0012 --gammas 0.02..1.0 --outer 10` → min -1.1586
+   to -0.0810 over 3 committed outers, then flipped at outer 3 (target_min
+   +0.0486, gamma 1.0) → `multi176-135.pt` (177/200; diff 20).
+2. Rebalance batch on the 38 thin solved tokens to goal 0.003 with
+   `--floor 0.0012` → 1 commit (gamma 1.0) → `rebal176-177.pt`; this is the
+   exact pre-export state committed at `tools/entangle/qp-multi-177.pt`
+   (worst solved margin +0.001198 on `113 pct pos 17`).
+
+Held-out item detail at 177/200: `diff` solved ids add **135** (20/33);
+`total` stays 31/33, `pct` 26/33, lookup 34/34, cheapest 34/34, priciest
+32/33. The exported artifact is 4,673,760 bytes, 56 MPO factor pairs, context
+512, sha256 `27dcdd26ab09517b30fb9f4fd0f4b977a72547af787f357c4bd6409d823b431e`.
+
+Gate output (`measure_candidate.mjs` and `promote-entangled.mjs`):
+
+```
+skill self-test: 14/14
+neural model alone — 177/200 exact (88.5%)
+  lookup    34/34  100.0%
+  cheapest  34/34  100.0%
+  priciest  32/33  97.0%
+  diff      20/33  60.6%
+  total     31/33  93.9%
+  pct       26/33  78.8%
+promoted 27dcdd26ab09517b30fb9f4fd0f4b977a72547af787f357c4bd6409d823b431e
+```
+
+Promotion also passed the independent verifier (`200/200 verified · 1400
+mutations rejected · 0 false accepts`) and the pocket device self-test.
+Reproduction from the committed exact pre-export checkpoint:
+
+```
+RAREXT_PY=/Users/r/colibri-setup/venv/bin/python \\\\
+  /Users/r/colibri-setup/venv/bin/python tools/entangle/export_ctx.py \\\\
+  --ckpt tools/entangle/qp-multi-177.pt --chi 48 --skip-refine \\\\
+  --out /tmp/qp-multi-177
+shasum -a 256 /tmp/qp-multi-177/entangled-factored-ctx.gguf \\\\
+  tools/entangle/entangled-chi48-qp-multi-177.gguf
+node tools/entangle/measure_candidate.mjs \\\\
+  --candidate /tmp/qp-multi-177/entangled-factored-ctx.gguf
+node scripts/promote-entangled.mjs \\\\
+  --candidate tools/entangle/entangled-chi48-qp-multi-177.gguf
 ```

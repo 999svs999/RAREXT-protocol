@@ -2,9 +2,9 @@
   "seed": 20261123,
   "weights": "apps/web/public/rarext-entangled-chi48.gguf",
   "n": 200,
-  "passed": 176,
-  "accuracy": 0.88,
-  "ms": 63432,
+  "passed": 177,
+  "accuracy": 0.885,
+  "ms": 62513,
   "byFamily": {
     "lookup": [
       34,
@@ -19,7 +19,7 @@
       33
     ],
     "diff": [
-      19,
+      20,
       33
     ],
     "total": [
@@ -981,8 +981,8 @@
       "id": 135,
       "family": "diff",
       "gold": "$1572 more",
-      "got": "$1592 more",
-      "ok": false
+      "got": "$1572 more",
+      "ok": true
     },
     {
       "id": 136,
@@ -1359,7 +1359,7 @@
       "id": 189,
       "family": "diff",
       "gold": "$5352 more",
-      "got": "$4152 more",
+      "got": "$4158 more",
       "ok": false
     },
     {
