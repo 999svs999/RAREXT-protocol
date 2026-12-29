@@ -1,15 +1,15 @@
 {
   "kind": "rarext.glassbox-eval.v1",
-  "generatedAt": "2026-12-29T17:57:06.796Z",
+  "generatedAt": "2026-12-29T18:49:16.358Z",
   "command": "node tools/rank/eval-glassbox.mjs",
   "artifact": {
-    "weights": "2ca636efbf2211850d475b0f29e60a38cff38a6a4b45d7b9f84e4b922773535d",
+    "weights": "63238e188e5b83a8a1791c5b0e72aa0b0593ac990860b2dd83d299832ab40eeb",
     "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
     "weightsBytes": 4673760,
     "context": 512
   },
   "manifest": {
-    "weights": "2ca636efbf2211850d475b0f29e60a38cff38a6a4b45d7b9f84e4b922773535d",
+    "weights": "63238e188e5b83a8a1791c5b0e72aa0b0593ac990860b2dd83d299832ab40eeb",
     "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
     "config": "671f1451cf2b03a23f0873332113762c582d3a94685df172ef7754c1efebeb33",
     "tokenizer": "195a15b6d8e62ed7b19620b94692add41638f450448be9dd5eb7f3fc74d61655",
@@ -31,8 +31,8 @@
     "certified": 24,
     "pageVerified": 24,
     "independentVerified": 24,
-    "modelExact": 22,
-    "modelAccuracy": 0.9166666666666666,
+    "modelExact": 23,
+    "modelAccuracy": 0.9583333333333334,
     "families": {
       "lookup": {
         "n": 8,
@@ -47,7 +47,7 @@
       "priciest": {
         "n": 8,
         "certified": 8,
-        "exact": 7
+        "exact": 8
       }
     }
   },
@@ -82,7 +82,7 @@
       "linearMacs": 75620480,
       "attentionMacs": 4392960,
       "totalMacs": 80013440,
-      "traceRoot": "33b53376ec573dd73fe76eb0be784cf015f547c442992f4be05bd97f78cacc9d"
+      "traceRoot": "09a76eac55679cd2579ffc8b20ae15185acbf9abed57b114112a8d46ea377124"
     }
   },
   "longRun": {
@@ -102,8 +102,8 @@
     "runs": 24,
     "greedyTokenIdsMatched": 695,
     "topTokenIdsMatched": 5560,
-    "maxLogprobDiff": 0.000004027814913598604,
-    "maxTopLogprobDiff": 0.000012501965915845403
+    "maxLogprobDiff": 0.000004242215215555234,
+    "maxTopLogprobDiff": 0.000008937635719519221
   },
   "mutations": {
     "total": 57,
