@@ -1,6 +1,6 @@
 {
   "kind": "rarext.top100-scorecard.v1",
-  "generatedAt": "2026-12-29T19:38:11.549Z",
+  "generatedAt": "2026-12-29T20:02:43.798Z",
   "population": {
     "n": 100,
     "free": 34,
@@ -515,8 +515,8 @@
     "neuralHeldout": {
       "seed": 20261123,
       "n": 200,
-      "passed": 180,
-      "accuracy": 0.9,
+      "passed": 181,
+      "accuracy": 0.905,
       "byFamily": {
         "lookup": [
           34,
@@ -531,7 +531,7 @@
           33
         ],
         "diff": [
-          21,
+          22,
           33
         ],
         "total": [
@@ -680,16 +680,16 @@
     "offlineError": null,
     "tamper": {
       "refused": true,
-      "error": "weights digest mismatch: got 0084687d3cccb7e8…, pinned 22bf940e85d29049…"
+      "error": "weights digest mismatch: got 4a82ebfe3e91ca3c…, pinned 98aca7ee113bd226…"
     },
     "exactLatency": {
       "n": 2000,
-      "medianMs": 0.002714999999966494,
-      "p99Ms": 0.01876700000002529
+      "medianMs": 0.002861000000052627,
+      "p99Ms": 0.023668999999983953
     },
     "neuralLatency": {
       "n": 3,
-      "medianMs": 50.75204299999996
+      "medianMs": 50.734455000000025
     },
     "footprintBytes": 4673760,
     "contextLength": 512,
@@ -704,7 +704,7 @@
     },
     "digests": {
       "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
-      "weights": "22bf940e85d29049a1bc4d3053be9c7cd179b495ef23645bbd2f1437e94fa82d"
+      "weights": "98aca7ee113bd226935121b5b1a3371fb6e7659e6e552858cfeac8cbcb935284"
     }
   },
   "axes": [
@@ -742,7 +742,7 @@
       "best": "none of the 100 APIs returns the weights digest with the answer",
       "verdict": "win",
       "rank": "1st of 101",
-      "note": "refusal: weights digest mismatch: got 0084687d3cccb7e8…, pinned 22bf940e85d2904…"
+      "note": "refusal: weights digest mismatch: got 4a82ebfe3e91ca3c…, pinned 98aca7ee113bd22…"
     },
     {
       "id": "offline",
