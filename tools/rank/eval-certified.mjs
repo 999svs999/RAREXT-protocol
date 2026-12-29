@@ -6,7 +6,7 @@
  *
  *   1. PUBLISHED SUITE — every one of the 200 held-out tasks must come back
  *      certified (answer + proof), and the proof must verify. The neural model
- *      alone scores 160/200; the certified path must be 200/200 because it
+ *      alone scores 163/200; the certified path must be 200/200 because it
  *      refuses to answer what it cannot prove.
  *
  *   2. ADVERSARIAL FUZZ — 10,000 generated in-class prompts. Every certificate

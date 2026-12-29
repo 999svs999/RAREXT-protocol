@@ -1,15 +1,15 @@
 {
   "kind": "rarext.glassbox-eval.v1",
-  "generatedAt": "2026-12-29T02:50:51.542Z",
+  "generatedAt": "2026-12-29T04:08:21.131Z",
   "command": "node tools/rank/eval-glassbox.mjs",
   "artifact": {
-    "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
+    "weights": "1e341d1ea566095288233350ddf29407aa02ccd97069797ec8a20af13cc30247",
     "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
     "weightsBytes": 4673760,
     "context": 512
   },
   "manifest": {
-    "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
+    "weights": "1e341d1ea566095288233350ddf29407aa02ccd97069797ec8a20af13cc30247",
     "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
     "config": "671f1451cf2b03a23f0873332113762c582d3a94685df172ef7754c1efebeb33",
     "tokenizer": "195a15b6d8e62ed7b19620b94692add41638f450448be9dd5eb7f3fc74d61655",
@@ -82,7 +82,7 @@
       "linearMacs": 75620480,
       "attentionMacs": 4392960,
       "totalMacs": 80013440,
-      "traceRoot": "3ba881fff60ffcedaeeb7552b604799f9624b31a1200eb8538310c9d1d72b32c"
+      "traceRoot": "4b0b132ba4d7b8ba06a8158333c15af8345487bf1497503405ae20f9cc44da4b"
     }
   },
   "longRun": {
@@ -102,8 +102,8 @@
     "runs": 24,
     "greedyTokenIdsMatched": 695,
     "topTokenIdsMatched": 5560,
-    "maxLogprobDiff": 0.0000014276343165420258,
-    "maxTopLogprobDiff": 0.000023790077142038513
+    "maxLogprobDiff": 0.0000031869895451563934,
+    "maxTopLogprobDiff": 0.00001815427967777339
   },
   "mutations": {
     "total": 57,
