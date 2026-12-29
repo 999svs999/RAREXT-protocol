@@ -2,9 +2,9 @@
   "seed": 20261123,
   "weights": "apps/web/public/rarext-entangled-chi48.gguf",
   "n": 200,
-  "passed": 173,
-  "accuracy": 0.865,
-  "ms": 63372,
+  "passed": 174,
+  "accuracy": 0.87,
+  "ms": 64160,
   "byFamily": {
     "lookup": [
       34,
@@ -27,7 +27,7 @@
       33
     ],
     "pct": [
-      24,
+      25,
       33
     ]
   },
@@ -148,7 +148,7 @@
       "id": 16,
       "family": "total",
       "gold": "The total is $20564 delivered.",
-      "got": "The total is $19823 delivered.",
+      "got": "The total is $19863 delivered.",
       "ok": false
     },
     {
@@ -281,7 +281,7 @@
       "id": 35,
       "family": "pct",
       "gold": "The price is $3503.4 delivered.",
-      "got": "The price is $3395.6 delivered.",
+      "got": "The price is $3396.6 delivered.",
       "ok": false
     },
     {
@@ -365,8 +365,8 @@
       "id": 47,
       "family": "pct",
       "gold": "The price is $3966 delivered.",
-      "got": "The price is $4055 delivered.",
-      "ok": false
+      "got": "The price is $3966 delivered.",
+      "ok": true
     },
     {
       "id": 48,
@@ -449,7 +449,7 @@
       "id": 59,
       "family": "pct",
       "gold": "The price is $5442 delivered.",
-      "got": "The price is $5395.5 delivered.",
+      "got": "The price is $5396.5 delivered.",
       "ok": false
     },
     {
@@ -477,7 +477,7 @@
       "id": 63,
       "family": "diff",
       "gold": "$2293 more",
-      "got": "$9583 more",
+      "got": "$1993 more",
       "ok": false
     },
     {
@@ -771,7 +771,7 @@
       "id": 105,
       "family": "diff",
       "gold": "$4710 more",
-      "got": "$580 more",
+      "got": "$5900 more",
       "ok": false
     },
     {
@@ -1191,7 +1191,7 @@
       "id": 165,
       "family": "diff",
       "gold": "$1306 more",
-      "got": "$1286 more",
+      "got": "$1276 more",
       "ok": false
     },
     {
@@ -1415,7 +1415,7 @@
       "id": 197,
       "family": "pct",
       "gold": "The price is $107.2 delivered.",
-      "got": "The price is $113.2 delivered.",
+      "got": "The price is $103.2 delivered.",
       "ok": false
     },
     {

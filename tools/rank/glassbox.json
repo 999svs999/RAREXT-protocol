@@ -1,15 +1,15 @@
 {
   "kind": "rarext.glassbox-eval.v1",
-  "generatedAt": "2026-12-29T13:36:35.595Z",
+  "generatedAt": "2026-12-29T14:26:07.145Z",
   "command": "node tools/rank/eval-glassbox.mjs",
   "artifact": {
-    "weights": "5f929b89b64c9fea055bd01997f6496823e1b88630b80273f90a4a2f29681a5e",
+    "weights": "6db3e3fd990c948ffcc544ed3eb755602dc869da9e514fab9f2feacc5af18ccf",
     "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
     "weightsBytes": 4673760,
     "context": 512
   },
   "manifest": {
-    "weights": "5f929b89b64c9fea055bd01997f6496823e1b88630b80273f90a4a2f29681a5e",
+    "weights": "6db3e3fd990c948ffcc544ed3eb755602dc869da9e514fab9f2feacc5af18ccf",
     "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
     "config": "671f1451cf2b03a23f0873332113762c582d3a94685df172ef7754c1efebeb33",
     "tokenizer": "195a15b6d8e62ed7b19620b94692add41638f450448be9dd5eb7f3fc74d61655",
@@ -31,8 +31,8 @@
     "certified": 24,
     "pageVerified": 24,
     "independentVerified": 24,
-    "modelExact": 23,
-    "modelAccuracy": 0.9583333333333334,
+    "modelExact": 22,
+    "modelAccuracy": 0.9166666666666666,
     "families": {
       "lookup": {
         "n": 8,
@@ -42,7 +42,7 @@
       "cheapest": {
         "n": 8,
         "certified": 8,
-        "exact": 8
+        "exact": 7
       },
       "priciest": {
         "n": 8,
@@ -82,7 +82,7 @@
       "linearMacs": 75620480,
       "attentionMacs": 4392960,
       "totalMacs": 80013440,
-      "traceRoot": "8d7a056bc653ae50b91e7eb2bcec6117c46d0e3a5eccfafd96bdd4a6da271e4a"
+      "traceRoot": "7028db95a7e43221e37d17786fd295f227a687ef03389b6ef8c33936f0abffbd"
     }
   },
   "longRun": {
@@ -102,8 +102,8 @@
     "runs": 24,
     "greedyTokenIdsMatched": 695,
     "topTokenIdsMatched": 5560,
-    "maxLogprobDiff": 9.671911804787214e-7,
-    "maxTopLogprobDiff": 0.000011757816608337635
+    "maxLogprobDiff": 0.000002658773425423533,
+    "maxTopLogprobDiff": 0.000015918136147874407
   },
   "mutations": {
     "total": 57,
