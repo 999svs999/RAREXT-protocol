@@ -64,7 +64,7 @@ test("a glassbox run certifies the manifest, every layer witness, every token an
   assert.deepEqual(sorted(proof.model), MODEL_KEYS);
   assert.deepEqual(sorted(proof.model.provenance), ["license", "trainingData"]);
   assert.equal(canonical(proof.model), canonical(manifest));
-  assert.equal(proof.model.weights, "63238e188e5b83a8a1791c5b0e72aa0b0593ac990860b2dd83d299832ab40eeb");
+  assert.equal(proof.model.weights, "22bf940e85d29049a1bc4d3053be9c7cd179b495ef23645bbd2f1437e94fa82d");
   assert.equal(proof.model.engine, "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15");
   assert.equal(proof.model.layers, 8);
   assert.equal(proof.model.embedding, 128);
@@ -168,7 +168,7 @@ test("a cap-limited run commits prompt + cap − 1 positions and still verifies"
 });
 
 test("no arbitrary step cap: a 128-step run certifies, context-boundary input refuses", () => {
-  const long = page.certifiedGlassboxRun(engine, model, "x: ", 128);
+  const long = page.certifiedGlassboxRun(engine, model, "x: 1 2 3 4 5 6 7 8 9 10", 128);
   assert.ok(long, "the old 64-step cap was removed; 128 steps inside context must certify");
   assert.equal(long.proof.steps, 128);
   assert.equal(long.proof.tokens.length, 128, "this prompt hits the cap without EOS");
@@ -182,8 +182,8 @@ test("no arbitrary step cap: a 128-step run certifies, context-boundary input re
     assert.equal(entry.attention.length, 8);
     for (const digest of entry.attention) assert.match(digest, /^[0-9a-f]{64}$/);
   }
-  assert.equal(page.verifyGlassboxCertificate(engine, model, "x: ", long), true);
-  assert.equal(independent.independentVerifyGlassbox("x: ", long, weightsBytes), null);
+  assert.equal(page.verifyGlassboxCertificate(engine, model, "x: 1 2 3 4 5 6 7 8 9 10", long), true);
+  assert.equal(independent.independentVerifyGlassbox("x: 1 2 3 4 5 6 7 8 9 10", long, weightsBytes), null);
 
   // The only remaining bound on steps is the 512-token context.
   assert.equal(page.certifiedGlassboxRun(engine, model, task.prompt, 513), null);

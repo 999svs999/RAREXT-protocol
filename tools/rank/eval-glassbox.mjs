@@ -320,7 +320,7 @@ let determinism = { runs: 0, identical: false };
 // ── 2b. no arbitrary step cap: a run longer than 64 steps certifies ─────────
 let longRun = { steps: 0, tokens: 0, positions: 0, pageVerified: false, independentVerified: false, attentionWitnesses: 0, logitRoots: 0 };
 {
-  const LONG_PROMPT = "x: ";
+  const LONG_PROMPT = "x: 1 2 3 4 5 6 7 8 9 10";
   const longCert = page.certifiedGlassboxRun(engine, model, LONG_PROMPT, 128);
   if (!longCert) {
     fail("step cap removed: a 128-step run was refused");

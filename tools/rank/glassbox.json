@@ -1,15 +1,15 @@
 {
   "kind": "rarext.glassbox-eval.v1",
-  "generatedAt": "2026-12-29T18:49:16.358Z",
+  "generatedAt": "2026-12-29T19:44:02.937Z",
   "command": "node tools/rank/eval-glassbox.mjs",
   "artifact": {
-    "weights": "63238e188e5b83a8a1791c5b0e72aa0b0593ac990860b2dd83d299832ab40eeb",
+    "weights": "22bf940e85d29049a1bc4d3053be9c7cd179b495ef23645bbd2f1437e94fa82d",
     "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
     "weightsBytes": 4673760,
     "context": 512
   },
   "manifest": {
-    "weights": "63238e188e5b83a8a1791c5b0e72aa0b0593ac990860b2dd83d299832ab40eeb",
+    "weights": "22bf940e85d29049a1bc4d3053be9c7cd179b495ef23645bbd2f1437e94fa82d",
     "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
     "config": "671f1451cf2b03a23f0873332113762c582d3a94685df172ef7754c1efebeb33",
     "tokenizer": "195a15b6d8e62ed7b19620b94692add41638f450448be9dd5eb7f3fc74d61655",
@@ -31,8 +31,8 @@
     "certified": 24,
     "pageVerified": 24,
     "independentVerified": 24,
-    "modelExact": 23,
-    "modelAccuracy": 0.9583333333333334,
+    "modelExact": 22,
+    "modelAccuracy": 0.9166666666666666,
     "families": {
       "lookup": {
         "n": 8,
@@ -47,7 +47,7 @@
       "priciest": {
         "n": 8,
         "certified": 8,
-        "exact": 8
+        "exact": 7
       }
     }
   },
@@ -82,16 +82,16 @@
       "linearMacs": 75620480,
       "attentionMacs": 4392960,
       "totalMacs": 80013440,
-      "traceRoot": "09a76eac55679cd2579ffc8b20ae15185acbf9abed57b114112a8d46ea377124"
+      "traceRoot": "0fc150963de99fdad9c814dbcb5132c64251ad81208f31bdd29f7ef32733cc65"
     }
   },
   "longRun": {
     "steps": 128,
     "tokens": 128,
-    "positions": 130,
+    "positions": 150,
     "pageVerified": true,
     "independentVerified": true,
-    "attentionWitnesses": 1040,
+    "attentionWitnesses": 1200,
     "logitRoots": 128
   },
   "determinism": {
@@ -102,8 +102,8 @@
     "runs": 24,
     "greedyTokenIdsMatched": 695,
     "topTokenIdsMatched": 5560,
-    "maxLogprobDiff": 0.000004242215215555234,
-    "maxTopLogprobDiff": 0.000008937635719519221
+    "maxLogprobDiff": 0.000005195687108994207,
+    "maxTopLogprobDiff": 0.00002083705426869642
   },
   "mutations": {
     "total": 57,
