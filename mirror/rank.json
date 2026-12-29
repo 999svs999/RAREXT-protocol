@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T13:37:04.973Z",
+  "generatedAt": "2026-12-29T14:26:36.313Z",
   "population": {
     "n": 100,
     "free": 34,
@@ -50,7 +50,7 @@
       "best": "none of the 100 APIs returns the weights digest with the answer",
       "verdict": "win",
       "rank": "1st of 101",
-      "note": "refusal: weights digest mismatch: got b07d211158647350…, pinned 5f929b89b64c9fe…"
+      "note": "refusal: weights digest mismatch: got 4dee18eaa549b76b…, pinned 6db3e3fd990c948…"
     },
     {
       "id": "offline",
@@ -82,7 +82,7 @@
     {
       "id": "latency",
       "label": "Latency for the ledger answer",
-      "rarext": "0.003 ms median (exact tool), 56 ms (neural path, 16 tokens)",
+      "rarext": "0.003 ms median (exact tool), 51 ms (neural path, 16 tokens)",
       "best": "hosted round-trip: network + queue + generation, ~1 s class",
       "verdict": "win",
       "rank": "1st of 101",
@@ -129,8 +129,8 @@
     "neuralHeldout": {
       "seed": 20261123,
       "n": 200,
-      "passed": 173,
-      "accuracy": 0.865,
+      "passed": 174,
+      "accuracy": 0.87,
       "byFamily": {
         "lookup": [
           34,
@@ -153,7 +153,7 @@
           33
         ],
         "pct": [
-          24,
+          25,
           33
         ]
       }
@@ -288,16 +288,16 @@
     },
     "tamper": {
       "refused": true,
-      "error": "weights digest mismatch: got b07d211158647350…, pinned 5f929b89b64c9fea…"
+      "error": "weights digest mismatch: got 4dee18eaa549b76b…, pinned 6db3e3fd990c948f…"
     },
     "exactLatency": {
       "n": 2000,
-      "medianMs": 0.002927999999997155,
-      "p99Ms": 0.020182999999974527
+      "medianMs": 0.00293400000003885,
+      "p99Ms": 0.007508000000029824
     },
     "neuralLatency": {
       "n": 3,
-      "medianMs": 55.70691799999997
+      "medianMs": 50.858795999999984
     },
     "footprintBytes": 4673760,
     "contextLength": 512,
@@ -312,7 +312,7 @@
     },
     "digests": {
       "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
-      "weights": "5f929b89b64c9fea055bd01997f6496823e1b88630b80273f90a4a2f29681a5e"
+      "weights": "6db3e3fd990c948ffcc544ed3eb755602dc869da9e514fab9f2feacc5af18ccf"
     }
   }
 }
