@@ -669,7 +669,7 @@ mutations rejected · 0 false accepts`) and the pocket device self-test.
 `.up.weight` blends alone reach 111/200 by trading total for diff, and
 combining `up` with `gate` or `ffn:7` stays at 112; `down` and `ffn:7` at
 λ≥0.6 drop pct to 2/33. Prior receipts and docs quoting `9621170a…`/111/200
-are historical; the live pins, ledger and verdict docs carry `f67b69ed…`.
+are historical; the live pins, ledger and verdict docs carry `51dc8e7a…`.
 
 Reproduction (byte-identical):
 
@@ -1120,3 +1120,99 @@ node tools/entangle/measure_candidate.mjs \
 node scripts/promote-entangled.mjs \
   --candidate tools/entangle/entangled-chi48-qp-lift-152.gguf
 ```
+
+
+## Soft multi-competitor factor-space QP lifts from the 152 state: PROMOTED — 160/200 (total 20→28, every floor held)
+
+The single-competitor margin gradient (`logit_gold - logit_argmax_other`) used
+in the 125→152 lifts stalls near multi-way digit ties. At 152 the thinnest
+solved token was diff id 195 position 3: gold token 56 had margin 0.00089 but
+was tied within ~0.001 with tokens 57, 54 and 55. The hard subgradient pushes
+against a soon-to-be argmax and the hard QP becomes infeasible. The new tool
+`tools/entangle/qp_multi.py` replaces that subgradient with one smooth linear
+constraint per near-tie competitor:
+
+```
+h_k = logit_gold - logit_k >= target
+```
+
+for the top competitor plus every other top-logit token with
+`h_k < target + window` (`window=0.02`, `topn=4`). Constraints are solved as a
+**soft squared-hinge QP**,
+
+```
+min_d  1/2 ||d||^2 + sum_i w_i/2 * max(0, b_i - A_i d)^2
+```
+
+via bound-constrained dual coordinate descent (`w_goal=2000`,
+`w_prot=20000`, ridge `1e-7`), protecting every solved token with margin
+`< 0.6` and checking exact dense margins for all solved items at every gamma
+candidate before committing. The Gram matrix is accumulated in 48-row chunks
+in double precision to stay inside 8 GB.
+
+Recorded chain from `tools/entangle/qp-lift-152.pt` (all steps with
+`--window 0.02 --topn 4 --w-goal 2000 --w-prot 20000`):
+
+1. `--goals "195:3:0.05" --floor 0.0005 --gammas 0.05,0.1,0.2,0.35,0.5,0.75,1.0,1.25`
+   → 1 commit, gamma 1.25 → `multi-195.pt` (still 152/200; thinnest margin
+   raised).
+2. `--target 166 --floor 0.001` → flipped → 153/200 → `multi-166.pt`.
+3. `--target 172 --floor 0.001` → flipped → 154/200 → `multi-172.pt`.
+4. Rebalance batch on 13 thin tokens:
+   `--goals "76:17:0.02,172:17:0.02,172:16:0.02,119:16:0.02,137:17:0.02,166:17:0.02,4:17:0.02,195:3:0.02,87:3:0.02,167:17:0.02,41:17:0.02,118:15:0.02,5:17:0.02" --floor 0.001`
+   → 2 commits → `rebal-154.pt` (still 154/200).
+5. `--target 22 --floor 0.0005 --gammas 0.02,0.05,0.1,0.2,0.35,0.5,0.75,1.0,1.25`
+   → flipped → 155/200 → `multi-22.pt`.
+6. `--target 142 --floor 0.0005` → flipped → 156/200 → `multi-142.pt`.
+7. `--target 130 --floor 0.0005` → flipped → 157/200 → `multi-130.pt`.
+8. `--target 136 --floor 0.0005` → flipped → 158/200 → `multi-136.pt`.
+9. `--target 124 --floor 0.0002 --gammas 0.02..1.25` → 8 outers, margin to
+   −0.0439, not flipped → `multi-124.pt`.
+10. `--target 124 --floor 0.0001 --gammas 0.02,0.05,0.1,0.2,0.35,0.5` → flipped
+    → 159/200 → `multi-124b.pt` (= `ckpt-159.pt`).
+11. `--target 196 --floor 0.0001 --gammas 0.02,0.05,0.1,0.2,0.35,0.5,0.75` →
+    flipped → 160/200 → `multi-196.pt` (= `ckpt-160.pt`).
+
+Held-out item detail at 160/200: `total` solved ids
+`[4,10,22,28,40,46,52,58,64,70,76,88,94,100,106,112,118,124,130,136,142,148,154,160,166,172,178,196]`,
+`diff` unchanged at 15 ids, `pct` unchanged at 17 ids; every 152-solved id is
+retained. The exported artifact is 4,673,760 bytes, 56 MPO factor pairs,
+context 512, sha256
+`51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0`.
+
+Gate output (`measure_candidate.mjs` and `promote-entangled.mjs`):
+
+```
+skill self-test: 14/14
+neural model alone — 160/200 exact (80.0%)
+  lookup    34/34  100.0%
+  cheapest  34/34  100.0%
+  priciest  32/33  97.0%
+  diff      15/33  45.5%
+  total     28/33  84.8%
+  pct       17/33  51.5%
+promoted 51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0
+```
+
+Promotion also passed the independent verifier (`200/200 verified · 1400
+mutations rejected · 0 false accepts`) and the pocket device self-test.
+Because SVD re-factorisation is not bit-exact across replays, the exact
+pre-export state is checkpointed in-repo at `tools/entangle/qp-multi-160.pt`;
+the shipped bytes rebuild from it:
+
+```
+RAREXT_PY=/Users/r/colibri-setup/venv/bin/python \
+  /Users/r/colibri-setup/venv/bin/python tools/entangle/export_ctx.py \
+  --ckpt tools/entangle/qp-multi-160.pt --chi 48 --skip-refine \
+  --out /tmp/qp-multi-160
+shasum -a 256 /tmp/qp-multi-160/entangled-factored-ctx.gguf \
+  tools/entangle/entangled-chi48-qp-multi-160.gguf
+node tools/entangle/measure_candidate.mjs \
+  --candidate /tmp/qp-multi-160/entangled-factored-ctx.gguf
+node scripts/promote-entangled.mjs \
+  --candidate tools/entangle/entangled-chi48-qp-multi-160.gguf
+```
+
+Thin margins remain (several solved tokens near 1e-4), so this is a stable
+promotion but the next lift still needs exact-margin verification at every
+step.

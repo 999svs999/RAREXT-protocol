@@ -17,7 +17,7 @@
   "weights": {
     "path": "apps/web/public/rarext-entangled-chi48.gguf",
     "bytes": 4673760,
-    "digest": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2"
+    "digest": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0"
   },
   "rarext": {
     "certified": {
@@ -4457,7 +4457,7 @@
           "answer": "The price is $1904 delivered.",
           "inputRoot": "ed4ae52cd782a03127eb56ac40eae6fbb1d902f797ee7f500d508e10ff01c232",
           "promptRoot": "c9b97f20aa3d1450d2d5331b0131f4fccfe436d3b2fe84d0af239cac9a3a551e",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -4660,7 +4660,7 @@
           "answer": "The price is $4549.2 delivered.",
           "inputRoot": "0927d4c96aa144bf112273e5c79b657d0c17d9f591fde52c5c82e85e404c6134",
           "promptRoot": "1a2f6909a02ba6de14636583a33587b9fa1e530b922a0b99b24bf32922483b8b",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -4867,7 +4867,7 @@
           "answer": "The price is $29706 delivered.",
           "inputRoot": "e3518c6ae1b858fb78a4124598f176c8af9e16c33c541e42a8d6ec8d50bc42f3",
           "promptRoot": "87c34692693d445d17c668d77a63eb5bbd0856f9ae97dd8a8356a16276523104",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -5058,12 +5058,12 @@
           "answer": "The price is $2250.5 delivered.",
           "inputRoot": "c42241ec6e7a2d07ff213a6cfd8b8ad434ac1a81bdab3d393ed42d300d02d5a5",
           "promptRoot": "976e50e823d576f2b049a08c0ce7af5ab44655385eab387b02ca92d93e95e8cc",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
       "rarextNeural": {
-        "text": "The price is $4202 delivered.",
+        "text": "The price is $4102 delivered.",
         "exact": false,
         "semantic": false,
         "within1c": false
@@ -5261,12 +5261,12 @@
           "answer": "The price is $1333.6 delivered.",
           "inputRoot": "4d5768760d63b238bf6467665918fdc43bd2ab93757d06bab878e94d04df5e0e",
           "promptRoot": "1e01b9a1d3c67ff0d23dcefeeb098fdba34919c95d1ba3a9460436e7fb4b0eeb",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
       "rarextNeural": {
-        "text": "The price is $6437.otlivered.",
+        "text": "The total is $9050 delivered.",
         "exact": false,
         "semantic": false,
         "within1c": false
@@ -5464,7 +5464,7 @@
           "answer": "The price is $4198.2 delivered.",
           "inputRoot": "a116f85872132bdc26871ed1f0558e80939cf8897203bde6d00facd4610651c9",
           "promptRoot": "cef0ab3f481a78e8e2b5c49d4b2c946ba7acd90b80be96201620252860682a6a",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -5656,7 +5656,7 @@
           "answer": "The price is $714.15 delivered.",
           "inputRoot": "1f8081586492344276dbdc2aaf72face2412745bfa6fcfaeba3950b3aeab3ce8",
           "promptRoot": "1a1d1679f934adbadde29c67d805c4e271300191a2a1ff23e0d7dcb1032ad366",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -5852,7 +5852,7 @@
           "answer": "The price is $18112.08 delivered.",
           "inputRoot": "e9eaba9e03a8d4bcc57f0895ed99aab4dbd9a71b3954ddf8efeab0ba6a50dc7e",
           "promptRoot": "0d70fb54907b9b73abab265923108a8361638bc72f598a7513b4725f8bb8bd31",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -6044,7 +6044,7 @@
           "answer": "The price is $3018 delivered.",
           "inputRoot": "72f42dfa35b0098b96555befebb8f6bca76625116fc5440985cc78539be182f2",
           "promptRoot": "04c7581305db8091c4bd866e2b124b1862f5aa56ab3bd72d0fa5624ab735497d",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -6244,12 +6244,12 @@
           "answer": "The price is $1887.98 delivered.",
           "inputRoot": "1d2c08c0740f0c6eebbc8fea8c35483372c22ea4e8875c2861886ffbd9c0d5bd",
           "promptRoot": "b015210c5956a19d7a7dc0a5e3e76b67d6ce22f26d1297b1c9fc9c3e5f191ae3",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
       "rarextNeural": {
-        "text": "The price is $2697 delivered.",
+        "text": "The price is $2564 delivered.",
         "exact": false,
         "semantic": false,
         "within1c": false
@@ -6440,12 +6440,12 @@
           "answer": "The price is $6000.66 delivered.",
           "inputRoot": "7161137ffef7a8db9e95f5f93994a9dc80e08eadf95b33a5ee78e837009fce30",
           "promptRoot": "c06dc53986e489961a7a242c9e9bb6b0c5908602d36d8069df49ee7f18df453d",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
       "rarextNeural": {
-        "text": "The total is $19988 delivered.",
+        "text": "The total is $19996 delivered.",
         "exact": false,
         "semantic": false,
         "within1c": false
@@ -6644,12 +6644,12 @@
           "answer": "The price is $10183.68 delivered.",
           "inputRoot": "6eb7cf4cd5b6025ebbb75442db1c2e4d4a626b092689a5b1840f27dc0c8df1b0",
           "promptRoot": "574e99ede435e1b808722f24721e1133f3f01c68ef71b37b28d3f86c963f9351",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
       "rarextNeural": {
-        "text": "The price is $4544 delivered.",
+        "text": "The price is $4534 delivered.",
         "exact": false,
         "semantic": false,
         "within1c": false
@@ -6836,12 +6836,12 @@
           "answer": "The price is $2098.35 delivered.",
           "inputRoot": "f355f969a08136369028f5a7c967956fb22184d091ee4fce41f241ca59fb2664",
           "promptRoot": "063de6c96750ab8a637e0ac50de90c19314bc68f9e10be3c433a47d210a6f564",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
       "rarextNeural": {
-        "text": "The price is $2066 delivered.",
+        "text": "The price is $2065 delivered.",
         "exact": false,
         "semantic": false,
         "within1c": false
@@ -7031,7 +7031,7 @@
           "answer": "The price is $5265.06 delivered.",
           "inputRoot": "6c36e1fffc26edce115e68834b214b58060ea713f11c4b88275877b9d7a8b63c",
           "promptRoot": "a8a82e09690175c938ed1fc4c9a4ccc80835564eb67ee702ebfe7ad1cec435ce",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -7234,7 +7234,7 @@
           "answer": "The price is $4632.6 delivered.",
           "inputRoot": "b495c62cb1927dd05eb9ccb0c5eaab4cb56da4b022137a77cd5356c9c4e82a91",
           "promptRoot": "bcdb46d3a3c8f6af1531502c5ef1d365daec739ea02615b9a8e21af6c4ffe455",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -7441,7 +7441,7 @@
           "answer": "The price is $6334.4 delivered.",
           "inputRoot": "d906b02e285be8734d01f006053d9dc2c056df2bd0c8aab09a008044666ff99b",
           "promptRoot": "707ca7b3a50f4077fe8cd0d85bc64d8eb00829cb638a0932ed591f70182ade91",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -7649,12 +7649,12 @@
           "answer": "The price is $1042.2 delivered.",
           "inputRoot": "d0b6302166f2b046287f8a2bf62f20527d4968405e2401c24f680bbeffeb2144",
           "promptRoot": "dea37e21e0fce00d0363bbf5dcb74903b8d4b06909db7e79bdb0d344e07bda65",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
       "rarextNeural": {
-        "text": "The price is $9123 delivered.",
+        "text": "The total is $16987 delivered.",
         "exact": false,
         "semantic": false,
         "within1c": false
@@ -7848,12 +7848,12 @@
           "answer": "The price is $5819.8 delivered.",
           "inputRoot": "5854ba4dcde763cb3724754dcdc53d7db9dc71449e2d9217a398f64080582201",
           "promptRoot": "17f5762e07df6890a69e1c14160ca01790acbd747a347322ee24afcae8f1fa11",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
       "rarextNeural": {
-        "text": "The total is $9346 delivered.",
+        "text": "The total is $9206 delivered.",
         "exact": false,
         "semantic": false,
         "within1c": false
@@ -8047,12 +8047,12 @@
           "answer": "The price is $8783.6 delivered.",
           "inputRoot": "5888ca93475fb068fede3f6892b179930fccd73d8dc3c7e183fb491af47df304",
           "promptRoot": "33b99cc206fa50eb9b634917adc18b09539c1625a6579c74c4a7aaccaa86d561",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
       "rarextNeural": {
-        "text": "The total is $1934 delivered.",
+        "text": "The tot2333 ice ivelivered.",
         "exact": false,
         "semantic": false,
         "within1c": false
@@ -8254,12 +8254,12 @@
           "answer": "The price is $10759.5 delivered.",
           "inputRoot": "e08a5d66b0b063e502be81c7a572284e0fd422d0f1fa79679fb37c4234257df6",
           "promptRoot": "e1d7c6b3c5afbb9650c37cd947d4230d615e3b47edb71eef7ec6c1093fd06774",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
       "rarextNeural": {
-        "text": "The total is $1325 delivered.",
+        "text": "The total is $1447 delivered.",
         "exact": false,
         "semantic": false,
         "within1c": false
@@ -8457,7 +8457,7 @@
           "answer": "The price is $788.25 delivered.",
           "inputRoot": "f9e1a127f7964c90f12cbcc8232dd76f9ae3b385553cd26c24bd637caa44e4ae",
           "promptRoot": "3c3dd1406a6333f42e0dc70de7e83fa34eec34e1d3dcb1a637e3773c92a88e0a",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -8652,7 +8652,7 @@
           "answer": "The price is $5753.6 delivered.",
           "inputRoot": "391fb4f6084443e96339b09d2aaf4b1ffc007b40b98fbce72a39ec718ed35634",
           "promptRoot": "0b5f9d634f5c99d6c2a19aa29eaaa5ee3bdd2c8faf00075d1989017e5bdbf5a3",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -8852,7 +8852,7 @@
           "answer": "The price is $18291 delivered.",
           "inputRoot": "af3284073055acfbfd5e93bbce6f37fb951a597029fe0536f0901993ba0a8da9",
           "promptRoot": "b4162984b512ba7685aaed6a557dda6a28b5b149c1de03dc7b7c3f1bde649b88",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -9060,7 +9060,7 @@
           "answer": "The price is $3700.13 delivered.",
           "inputRoot": "bd7c333bbce3e0e3cf7e979a983f5ec9a17c3e6e052e81f00463295df4c202a1",
           "promptRoot": "dd7cf008ddb774f3fd3f2886453478248b12a4621d37746617494e280320e8b1",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -9252,12 +9252,12 @@
           "answer": "The price is $1626.3 delivered.",
           "inputRoot": "c262a3d39934cf060dd6a46a31412516f55eac9f9ffcfa1277e77f6b58805283",
           "promptRoot": "39e2a44e94994af1ae15ac5d5776101a0b6b2ef4407d4e809907effe0c1f5f26",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
       "rarextNeural": {
-        "text": "The pri205 $21168 delivered.",
+        "text": "The pri9494 $7444 delivered.",
         "exact": false,
         "semantic": false,
         "within1c": false
@@ -9444,12 +9444,12 @@
           "answer": "The price is $9436.8 delivered.",
           "inputRoot": "e59f0e93666f1a13493dffd62bfcb8a4136b1e2c6ce0ae310ea86f0a56cda525",
           "promptRoot": "b1ac3a41dbfaea0ebdebee2dc02fcbb81035173e75a0f3789651f21f04ef54e5",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
       "rarextNeural": {
-        "text": "The total iceal pre0522 de —l ",
+        "text": "The total ice 85484 delivered.",
         "exact": false,
         "semantic": false,
         "within1c": false
@@ -9640,12 +9640,12 @@
           "answer": "The price is $307.44 delivered.",
           "inputRoot": "15a994c9f9f181e170283c0fa7e201c4aeb85d89ebd3601109f01aa510c88ee2",
           "promptRoot": "69840dcd054d4ee9fc85bbe854fcd80b2fd7ba8bd9bdc42aa383b9ce39f72c68",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
       "rarextNeural": {
-        "text": "The total is $6412 delivered.",
+        "text": "The total is $6482 delivered.",
         "exact": false,
         "semantic": false,
         "within1c": false
@@ -9832,7 +9832,7 @@
           "answer": "The price is $312.75 delivered.",
           "inputRoot": "1991287f7254ec8a611e229769c734dcdf3ef2d76da0713d7e3a1ac16e0e13b0",
           "promptRoot": "c34e4f20cc46f82c0fad31e782b03550e582314b2be56a195d93a04ad1de73a0",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -10024,12 +10024,12 @@
           "answer": "The price is $1983.52 delivered.",
           "inputRoot": "5928a32cde3e8ea5fbcdfa8ca03cedde607742c15d2f56cd943d00fd08ed1e8b",
           "promptRoot": "00366f0a16a2b1c3d020ace59f4d64ef26064e204f3aced0557f1722971c0cf9",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
       "rarextNeural": {
-        "text": "The total is $4243 delivered.",
+        "text": "The total is $3333 delivered.",
         "exact": false,
         "semantic": false,
         "within1c": false
@@ -10232,7 +10232,7 @@
           "answer": "The price is $2111.4 delivered.",
           "inputRoot": "89e813e80d517de98210ae8cca40e1f5f5cdd57a86ebaa35598fd5cd207fff8f",
           "promptRoot": "053682149a4952411ba35dfa1c4b760bd45511089a480c59e1c17c1cbe44b867",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -10424,7 +10424,7 @@
           "answer": "The price is $1389.02 delivered.",
           "inputRoot": "56a8e82d2aea267a25a3e0c2fb782c038909e99b97b40f63fd50c98b1ebb7a81",
           "promptRoot": "fe06425196ab753987f3bfdf13f4e5d96ea2bd72bc6b0ba6e15912cc365903e6",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -10616,7 +10616,7 @@
           "answer": "The price is $278.3 delivered.",
           "inputRoot": "611b4147854a3bfd16d96c1cca24540adc67a4a1a6b7702f9e86eb938d519e6d",
           "promptRoot": "a27fc8b4546df98eb73f47af7e31c69fa1db336a912271adad2db2cf96d72d5c",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -10816,7 +10816,7 @@
           "answer": "The price is $516.83 delivered.",
           "inputRoot": "b8ca1ecaf7325f1386eddd2d91a023f9da4e73877c7138d28faf14de0bff9d6e",
           "promptRoot": "1d820dec9e7634897b9dd271e923057ff2359ad5c4f6ef6c0cd297a341572e4b",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -11008,12 +11008,12 @@
           "answer": "The price is $1377.32 delivered.",
           "inputRoot": "5f8a42ffc30e5453d2dddbfb2bdc5b42846e5a5382335439e7420de577730947",
           "promptRoot": "4b91e7316da05b708993aae7866a4a33e48afbc30f3a14c88bb690c3bd2f71c2",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
       "rarextNeural": {
-        "text": "The price is $8355 delivered.",
+        "text": "$1399 mo33373 mo389 delivered.",
         "exact": false,
         "semantic": false,
         "within1c": false
@@ -11213,12 +11213,12 @@
           "answer": "The price is $25984.8 delivered.",
           "inputRoot": "a7c48dd4ec1b08b2ff46e131add331b7b6fae6445705510284e97942df4b8513",
           "promptRoot": "b23a6d4133f162328a055c14b8500b22c51a81fb43b1c28fd67aa30351950bff",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
       "rarextNeural": {
-        "text": "The total ice $168 delivered.",
+        "text": "The total ice $169 delivered.",
         "exact": false,
         "semantic": false,
         "within1c": false
@@ -11422,12 +11422,12 @@
           "answer": "The price is $545.62 delivered.",
           "inputRoot": "5033aa5e01bd81e89a683098ab5b33f6ae6649206e0f9234f80fce71de7c62ce",
           "promptRoot": "37b2cd49177610a0cf4e9829c0270dd6dd6dd51f96058feef618b931450ac1d0",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
       "rarextNeural": {
-        "text": "The price is $956 delivered.",
+        "text": "The price is $9544.8 delivered.",
         "exact": false,
         "semantic": false,
         "within1c": false
@@ -11615,12 +11615,12 @@
           "answer": "The price is $842.94 delivered.",
           "inputRoot": "68c914012efe55f50eace5f16e7b706fd6331b85311fcb7ad44c60eb93a315e1",
           "promptRoot": "e7df6e904c9bec2baaee4d83fd0c68bde936b23b1ae5e11fcdd067d7459a9389",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
       "rarextNeural": {
-        "text": "The price is $7555 delivered.",
+        "text": "The price is $7505 delivered.",
         "exact": false,
         "semantic": false,
         "within1c": false
@@ -11812,12 +11812,12 @@
           "answer": "The price is $13198.21 delivered.",
           "inputRoot": "6d377fa65f845440c18c20955df53e89b324b4bc4466813b85f1bdab80121938",
           "promptRoot": "f800122505a28c05f736153eed33b72bf23dd3c02ce39e431b122bbc591e9379",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
       "rarextNeural": {
-        "text": "The total is $1998 delivered.",
+        "text": "The total is $1995 delivered.",
         "exact": false,
         "semantic": false,
         "within1c": false
@@ -12021,7 +12021,7 @@
           "answer": "The price is $1290.33 delivered.",
           "inputRoot": "93c49da681854be4018985466127d9c28275464c377a5f84558f0a8bfa1cb43f",
           "promptRoot": "f23e430f20f3dd2d6f5fe6b55a6b3dfd7d9cc0d6eb6fe7908e8f55aa04add0a2",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -12214,7 +12214,7 @@
           "answer": "The price is $1461.92 delivered.",
           "inputRoot": "81c89e799cf7dc68d154b183ef1fc5f15c6187c31f28488014308c1446b69e5f",
           "promptRoot": "09f7a648a289cee212c1243d44c642f134ac61e2eb6cb3846bc3155f6c534a38",
-          "weights": "f67b69ed884c2221914318019bf9567ccf343e0714a56e7369bdde10912767d2",
+          "weights": "51dc8e7afbd59d41626f4f60433a661aa351f1558b7ecd050516937a86f733c0",
           "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15"
         }
       },
@@ -12431,5 +12431,5 @@
       "providerRefusals": 50
     }
   ],
-  "rarextRefreshedAt": "2026-12-28T21:06:39.005Z"
+  "rarextRefreshedAt": "2026-12-29T03:05:50.540Z"
 }

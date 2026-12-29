@@ -46,7 +46,7 @@ An answer is released only as a certificate:
   "answer": "The price is $20 delivered.",
   "inputRoot": "21220b1d…",
   "promptRoot": "70b43ffc…",
-  "weights": "f67b69ed884c2221…",
+  "weights": "51dc8e7afbd59d41…",
   "engine": "83b666cfe3cf72f3…"
 }
 ```
@@ -108,7 +108,7 @@ and replace the weights digest. All 40,000 must be rejected; none were. The
 operand mutation is checked with `verifyProof` alone — the input commitment
 catches it even when the row is not read by the operation.
 
-Note what this does **not** measure: the neural model alone is 152/200. The
+Note what this does **not** measure: the neural model alone is 160/200. The
 certified path is 200/200 because it refuses what it cannot prove. Both numbers
 are always reported together — that is the whole point.
 
@@ -620,26 +620,26 @@ GENERATOR ALONE — the neural model, free decoding (temperature 0)
   lookup    generator alone 34/34 exact · verifier caught 0
   pct       generator alone 17/33 exact · verifier caught 16
   priciest  generator alone 32/33 exact · verifier caught 1
-  total     generator alone 20/33 exact · verifier caught 13
+  total     generator alone 28/33 exact · verifier caught 5
   [ok] 200/200 certificates issued and verified
-  generator alone: 152/200 exact (76.0%)
-  [ok] 48 generator mistake(s) caught by the certificate — 0 silent errors shipped
+  generator alone: 160/200 exact (80.0%)
+  [ok] 40 generator mistake(s) caught by the certificate — 0 silent errors shipped
 
 PINNED DECODE — certificate bytes through the neural path
   cheapest  model top-1 agreed with certificate at 971/971 positions (100.0%)
-  diff      model top-1 agreed with certificate at 284/323 positions (87.9%)
+  diff      model top-1 agreed with certificate at 283/323 positions (87.6%)
   lookup    model top-1 agreed with certificate at 982/982 positions (100.0%)
-  pct       model top-1 agreed with certificate at 957/1000 positions (95.7%)
+  pct       model top-1 agreed with certificate at 955/1000 positions (95.5%)
   priciest  model top-1 agreed with certificate at 956/957 positions (99.9%)
-  total     model top-1 agreed with certificate at 954/980 positions (97.3%)
+  total     model top-1 agreed with certificate at 969/980 positions (98.9%)
   [ok] 200/200 pinned runs emitted the certified bytes exactly
-  model top-1 agreed at 5104/5213 positions (97.9%) · 152 run(s) in full agreement
-  [ok] disagreement positions are labeled training data with guaranteed-correct targets (109 positions)
+  model top-1 agreed at 5116/5213 positions (98.1%) · 160 run(s) in full agreement
+  [ok] disagreement positions are labeled training data with guaranteed-correct targets (97 positions)
 ```
 
 Three facts fall out of this run:
 
-1. **A 76.0% generator is not a 76.0% system.** All 48 of the generator's
+1. **An 80.0% generator is not an 80.0% system.** All 40 of the generator's
    mistakes were caught by the certificate and replaced by the certified
    answer. The user-visible silent-error count is **0**, unchanged from the
    exact-tool path — the guarantee is a property of the architecture, not of
@@ -649,11 +649,11 @@ Three facts fall out of this run:
    run cannot drift from the certificate even by one token, and trace,
    logprobs and the context guard all still apply. 200/200 pinned runs
    emitted the certified bytes exactly.
-3. **The verifier is also the teacher.** At 97.9% of positions the model's own
+3. **The verifier is also the teacher.** At 98.1% of positions the model's own
    top-1 token already agreed with the certificate; the full-agreement runs
-   (152) are exactly the tasks the generator answers correctly free-running —
+   (160) are exactly the tasks the generator answers correctly free-running —
    an internal consistency check of the logprob machinery itself. The
-   remaining **109 disagreement positions are labeled training data whose
+   remaining **97 disagreement positions are labeled training data whose
    target is guaranteed correct**. Capability can be grown by training on the
    certificate's disagreements — a monotone loop that can never teach a wrong
    answer, because the target is recomputed from operands, not sampled.

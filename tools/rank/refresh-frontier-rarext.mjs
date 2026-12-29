@@ -123,7 +123,12 @@ for (const [prompt, want] of openQueries) {
   const r = route(prompt);
   const rarextText = r ? r.text : null;
   const neural = neuralRun(prompt, 32).text;
-  if (new RegExp(want.split(" ")[0], "i").test(String(rarextText ?? neural))) rarextOpenCorrect += 1;
+  // Match the full expected answer (case-insensitive), not just its first
+  // token: a lone digit "5" would otherwise match a price answer like
+  // "$050 more" and falsely credit the model on a free-form loss probe.
+  const answer = String(rarextText ?? neural);
+  const escaped = want.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (new RegExp(escaped, "i").test(answer)) rarextOpenCorrect += 1;
 }
 
 // A 700+-token prompt: the model truncates at 512, the deployed grammar path
