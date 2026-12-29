@@ -3,10 +3,10 @@
   "note": "The ONE published place where the shipped artifact's digests live. Written by scripts/promote-entangled.mjs at promotion time and nothing else — so a promotion cannot leave a verifier pinned to the previous artifact. Readers: tools/rank/independent-verifier.mjs (the second implementation), the future-frame receipt, and the claim gate.",
   "promotedAt": "2026-12-29",
   "weightsPath": "apps/web/public/rarext-entangled-chi48.gguf",
-  "weights": "f062916175a1e41dad98f156dc87a4b93ef11d588c3c97142d50973885602d65",
+  "weights": "cbba73acc0cf95381415459a1a7e35820a6276ee98e1dc5eb3831772d38b5dd1",
   "weightsBytes": 4673760,
   "enginePath": "apps/web/public/entangled-engine.js",
   "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
   "context": 512,
-  "suite": "167/200"
+  "suite": "168/200"
 }

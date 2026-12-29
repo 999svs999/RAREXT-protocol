@@ -9,7 +9,7 @@ your hand is buying the parts and running two scripts.
 ## What the device is
 
 The same artifacts that ship on the web — engine `entangled-engine.js`,
-weights `rarext-entangled-chi48.gguf` (4,673,760 B, sha256 `f0629161…`,
+weights `rarext-entangled-chi48.gguf` (4,673,760 B, sha256 `cbba73ac…`,
 ctx 512), the certified-answer path — served by a small Node runtime
 (`device/serve.mjs`) on a pocket ARM computer. Boot contract, enforced before
 the device accepts anything:
@@ -62,7 +62,7 @@ script was tested end-to-end against the runtime before any hardware existed
 
 ```
 [accept http://<device-ip>:8080]
-  [ok] attestation weights: f062916175a1e41d…
+  [ok] attestation weights: cbba73acc0cf9538…
   [ok] selfTest 14/14 · context 512 · device rarext-pocket
   [ok] served weights bytes hash to the pin (over the wire)
   [ok] offline page serves (HTTP 200)
@@ -103,7 +103,7 @@ the loader — the device cannot run different weights and still pass.
 ## Honest scope
 
 The device runs the same 2.1M-param model as the page: published suite
-**167/200** neural-alone; the composed gate → exact primitive → verifier layer
+**168/200** neural-alone; the composed gate → exact primitive → verifier layer
 certifies the whole supported grammar (`docs/AI-NEXT-ARCHITECTURE.md`,
 "The two layers"). The pocket form factor adds hardware, battery, and a
 screen — it does not add parameters. Depth strengthening (16/22 rows) and any

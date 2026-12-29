@@ -1,6 +1,6 @@
 {
   "kind": "rarext.top100-scorecard.v1",
-  "generatedAt": "2026-12-29T07:33:53.090Z",
+  "generatedAt": "2026-12-29T08:21:04.502Z",
   "population": {
     "n": 100,
     "free": 34,
@@ -515,8 +515,8 @@
     "neuralHeldout": {
       "seed": 20261123,
       "n": 200,
-      "passed": 167,
-      "accuracy": 0.835,
+      "passed": 168,
+      "accuracy": 0.84,
       "byFamily": {
         "lookup": [
           34,
@@ -539,7 +539,7 @@
           33
         ],
         "pct": [
-          20,
+          21,
           33
         ]
       }
@@ -680,16 +680,16 @@
     "offlineError": null,
     "tamper": {
       "refused": true,
-      "error": "weights digest mismatch: got 00ad5accc86b0e52…, pinned f062916175a1e41d…"
+      "error": "weights digest mismatch: got 9b753feb32ccce3d…, pinned cbba73acc0cf9538…"
     },
     "exactLatency": {
       "n": 2000,
-      "medianMs": 0.0030020000000376967,
-      "p99Ms": 0.007375000000024556
+      "medianMs": 0.002996999999993477,
+      "p99Ms": 0.014738999999963198
     },
     "neuralLatency": {
       "n": 3,
-      "medianMs": 49.50327399999992
+      "medianMs": 48.41002500000002
     },
     "footprintBytes": 4673760,
     "contextLength": 512,
@@ -704,7 +704,7 @@
     },
     "digests": {
       "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
-      "weights": "f062916175a1e41dad98f156dc87a4b93ef11d588c3c97142d50973885602d65"
+      "weights": "cbba73acc0cf95381415459a1a7e35820a6276ee98e1dc5eb3831772d38b5dd1"
     }
   },
   "axes": [
@@ -742,7 +742,7 @@
       "best": "none of the 100 APIs returns the weights digest with the answer",
       "verdict": "win",
       "rank": "1st of 101",
-      "note": "refusal: weights digest mismatch: got 00ad5accc86b0e52…, pinned f062916175a1e41…"
+      "note": "refusal: weights digest mismatch: got 9b753feb32ccce3d…, pinned cbba73acc0cf953…"
     },
     {
       "id": "offline",
@@ -774,7 +774,7 @@
     {
       "id": "latency",
       "label": "Latency for the ledger answer",
-      "rarext": "0.003 ms median (exact tool), 50 ms (neural path, 16 tokens)",
+      "rarext": "0.003 ms median (exact tool), 48 ms (neural path, 16 tokens)",
       "best": "hosted round-trip: network + queue + generation, ~1 s class",
       "verdict": "win",
       "rank": "1st of 101",
