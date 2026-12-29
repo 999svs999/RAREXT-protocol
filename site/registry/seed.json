@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-29T17:50:58.736Z",
+  "updatedAt": "2026-12-29T18:42:19.701Z",
   "bundle": "https://999svs999.github.io/RAREXT-protocol/registry/bundle.json",
-  "bundleRoot": "438b0fdec0c41f93ed1d566e3474d89b19b4aa7c47607f4081626411f97e8fd9",
+  "bundleRoot": "68069c4c305336202e45b486cf43cd9a922859e22043c50cb4ead7beb40df218",
   "registries": [
     {
       "id": "rarext",
@@ -28,11 +28,11 @@
       "id": "github-pages-mirror",
       "url": "https://999svs999.github.io/RAREXT-protocol/mirror/",
       "bundle": "https://999svs999.github.io/RAREXT-protocol/mirror/bundle.json",
-      "root": "438b0fdec0c41f93ed1d566e3474d89b19b4aa7c47607f4081626411f97e8fd9",
+      "root": "68069c4c305336202e45b486cf43cd9a922859e22043c50cb4ead7beb40df218",
       "operator": "999svs999",
       "note": "The static mirror, published on its own path so a client can fail over between this copy and the registry's; both must rebuild the pinned root."
     }
   ],
-  "bundleCid": "bafkreieegw5fdvzhjfwz5g52mpi3jt4ulxsscgrvkt2zgki43w57nktnlu",
+  "bundleCid": "bafkreif2xclts34dedevs67oxgafm34joh5k7j5emh4fu523zrnesnonky",
   "pins": []
 }
