@@ -14,10 +14,10 @@
  * and the old one is deleted on activate.
  */
 const PINNED = {
-  "rarext-entangled-chi48.gguf": "6db3e3fd990c948ffcc544ed3eb755602dc869da9e514fab9f2feacc5af18ccf",
+  "rarext-entangled-chi48.gguf": "0904f2e6e2d873ab2e9aa7b10e4b510084663bf19d76ac2e391b488a563e6843",
 };
 
-const CACHE = "rarext-offline-6db3e3fd";
+const CACHE = "rarext-offline-0904f2e6";
 
 const PRECACHE = [
   "./entangled.html",
