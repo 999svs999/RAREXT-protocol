@@ -17,7 +17,7 @@ set -euo pipefail
 
 HOST="${1:-}"
 PORT="${2:-8080}"
-PIN="da1b8b438fe81290558c9397bf1e9f5c5e3e6f9167e88c2673c86bba6539bc1a"
+PIN="5f929b89b64c9fea055bd01997f6496823e1b88630b80273f90a4a2f29681a5e"
 [[ -n "$HOST" ]] || { echo "usage: device/verify-remote.sh <device-ip> [port]"; exit 2; }
 BASE="http://$HOST:$PORT"
 fail(){ echo "FAIL: $*"; exit 1; }

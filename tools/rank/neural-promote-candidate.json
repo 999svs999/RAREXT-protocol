@@ -2,9 +2,9 @@
   "seed": 20261123,
   "weights": "apps/web/public/rarext-entangled-chi48.gguf",
   "n": 200,
-  "passed": 172,
-  "accuracy": 0.86,
-  "ms": 59543,
+  "passed": 173,
+  "accuracy": 0.865,
+  "ms": 63372,
   "byFamily": {
     "lookup": [
       34,
@@ -23,7 +23,7 @@
       33
     ],
     "total": [
-      29,
+      30,
       33
     ],
     "pct": [
@@ -148,7 +148,7 @@
       "id": 16,
       "family": "total",
       "gold": "The total is $20564 delivered.",
-      "got": "The total is $19663 delivered.",
+      "got": "The total is $19823 delivered.",
       "ok": false
     },
     {
@@ -281,7 +281,7 @@
       "id": 35,
       "family": "pct",
       "gold": "The price is $3503.4 delivered.",
-      "got": "The price is $3395.4 delivered.",
+      "got": "The price is $3395.6 delivered.",
       "ok": false
     },
     {
@@ -365,7 +365,7 @@
       "id": 47,
       "family": "pct",
       "gold": "The price is $3966 delivered.",
-      "got": "The price is $4055.5 delivered.",
+      "got": "The price is $4055 delivered.",
       "ok": false
     },
     {
@@ -771,7 +771,7 @@
       "id": 105,
       "family": "diff",
       "gold": "$4710 more",
-      "got": "$590 more",
+      "got": "$580 more",
       "ok": false
     },
     {
@@ -1324,8 +1324,8 @@
       "id": 184,
       "family": "total",
       "gold": "The total is $15730 delivered.",
-      "got": "The total is $15490 delivered.",
-      "ok": false
+      "got": "The total is $15730 delivered.",
+      "ok": true
     },
     {
       "id": 185,
@@ -1366,7 +1366,7 @@
       "id": 190,
       "family": "total",
       "gold": "The total is $11226 delivered.",
-      "got": "The total is $11635 delivered.",
+      "got": "The total is $11835 delivered.",
       "ok": false
     },
     {
@@ -1415,7 +1415,7 @@
       "id": 197,
       "family": "pct",
       "gold": "The price is $107.2 delivered.",
-      "got": "The price is $103.2 delivered.",
+      "got": "The price is $113.2 delivered.",
       "ok": false
     },
     {
