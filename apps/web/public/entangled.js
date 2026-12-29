@@ -15,7 +15,7 @@
 // The digests the page will serve. Pinned, not discovered: a changed artifact
 // is a refusal, not a surprise.
 const ENTANGLED_DIGESTS = {
-  weights: "1e341d1ea566095288233350ddf29407aa02ccd97069797ec8a20af13cc30247",
+  weights: "8f964f080e95bee5a94f3d8bc08316e4ac799b3d0c7b4e4f7da744c748ca775b",
   engine: "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
 };
 
