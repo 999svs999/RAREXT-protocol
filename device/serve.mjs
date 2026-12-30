@@ -31,7 +31,7 @@ import { pathToFileURL } from "node:url";
 
 const deviceDir = dirname(new URL(import.meta.url).pathname);
 const repoRoot = resolve(deviceDir, "..");
-const PINNED_WEIGHTS = "e5a8f8a161339f6dee8e3fdef1a725db414b3ac5871b5d7df4a2ec28ada92afc";
+const PINNED_WEIGHTS = "e9c7b224e1760f7fa6372b87bf407ea336425f27b78d95d0b429ee8c18e09614";
 
 const args = process.argv.slice(2);
 const arg = (n, fb) => {
