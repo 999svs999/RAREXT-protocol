@@ -29,7 +29,7 @@ The verifier runs in **both directions** and exits non-zero if either drifts:
   re-verified by the second implementation, every rival's column re-scored
   from the receipt's own rows, the denominator = the rows it answered).
 
-Measured against the shipped bytes `c10f213c07ccec9a…` (4,673,760 B, context
+Measured against the shipped bytes `8e6f99e5e776a0c8…` (4,673,760 B, context
 512, promoted 2026-12-29) and the pinned engine `83b666cfe3cf72f3…`.
 
 ## The falsification (reproduced), and the two axes that were re-measured
@@ -67,7 +67,7 @@ evaluator) — the neural path alone scores **0** on both suites.
 | Byte-exact answer format | `"The price is $692 delivered."` (hosted top tier: 0/100 exact) |
 | Same prompt → same bytes | 1 distinct output over 5 runs |
 | Answers with the network removed | exact + neural both correct with `fetch` throwing |
-| Answer bound to the weights | one flipped byte → `weights digest mismatch` against the pinned `c10f213c…` |
+| Answer bound to the weights | one flipped byte → `weights digest mismatch` against the pinned `8e6f99e5…` |
 | Prompt bytes leaving the device | 0 |
 | Marginal cost | $0, no account, no quota |
 | Latency (ledger answer) | exact tool median **0.004 ms** |
@@ -85,7 +85,7 @@ evaluator) — the neural path alone scores **0** on both suites.
 > PNG; it ties on ledger accuracy and on checkable open-ended reasoning, and
 > it loses on free-form context (512 tokens model-alone).
 
-Model-alone accuracy is always reported separately — **186/200** on the
+Model-alone accuracy is always reported separately — **187/200** on the
 published suite (ctx 512, promoted 2026-12-29) — so the hybrid's 1000/1000 is
 never presented as model capability.
 
@@ -201,7 +201,7 @@ say out loud what that scope excludes.
 
 ```console
 node tools/rank/verify-world-best.mjs      # this record: wins + losses + totals
-node tools/rank/eval-neural.mjs --n 200 --seed 20261123   # 186/200 model alone
+node tools/rank/eval-neural.mjs --n 200 --seed 20261123   # 187/200 model alone
 node tools/rank/eval-multimodal-head-to-head.mjs --scenes 8   # the vision row
 node tools/rank/eval-openended-head-to-head.mjs --per-family 2 # the reasoning row
 node tools/rank/scorecard.mjs              # regenerates docs/TOP-100.md

@@ -46,7 +46,7 @@ An answer is released only as a certificate:
   "answer": "The price is $20 delivered.",
   "inputRoot": "21220b1d…",
   "promptRoot": "70b43ffc…",
-  "weights": "c10f213c07ccec9a…",
+  "weights": "8e6f99e5e776a0c8…",
   "engine": "83b666cfe3cf72f3…"
 }
 ```
@@ -108,7 +108,7 @@ and replace the weights digest. All 40,000 must be rejected; none were. The
 operand mutation is checked with `verifyProof` alone — the input commitment
 catches it even when the row is not read by the operation.
 
-Note what this does **not** measure: the neural model alone is 186/200. The
+Note what this does **not** measure: the neural model alone is 187/200. The
 certified path is 200/200 because it refuses what it cannot prove. Both numbers
 are always reported together — that is the whole point.
 
@@ -618,28 +618,28 @@ GENERATOR ALONE — the neural model, free decoding (temperature 0)
   cheapest  generator alone 34/34 exact · verifier caught 0
   diff      generator alone 23/33 exact · verifier caught 10
   lookup    generator alone 34/34 exact · verifier caught 0
-  pct       generator alone 30/33 exact · verifier caught 3
+  pct       generator alone 31/33 exact · verifier caught 2
   priciest  generator alone 33/33 exact · verifier caught 0
   total     generator alone 32/33 exact · verifier caught 1
   [ok] 200/200 certificates issued and verified
-  generator alone: 186/200 exact (93.0%)
-  [ok] 14 generator mistake(s) caught by the certificate — 0 silent errors shipped
+  generator alone: 187/200 exact (93.5%)
+  [ok] 13 generator mistake(s) caught by the certificate — 0 silent errors shipped
 
 PINNED DECODE — certificate bytes through the neural path
   cheapest  model top-1 agreed with certificate at 971/971 positions (100.0%)
   diff      model top-1 agreed with certificate at 297/323 positions (92.0%)
   lookup    model top-1 agreed with certificate at 982/982 positions (100.0%)
-  pct       model top-1 agreed with certificate at 992/1000 positions (99.2%)
+  pct       model top-1 agreed with certificate at 993/1000 positions (99.3%)
   priciest  model top-1 agreed with certificate at 957/957 positions (100.0%)
   total     model top-1 agreed with certificate at 977/980 positions (99.7%)
   [ok] 200/200 pinned runs emitted the certified bytes exactly
-  model top-1 agreed at 5176/5213 positions (99.3%) · 186 run(s) in full agreement
-  [ok] disagreement positions are labeled training data with guaranteed-correct targets (37 positions)
+  model top-1 agreed at 5177/5213 positions (99.3%) · 187 run(s) in full agreement
+  [ok] disagreement positions are labeled training data with guaranteed-correct targets (36 positions)
 ```
 
 Three facts fall out of this run:
 
-1. **An 93.0% generator is not an 93.0% system.** All 14 of the generator's
+1. **An 93.5% generator is not an 93.5% system.** All 13 of the generator's
    mistakes were caught by the certificate and replaced by the certified
    answer. The user-visible silent-error count is **0**, unchanged from the
    exact-tool path — the guarantee is a property of the architecture, not of
@@ -651,9 +651,9 @@ Three facts fall out of this run:
    emitted the certified bytes exactly.
 3. **The verifier is also the teacher.** At 99.3% of positions the model's own
    top-1 token already agreed with the certificate; the full-agreement runs
-   (186) are exactly the tasks the generator answers correctly free-running —
+   (187) are exactly the tasks the generator answers correctly free-running —
    an internal consistency check of the logprob machinery itself. The
-   remaining **37 disagreement positions are labeled training data whose
+   remaining **36 disagreement positions are labeled training data whose
    target is guaranteed correct**. Capability can be grown by training on the
    certificate's disagreements — a monotone loop that can never teach a wrong
    answer, because the target is recomputed from operands, not sampled.

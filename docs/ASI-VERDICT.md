@@ -46,7 +46,7 @@ claim the whole protocol exists to prevent.
 
 ```
 C. LEARNING AND SELF-IMPROVEMENT — is growth autonomous?
-  [ok] weights unchanged across 5 runs + feedback: c10f213c07ccec9a… (no online learning, by design)
+  [ok] weights unchanged across 5 runs + feedback: 8e6f99e5e776a0c8… (no online learning, by design)
   [ok] a feedback turn does not move the certified answer: "The price is $100 delivered." stays certified
   [ok] growth is gated, not autonomous: promote-entangled.mjs enforces floors + revert
 ```
@@ -64,7 +64,7 @@ there the record keeps improving without touching the frozen benchmark:
 
 | capability | before this layer | measured now | verifier |
 | --- | --- | --- | --- |
-| exact answers | 186/200 model-alone | **200/200 certified** | page + independent implementation |
+| exact answers | 187/200 model-alone | **200/200 certified** | page + independent implementation |
 | context | 512 free-form tokens | **10,000 rows / 222 KiB** (100,000 / 2.3 MB measured); **10,000 controlled-language sentences / 307,293 chars** certified | `inputRoot` over every row; SHA-256 over every document byte |
 | perception | none | **200/200 from pixels**, 1,472 tampered pixels refused | image digest + byte-exact round trip |
 | composition | 0/200 model-alone | **200/200 certified**, plan in the proof | per-hop recomputation |

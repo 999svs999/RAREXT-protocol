@@ -2,9 +2,9 @@
   "seed": 20261123,
   "weights": "apps/web/public/rarext-entangled-chi48.gguf",
   "n": 200,
-  "passed": 186,
-  "accuracy": 0.93,
-  "ms": 63650,
+  "passed": 187,
+  "accuracy": 0.935,
+  "ms": 62870,
   "byFamily": {
     "lookup": [
       34,
@@ -27,7 +27,7 @@
       33
     ],
     "pct": [
-      30,
+      31,
       33
     ]
   },
@@ -1121,7 +1121,7 @@
       "id": 155,
       "family": "pct",
       "gold": "The price is $1914.2 delivered.",
-      "got": "The price is $1908.55 delivered.",
+      "got": "The price is $1908.5 delivered.",
       "ok": false
     },
     {
@@ -1163,8 +1163,8 @@
       "id": 161,
       "family": "pct",
       "gold": "The price is $395.5 delivered.",
-      "got": "The price is $395 delivered.",
-      "ok": false
+      "got": "The price is $395.5 delivered.",
+      "ok": true
     },
     {
       "id": 162,
@@ -1359,7 +1359,7 @@
       "id": 189,
       "family": "diff",
       "gold": "$5352 more",
-      "got": "$4158 more",
+      "got": "$4152 more",
       "ok": false
     },
     {
