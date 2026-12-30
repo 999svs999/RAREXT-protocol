@@ -64,7 +64,7 @@ test("a glassbox run certifies the manifest, every layer witness, every token an
   assert.deepEqual(sorted(proof.model), MODEL_KEYS);
   assert.deepEqual(sorted(proof.model.provenance), ["license", "trainingData"]);
   assert.equal(canonical(proof.model), canonical(manifest));
-  assert.equal(proof.model.weights, "48598b7171b9c7f1043c944f3ae36e05ec72a4d280e6bddcbd74ed9f8efb2303");
+  assert.equal(proof.model.weights, "c10f213c07ccec9a9ad372e4a9e49bb557951b9d9ac790f3ac4a21418e28fcd3");
   assert.equal(proof.model.engine, "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15");
   assert.equal(proof.model.layers, 8);
   assert.equal(proof.model.embedding, 128);
