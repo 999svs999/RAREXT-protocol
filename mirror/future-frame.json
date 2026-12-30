@@ -1,10 +1,10 @@
 {
   "kind": "rarext.future-frame.v1",
-  "generatedAt": "2026-12-30T06:55:46.609Z",
+  "generatedAt": "2026-12-30T07:39:44.866Z",
   "verdict": "VERIFIED",
   "command": "npm run verify:future-best",
   "artifact": {
-    "weights": "c10f213c07ccec9a9ad372e4a9e49bb557951b9d9ac790f3ac4a21418e28fcd3",
+    "weights": "8e6f99e5e776a0c80bf59685370a38b9c2ba3962f2bb8e73b4923d4e31c200f4",
     "engine": "83b666cfe3cf72f32d753c030f258eead72f139a87609b07b6708f4d07933b15",
     "bytes": 4673760,
     "context": 512,
@@ -13,7 +13,7 @@
   },
   "todayFrame": {
     "source": "apps/web/public/rank.json",
-    "generatedAt": "2026-12-30T06:31:47.488Z",
+    "generatedAt": "2026-12-30T07:15:17.747Z",
     "axes": 12,
     "wins": 9,
     "ties": 2,
@@ -61,7 +61,7 @@
       "id": "tamper-evident",
       "scarcity": "a flipped byte is refused, not quietly served",
       "ok": true,
-      "measured": "weights digest mismatch: got 33b14acdd5b26f6e…, pinned c10f213c07ccec9a…",
+      "measured": "weights digest mismatch: got 97bca19fbfecd2d1…, pinned 8e6f99e5e776a0c8…",
       "command": "npm run verify:future-best"
     },
     {
@@ -152,14 +152,14 @@
       "id": "device-attested",
       "scarcity": "sovereignty at the hardware level: the device signs which bytes it runs",
       "ok": true,
-      "measured": "sha256:c10f213c07ccec9a… · selfTest 14/14 · ctx 512 · engine 83b666cfe3cf72f3… · on x64/darwin",
+      "measured": "sha256:8e6f99e5e776a0c8… · selfTest 14/14 · ctx 512 · engine 83b666cfe3cf72f3… · on x64/darwin",
       "command": "npm run verify:future-best"
     },
     {
       "id": "device-tamper",
       "scarcity": "a tampered device refuses to boot, on its own",
       "ok": true,
-      "measured": "REFUSED: weights digest 33b14acdd5b26f6e… != published c10f213c07ccec9a…",
+      "measured": "REFUSED: weights digest 97bca19fbfecd2d1… != published 8e6f99e5e776a0c8…",
       "command": "npm run verify:future-best"
     },
     {
@@ -194,49 +194,49 @@
       "id": "pacing-rules-hold",
       "scarcity": "no rival is handicapped by the harness's own accounting — pacing measured against the provider, not assumed",
       "ok": true,
-      "measured": "ℹ duration_ms 14.099033",
+      "measured": "ℹ duration_ms 13.819141",
       "command": "npm run verify:future-best"
     },
     {
       "id": "scoring-rules-hold",
       "scarcity": "formatting is not wrong, one cent is its own bar, an item is not a price — the rules that score the rivals are pinned",
       "ok": true,
-      "measured": "ℹ duration_ms 9.926674",
+      "measured": "ℹ duration_ms 10.498597",
       "command": "npm run verify:future-best"
     },
     {
       "id": "ledger-parser-holds",
       "scarcity": "the committed raw logs parse, and a rival that answered some rows is never read as one that answered none",
       "ok": true,
-      "measured": "ℹ duration_ms 21.054264",
+      "measured": "ℹ duration_ms 20.109138",
       "command": "npm run verify:future-best"
     },
     {
       "id": "second-scorer-rules-hold",
       "scarcity": "the second scorer's rules are pinned independently of the runner that produced the numbers",
       "ok": true,
-      "measured": "ℹ duration_ms 23.511007",
+      "measured": "ℹ duration_ms 21.834534",
       "command": "npm run verify:future-best"
     },
     {
       "id": "docs-numbers-generated",
       "scarcity": "the documents quote the published receipt — no hand-typed measurement can drift from the artifact it describes",
       "ok": true,
-      "measured": "ℹ duration_ms 27.32303",
+      "measured": "ℹ duration_ms 27.599495",
       "command": "npm run verify:future-best"
     },
     {
       "id": "receipt-derived-fields-rederive",
       "scarcity": "the receipt's own raw rows derive its published numbers — and a measured value is never changed to make a claim pass",
       "ok": true,
-      "measured": "ℹ duration_ms 10.226299",
+      "measured": "ℹ duration_ms 10.460981",
       "command": "npm run verify:future-best"
     },
     {
       "id": "run-index-derived",
       "scarcity": "the committed raw logs say how many runs of the comparison exist and which one the receipt came from — a later provider outage is visible, not hidden",
       "ok": true,
-      "measured": "ℹ duration_ms 62.749549",
+      "measured": "ℹ duration_ms 58.392664",
       "command": "npm run verify:future-best"
     },
     {
