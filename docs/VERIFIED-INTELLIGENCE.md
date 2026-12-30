@@ -46,7 +46,7 @@ An answer is released only as a certificate:
   "answer": "The price is $20 delivered.",
   "inputRoot": "21220b1d…",
   "promptRoot": "70b43ffc…",
-  "weights": "f9d07a6785c76d65…",
+  "weights": "c05cfae0980384a0…",
   "engine": "83b666cfe3cf72f3…"
 }
 ```
@@ -108,7 +108,7 @@ and replace the weights digest. All 40,000 must be rejected; none were. The
 operand mutation is checked with `verifyProof` alone — the input commitment
 catches it even when the row is not read by the operation.
 
-Note what this does **not** measure: the neural model alone is 183/200. The
+Note what this does **not** measure: the neural model alone is 184/200. The
 certified path is 200/200 because it refuses what it cannot prove. Both numbers
 are always reported together — that is the whole point.
 
@@ -620,26 +620,26 @@ GENERATOR ALONE — the neural model, free decoding (temperature 0)
   lookup    generator alone 34/34 exact · verifier caught 0
   pct       generator alone 28/33 exact · verifier caught 5
   priciest  generator alone 33/33 exact · verifier caught 0
-  total     generator alone 31/33 exact · verifier caught 2
+  total     generator alone 32/33 exact · verifier caught 1
   [ok] 200/200 certificates issued and verified
-  generator alone: 183/200 exact (91.5%)
-  [ok] 17 generator mistake(s) caught by the certificate — 0 silent errors shipped
+  generator alone: 184/200 exact (92.0%)
+  [ok] 16 generator mistake(s) caught by the certificate — 0 silent errors shipped
 
 PINNED DECODE — certificate bytes through the neural path
   cheapest  model top-1 agreed with certificate at 971/971 positions (100.0%)
   diff      model top-1 agreed with certificate at 296/323 positions (91.6%)
   lookup    model top-1 agreed with certificate at 982/982 positions (100.0%)
-  pct       model top-1 agreed with certificate at 985/1000 positions (98.5%)
+  pct       model top-1 agreed with certificate at 986/1000 positions (98.6%)
   priciest  model top-1 agreed with certificate at 957/957 positions (100.0%)
-  total     model top-1 agreed with certificate at 975/980 positions (99.5%)
+  total     model top-1 agreed with certificate at 977/980 positions (99.7%)
   [ok] 200/200 pinned runs emitted the certified bytes exactly
-  model top-1 agreed at 5166/5213 positions (99.1%) · 183 run(s) in full agreement
-  [ok] disagreement positions are labeled training data with guaranteed-correct targets (47 positions)
+  model top-1 agreed at 5169/5213 positions (99.2%) · 184 run(s) in full agreement
+  [ok] disagreement positions are labeled training data with guaranteed-correct targets (44 positions)
 ```
 
 Three facts fall out of this run:
 
-1. **An 91.5% generator is not an 91.5% system.** All 17 of the generator's
+1. **An 92.0% generator is not an 92.0% system.** All 16 of the generator's
    mistakes were caught by the certificate and replaced by the certified
    answer. The user-visible silent-error count is **0**, unchanged from the
    exact-tool path — the guarantee is a property of the architecture, not of
@@ -649,11 +649,11 @@ Three facts fall out of this run:
    run cannot drift from the certificate even by one token, and trace,
    logprobs and the context guard all still apply. 200/200 pinned runs
    emitted the certified bytes exactly.
-3. **The verifier is also the teacher.** At 99.1% of positions the model's own
+3. **The verifier is also the teacher.** At 99.2% of positions the model's own
    top-1 token already agreed with the certificate; the full-agreement runs
-   (183) are exactly the tasks the generator answers correctly free-running —
+   (184) are exactly the tasks the generator answers correctly free-running —
    an internal consistency check of the logprob machinery itself. The
-   remaining **47 disagreement positions are labeled training data whose
+   remaining **44 disagreement positions are labeled training data whose
    target is guaranteed correct**. Capability can be grown by training on the
    certificate's disagreements — a monotone loop that can never teach a wrong
    answer, because the target is recomputed from operands, not sampled.
