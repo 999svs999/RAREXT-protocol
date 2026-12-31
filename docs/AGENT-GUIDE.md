@@ -71,9 +71,9 @@ route around it.
   once rode a green gate.
 - **Protocol-visible changes need an RFC** in `rfcs/` first, plus a migration
   note: what a client notices, and whether old data stays valid.
-- **Never commit an identity.** `.rarext-identity/`, `.apesdaily-identity/`,
-  `.bapeclub-identity/`, `.saikougoods-identity/` and `agent-key.json` are
-  gitignored on purpose. A leaked signing key cannot be un-leaked.
+- **Never commit an identity.** `.rarext-identity/`, `.bapeclub-identity/`,
+  `.saikougoods-identity/` and `agent-key.json` are gitignored on purpose. A leaked
+  signing key cannot be un-leaked.
 - **Never edit a published number by hand.** Numbers in `docs/` are asserted by
   `npm run claim:check` against the code that produces them; change the code and
   the doc together, or the gate fails.

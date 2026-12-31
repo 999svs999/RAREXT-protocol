@@ -124,18 +124,18 @@ test("the record may be wrapped in an artifact or a publication envelope", () =>
 });
 
 test("a registry bundle picks its brand's site record, and refuses ambiguity", () => {
-  const other = record({ site: "https://apes.example/" });
+  const other = record({ site: "https://bape.example/" });
   const bundle = {
     publications: [
       { artifact: { app: "futuristic-site", body: record() } },
-      { artifact: { app: "apesdaily-site", body: other } },
+      { artifact: { app: "bapeclub-site", body: other } },
       { artifact: { app: "futuristic-video", body: { run_id: "not-a-site" } } },
     ],
   };
   assert.equal(parseRecord(bundle, "futuristic-site").site, "https://brand.example/");
-  assert.equal(parseRecord(bundle, "apesdaily-site").site, "https://apes.example/");
+  assert.equal(parseRecord(bundle, "bapeclub-site").site, "https://bape.example/");
   assert.throws(() => parseRecord(bundle), /pass --app/);
-  assert.throws(() => parseRecord(bundle, "bapeclub-site"), /0 site records/);
+  assert.throws(() => parseRecord(bundle, "rarext-site"), /0 site records/);
 });
 
 test("a record that is not an https origin is refused before any fetch", () => {

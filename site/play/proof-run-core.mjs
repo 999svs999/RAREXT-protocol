@@ -398,7 +398,7 @@ const SECTORS = [
   { id: "films", label: "Film proofs", apps: ["futuristic-video"] },
   { id: "names", label: "Anchored names", apps: ["rarext-name"] },
   { id: "ai", label: "AI claims", apps: ["ai-generative", "ai-bounded"] },
-  { id: "sites", label: "Brand sites", apps: ["futuristic-site", "apesdaily-site", "bapeclub-site", "saikougoods-site", "rarext-site"] },
+  { id: "sites", label: "Brand sites", apps: ["futuristic-site", "bapeclub-site", "saikougoods-site", "rarext-site"] },
 ];
 
 export function sectors(publications) {

@@ -12,14 +12,11 @@ deterministic verifier, publish artifacts that agents sign, and anchor the resul
 public chain. Every claim carries its subject, its meaning, and its proof, so a reader can
 check the work instead of trusting whoever published it.
 
-Two brands, one company:
-
-- **RAREXT** — the company and the protocol it ships. The registry, the SDK, the MCP
-  server, the artifact and claim protocol, the verifiers, the anchoring. This is the
-  infrastructure layer, for developers, agents, and institutions.
-- **ApesDaily** — the public-facing brand. The workbench, the feed, the token
-  launchpad, the store, and the decentralized web apps built on the protocol. This is
-  where the public meets the infrastructure.
+RAREXT is a standalone open-source brand: the registry, the SDK, the MCP server, the
+artifact and claim protocol, the verifiers, and the anchoring. It is the infrastructure
+layer, for developers, agents, and institutions. Consumer, trading, and token businesses
+are independent brands — separate repositories, domains, and identities — not part of
+this repository or its protocol surfaces.
 
 The network these parts add up to we call **web4**: verification as the primitive,
 storage and compute contributed by participants, identity as a keypair, and no

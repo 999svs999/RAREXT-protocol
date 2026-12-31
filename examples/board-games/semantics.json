@@ -15,11 +15,11 @@
         "win"
       ],
       "interpretation": {
-        "doc": "https://rarext.build/semantics/xiangqi/xiangqi-mate-1@1",
-        "owner": "apesdaily",
+        "doc": "https://github.com/999svs999/RAREXT-protocol/blob/main/examples/board-games/semantics.json",
+        "owner": "rarext",
         "reviewedAt": "2026-01-01T00:00:00.000Z"
       },
-      "owner": "apesdaily",
+      "owner": "rarext",
       "origin": "declared",
       "createdAt": "2026-01-01T00:00:00.000Z"
     },
@@ -38,11 +38,11 @@
         "capture"
       ],
       "interpretation": {
-        "doc": "https://rarext.build/semantics/go/go-capture-1@1",
-        "owner": "apesdaily",
+        "doc": "https://github.com/999svs999/RAREXT-protocol/blob/main/examples/board-games/semantics.json",
+        "owner": "rarext",
         "reviewedAt": "2026-01-01T00:00:00.000Z"
       },
-      "owner": "apesdaily",
+      "owner": "rarext",
       "origin": "declared",
       "createdAt": "2026-01-01T00:00:00.000Z"
     }

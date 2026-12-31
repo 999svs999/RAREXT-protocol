@@ -4,8 +4,9 @@
 not a browser: the layer where any object, any claim, and any agent carries its own
 proof, and anyone with a device can hold bytes, verify work, and be paid for it.
 
-RAREXT is the protocol. ApesDaily is where the public meets it. web4 is the shape of
-the network the two add up to.
+RAREXT is the protocol. web4 is the shape of the network the protocol builds toward:
+verification as the primitive, bytes and compute held by participants, identity as a
+keypair, and no protocol token.
 
 ## Why a new name
 

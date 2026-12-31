@@ -167,9 +167,9 @@ async function ecosystemDrift(pubs) {
     // A brand's name binding is part of it being ON the protocol, not a detail —
     // and so are its TARGETS. Existence alone is not enough: a binding that still
     // resolves to a page which no longer exists passes an existence check while
-    // asserting something false. That shipped once (SaiKou_Goods inherited
-    // APESDAILY's /launchpad and anchored a 404); this is what would have caught
-    // it. Compared as a set, so ordering is not meaning.
+    // asserting something false. That shipped once (a brand inherited another
+    // brand's /launchpad and anchored a 404); this is what would have caught it.
+    // Compared as a set, so ordering is not meaning.
     const nameRec = pubs.find(
       (p) => p.artifact?.app === "rarext-name" && p.artifact?.body?.name === brand.name,
     );

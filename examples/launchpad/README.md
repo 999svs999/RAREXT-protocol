@@ -1,9 +1,9 @@
 # Fair-launch verifier
 
-The ApesDaily launchpad's certifier, as a RAREXT app: it certifies token launches
-against a pinned policy. It is the protocol version of the launchpad's internal
-certifier — same checks, same thresholds, but the policy, the verifier, and the verdict
-are all public and re-runnable.
+A fair-launch certifier, as a RAREXT app: it certifies token launches against a pinned
+policy. The policy, the verifier, and the verdict are all public and re-runnable. The
+claim is neutral: the operator does not verify its own launches, and the protocol does
+not endorse the token.
 
 See [`docs/FAIR-LAUNCH.md`](../../docs/FAIR-LAUNCH.md) for the model and
 [`docs/SEMANTICS.md`](../../docs/SEMANTICS.md) for what a claim is bound to.
@@ -34,7 +34,7 @@ The artifact is the *plan*, not a verdict. The verifier reads the chain itself.
 curl -s -X POST http://127.0.0.1:8787/v1/artifacts \
   -H 'content-type: application/json' \
   -d '{
-    "author": "apesdaily",
+    "author": "alice",
     "title": "Launch plan: 0xsafe",
     "challengeId": "fair-launch-v1",
     "artifact": {

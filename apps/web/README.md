@@ -1,8 +1,7 @@
 # @rarext/web
 
-The ApesDaily surface: browser workbench and feed, shipped from the protocol repo as
-the reference implementation. The public brand is ApesDaily; the infrastructure behind
-it is RAREXT. See the [branding rules](../../docs/BRANDING.md).
+The RAREXT browser surface: workbench and feed, shipped from the protocol repo as the
+reference implementation. See the [branding rules](../../docs/BRANDING.md).
 
 - Place NAND and LATCH gates, wire ports, and drag nodes.
 - Pan with the background, zoom with the wheel or pinch, and fit the circuit.

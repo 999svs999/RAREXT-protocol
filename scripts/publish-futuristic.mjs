@@ -150,21 +150,6 @@ challengeMap.set("futuristic-site-published", {
   status: "open",
   sponsor: null,
 });
-challengeMap.set("apesdaily-site-published", {
-  id: "apesdaily-site-published",
-  app: "apesdaily-site",
-  title: "APESDAILY site record",
-  description:
-    "A brand's public site pinned structurally — origin, page digests, media — by apesdaily's own identity. The whole ecosystem publishes on the protocol, not just FUTURISTIC.",
-  version: 1,
-  spec: { kind: "apesdaily.site.record" },
-  semanticsId: "apesdaily-site/apesdaily-site-published",
-  semanticsVersion: 1,
-  createdAt: new Date().toISOString(),
-  status: "open",
-  sponsor: null,
-});
-
 challengeMap.set("bapeclub-site-published", {
   id: "bapeclub-site-published",
   app: "bapeclub-site",

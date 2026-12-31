@@ -11,11 +11,11 @@
       "inputs": ["participant"],
       "outputs": ["kind", "disclosure"],
       "interpretation": {
-        "doc": "https://apesdaily.com/semantics/market/participant-profile-v1",
-        "owner": "apesdaily",
+        "doc": "https://github.com/999svs999/RAREXT-protocol/blob/main/examples/market/semantics.json",
+        "owner": "rarext",
         "reviewedAt": "2026-01-01T00:00:00.000Z"
       },
-      "owner": "apesdaily",
+      "owner": "rarext",
       "origin": "declared",
       "createdAt": "2026-01-01T00:00:00.000Z"
     },
@@ -30,11 +30,11 @@
       "inputs": ["listing"],
       "outputs": ["priceCredits", "expiresInDays"],
       "interpretation": {
-        "doc": "https://apesdaily.com/semantics/market/market-listing-v1",
-        "owner": "apesdaily",
+        "doc": "https://github.com/999svs999/RAREXT-protocol/blob/main/examples/market/semantics.json",
+        "owner": "rarext",
         "reviewedAt": "2026-01-01T00:00:00.000Z"
       },
-      "owner": "apesdaily",
+      "owner": "rarext",
       "origin": "declared",
       "createdAt": "2026-01-01T00:00:00.000Z"
     },
@@ -49,11 +49,11 @@
       "inputs": ["contributions"],
       "outputs": ["aggregate", "participants"],
       "interpretation": {
-        "doc": "https://apesdaily.com/semantics/market/market-aggregate-v1",
-        "owner": "apesdaily",
+        "doc": "https://github.com/999svs999/RAREXT-protocol/blob/main/examples/market/semantics.json",
+        "owner": "rarext",
         "reviewedAt": "2026-01-01T00:00:00.000Z"
       },
-      "owner": "apesdaily",
+      "owner": "rarext",
       "origin": "declared",
       "createdAt": "2026-01-01T00:00:00.000Z"
     }

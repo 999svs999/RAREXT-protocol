@@ -18,7 +18,7 @@ import { sha256Hex, type Sha256 } from "./digest.ts";
 
 
 export interface RegistrySeedEntry {
-  /** The registry's short id, e.g. "apesdaily". */
+  /** The registry's short id, e.g. "rarext". */
   id: string;
   /** The registry's base URL. */
   url: string;

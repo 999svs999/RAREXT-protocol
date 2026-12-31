@@ -19,7 +19,7 @@ import {
 import { ecosystemSiteVerifiers, ECOSYSTEM_SITE_CONFIGS } from "../src/site-records.ts";
 import { rarextNameVerifier } from "../src/rarext-name.ts";
 
-const IDS = { apesdaily: "a".repeat(64), bapeclub: "b".repeat(64), rarext: "c".repeat(64), saikougoods: "d".repeat(64) };
+const IDS = { bapeclub: "b".repeat(64), rarext: "c".repeat(64), saikougoods: "d".repeat(64) };
 const fakeFetch = async (url: string) => ({
   ok: true,
   status: 200,
@@ -66,7 +66,7 @@ test("digests come from the bytes, so the same input reproduces the record", asy
   assert.deepEqual(a, b, "building twice from the same bytes must be identical");
   // the digest is of the bytes that origin actually served for "/"
   const home = a[0].site as { pages: { path: string; sha256: string }[] };
-  assert.equal(home.pages[0].sha256, sha256Hex(Buffer.from("body of https://apesdaily.com/")));
+  assert.equal(home.pages[0].sha256, sha256Hex(Buffer.from("body of https://bapeclub.app/")));
 });
 
 test("the builders refuse input that would not verify", () => {
@@ -118,41 +118,41 @@ test("structural rejections are skippable — the exact message that jammed the 
 });
 
 test("a brand's unreadable live site is skippable", () => {
-  assert.equal(isSkippableEcosystemError(new Error("apesdaily-site: live site unreadable (HTTP 404)")), true);
-  assert.equal(isSkippableEcosystemError(new Error("https://apesdaily.com/ -> HTTP 503")), true);
+  assert.equal(isSkippableEcosystemError(new Error("bapeclub-site: live site unreadable (HTTP 404)")), true);
+  assert.equal(isSkippableEcosystemError(new Error("https://bapeclub.app/ -> HTTP 503")), true);
   assert.equal(isSkippableEcosystemError(new Error("fetch failed")), true);
 });
 
 test("machinery failures are NOT skippable — they must abort the pass", () => {
   assert.equal(isSkippableEcosystemError(new Error("signature must be a base64 string")), false);
-  assert.equal(isSkippableEcosystemError(new Error("apesdaily site record did not attest")), false);
-  assert.equal(isSkippableEcosystemError(new Error("no identity for apesdaily")), false);
+  assert.equal(isSkippableEcosystemError(new Error("bapeclub site record did not attest")), false);
+  assert.equal(isSkippableEcosystemError(new Error("no identity for bapeclub")), false);
 });
 
 test("buildBrandRecords surfaces a dead origin as a skippable error, never a partial record", async () => {
-  const brand = ECOSYSTEM_BRANDS.find((b) => b.handle === "apesdaily")!;
+  const brand = ECOSYSTEM_BRANDS.find((b) => b.handle === "bapeclub")!;
   const dead = async () => ({ ok: false, status: 503, arrayBuffer: async () => new ArrayBuffer(0) });
   await assert.rejects(
-    buildBrandRecords(brand, IDS.apesdaily, { fetchImpl: dead as never }),
+    buildBrandRecords(brand, IDS.bapeclub, { fetchImpl: dead as never }),
     (e: unknown) => isSkippableEcosystemError(e),
     "a 503 origin must classify as skippable",
   );
 });
 
 test("a live data page is anchored but never a drift signal", () => {
-  const brand = ECOSYSTEM_BRANDS.find((b) => b.handle === "apesdaily")!;
+  const brand = ECOSYSTEM_BRANDS.find((b) => b.handle === "bapeclub")!;
   // It must stay IN the record: dropping it would silently stop covering the venue.
-  assert.ok(brand.pages.includes("/launchpad"));
-  assert.equal(isLiveDataPage(brand, "/launchpad"), true);
-  const pinned = [{ path: "/launchpad", sha256: "0".repeat(64), bytes: 1 }];
-  const live = { path: "/launchpad", body: Buffer.from("freshly rebuilt snapshot") };
+  assert.ok(brand.pages.includes("/"));
+  assert.equal(isLiveDataPage(brand, "/"), true);
+  const pinned = [{ path: "/", sha256: "0".repeat(64), bytes: 1 }];
+  const live = { path: "/", body: Buffer.from("freshly rebuilt snapshot") };
   assert.equal(pageDrift(brand, pinned, live), null);
   // An unanchored live page is still a real failure — the record must claim it.
   assert.match(pageDrift(brand, [], live) ?? "", /not anchored/);
 });
 
 test("a stable page still reports drift when its bytes move", () => {
-  const brand = ECOSYSTEM_BRANDS.find((b) => b.handle === "apesdaily")!;
+  const brand = ECOSYSTEM_BRANDS.find((b) => b.handle === "bapeclub")!;
   const live = { path: "/robots.txt", body: Buffer.from("Disallow: /secret\n") };
   const pinned = [{ path: "/robots.txt", sha256: sha256Hex(Buffer.from("Disallow:\n")), bytes: 11 }];
   assert.match(pageDrift(brand, pinned, live) ?? "", /bytes differ/);

@@ -103,8 +103,8 @@ Two other units will exist:
 
 - **Claim bounties** — payment for verification work. A third party runs a verifier
   for a challenge and is paid for attestations nobody else produced.
-- **Attention** — the ApesDaily side, monetised off-chain by products and, later,
-  by launchpad fees.
+- **Attention** — monetised off-chain by independent products that build on the
+  protocol and, later, by launchpad fees.
 
 Prices are set by policy, not by the protocol. The protocol's job is to make the
 metering public and the settlement verifiable.

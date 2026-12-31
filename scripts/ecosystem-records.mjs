@@ -2,9 +2,9 @@
 // Build the ecosystem's RAREXT records: a structural site record and a name
 // binding for each brand.
 //
-// One ecosystem, not one brand: FUTURISTIC, APESDAILY, BAPECLUB and the protocol
-// itself each publish what they are and where they live, signed by their own
-// identity. The builders here are PURE and take their page bytes as input — the
+// One open protocol, independent brands: FUTURISTIC, BAPECLUB, Saikou Goods and
+// the protocol itself each publish what they are and where they live, signed by
+// their own identity. The builders here are PURE and take their page bytes as input — the
 // network is a separate, injectable step — because a record's digests must be
 // reproducible from the artifact, and anything that fetches cannot be tested.
 //
@@ -30,15 +30,12 @@ export const sha256Hex = (buf) => createHash("sha256").update(buf).digest("hex")
 /**
  * Pages whose bytes track a LIVE data feed. They stay anchored — the record still
  * says what the origin served, and "as published" is all it ever claimed — but
- * byte-equality on them is not a drift signal. The APESDAILY launchpad page
- * re-renders off the certified snapshot, so pinning it as if it were static ships
- * a commit every cycle: 13 of 14 commits in one day were timestamp-only re-pins.
+ * byte-equality on them is not a drift signal.
  */
 export const LIVE_DATA_PAGES = Object.freeze({
-  apesdaily: ["/launchpad"],
   // The BAPECLUB home rotates its hero slideshow and the curated rows on each
   // load (by design, 2026-12) — it is anchored, but byte-equality is not a
-  // drift signal, exactly like APESDAILY's launchpad.
+  // drift signal.
   bapeclub: ["/"],
 });
 
@@ -61,22 +58,6 @@ export function pageDrift(brand, pinned, live) {
 
 /** The brands that live on the protocol, and what their records cover. */
 export const ECOSYSTEM_BRANDS = [
-  {
-    handle: "apesdaily",
-    app: "apesdaily-site",
-    kind: "apesdaily.site.v1",
-    name: "apesdaily",
-    origin: "https://apesdaily.com/",
-    title: "APESDAILY — AI crypto trading technology",
-    generator: "apesdaily-site-record",
-    identityDir: ".apesdaily-identity",
-    gallery: "https://apesdaily.com/launchpad",   // verified live (200)
-    // Stable, meaningful surfaces — not asset filenames, which change per deploy.
-    // /.well-known/agent.json is written but not yet deployed; a record may only
-    // list paths the origin SERVES, so it joins this list on the first deploy.
-    pages: ["/", "/launchpad", "/developers", "/robots.txt", "/llms.txt"],
-    note: "apesdaily — AI crypto trading technology: verifiable tooling for traders who would rather see the invariant than the promise.",
-  },
   {
     handle: "bapeclub",
     app: "bapeclub-site",
@@ -188,11 +169,10 @@ export function nameRecordBody({ name, identityKey, targets, note }) {
 /**
  * The targets a brand's name resolves to: where it lives and what it publishes.
  *
- * Each brand declares its own gallery. The previous version defaulted to
- * `origin + "/launchpad"` for every brand that wasn't bapeclub or rarext — which
- * is APESDAILY's shape, inherited by SaiKou_Goods, and anchored a 404 into a
- * public name record. A target must be a page that EXISTS: a name binding is a
- * claim, and a claim that resolves to nothing is worse than no claim.
+ * Each brand declares its own gallery. A default of `origin + "/launchpad"` for
+ * every brand anchored a 404 into a public name record for a brand that had no
+ * such page. A target must be a page that EXISTS: a name binding is a claim, and
+ * a claim that resolves to nothing is worse than no claim.
  */
 export function targetsFor(brand) {
   const targets = [

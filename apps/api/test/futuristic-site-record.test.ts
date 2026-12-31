@@ -83,7 +83,7 @@ test("the verifier declares the FUTURISTIC app and kind", () => {
 test("supports() matches only this app AND kind", () => {
   const v = futuristicSiteVerifier();
   assert.equal(v.supports({ app: "futuristic-site", kind: "futuristic.site.v1" } as never, {} as never), true);
-  assert.equal(v.supports({ app: "apesdaily-site", kind: "futuristic.site.v1" } as never, {} as never), false);
+  assert.equal(v.supports({ app: "bapeclub-site", kind: "futuristic.site.v1" } as never, {} as never), false);
   assert.equal(v.supports({ app: "futuristic-site", kind: "something.else" } as never, {} as never), false);
 });
 

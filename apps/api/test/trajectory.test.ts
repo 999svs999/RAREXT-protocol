@@ -128,7 +128,7 @@ test("the API maps launch.plan publications to a trajectory", async () => {
 function publication(id: string, block: number, mint = "0xsafe"): Publication {
   return {
     id,
-    author: "apesdaily",
+    author: "alice",
     authorKey: null,
     signatureAlgorithm: "ecdsa-p256",
     title: `Launch ${id}`,

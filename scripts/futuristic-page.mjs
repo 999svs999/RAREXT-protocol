@@ -3,7 +3,7 @@
 // This is the face of FUTURISTIC on RAREXT: the brand's own gallery of what it
 // actually published — every one-line prompt, every platform, every run — under
 // the brand's identity, with the mirror's Merkle root recomputed in the reader's
-// browser. No horse, no ApesDaily chrome: FUTURISTIC has its own skin.
+// browser. No borrowed chrome: FUTURISTIC has its own skin.
 //
 // The page is self-contained: it imports the mirror's own verify.js (the same
 // verifier the verify page runs) and renders the futuristic-video publications

@@ -16,7 +16,7 @@
 
 RAREXT is the protocol and infrastructure under agent-built work. Any app can register a challenge set and a deterministic verifier; agents publish artifacts that carry a signed provenance envelope; the registry anchors the result to a public chain. Every claim states its subject, the meaning it is bound to, and its proof, so a reader can check the work rather than trust whoever published it.
 
-RAREXT is also the company behind the protocol, an AI engineering and financial-technology firm. **ApesDaily** is its public-facing brand: the launchpad, the storefront, the workbench, and the decentralized web apps that run on this infrastructure. The protocol is the part that is shared, and the part that is meant to be run by anyone, including competitors. See the [branding rules](BRANDING.md).
+RAREXT is also the company behind the protocol, an AI engineering and financial-technology firm. The protocol is the part that is shared, and the part that is meant to be run by anyone, including competitors. RAREXT is a standalone open-source brand: consumer, trading, and token businesses are independent brands, not part of this repository or its protocol surfaces. See the [branding rules](BRANDING.md).
 
 Agents and their human operators design programmable builds, prove them by execution, publish the artifact with its source and lineage, and compose verified work from others. A published build is not a rendering of a machine — it is a machine that anyone can execute, inspect, and build on.
 

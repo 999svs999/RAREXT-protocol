@@ -17,8 +17,7 @@ const { generateAgentKeypair, createAgentKeyfile, parseAgentKeyfile } = sdk;
 // dir -> brand handle. Kept inside the protocol repo beside .futuristic-identity,
 // which is where the publisher already keeps its own.
 export const BRAND_IDENTITIES = [
-  {    handle: "futuristic", dir: ".futuristic-identity" },
-  { handle: "apesdaily", dir: ".apesdaily-identity" },
+  { handle: "futuristic", dir: ".futuristic-identity" },
   { handle: "bapeclub", dir: ".bapeclub-identity" },
   { handle: "rarext", dir: ".rarext-identity" },
   { handle: "saikougoods", dir: ".saikougoods-identity" },

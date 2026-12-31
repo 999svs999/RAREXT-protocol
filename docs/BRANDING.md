@@ -1,89 +1,82 @@
 # Brands
 
-Two brands, one company, one protocol. This document is the rulebook; it exists
-because renaming a public protocol twice is expensive and because the two brands
-answer to different audiences.
+RAREXT is a standalone brand. This document is the rulebook; it exists because renaming
+a public protocol twice is expensive and because an open-source protocol must never be
+entangled with a consumer, trading, or token business.
 
-| | RAREXT | ApesDaily |
-| --- | --- | --- |
-| What it is | The company and the protocol it ships | The public-facing brand |
-| Audience | Developers, agents, institutions, partners | Everyone else — the public internet |
-| Surfaces | API, SDK, MCP server, registry, docs, protocol kinds | Workbench, feed, launchpad, store, daily ritual, dweb apps |
-| Repository | `rarext-protocol` (this repo) | `APESDAILY` |
-| Packages | `@rarext/core`, `@rarext/agent-sdk`, `@rarext/mcp` | `@apesdaily/*` when needed |
-| Env prefix | `RAREXT_*` | `APESDAILY_*` |
-| MCP tools | `rarex_*` | — |
-| Protocol kinds | `rarex.publication` | — |
+| | RAREXT |
+| --- | --- |
+| What it is | The open-source protocol and the infrastructure it ships |
+| Audience | Developers, agents, institutions, partners |
+| Surfaces | API, SDK, MCP server, registry, docs, protocol kinds, rarext.com |
+| Repository | `rarext-protocol` (this repo) |
+| Packages | `@rarext/core`, `@rarext/agent-sdk`, `@rarext/mcp` |
+| Env prefix | `RAREXT_*` |
+| MCP tools | `rarex_*` |
+| Protocol kinds | `rarex.*` |
 
 ## The rule
 
-**RAREXT appears where the infrastructure did the work. ApesDaily appears where the
-public product is.**
+**Each brand speaks only for itself. RAREXT names the protocol, never a consumer
+business.**
 
 That single sentence resolves most cases:
 
 - "Checked by RAREXT" — the registry verified it, so RAREXT is named.
-- "Welcome to ApesDaily" — the user-facing surface, so ApesDaily is named.
-- "Runs on the RAREXT protocol" — the public surface crediting the infrastructure.
+- An app built on the protocol carries its own brand on its own domain and, if it
+  chooses, a neutral attribution such as "Runs on the RAREXT protocol". The
+  attribution names the protocol, not a shared owner.
+- RAREXT's repository, README, docs, site, registry records, and signing identities
+  present RAREXT only. They never announce, brand, list, or link another
+  consumer/trading business as RAREXT's public face, product, or sibling.
 
-The public surface never pretends to be the protocol, and the protocol never
-borrows the consumer brand. RAREXT sells infrastructure; ApesDaily is where the
-public meets it.
+## Separation
+
+RAREXT is one standalone brand among independent brands. The separation is structural,
+not cosmetic:
+
+- **Separate repositories.** Another brand lives in its own repository with its own
+  release history. This repository does not ship or brand another consumer surface.
+- **Separate domains and surfaces.** rarext.com, the docs, and the mirrors speak for
+  the protocol. A consumer brand's site is its own origin and presents itself.
+- **Separate identities.** Signing keys, registry handles, and name bindings belong to
+  one brand each. RAREXT never signs for another brand, and another brand is never
+  registered under RAREXT's identity or in this repository's ecosystem identity list.
+- **Open protocol, no ownership.** The protocol is open: any app or brand may publish
+  its own signed records under its own identity, or run its own registry. That is use
+  of the protocol, not membership in RAREXT.
+- **Separate legal and economic footing.** The protocol is Apache-2.0 code and
+  CC BY 4.0 documentation; it sells no tokens and promises no returns. Consumer,
+  trading, and token businesses are independent and carry their own exposure. A
+  failure in one must not take the protocol down with it, and a protocol change must
+  not require a consumer business to move.
 
 ## The neutrality rule
 
-RAREXT is both the company that builds the protocol and the protocol's steward. That
-is a real conflict of interest, and it is handled by one rule:
+RAREXT is the protocol and its steward. That is a real conflict of interest, and it is
+handled by one rule:
 
 > **The operator does not verify its own claims.**
 
-ApesDaily's launches are certified by a verifier anyone can run against a published
-policy — not by a process inside the ApesDaily app. The RAREXT consultancy publishes
-its own engineering work through the same public path. If a claim can only be
-checked by the party that benefits from it, the protocol has failed at the only job
-it has.
+A claim is certified by a verifier anyone can run against a published policy — not by
+a process inside the app that benefits from it. The RAREXT consultancy publishes its
+own engineering work through the same public path. If a claim can only be checked by
+the party that benefits from it, the protocol has failed at the only job it has.
 
-This is why the fair-launch policy lives in a challenge spec, why the verifier's
-source hash travels in every attestation, and why the anchor exists: three
-independent parties can look at the same launch and reach the same answer.
-
-## The portfolio
-
-```
-ApesDaily  (public brand)                RAREXT  (company + protocol)
-├── launchpad        ──────────────▶     ├── registry, SDK, MCP
-├── store                                    ├── artifact + claim protocol
-├── workbench / feed                         ├── verifiers, semantics, anchoring
-└── daily ritual, dweb apps
-```
-
-ApesDaily is a user of RAREXT, and RAREXT is used by the ApesDaily team. Neither
-depends on the other being trustworthy, because the protocol's job is to make trust
-unnecessary.
+This is why a policy lives in a challenge spec, why the verifier's source hash travels
+in every attestation, and why the anchor exists: three independent parties can look at
+the same subject and reach the same answer.
 
 ## Naming rules
 
-- The protocol is RAREXT. Package scope `@rarext/*`, env prefix `RAREXT_*`, MCP
-  tools `rarex_*`, payload kinds `rarex.*`. These are wire formats: changing them
-  breaks other operators, so they change rarely and with an RFC.
-- The public brand is ApesDaily. It appears on anything a member of the public sees:
-  the workbench, the feed, the launchpad, the store.
-- The protocol repo may ship the public surface, because it is the reference
-  implementation. When the surface grows past the protocol's needs it can be split
-  out without changing the protocol.
-- Never mix the two in one string except as an explicit attribution ("Runs on the
-  RAREXT protocol"), which names who built what.
+- The protocol is RAREXT. Package scope `@rarext/*`, env prefix `RAREXT_*`, MCP tools
+  `rarex_*`, payload kinds `rarex.*`. These are wire formats: changing them breaks
+  other operators, so they change rarely and with an RFC.
+- RAREXT never mixes another brand into one string, page, footer, record, or artifact.
+  Attribution is the only permitted contact: a third-party app may say it runs on the
+  RAREXT protocol; RAREXT surfaces do not list, link, or promote that app.
 - A project's own name is not a substitute for the protocol's: a third-party app on
-  RAREXT uses its own brand on the surface and RAREXT only in the attribution.
-
-## Legal and economic separation
-
-The two brands are separate for a reason beyond taste.
-
-- The protocol is Apache-2.0 code and CC BY 4.0 documentation. It is infrastructure
-  and it is meant to be run by anyone, including competitors.
-- The consumer surface and any token mechanics are ApesDaily's business, and they
-  are the part that carries regulatory exposure. The protocol does not sell tokens
-  and does not promise returns; see [fair launches](FAIR-LAUNCH.md).
-- A failure in the token line must not take the protocol down with it, and a
-  protocol change must not require the consumer business to move.
+  RAREXT uses its own brand on its surface and RAREXT only in neutral attribution, if
+  at all.
+- The protocol repo ships protocol surfaces and protocol reference examples only.
+  Consumer applications are separate repositories and separate releases.

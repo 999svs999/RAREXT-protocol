@@ -1,8 +1,8 @@
 // Every brand in the ecosystem anchors its public web presence on RAREXT.
 //
 // The whole point of the protocol is that the ecosystem's state is publicly
-// verifiable, not just one brand's — so FUTURISTIC, APESDAILY, BAPECLUB and the
-// protocol's own site each publish a structural site record. They share ONE
+// verifiable, not just one brand's — so FUTURISTIC, BAPECLUB, Saikou Goods and
+// the protocol's own site each publish a structural site record. They share ONE
 // implementation (siteRecordVerifier) because the check is brand-agnostic:
 // canonical origin, per-page digests, and the media served. Only the app, the
 // artifact kind, and the manifest differ — and the manifest is committed to by
@@ -42,8 +42,6 @@ function brandSite(app: string, kind: string, label: string, covers: string): Si
  * change, since anchored records commit to it.
  */
 export const ECOSYSTEM_SITE_CONFIGS: SiteRecordConfig[] = [
-  brandSite("apesdaily-site", "apesdaily.site.v1", "APESDAILY",
-    "the AI-crypto trading technology hub: landing, launchpad, developers and contact surfaces"),
   brandSite("bapeclub-site", "bapeclub.site.v1", "BAPECLUB",
     "the private members club surface (bapeclub.app). The Shopify storefront is a separate, " +
     "independently-operated property and is NOT covered by this record"),
