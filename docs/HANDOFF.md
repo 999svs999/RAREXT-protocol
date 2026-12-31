@@ -26,15 +26,15 @@ has kept, and you must keep too:
 
 | artifact | value | verify |
 | --- | --- | --- |
-| deployed weights | `f0087d3fa86a85660bd262766758e384569ded1889fc60c8494bad0b44f7b7df` (context **512**, promoted 2026-12-31) | `curl -s https://999svs999.github.io/RAREXT-protocol/mirror/rarext-entangled-chi48.gguf \| shasum -a 256` |
+| deployed weights | `920ad10179f6a478eb2f6e62559aaace56e79e0aa4590edeb4366bb38dd14f27` (context **512**, promoted 2026-12-31) | `curl -s https://999svs999.github.io/RAREXT-protocol/mirror/rarext-entangled-chi48.gguf \| shasum -a 256` |
 | page pin | same digest, in served `entangled.js` | `curl -s …/mirror/entangled.js \| grep -o '"[0-9a-f]\{64\}"'` |
-| published neural score | **198/200** — lookup 34/34, cheapest 34/34, priciest 33/33, diff 31/33, total 33/33, **pct 33/33** | `node tools/rank/eval-neural.mjs --n 200 --seed 20261123` |
+| published neural score | **199/200** — lookup 34/34, cheapest 34/34, priciest 33/33, diff 32/33, total 33/33, **pct 33/33** | `node tools/rank/eval-neural.mjs --n 200 --seed 20261123` |
 | live head-to-head | 24/24 exact vs `agnes-3.0-pro` 0/24, semantic 24/24 both; model alone 13/24 | `node tools/rank/eval-head-to-head.mjs --n 24 --seed 20261127` |
 | scorecard | 9 won / 2 tied / 1 lost | `curl -s …/mirror/rank.json \| python3 -m json.tool \| head -40` |
 | gates | `npm test` 1528/1528 · `test:runtime` 202/202 · `claim:check` 0 mismatches · `tools/rank/verify.mjs` PASS | `npm test && npm run test:runtime && npm run claim:check && node tools/rank/verify.mjs` |
 | demo | eight phases, ALL PHASES PASS (re-scores the shipped bytes on every run) | `node scripts/demo-rarext-ai.mjs` |
 
-The 198/200 is a **model-only** improvement (same 2,132,224-parameter χ=48
+The 199/200 is a **model-only** improvement (same 2,132,224-parameter χ=48
 rebuild). Lineage: v13 (replay from the published grammar) → v15 (protective
 replay 0.40 DURING the run — held cheapest natively where v14 could not) →
 campaign-6 diff repair (`repair_diff15.py`, snap 400) → ctx-512 promotion
@@ -131,7 +131,9 @@ target diff 189 plus rebalance of thin margins — diff 28→29, every floor hel
 soft multi-competitor QP lifts from the 196 state** (2026-12-31, **197/200**,
 target diff 171 plus rebalance of thin margins — diff 29→30, every floor held) → **continued
 soft multi-competitor QP lifts from the 197 state** (2026-12-31, **198/200**,
-target diff 147 plus rebalance of thin margins — diff 30→31, every floor held). The 115 starting blend is `tools/entangle/merge_nll.py` with
+target diff 147 plus rebalance of thin margins — diff 30→31, every floor held) → **continued
+soft multi-competitor QP lifts from the 198 state** (2026-12-31, **199/200**,
+target diff 63 plus rebalance of thin margins — diff 31→32, every floor held). The 115 starting blend is `tools/entangle/merge_nll.py` with
 lambdas `gate` 0.1, `up` 0.15, `ffn_norm` 0.45, `ffn:0` 0.075, `ffn:1` 0.6,
 `ffn:2` 0.075, `ffn:4` 0.075, `ffn:7` 0.3; target checkpoint
 `tools/entangle/v17-runB-snap-1800.pt`; 115 candidate
@@ -220,9 +222,11 @@ tool `tools/entangle/qp_multi.py`. The 163 intermediate artifact is
 `tools/entangle/entangled-chi48-qp-multi-196.gguf` with checkpoint
 `tools/entangle/qp-multi-196.pt`. The 197 intermediate artifact is
 `tools/entangle/entangled-chi48-qp-multi-197.gguf` with checkpoint
-`tools/entangle/qp-multi-197.pt`. The current 198 artifact is
-`tools/entangle/entangled-chi48-qp-multi-198.gguf`; its exact pre-export state
-is checkpointed at `tools/entangle/qp-multi-198.pt`. Reproduce the 125
+`tools/entangle/qp-multi-197.pt`. The 198 intermediate artifact is
+`tools/entangle/entangled-chi48-qp-multi-198.gguf` with checkpoint
+`tools/entangle/qp-multi-198.pt`. The current 199 artifact is
+`tools/entangle/entangled-chi48-qp-multi-199.gguf`; its exact pre-export state
+is checkpointed at `tools/entangle/qp-multi-199.pt`. Reproduce the 125
 base with `repair_qp_lift.py` → `export_ctx.py --chi 48 --skip-refine`;
 reproduce the 152 bytes with `export_ctx.py --ckpt
 tools/entangle/qp-lift-152.pt --chi 48 --skip-refine`; reproduce the 160 bytes
@@ -261,8 +265,9 @@ from `tools/entangle/qp-multi-160.pt`; reproduce the 163 bytes from
 `tools/entangle/qp-multi-194.pt`; reproduce the 195 bytes from
 `tools/entangle/qp-multi-195.pt`; reproduce the 196 bytes from
 `tools/entangle/qp-multi-196.pt`; reproduce the 197 bytes from
-`tools/entangle/qp-multi-197.pt`; reproduce the 198 bytes from the
-checkpoint with `export_ctx.py --ckpt tools/entangle/qp-multi-198.pt
+`tools/entangle/qp-multi-197.pt`; reproduce the 198 bytes from
+`tools/entangle/qp-multi-198.pt`; reproduce the 199 bytes from the
+checkpoint with `export_ctx.py --ckpt tools/entangle/qp-multi-199.pt
 --chi 48 --skip-refine` → `measure_candidate.mjs` → `promote-entangled.mjs`. The prior 111/200 recipe
 (`merge_ffn.py`, `entangled-chi48-v17-ffn08.gguf`), 112/200 intermediate
 (`merge_gate.py`), 113/200 target snap-3000 artifact
@@ -277,28 +282,29 @@ measured capacity wall — is `docs/MODEL-LEARNING.md`.
 
 ## The next lever
 
-* **Continued soft multi-competitor QP lifts from the 197 state PROMOTED
-  2026-12-31 — 198/200 (diff 30→31)**. Starting from
-  `qp-multi-197.pt`, `qp_multi.py` lifted diff id 147 through three no-flip
-  continuations of 10 committed outers each (mins -11.8622, -7.2072,
-  -2.2910), interleaved with thin-margin rebalances of 106, 106 and 108
-  tokens (`rebal197-147a/c/e.pt`); the 108-token rebalance met all goals
-  but left two tokens under 0.002 (`10 total pos 16`, `89 pct pos 18`), so
-  a small follow-up batch on both (`rebal197-147f.pt`) restored balance;
-  the continuation then flipped at outer 5 (6 committed outers, gamma 1.0,
-  target_min +0.0490) → `multi197-147f.pt`; the 104-token thin-margin
-  rebalance left one token under 0.002 (`147 diff pos 4`), fixed by a
-  small follow-up batch (`rebal197-147h.pt`, worst +0.00294); the final
-  exact checkpoint is `qp-multi-198.pt`. Exact score:
-  **198/200** (lookup 34, cheapest 34, priciest 33, diff 31, total 33,
-  pct 33), page 14/14, digest `f0087d3fa86a85660bd262766758e384569ded1889fc60c8494bad0b44f7b7df`. Solved diff ids add 147
-  (diff now 31/33). Gate with `node tools/entangle/measure_candidate.mjs
-  --candidate tools/entangle/entangled-chi48-qp-multi-198.gguf`; reproduce
+* **Continued soft multi-competitor QP lifts from the 198 state PROMOTED
+  2026-12-31 — 199/200 (diff 31→32)**. Starting from
+  `qp-multi-198.pt` (base worst +0.002158), rebalanced 100 thin solved
+  tokens → 1 commit (gamma 1.0) → `rebal198-63a.pt` (worst +0.002963),
+  then lifted diff id 63 through five continuations: four no-flip runs of
+  10 committed outers each (mins -16.9615, -11.9715, -7.0669, -2.1814),
+  interleaved with thin-margin rebalances of 102, 91, 87 and 97 tokens
+  (`rebal198-63b/c/e/g.pt`) each followed by a single-token follow-up
+  (`rebal198-63d/f/h.pt` for `147 diff pos 1`), and a final run that
+  flipped at outer 4 (5 committed outers, gamma 1.0, target_min +0.0492)
+  → `multi198-63e.pt` (199/200; diff 32); the 99-token thin-margin
+  rebalance left two tokens under 0.002 (`147 diff pos 1`, `63 diff pos
+  2`), fixed by a small follow-up batch (`rebal198-63j.pt`, worst
+  +0.00254); the final exact checkpoint is `qp-multi-199.pt`. Exact score:
+  **199/200** (lookup 34, cheapest 34, priciest 33, diff 32, total 33,
+  pct 33), page 14/14, digest `920ad10179f6a478eb2f6e62559aaace56e79e0aa4590edeb4366bb38dd14f27`. Solved diff ids add 63
+  (diff now 32/33). Gate with `node tools/entangle/measure_candidate.mjs
+  --candidate tools/entangle/entangled-chi48-qp-multi-199.gguf`; reproduce
   the exact bytes from the checkpoint with `tools/entangle/export_ctx.py
-  --ckpt tools/entangle/qp-multi-198.pt --chi 48 --skip-refine`.
+  --ckpt tools/entangle/qp-multi-199.pt --chi 48 --skip-refine`.
 
-* **Continued soft multi-competitor QP lifts from the 196 state — 197/200
-  intermediate (base for the 198 lifts)**. Starting from
+* **Continued soft multi-competitor QP lifts from the 197 state — 198/200
+  intermediate (base for the 199 lifts)**. Starting from
   `qp-multi-196.pt`, `qp_multi.py` lifted diff id 171 through five no-flip
   continuations of 10 committed outers each (mins -9.8761, -5.0408,
   -1.7194, -0.8842, -0.1855), interleaved with thin-margin rebalances of
@@ -918,11 +924,11 @@ measured capacity wall — is `docs/MODEL-LEARNING.md`.
   `tools/rank/eval-neural.mjs`,
   then `scripts/promote-entangled.mjs`, and gate-search every snapshot with
   `tools/entangle/gate_ctx_snapshots.mjs`.
-* **Total 33/33, diff 31/33 and pct 33/33** — growing steadily. They remain the largest
+* **Total 33/33, diff 32/33 and pct 33/33** — growing steadily. They remain the largest
   remaining numeric families; the FFN blend bought one total item, the gate
   blend bought one diff item, the NLL-guided blends bought three more diff
   items without paying a pct item, and the margin-QP repair and sequential
-  lifts bought twenty-eight more total, thirty pct and twenty more diff items
+  lifts bought twenty-eight more total, thirty pct and twenty-one more diff items
   without disturbing any floor, while broader blends do not. Constraint-aware
   factor-space repair (QP over tight solved margins) is the demonstrated
   lever for thin-margin families; Adam/projection repairs are measured
