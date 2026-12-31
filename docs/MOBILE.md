@@ -2,7 +2,7 @@
 
 The committed model runs on the phone itself. After one install, the page
 works with the network fully off — the weights (4.7 MB, ctx 512, promoted
-`2d63d45f…`) and the engine live in the device's storage, and the service
+`f0087d3f…`) and the engine live in the device's storage, and the service
 worker refuses to cache tampered bytes.
 
 ## Install (Android / Chrome)
@@ -24,8 +24,8 @@ worker refuses to cache tampered bytes.
 
 * The service worker pins the weights digest: at install it hashes the bytes
   with `crypto.subtle` and **refuses a cache whose sha256 is not
-  `2d63d45f…`** — a swapped shard cannot enter the offline cache silently.
-* The cache name is the digest (`rarext-offline-2d63d45f`): a promoted
+  `f0087d3f…`** — a swapped shard cannot enter the offline cache silently.
+* The cache name is the digest (`rarext-offline-f0087d3f`): a promoted
   artifact is a new cache, and the old one is deleted on activate.
 * The in-page certified path is unchanged — out-of-grammar prompts abstain,
   in-grammar answers carry proof. Enforced by `device/test/device.test.mjs`.
@@ -33,7 +33,7 @@ worker refuses to cache tampered bytes.
 ## What this is not
 
 This is not the model getting bigger. The phone runs the same 2.1M-param
-ctx-512 model — published suite **197/200** neural-alone, with the composed
+ctx-512 model — published suite **198/200** neural-alone, with the composed
 gate → exact primitive → verifier layer certifying the whole supported
 grammar (see `docs/AI-NEXT-ARCHITECTURE.md`, "The two layers"). A phone is a
 physical device that runs RAREXT; a *pocket device* with its own case and
