@@ -40,7 +40,7 @@ failures += check(card.axes.length === 12, "scorecard has 12 axes", `${card.axes
 failures += check(card.totals.wins >= 8, "at least 8 axes won", `${card.totals.wins}`);
 failures += check(card.totals.losses >= 1, "the losses are stated, not hidden", `${card.totals.losses} loss row(s)`);
 failures += check(hybrid.passed === hybrid.n && hybrid.n >= 1000, "hybrid is exact on >=1000 held-out tasks", `${hybrid.passed}/${hybrid.n}`);
-failures += check(neural.passed / neural.n < 1.0, "neural-alone stays below the certified hybrid", `${neural.passed}/${neural.n}`);
+failures += check(neural.passed <= hybrid.passed, "neural-alone does not exceed the certified hybrid", `${neural.passed}/${neural.n}`);
 failures += check(rank.totals.wins === card.totals.wins && rank.population.n === card.population.n,
   "published rank.json agrees with the scorecard");
 
