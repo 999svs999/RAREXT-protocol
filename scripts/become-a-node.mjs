@@ -210,8 +210,21 @@ process.on("SIGINT", () => {
 async function bootOwnNode() {
   dataDir = mkdtempSync(join(tmpdir(), "rarext-become-"));
   // PORT=0 asks the OS for a free port; the server's ready line names the one it got.
+  // Point every on-disk path the server reads at the temp dir: the server reads
+  // RAREXT_DATA / RAREXT_BLOB_DIR / RAREXT_PLACEMENTS_DIR / RAREXT_VERIFIER_OPERATORS_DIR,
+  // NOT a single RAREXT_DATA_DIR. Before this, a "fresh" node silently loaded and
+  // overwrote the repo's .data/rarext.json (307 MB, thousands of publications) and
+  // concurrent test processes raced on that one file until requests timed out.
   child = spawn(process.execPath, ["--experimental-strip-types", serverEntry], {
-    env: { ...process.env, PORT: "0", RAREXT_DATA_DIR: dataDir, RAREXT_REGISTRY_ID: registryId },
+    env: {
+      ...process.env,
+      PORT: "0",
+      RAREXT_DATA: join(dataDir, "rarext.json"),
+      RAREXT_BLOB_DIR: join(dataDir, "blobs"),
+      RAREXT_PLACEMENTS_DIR: join(dataDir, "placements"),
+      RAREXT_VERIFIER_OPERATORS_DIR: join(dataDir, "verifier-operators"),
+      RAREXT_REGISTRY_ID: registryId,
+    },
     stdio: ["ignore", "pipe", "pipe"],
   });
   // Boot can take longer than 15 s on a loaded machine (the full suite boots
