@@ -47,6 +47,7 @@
     "demo:durability": "node scripts/durability-demo.mjs",
     "demo:generations": "node scripts/generations-proof.mjs",
     "demo:live": "node scripts/live-on-rarext.mjs",
+    "demo:metaverse": "node scripts/demo-metaverse.mjs",
     "demo:voting": "node --experimental-strip-types scripts/demo-voting.mjs",
     "demo:model-runtime": "node scripts/demo-model-runtime.mjs",
     "demo:native": "node scripts/demo-native-ai.mjs",
@@ -134,6 +135,7 @@
     "verify:deployment": "node contracts/scripts/verify-deployment-record.mjs",
     "verify:future-best": "node tools/rank/verify-future-best.mjs",
     "verify:independent": "node tools/rank/independent-verifier.mjs",
+    "verify:metaverse": "node scripts/verify-metaverse.mjs",
     "verify:packages": "node scripts/verify-packages.mjs",
     "verify:world-best": "node tools/rank/verify-world-best.mjs",
     "version:all": "node scripts/sync-version.mjs"

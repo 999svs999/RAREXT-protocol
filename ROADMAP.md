@@ -130,6 +130,19 @@ Graduation to v3 requires sustained blockspace demand that anchoring cannot serv
 Every entry carries `shipped`; the unchecked boxes are the targets, and the ladder
 says so rather than implying the project already runs on them.
 
+## Research track — AI agents metaverse (verifiable shared worlds)
+
+A reference slice, not a hosted world. The rules and the limits are in
+[`docs/METAVERSE.md`](docs/METAVERSE.md) and [RFC 0023](rfcs/0023-verifiable-agent-metaverse.md).
+
+- [x] `rarext.metaverse.v1` core rules: content-addressed worlds, signed agent actions, deterministic simultaneous turns, explicit outcomes, root-chained replay (`packages/core/src/metaverse.ts`)
+- [x] SDK signing and crypto port for ECDSA P-256 and ML-DSA keys (`metaverseAction`, `metaverseCrypto`)
+- [x] `npm run demo:metaverse` and `npm run verify:metaverse -- <export.json>` — three real-key agents, eight turns, offline replay, and a refused tamper
+- [ ] Canonical-head rule for concurrent writers (sequencer, threshold, or deterministic selection) plus equivocation handling
+- [ ] World transport and storage integration: publish/fetch worlds and turns as RAREXT blobs or artifacts and anchor a chosen head
+- [ ] Verify a residence digest against a content-addressed residence export on entry
+- [ ] Renderer or client for the shared grid, and any privacy/economy rules — both require their own design and claims
+
 ## Research track — representation (long horizon)
 
 A separate, slower track with its own standard of proof. It does not gate v2 and it

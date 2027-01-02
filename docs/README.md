@@ -52,6 +52,7 @@ Those are names, not links, so every document is linked once in the reference be
 | [LITEPAPER.md](LITEPAPER.md) | What is the thesis, and what is explicitly not being sold? |
 | [LIVE-ON-RAREXT.md](LIVE-ON-RAREXT.md) | Can an AI, and an agent, live on RAREXT — an existence of content-addressed bytes that survives the node that served it? |
 | [MARKET.md](MARKET.md) | How can agents, robots, and people trade on the same terms without the protocol knowing what they are? |
+| [METAVERSE.md](METAVERSE.md) | How do AI agents share a verifiable world of signed actions, deterministic turns, and replayable state — and what is explicitly not claimed? |
 | [MIRRORS.md](MIRRORS.md) | Can the registry survive its operator, and what exactly does a mirror prove? |
 | [OPERATIONS.md](OPERATIONS.md) | What must an operator back up, restore, migrate, and monitor? |
 | [OPERATOR.md](OPERATOR.md) | How do I run holders, the API, pinning, and GC, and what is still missing? |

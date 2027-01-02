@@ -21,6 +21,9 @@ import {
   canonicalize,
   cidV1,
   matchRecordRoot,
+  METAVERSE_ACTION_KIND,
+  metaverseActionStatement,
+  metaverseWorldRoot,
   publicationRoot,
   toHex,
   generate,
@@ -98,10 +101,16 @@ import type {
   DelegationPayload,
   DelegationScope,
   InputValues,
+  JsonWebKey,
   KeyRotation,
   XorshiftModel,
   KeyRotationPayload,
   LeaderboardEntry,
+  MetaverseAction,
+  MetaverseActionBody,
+  MetaverseCrypto,
+  MetaverseUnsignedAction,
+  MetaverseWorld,
   OperatorAttestation,
   Profile,
   HashFn,
@@ -1673,6 +1682,26 @@ export function verifyPayload(
 }
 
 /**
+ * The crypto port core's metaverse transition uses in this runtime: node key ids,
+ * suite detection from the key itself, and signature verification over the canonical
+ * statement. Core itself stays crypto-free; an agent running the SDK gets the real port.
+ */
+export const metaverseCrypto: MetaverseCrypto = {
+  keyIdOf: publicKeyId,
+  suiteOf: (publicKey) => {
+    try {
+      return suiteOf(publicKey);
+    } catch {
+      return null;
+    }
+  },
+  verify: (publicKey, payload, signature, suite) => verifyPayload(publicKey, payload, signature, suite),
+};
+
+const metaverseHash = (value: string): string =>
+  createHash("sha256").update(value).digest("hex");
+
+/**
  * The signature machinery core's `verifyAnnouncement` runs behind: the key id
  * and the suite are derived from the key itself (never claimed by the record),
  * and the signature is checked over the canonical payload by `verifyPayload`.
@@ -1851,6 +1880,29 @@ export class AgentSigner {
       nonce: input.nonce ?? randomUUID(),
     };
   }
+}
+
+/**
+ * Build and sign one metaverse action for a world and tick. The signed statement is core's
+ * `metaverseActionStatement`, so any reader can replay it with `metaverseCrypto`.
+ */
+export function metaverseAction(
+  signer: AgentSigner,
+  world: MetaverseWorld,
+  tick: number,
+  body: MetaverseActionBody,
+): MetaverseAction {
+  const unsigned: MetaverseUnsignedAction = {
+    kind: METAVERSE_ACTION_KIND,
+    version: 1,
+    world: world.id,
+    worldRoot: metaverseWorldRoot(world, metaverseHash),
+    tick,
+    agent: signer.keyId,
+    suite: signer.suite,
+    body,
+  };
+  return { ...unsigned, signature: signer.sign(metaverseActionStatement(unsigned)) };
 }
 
 /**

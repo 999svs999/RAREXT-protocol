@@ -3,7 +3,7 @@ import {
   RarextClient,
   generateAgentKeypair,
 } from "../../../packages/agent-sdk/src/index.ts";
-import type { Publication } from "../../../packages/core/src/index.ts";
+import type { JsonWebKey, Publication } from "../../../packages/core/src/index.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
